@@ -121,6 +121,13 @@ func definitiva_disponible(duelo: Duelo) -> bool:
 	return duelo.jugador.energia >= coste_definitiva(duelo.jugador)
 
 
+## Si la acción (Duelo.Accion) va contra un enemigo (hay que elegirlo y tenerlo al alcance) o es algo
+## que el personaje se hace a sí mismo (sale en el acto). Lo usa el combate en tiempo real («Cómo se
+## juega», DISENO_ATB.md). El básico pega; cada clase dice cuáles de sus habilidades pegan.
+func accion_con_objetivo(accion: int) -> bool:
+	return accion == Duelo.Accion.BASICO
+
+
 ## 玩家用技能(): usa la habilidad 1, la 2 o la definitiva (Duelo.Accion). Devuelve true si se
 ## usó y el turno termina; false si no se pudo usar (el jugador elige otra cosa).
 func usar_habilidad(_duelo: Duelo, _accion: int) -> bool:

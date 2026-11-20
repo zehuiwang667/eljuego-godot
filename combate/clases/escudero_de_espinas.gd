@@ -72,6 +72,11 @@ func dano_de_estallido(jugador: Jugador) -> float:
 	return defensa_en_combate(jugador) * jugador.valores_habilidad[V_ESTALLIDO] / 100.0
 
 
+## Contra un enemigo van el básico y la definitiva (自爆盾); lo demás es sobre sí mismo.
+func accion_con_objetivo(accion: int) -> bool:
+	return accion == Duelo.Accion.BASICO or accion == Duelo.Accion.DEFINITIVA
+
+
 func usar_habilidad(duelo: Duelo, accion: int) -> bool:
 	match accion:
 		Duelo.Accion.HABILIDAD_1:

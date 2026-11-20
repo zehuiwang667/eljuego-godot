@@ -86,15 +86,16 @@ func _soltar(unidad: Unidad) -> void:
 
 ## Pasos de 4 direcciones entre las casillas más cercanas de dos unidades.
 static func distancia(a: Unidad, b: Unidad) -> int:
-	return _entre_rectangulos(a.esquina, a.tamano, b.esquina, b.tamano)
+	return distancia_entre(a.esquina, a.tamano, b.esquina, b.tamano)
 
 
 ## Pasos de 4 direcciones entre la casilla más cercana de `unidad` y `casilla`.
 static func distancia_a_casilla(unidad: Unidad, casilla: Vector2i) -> int:
-	return _entre_rectangulos(unidad.esquina, unidad.tamano, casilla, Vector2i.ONE)
+	return distancia_entre(unidad.esquina, unidad.tamano, casilla, Vector2i.ONE)
 
 
-static func _entre_rectangulos(esquina_a: Vector2i, tamano_a: Vector2i, esquina_b: Vector2i, tamano_b: Vector2i) -> int:
+## Pasos de 4 direcciones entre las casillas más cercanas de dos rectángulos (esquina y tamaño).
+static func distancia_entre(esquina_a: Vector2i, tamano_a: Vector2i, esquina_b: Vector2i, tamano_b: Vector2i) -> int:
 	var dx := maxi(0, maxi(esquina_a.x - (esquina_b.x + tamano_b.x - 1), esquina_b.x - (esquina_a.x + tamano_a.x - 1)))
 	var dy := maxi(0, maxi(esquina_a.y - (esquina_b.y + tamano_b.y - 1), esquina_b.y - (esquina_a.y + tamano_a.y - 1)))
 	return dx + dy
@@ -153,7 +154,7 @@ func paso_hacia(unidad: Unidad, objetivo: Unidad) -> Vector2i:
 	for esquina: Vector2i in pasos:
 		if pasos[esquina] == 0 or pasos[esquina] > maximo:
 			continue
-		var queda := _entre_rectangulos(esquina, unidad.tamano, objetivo.esquina, objetivo.tamano)
+		var queda := distancia_entre(esquina, unidad.tamano, objetivo.esquina, objetivo.tamano)
 		if queda < menor:
 			mejor = esquina
 			menor = queda
@@ -180,7 +181,7 @@ func _recorrer(unidad: Unidad, maximo: int, padres: Dictionary) -> Dictionary:
 
 
 func _alcanzaria(unidad: Unidad, esquina: Vector2i, objetivo: Unidad) -> bool:
-	return _entre_rectangulos(esquina, unidad.tamano, objetivo.esquina, objetivo.tamano) * distancia_por_casilla <= unidad.alcance
+	return distancia_entre(esquina, unidad.tamano, objetivo.esquina, objetivo.tamano) * distancia_por_casilla <= unidad.alcance
 
 
 # ---------------------------------------------------------------------------------------------

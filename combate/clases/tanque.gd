@@ -58,6 +58,11 @@ func reduccion_dano_recibido(_duelo: Duelo) -> float:
 	return reduccion_proximo_golpe
 
 
+## Contra un enemigo van el básico y la definitiva (护盾冲击); lo demás es sobre sí mismo.
+func accion_con_objetivo(accion: int) -> bool:
+	return accion == Duelo.Accion.BASICO or accion == Duelo.Accion.DEFINITIVA
+
+
 func usar_habilidad(duelo: Duelo, accion: int) -> bool:
 	match accion:
 		Duelo.Accion.HABILIDAD_1:

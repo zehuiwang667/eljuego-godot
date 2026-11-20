@@ -70,7 +70,8 @@ static func enemigo(duelo: Duelo) -> Dictionary:
 	return Idioma.unir(bloques)
 
 
-## 敌人状态文字(): efectos activos del enemigo (el escudo no: va junto a la vida).
+## 敌人状态文字(): efectos activos del enemigo (el escudo no: va junto a la vida). En el combate en
+## tiempo real lo que queda va en segundos enteros, redondeados hacia arriba (como una cuenta atrás).
 static func estados_enemigo(e: Enemigo) -> Array[Dictionary]:
 	var estados: Array[Dictionary] = []
 	if e.turnos_sed_de_sangre > 0:
@@ -78,9 +79,20 @@ static func estados_enemigo(e: Enemigo) -> Array[Dictionary]:
 			"加了": Idioma.redondear(e.ataque_en_combate() - e.ataque),
 			"敌人_嗜血剩余回合": e.turnos_sed_de_sangre,
 		}))
+	elif e.segundos_sed_de_sangre > 0.0:
+		estados.append(Idioma.formatear("嗜血:攻击力+{上色(加了, '伤害')}(还剩{剩余秒数}秒)", {
+			"加了": Idioma.redondear(e.ataque_en_combate() - e.ataque),
+			"剩余秒数": _segundos_que_quedan(e.segundos_sed_de_sangre),
+		}))
 	if e.enfriamiento_endurecerse > 0:
 		estados.append(Idioma.formatear("变硬冷却中(还要等{敌人_变硬冷却}回合)", {"敌人_变硬冷却": e.enfriamiento_endurecerse}))
+	elif e.segundos_endurecerse > 0.0:
+		estados.append(Idioma.formatear("变硬冷却中(还要等{剩余秒数}秒)", {"剩余秒数": _segundos_que_quedan(e.segundos_endurecerse)}))
 	return estados
+
+
+static func _segundos_que_quedan(segundos: float) -> int:
+	return ceili(segundos - 0.000001)
 
 
 ## 敌人技能说明(): qué hace una habilidad enemiga, con sus números actuales (sin contar todavía

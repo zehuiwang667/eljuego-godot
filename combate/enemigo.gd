@@ -86,6 +86,9 @@ var energia: float = 0.0:
 
 var turnos_sed_de_sangre: int = 0  ## 敌人_嗜血剩余回合 (0 = sin efecto)
 var enfriamiento_endurecerse: int = 0  ## 敌人_变硬冷却 (0 = puede usarla)
+## Lo mismo en el combate en tiempo real, donde cuenta segundos (5 por cada turno del original):
+var segundos_sed_de_sangre: float = 0.0  ## Segundos que le quedan a «嗜血» (0 = sin efecto).
+var segundos_endurecerse: float = 0.0  ## Segundos de enfriamiento que le quedan a «变硬» (0 = puede usarla).
 var definitiva_aguantada: int = 0  ## 敌人_忍住大招: turnos seguidos pudiendo usar la definitiva sin usarla
 
 # Lo que piensa la IA en cada decisión.
@@ -182,9 +185,19 @@ static func sortear_habilidades(azar: Azar, tipo_enemigo: String, derrota_forzad
 
 ## 敌人战斗攻击力(): el ataque que cuenta para el daño (con «嗜血» activa, +30 %).
 func ataque_en_combate() -> float:
-	if turnos_sed_de_sangre > 0:
+	if sed_de_sangre_activa():
 		return ataque * (1.0 + Datos.num(Datos.S_HABILIDADES_ENEMIGO, "敌人_嗜血攻击力增加") / 100.0)
 	return ataque
+
+
+## Si «嗜血» está activa (contando turnos o segundos, según el combate).
+func sed_de_sangre_activa() -> bool:
+	return turnos_sed_de_sangre > 0 or segundos_sed_de_sangre > 0.0
+
+
+## Si «变硬» se está enfriando (contando turnos o segundos, según el combate).
+func endurecerse_enfriandose() -> bool:
+	return enfriamiento_endurecerse > 0 or segundos_endurecerse > 0.0
 
 
 ## 敌人护盾上限(): el escudo de «变硬» no pasa de este tope.
@@ -201,9 +214,9 @@ func puede_usar(habilidad: String) -> bool:
 		HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.PASTAR_CON_ESTILO:
 			return vida < vida_max
 		HabilidadesEnemigo.ENDURECERSE:
-			return escudo < escudo_maximo() and enfriamiento_endurecerse == 0
+			return escudo < escudo_maximo() and not endurecerse_enfriandose()
 		HabilidadesEnemigo.SED_DE_SANGRE:
-			return turnos_sed_de_sangre == 0
+			return not sed_de_sangre_activa()
 	return true
 
 

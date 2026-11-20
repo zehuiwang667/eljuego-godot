@@ -73,6 +73,11 @@ func coste_definitiva(_jugador: Jugador) -> float:
 	return Datos.num(Datos.S_CLASES, "刺客_大招消耗能量")
 
 
+## Contra un enemigo van el básico y la habilidad 1 (特攻) y la definitiva (超攻); lo demás es sobre sí mismo.
+func accion_con_objetivo(accion: int) -> bool:
+	return accion == Duelo.Accion.BASICO or accion == Duelo.Accion.HABILIDAD_1 or accion == Duelo.Accion.DEFINITIVA
+
+
 func usar_habilidad(duelo: Duelo, accion: int) -> bool:
 	match accion:
 		Duelo.Accion.HABILIDAD_1:

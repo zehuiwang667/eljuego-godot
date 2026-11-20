@@ -71,6 +71,11 @@ func defensa_en_combate(jugador: Jugador) -> float:
 	return jugador.defensa + capas * defensa_por_capa(jugador)
 
 
+## Contra un enemigo van el básico y la habilidad 2 (自信一击); lo demás es sobre sí mismo.
+func accion_con_objetivo(accion: int) -> bool:
+	return accion == Duelo.Accion.BASICO or accion == Duelo.Accion.HABILIDAD_2
+
+
 func usar_habilidad(duelo: Duelo, accion: int) -> bool:
 	match accion:
 		Duelo.Accion.HABILIDAD_1:

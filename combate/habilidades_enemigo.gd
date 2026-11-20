@@ -138,13 +138,18 @@ static func _pastar(duelo: Duelo, habilidad: String, _golpe: float) -> void:
 	duelo.decir(">> {敌人名字}恢复了{上色(round(恢复量), '生命')}点生命值！", {"恢复量": recuperado})
 
 
-## 变硬: gana escudo (sin pasar del tope) y se enfría.
+## 变硬: gana escudo (sin pasar del tope) y se enfría: 敌人_变硬冷却回合 turnos o, en tiempo real, esos
+## turnos × los segundos de cada uno (regla del usuario: 3 turnos = 15 s).
 static func _endurecerse(duelo: Duelo, _habilidad: String, _golpe: float) -> void:
 	var enemigo := duelo.enemigo
 	var ganado := maxf(0.0, minf(enemigo.defensa * _dato("敌人_变硬") / 100.0, enemigo.escudo_maximo() - enemigo.escudo))
 	enemigo.escudo += ganado
 	enemigo.energia -= _dato("敌人_变硬消耗能量")
-	enemigo.enfriamiento_endurecerse = roundi(_dato("敌人_变硬冷却回合"))
+	var turnos := roundi(_dato("敌人_变硬冷却回合"))
+	if duelo.en_tiempo_real():
+		enemigo.segundos_endurecerse = turnos * duelo.segundos_por_turno
+	else:
+		enemigo.enfriamiento_endurecerse = turnos
 	duelo.decir(">> {敌人名字}全身变硬了，获得了{上色(round(获得), '护盾')}点护盾！（护盾: {上色(round(敌人_当前护盾), '护盾')}/{上色(round(敌人护盾上限()), '护盾')}）", {
 		"获得": ganado,
 		"敌人_当前护盾": enemigo.escudo,
@@ -153,10 +158,19 @@ static func _endurecerse(duelo: Duelo, _habilidad: String, _golpe: float) -> voi
 
 
 ## 嗜血: sube el ataque unos turnos. El turno en que la usa cuenta como el primero: en la práctica
-## dura los 2 siguientes.
+## dura los 2 siguientes. En tiempo real dura esos turnos × los segundos de cada uno desde que la usa
+## (regla del usuario: 3 turnos = 15 s).
 static func _sed_de_sangre(duelo: Duelo, _habilidad: String, _golpe: float) -> void:
 	var enemigo := duelo.enemigo
 	var duracion := roundi(_dato("敌人_嗜血持续回合"))
+	if duelo.en_tiempo_real():
+		enemigo.segundos_sed_de_sangre = duracion * duelo.segundos_por_turno
+		enemigo.energia -= _dato("敌人_嗜血消耗能量")
+		duelo.decir(">> {敌人名字}的眼睛红了！攻击力+{上色(敌人_嗜血攻击力增加, '伤害')}%（接下来{持续秒数}秒）", {
+			"敌人_嗜血攻击力增加": _dato("敌人_嗜血攻击力增加"),
+			"持续秒数": Idioma.texto_valor(enemigo.segundos_sed_de_sangre),
+		})
+		return
 	enemigo.turnos_sed_de_sangre = duracion
 	enemigo.energia -= _dato("敌人_嗜血消耗能量")
 	duelo.decir(">> {敌人名字}的眼睛红了！攻击力+{上色(敌人_嗜血攻击力增加, '伤害')}%（接下来{敌人_嗜血持续回合 - 1}回合）", {
