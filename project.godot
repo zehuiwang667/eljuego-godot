@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="project_eljuego.py"
-run/main_scene="res://pruebas/escena_prueba.tscn"
+run/main_scene="res://pruebas/escena_atb.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
