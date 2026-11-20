@@ -1,0 +1,11 @@
+v01 dfda52fd-0f40-4f61-aa4e-8f59befd4011
+v02_sin_yelmo 02814863-40aa-4e1a-9cde-56c7ee9c6475 (inpaint de v01, mascara_cabeza.png)
+k01 8cb0d55e-beca-4d46-ac39-a97dad0bd253 (seed 201)
+k02 dd8eb01d-0f96-4785-a3dc-d85dfc0f0d5e (seed 202)
+k03 c0b760fd-6b69-48f3-bb98-2e577b2ca13c (seed 203)
+k04 bba793e8-0d4f-4679-b496-2d044c759164 (seed 204)
+k05 8632a612-d187-4bf0-bf57-4f93474368f4 (seed 205)
+k06 c55f9de6-4d29-4594-ac6f-651e4f82bb43 (seed 206)
+k07 fa030c77-1639-4286-acda-e251a8964904 (seed 207)
+k08 b2e1e1c2-c247-45e2-b34e-9692245ba315 (seed 208)
+k03_expresion_k01(_b) = k03 con rasgos de k01 a mano (PIL, desplazamiento +5,+8); _b conserva el sombreado de piel de k03

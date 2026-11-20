@@ -1,0 +1,1730 @@
+{
+ "战士": {
+  "中文": [
+   [
+	"造成(50%攻击力)点伤害并获得25点能量",
+	"获得一层【增益】,每层【增益】攻击力+(10%攻击力)、防御力+(10%防御力),最多叠加3层",
+	"消耗所有【增益】并造成(75%攻击力 + 10%攻击力×【增益】层数)点伤害",
+	"每层【增益】提升的攻击力增加5点,每放一次都会叠加(无上限),这场战斗一直有效",
+	"每层【增益】提升的攻击力×1",
+	"每层【增益】提升的防御力×1",
+    "基础攻击力提升30%。"
+   ],
+   [
+	"造成(60%攻击力)点伤害并获得25点能量",
+	"获得一层【增益】,每层【增益】攻击力+(18%攻击力)、防御力+(18%防御力),最多叠加3层",
+	"消耗所有【增益】并造成(90%攻击力 + 12%攻击力×【增益】层数)点伤害",
+	"每层【增益】提升的攻击力增加6点,每放一次都会叠加(无上限),这场战斗一直有效",
+	"每层【增益】提升的攻击力×1.5",
+	"每层【增益】提升的防御力×1.5",
+    "基础攻击力提升30%。"
+   ],
+   [
+	"造成(70%攻击力)点伤害并获得25点能量",
+	"获得一层【增益】,每层【增益】攻击力+(22.75%攻击力)、防御力+(22.75%防御力),最多叠加3层",
+	"消耗所有【增益】并造成(105%攻击力 + 14%攻击力×【增益】层数)点伤害",
+	"每层【增益】提升的攻击力增加7点,每放一次都会叠加(无上限),这场战斗一直有效",
+	"每层【增益】提升的攻击力×1.625",
+	"每层【增益】提升的防御力×1.625",
+    "基础攻击力提升30%。"
+   ],
+   [
+	"造成(80%攻击力)点伤害并获得25点能量",
+	"获得一层【增益】,每层【增益】攻击力+(28%攻击力)、防御力+(28%防御力),最多叠加3层",
+	"消耗所有【增益】并造成(120%攻击力 + 16%攻击力×【增益】层数)点伤害",
+	"每层【增益】提升的攻击力增加8点,每放一次都会叠加(无上限),这场战斗一直有效",
+	"每层【增益】提升的攻击力×1.75",
+	"每层【增益】提升的防御力×1.75",
+    "基础攻击力提升30%。"
+   ],
+   [
+	"造成(90%攻击力)点伤害并获得25点能量",
+	"获得一层【增益】,每层【增益】攻击力+(33.75%攻击力)、防御力+(33.75%防御力),最多叠加3层",
+	"消耗所有【增益】并造成(135%攻击力 + 18%攻击力×【增益】层数)点伤害",
+	"每层【增益】提升的攻击力增加9点,每放一次都会叠加(无上限),这场战斗一直有效",
+	"每层【增益】提升的攻击力×1.875",
+	"每层【增益】提升的防御力×1.875",
+    "基础攻击力提升30%。"
+   ],
+   [
+	"造成(100%攻击力)点伤害并获得25点能量",
+	"获得一层【增益】,每层【增益】攻击力+(40%攻击力)、防御力+(40%防御力),最多叠加3层",
+	"消耗所有【增益】并造成(150%攻击力 + 20%攻击力×【增益】层数)点伤害",
+	"每层【增益】提升的攻击力增加10点,每放一次都会叠加(无上限),这场战斗一直有效",
+	"每层【增益】提升的攻击力×2",
+	"每层【增益】提升的防御力×2",
+    "基础攻击力提升30%。"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque) de daño y te da 25 de energía",
+	"Ganas una capa de【Mejora】. Cada capa da +(10% del ataque) de ataque y +(10% de la defensa) de defensa, hasta 3 capas",
+	"Gasta todas las capas de【Mejora】y hace (75% del ataque + 10% del ataque × capas de【Mejora】) de daño",
+	"Cada capa de【Mejora】da 5 de ataque más. Se acumula cada vez que la usas (sin límite) y dura todo el combate",
+	"El ataque que da cada capa de【Mejora】×1",
+	"La defensa que da cada capa de【Mejora】×1",
+    "Ataque base +30%."
+   ],
+   [
+	"Hace (60% del ataque) de daño y te da 25 de energía",
+	"Ganas una capa de【Mejora】. Cada capa da +(18% del ataque) de ataque y +(18% de la defensa) de defensa, hasta 3 capas",
+	"Gasta todas las capas de【Mejora】y hace (90% del ataque + 12% del ataque × capas de【Mejora】) de daño",
+	"Cada capa de【Mejora】da 6 de ataque más. Se acumula cada vez que la usas (sin límite) y dura todo el combate",
+	"El ataque que da cada capa de【Mejora】×1.5",
+	"La defensa que da cada capa de【Mejora】×1.5",
+    "Ataque base +30%."
+   ],
+   [
+	"Hace (70% del ataque) de daño y te da 25 de energía",
+	"Ganas una capa de【Mejora】. Cada capa da +(22.75% del ataque) de ataque y +(22.75% de la defensa) de defensa, hasta 3 capas",
+	"Gasta todas las capas de【Mejora】y hace (105% del ataque + 14% del ataque × capas de【Mejora】) de daño",
+	"Cada capa de【Mejora】da 7 de ataque más. Se acumula cada vez que la usas (sin límite) y dura todo el combate",
+	"El ataque que da cada capa de【Mejora】×1.625",
+	"La defensa que da cada capa de【Mejora】×1.625",
+    "Ataque base +30%."
+   ],
+   [
+	"Hace (80% del ataque) de daño y te da 25 de energía",
+	"Ganas una capa de【Mejora】. Cada capa da +(28% del ataque) de ataque y +(28% de la defensa) de defensa, hasta 3 capas",
+	"Gasta todas las capas de【Mejora】y hace (120% del ataque + 16% del ataque × capas de【Mejora】) de daño",
+	"Cada capa de【Mejora】da 8 de ataque más. Se acumula cada vez que la usas (sin límite) y dura todo el combate",
+	"El ataque que da cada capa de【Mejora】×1.75",
+	"La defensa que da cada capa de【Mejora】×1.75",
+    "Ataque base +30%."
+   ],
+   [
+	"Hace (90% del ataque) de daño y te da 25 de energía",
+	"Ganas una capa de【Mejora】. Cada capa da +(33.75% del ataque) de ataque y +(33.75% de la defensa) de defensa, hasta 3 capas",
+	"Gasta todas las capas de【Mejora】y hace (135% del ataque + 18% del ataque × capas de【Mejora】) de daño",
+	"Cada capa de【Mejora】da 9 de ataque más. Se acumula cada vez que la usas (sin límite) y dura todo el combate",
+	"El ataque que da cada capa de【Mejora】×1.875",
+	"La defensa que da cada capa de【Mejora】×1.875",
+    "Ataque base +30%."
+   ],
+   [
+	"Hace (100% del ataque) de daño y te da 25 de energía",
+	"Ganas una capa de【Mejora】. Cada capa da +(40% del ataque) de ataque y +(40% de la defensa) de defensa, hasta 3 capas",
+	"Gasta todas las capas de【Mejora】y hace (150% del ataque + 20% del ataque × capas de【Mejora】) de daño",
+	"Cada capa de【Mejora】da 10 de ataque más. Se acumula cada vez que la usas (sin límite) y dura todo el combate",
+	"El ataque que da cada capa de【Mejora】×2",
+	"La defensa que da cada capa de【Mejora】×2",
+    "Ataque base +30%."
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack) damage and gives you 25 energy",
+	"Gain one【Buff】stack. Each stack gives +(10% of attack) attack and +(10% of defense) defense, up to 3 stacks",
+	"Spends all【Buff】stacks and deals (75% of attack + 10% of attack ×【Buff】stacks) damage",
+	"Each【Buff】stack gives 5 more attack. It stacks every time you use it (no limit) and lasts the whole fight",
+	"Attack given by each【Buff】stack ×1",
+	"Defense given by each【Buff】stack ×1",
+    "Base attack +30%."
+   ],
+   [
+	"Deals (60% of attack) damage and gives you 25 energy",
+	"Gain one【Buff】stack. Each stack gives +(18% of attack) attack and +(18% of defense) defense, up to 3 stacks",
+	"Spends all【Buff】stacks and deals (90% of attack + 12% of attack ×【Buff】stacks) damage",
+	"Each【Buff】stack gives 6 more attack. It stacks every time you use it (no limit) and lasts the whole fight",
+	"Attack given by each【Buff】stack ×1.5",
+	"Defense given by each【Buff】stack ×1.5",
+    "Base attack +30%."
+   ],
+   [
+	"Deals (70% of attack) damage and gives you 25 energy",
+	"Gain one【Buff】stack. Each stack gives +(22.75% of attack) attack and +(22.75% of defense) defense, up to 3 stacks",
+	"Spends all【Buff】stacks and deals (105% of attack + 14% of attack ×【Buff】stacks) damage",
+	"Each【Buff】stack gives 7 more attack. It stacks every time you use it (no limit) and lasts the whole fight",
+	"Attack given by each【Buff】stack ×1.625",
+	"Defense given by each【Buff】stack ×1.625",
+    "Base attack +30%."
+   ],
+   [
+	"Deals (80% of attack) damage and gives you 25 energy",
+	"Gain one【Buff】stack. Each stack gives +(28% of attack) attack and +(28% of defense) defense, up to 3 stacks",
+	"Spends all【Buff】stacks and deals (120% of attack + 16% of attack ×【Buff】stacks) damage",
+	"Each【Buff】stack gives 8 more attack. It stacks every time you use it (no limit) and lasts the whole fight",
+	"Attack given by each【Buff】stack ×1.75",
+	"Defense given by each【Buff】stack ×1.75",
+    "Base attack +30%."
+   ],
+   [
+	"Deals (90% of attack) damage and gives you 25 energy",
+	"Gain one【Buff】stack. Each stack gives +(33.75% of attack) attack and +(33.75% of defense) defense, up to 3 stacks",
+	"Spends all【Buff】stacks and deals (135% of attack + 18% of attack ×【Buff】stacks) damage",
+	"Each【Buff】stack gives 9 more attack. It stacks every time you use it (no limit) and lasts the whole fight",
+	"Attack given by each【Buff】stack ×1.875",
+	"Defense given by each【Buff】stack ×1.875",
+    "Base attack +30%."
+   ],
+   [
+	"Deals (100% of attack) damage and gives you 25 energy",
+	"Gain one【Buff】stack. Each stack gives +(40% of attack) attack and +(40% of defense) defense, up to 3 stacks",
+	"Spends all【Buff】stacks and deals (150% of attack + 20% of attack ×【Buff】stacks) damage",
+	"Each【Buff】stack gives 10 more attack. It stacks every time you use it (no limit) and lasts the whole fight",
+	"Attack given by each【Buff】stack ×2",
+	"Defense given by each【Buff】stack ×2",
+    "Base attack +30%."
+   ]
+  ]
+ },
+ "坦克": {
+  "中文": [
+   [
+	"造成(50%攻击力)点伤害并获得15点能量",
+	"获得(25%防御力)点护盾,最多叠加至(50%防御力)点护盾,消耗15点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"10秒内敌人下一次对你造成的伤害减少35%,并把受到的伤害的75%回敬给敌人,消耗25点能量",
+	"消耗所有护盾造成(100%护盾)点以自身为中心的3x3范围伤害,消耗100点能量",
+	"普攻额外造成0%防御力的伤害",
+	"每次受到伤害,把受到的伤害的0%回敬给敌人。【反击之盾】生效的那一下不算。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "基础防御力提升30%。"
+   ],
+   [
+	"造成(60%攻击力 + 10%防御力)点伤害(含【强力体魄】)并获得15点能量",
+	"获得(30%防御力)点护盾,最多叠加至(60%防御力)点护盾,消耗15点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"10秒内敌人下一次对你造成的伤害减少35%,并把受到的伤害的90%回敬给敌人,消耗25点能量",
+	"消耗所有护盾造成(120%护盾)点以自身为中心的3x3范围伤害,消耗100点能量",
+	"普攻额外造成10%防御力的伤害",
+	"每次受到伤害,把受到的伤害的5%回敬给敌人。【反击之盾】生效的那一下不算。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "基础防御力提升30%。"
+   ],
+   [
+	"造成(70%攻击力 + 15%防御力)点伤害(含【强力体魄】)并获得15点能量",
+	"获得(35%防御力)点护盾,最多叠加至(70%防御力)点护盾,消耗15点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"10秒内敌人下一次对你造成的伤害减少35%,并把受到的伤害的105%回敬给敌人,消耗25点能量",
+	"消耗所有护盾造成(140%护盾)点以自身为中心的3x3范围伤害,消耗100点能量",
+	"普攻额外造成15%防御力的伤害",
+	"每次受到伤害,把受到的伤害的10%回敬给敌人。【反击之盾】生效的那一下不算。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "基础防御力提升30%。"
+   ],
+   [
+	"造成(80%攻击力 + 20%防御力)点伤害(含【强力体魄】)并获得15点能量",
+	"获得(40%防御力)点护盾,最多叠加至(80%防御力)点护盾,消耗15点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"10秒内敌人下一次对你造成的伤害减少35%,并把受到的伤害的120%回敬给敌人,消耗25点能量",
+	"消耗所有护盾造成(160%护盾)点以自身为中心的3x3范围伤害,消耗100点能量",
+	"普攻额外造成20%防御力的伤害",
+	"每次受到伤害,把受到的伤害的15%回敬给敌人。【反击之盾】生效的那一下不算。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "基础防御力提升30%。"
+   ],
+   [
+	"造成(90%攻击力 + 25%防御力)点伤害(含【强力体魄】)并获得15点能量",
+	"获得(45%防御力)点护盾,最多叠加至(90%防御力)点护盾,消耗15点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"10秒内敌人下一次对你造成的伤害减少35%,并把受到的伤害的135%回敬给敌人,消耗25点能量",
+	"消耗所有护盾造成(180%护盾)点以自身为中心的3x3范围伤害,消耗100点能量",
+	"普攻额外造成25%防御力的伤害",
+	"每次受到伤害,把受到的伤害的20%回敬给敌人。【反击之盾】生效的那一下不算。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "基础防御力提升30%。"
+   ],
+   [
+	"造成(100%攻击力 + 30%防御力)点伤害(含【强力体魄】)并获得15点能量",
+	"获得(50%防御力)点护盾,最多叠加至(100%防御力)点护盾,消耗15点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"10秒内敌人下一次对你造成的伤害减少35%,并把受到的伤害的150%回敬给敌人,消耗25点能量",
+	"消耗所有护盾造成(200%护盾)点以自身为中心的3x3范围伤害,消耗100点能量",
+	"普攻额外造成30%防御力的伤害",
+	"每次受到伤害,把受到的伤害的25%回敬给敌人。【反击之盾】生效的那一下不算。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "基础防御力提升30%。"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque) de daño y te da 15 de energía",
+	"Ganas (25% de la defensa) de escudo, hasta un máximo de (50% de la defensa). Gasta 15 de energía. Dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"Durante 10 segundos, el próximo daño que te haga el enemigo baja un 35% y le devuelves el 75% del daño que recibas. Gasta 25 de energía",
+	"Gasta todo tu escudo y hace (100% del escudo) de daño en un área de 3x3 centrada en ti. Gasta 100 de energía",
+	"El ataque básico hace un 0% de tu defensa como daño extra",
+	"Cada vez que recibes daño, le devuelves al enemigo el 0% del daño que recibas. El golpe que para【Escudo de Contraataque】no cuenta. El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Defensa base +30%."
+   ],
+   [
+	"Hace (60% del ataque + 10% de la defensa) de daño (incluye【Físico Imponente】) y te da 15 de energía",
+	"Ganas (30% de la defensa) de escudo, hasta un máximo de (60% de la defensa). Gasta 15 de energía. Dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"Durante 10 segundos, el próximo daño que te haga el enemigo baja un 35% y le devuelves el 90% del daño que recibas. Gasta 25 de energía",
+	"Gasta todo tu escudo y hace (120% del escudo) de daño en un área de 3x3 centrada en ti. Gasta 100 de energía",
+	"El ataque básico hace un 10% de tu defensa como daño extra",
+	"Cada vez que recibes daño, le devuelves al enemigo el 5% del daño que recibas. El golpe que para【Escudo de Contraataque】no cuenta. El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Defensa base +30%."
+   ],
+   [
+	"Hace (70% del ataque + 15% de la defensa) de daño (incluye【Físico Imponente】) y te da 15 de energía",
+	"Ganas (35% de la defensa) de escudo, hasta un máximo de (70% de la defensa). Gasta 15 de energía. Dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"Durante 10 segundos, el próximo daño que te haga el enemigo baja un 35% y le devuelves el 105% del daño que recibas. Gasta 25 de energía",
+	"Gasta todo tu escudo y hace (140% del escudo) de daño en un área de 3x3 centrada en ti. Gasta 100 de energía",
+	"El ataque básico hace un 15% de tu defensa como daño extra",
+	"Cada vez que recibes daño, le devuelves al enemigo el 10% del daño que recibas. El golpe que para【Escudo de Contraataque】no cuenta. El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Defensa base +30%."
+   ],
+   [
+	"Hace (80% del ataque + 20% de la defensa) de daño (incluye【Físico Imponente】) y te da 15 de energía",
+	"Ganas (40% de la defensa) de escudo, hasta un máximo de (80% de la defensa). Gasta 15 de energía. Dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"Durante 10 segundos, el próximo daño que te haga el enemigo baja un 35% y le devuelves el 120% del daño que recibas. Gasta 25 de energía",
+	"Gasta todo tu escudo y hace (160% del escudo) de daño en un área de 3x3 centrada en ti. Gasta 100 de energía",
+	"El ataque básico hace un 20% de tu defensa como daño extra",
+	"Cada vez que recibes daño, le devuelves al enemigo el 15% del daño que recibas. El golpe que para【Escudo de Contraataque】no cuenta. El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Defensa base +30%."
+   ],
+   [
+	"Hace (90% del ataque + 25% de la defensa) de daño (incluye【Físico Imponente】) y te da 15 de energía",
+	"Ganas (45% de la defensa) de escudo, hasta un máximo de (90% de la defensa). Gasta 15 de energía. Dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"Durante 10 segundos, el próximo daño que te haga el enemigo baja un 35% y le devuelves el 135% del daño que recibas. Gasta 25 de energía",
+	"Gasta todo tu escudo y hace (180% del escudo) de daño en un área de 3x3 centrada en ti. Gasta 100 de energía",
+	"El ataque básico hace un 25% de tu defensa como daño extra",
+	"Cada vez que recibes daño, le devuelves al enemigo el 20% del daño que recibas. El golpe que para【Escudo de Contraataque】no cuenta. El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Defensa base +30%."
+   ],
+   [
+	"Hace (100% del ataque + 30% de la defensa) de daño (incluye【Físico Imponente】) y te da 15 de energía",
+	"Ganas (50% de la defensa) de escudo, hasta un máximo de (100% de la defensa). Gasta 15 de energía. Dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"Durante 10 segundos, el próximo daño que te haga el enemigo baja un 35% y le devuelves el 150% del daño que recibas. Gasta 25 de energía",
+	"Gasta todo tu escudo y hace (200% del escudo) de daño en un área de 3x3 centrada en ti. Gasta 100 de energía",
+	"El ataque básico hace un 30% de tu defensa como daño extra",
+	"Cada vez que recibes daño, le devuelves al enemigo el 25% del daño que recibas. El golpe que para【Escudo de Contraataque】no cuenta. El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Defensa base +30%."
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack) damage and gives you 15 energy",
+	"Gain (25% of defense) shield, up to a max of (50% of defense). Costs 15 energy. Lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"For 10 seconds, the enemy's next hit on you drops by 35% and you return 75% of the damage you take. Costs 25 energy",
+	"Spends all your shield and deals (100% of shield) damage in a 3x3 area centered on you. Costs 100 energy",
+	"Your basic attack deals 0% of your defense as extra damage",
+	"Every time you take damage, you return 0% of the damage you take to the enemy. The hit blocked by【Counter Shield】doesn't count. Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "Base defense +30%."
+   ],
+   [
+	"Deals (60% of attack + 10% of defense) damage (includes【Mighty Build】) and gives you 15 energy",
+	"Gain (30% of defense) shield, up to a max of (60% of defense). Costs 15 energy. Lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"For 10 seconds, the enemy's next hit on you drops by 35% and you return 90% of the damage you take. Costs 25 energy",
+	"Spends all your shield and deals (120% of shield) damage in a 3x3 area centered on you. Costs 100 energy",
+	"Your basic attack deals 10% of your defense as extra damage",
+	"Every time you take damage, you return 5% of the damage you take to the enemy. The hit blocked by【Counter Shield】doesn't count. Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "Base defense +30%."
+   ],
+   [
+	"Deals (70% of attack + 15% of defense) damage (includes【Mighty Build】) and gives you 15 energy",
+	"Gain (35% of defense) shield, up to a max of (70% of defense). Costs 15 energy. Lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"For 10 seconds, the enemy's next hit on you drops by 35% and you return 105% of the damage you take. Costs 25 energy",
+	"Spends all your shield and deals (140% of shield) damage in a 3x3 area centered on you. Costs 100 energy",
+	"Your basic attack deals 15% of your defense as extra damage",
+	"Every time you take damage, you return 10% of the damage you take to the enemy. The hit blocked by【Counter Shield】doesn't count. Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "Base defense +30%."
+   ],
+   [
+	"Deals (80% of attack + 20% of defense) damage (includes【Mighty Build】) and gives you 15 energy",
+	"Gain (40% of defense) shield, up to a max of (80% of defense). Costs 15 energy. Lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"For 10 seconds, the enemy's next hit on you drops by 35% and you return 120% of the damage you take. Costs 25 energy",
+	"Spends all your shield and deals (160% of shield) damage in a 3x3 area centered on you. Costs 100 energy",
+	"Your basic attack deals 20% of your defense as extra damage",
+	"Every time you take damage, you return 15% of the damage you take to the enemy. The hit blocked by【Counter Shield】doesn't count. Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "Base defense +30%."
+   ],
+   [
+	"Deals (90% of attack + 25% of defense) damage (includes【Mighty Build】) and gives you 15 energy",
+	"Gain (45% of defense) shield, up to a max of (90% of defense). Costs 15 energy. Lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"For 10 seconds, the enemy's next hit on you drops by 35% and you return 135% of the damage you take. Costs 25 energy",
+	"Spends all your shield and deals (180% of shield) damage in a 3x3 area centered on you. Costs 100 energy",
+	"Your basic attack deals 25% of your defense as extra damage",
+	"Every time you take damage, you return 20% of the damage you take to the enemy. The hit blocked by【Counter Shield】doesn't count. Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "Base defense +30%."
+   ],
+   [
+	"Deals (100% of attack + 30% of defense) damage (includes【Mighty Build】) and gives you 15 energy",
+	"Gain (50% of defense) shield, up to a max of (100% of defense). Costs 15 energy. Lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"For 10 seconds, the enemy's next hit on you drops by 35% and you return 150% of the damage you take. Costs 25 energy",
+	"Spends all your shield and deals (200% of shield) damage in a 3x3 area centered on you. Costs 100 energy",
+	"Your basic attack deals 30% of your defense as extra damage",
+	"Every time you take damage, you return 25% of the damage you take to the enemy. The hit blocked by【Counter Shield】doesn't count. Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "Base defense +30%."
+   ]
+  ]
+ },
+ "刺客": {
+  "中文": [
+   [
+	"造成(50%攻击力)点伤害并获得20点能量。该伤害可暴击",
+	"造成(75%攻击力)点伤害并消耗40点能量。该伤害可暴击",
+	"提升50点暴击伤害,暴击后移除提升,消耗10点能量",
+	"造成(100%攻击力)点伤害并消耗80点能量。该伤害可暴击",
+	"若攻击没触发暴击,则提升0点暴击率,最多提升3次。暴击后移除提升",
+	"触发暴击时,敌人5秒内造成的伤害-0%",
+    "暴击率+20。"
+   ],
+   [
+	"造成(60%攻击力)点伤害并获得20点能量。该伤害可暴击",
+	"造成(90%攻击力)点伤害并消耗40点能量。该伤害可暴击",
+	"提升60点暴击伤害,暴击后移除提升,消耗10点能量",
+	"造成(120%攻击力)点伤害并消耗80点能量。该伤害可暴击",
+	"若攻击没触发暴击,则提升10点暴击率,最多提升3次。暴击后移除提升",
+	"触发暴击时,敌人5秒内造成的伤害-15%",
+    "暴击率+20。"
+   ],
+   [
+	"造成(70%攻击力)点伤害并获得20点能量。该伤害可暴击",
+	"造成(105%攻击力)点伤害并消耗40点能量。该伤害可暴击",
+	"提升70点暴击伤害,暴击后移除提升,消耗10点能量",
+	"造成(140%攻击力)点伤害并消耗80点能量。该伤害可暴击",
+	"若攻击没触发暴击,则提升12.5点暴击率,最多提升3次。暴击后移除提升",
+	"触发暴击时,敌人5秒内造成的伤害-18.75%",
+    "暴击率+20。"
+   ],
+   [
+	"造成(80%攻击力)点伤害并获得20点能量。该伤害可暴击",
+	"造成(120%攻击力)点伤害并消耗40点能量。该伤害可暴击",
+	"提升80点暴击伤害,暴击后移除提升,消耗10点能量",
+	"造成(160%攻击力)点伤害并消耗80点能量。该伤害可暴击",
+	"若攻击没触发暴击,则提升15点暴击率,最多提升3次。暴击后移除提升",
+	"触发暴击时,敌人5秒内造成的伤害-22.5%",
+    "暴击率+20。"
+   ],
+   [
+	"造成(90%攻击力)点伤害并获得20点能量。该伤害可暴击",
+	"造成(135%攻击力)点伤害并消耗40点能量。该伤害可暴击",
+	"提升90点暴击伤害,暴击后移除提升,消耗10点能量",
+	"造成(180%攻击力)点伤害并消耗80点能量。该伤害可暴击",
+	"若攻击没触发暴击,则提升17.5点暴击率,最多提升3次。暴击后移除提升",
+	"触发暴击时,敌人5秒内造成的伤害-26.25%",
+    "暴击率+20。"
+   ],
+   [
+	"造成(100%攻击力)点伤害并获得20点能量。该伤害可暴击",
+	"造成(150%攻击力)点伤害并消耗40点能量。该伤害可暴击",
+	"提升100点暴击伤害,暴击后移除提升,消耗10点能量",
+	"造成(200%攻击力)点伤害并消耗80点能量。该伤害可暴击",
+	"若攻击没触发暴击,则提升20点暴击率,最多提升3次。暴击后移除提升",
+	"触发暴击时,敌人5秒内造成的伤害-30%",
+    "暴击率+20。"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque) de daño y te da 20 de energía. Este daño puede ser crítico",
+	"Hace (75% del ataque) de daño y gasta 40 de energía. Este daño puede ser crítico",
+	"Sube el daño crítico en 50. La subida se quita después de hacer un crítico. Gasta 10 de energía",
+	"Hace (100% del ataque) de daño y gasta 80 de energía. Este daño puede ser crítico",
+	"Si un ataque no es crítico, sube 0 la prob. de crítico, hasta 3 veces. La subida se quita después de hacer un crítico",
+	"Cuando haces un crítico, el enemigo hace un -0% de daño durante 5 segundos",
+    "Prob. de crítico +20."
+   ],
+   [
+	"Hace (60% del ataque) de daño y te da 20 de energía. Este daño puede ser crítico",
+	"Hace (90% del ataque) de daño y gasta 40 de energía. Este daño puede ser crítico",
+	"Sube el daño crítico en 60. La subida se quita después de hacer un crítico. Gasta 10 de energía",
+	"Hace (120% del ataque) de daño y gasta 80 de energía. Este daño puede ser crítico",
+	"Si un ataque no es crítico, sube 10 la prob. de crítico, hasta 3 veces. La subida se quita después de hacer un crítico",
+	"Cuando haces un crítico, el enemigo hace un -15% de daño durante 5 segundos",
+    "Prob. de crítico +20."
+   ],
+   [
+	"Hace (70% del ataque) de daño y te da 20 de energía. Este daño puede ser crítico",
+	"Hace (105% del ataque) de daño y gasta 40 de energía. Este daño puede ser crítico",
+	"Sube el daño crítico en 70. La subida se quita después de hacer un crítico. Gasta 10 de energía",
+	"Hace (140% del ataque) de daño y gasta 80 de energía. Este daño puede ser crítico",
+	"Si un ataque no es crítico, sube 12.5 la prob. de crítico, hasta 3 veces. La subida se quita después de hacer un crítico",
+	"Cuando haces un crítico, el enemigo hace un -18.75% de daño durante 5 segundos",
+    "Prob. de crítico +20."
+   ],
+   [
+	"Hace (80% del ataque) de daño y te da 20 de energía. Este daño puede ser crítico",
+	"Hace (120% del ataque) de daño y gasta 40 de energía. Este daño puede ser crítico",
+	"Sube el daño crítico en 80. La subida se quita después de hacer un crítico. Gasta 10 de energía",
+	"Hace (160% del ataque) de daño y gasta 80 de energía. Este daño puede ser crítico",
+	"Si un ataque no es crítico, sube 15 la prob. de crítico, hasta 3 veces. La subida se quita después de hacer un crítico",
+	"Cuando haces un crítico, el enemigo hace un -22.5% de daño durante 5 segundos",
+    "Prob. de crítico +20."
+   ],
+   [
+	"Hace (90% del ataque) de daño y te da 20 de energía. Este daño puede ser crítico",
+	"Hace (135% del ataque) de daño y gasta 40 de energía. Este daño puede ser crítico",
+	"Sube el daño crítico en 90. La subida se quita después de hacer un crítico. Gasta 10 de energía",
+	"Hace (180% del ataque) de daño y gasta 80 de energía. Este daño puede ser crítico",
+	"Si un ataque no es crítico, sube 17.5 la prob. de crítico, hasta 3 veces. La subida se quita después de hacer un crítico",
+	"Cuando haces un crítico, el enemigo hace un -26.25% de daño durante 5 segundos",
+    "Prob. de crítico +20."
+   ],
+   [
+	"Hace (100% del ataque) de daño y te da 20 de energía. Este daño puede ser crítico",
+	"Hace (150% del ataque) de daño y gasta 40 de energía. Este daño puede ser crítico",
+	"Sube el daño crítico en 100. La subida se quita después de hacer un crítico. Gasta 10 de energía",
+	"Hace (200% del ataque) de daño y gasta 80 de energía. Este daño puede ser crítico",
+	"Si un ataque no es crítico, sube 20 la prob. de crítico, hasta 3 veces. La subida se quita después de hacer un crítico",
+	"Cuando haces un crítico, el enemigo hace un -30% de daño durante 5 segundos",
+    "Prob. de crítico +20."
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack) damage and gives you 20 energy. This damage can crit",
+	"Deals (75% of attack) damage and costs 40 energy. This damage can crit",
+	"Raises crit damage by 50. The boost goes away after you crit. Costs 10 energy",
+	"Deals (100% of attack) damage and costs 80 energy. This damage can crit",
+	"If an attack doesn't crit, crit rate goes up by 0, up to 3 times. The boost goes away after you crit",
+	"When you crit, the enemy deals -0% damage for 5 seconds",
+    "Crit rate +20."
+   ],
+   [
+	"Deals (60% of attack) damage and gives you 20 energy. This damage can crit",
+	"Deals (90% of attack) damage and costs 40 energy. This damage can crit",
+	"Raises crit damage by 60. The boost goes away after you crit. Costs 10 energy",
+	"Deals (120% of attack) damage and costs 80 energy. This damage can crit",
+	"If an attack doesn't crit, crit rate goes up by 10, up to 3 times. The boost goes away after you crit",
+	"When you crit, the enemy deals -15% damage for 5 seconds",
+    "Crit rate +20."
+   ],
+   [
+	"Deals (70% of attack) damage and gives you 20 energy. This damage can crit",
+	"Deals (105% of attack) damage and costs 40 energy. This damage can crit",
+	"Raises crit damage by 70. The boost goes away after you crit. Costs 10 energy",
+	"Deals (140% of attack) damage and costs 80 energy. This damage can crit",
+	"If an attack doesn't crit, crit rate goes up by 12.5, up to 3 times. The boost goes away after you crit",
+	"When you crit, the enemy deals -18.75% damage for 5 seconds",
+    "Crit rate +20."
+   ],
+   [
+	"Deals (80% of attack) damage and gives you 20 energy. This damage can crit",
+	"Deals (120% of attack) damage and costs 40 energy. This damage can crit",
+	"Raises crit damage by 80. The boost goes away after you crit. Costs 10 energy",
+	"Deals (160% of attack) damage and costs 80 energy. This damage can crit",
+	"If an attack doesn't crit, crit rate goes up by 15, up to 3 times. The boost goes away after you crit",
+	"When you crit, the enemy deals -22.5% damage for 5 seconds",
+    "Crit rate +20."
+   ],
+   [
+	"Deals (90% of attack) damage and gives you 20 energy. This damage can crit",
+	"Deals (135% of attack) damage and costs 40 energy. This damage can crit",
+	"Raises crit damage by 90. The boost goes away after you crit. Costs 10 energy",
+	"Deals (180% of attack) damage and costs 80 energy. This damage can crit",
+	"If an attack doesn't crit, crit rate goes up by 17.5, up to 3 times. The boost goes away after you crit",
+	"When you crit, the enemy deals -26.25% damage for 5 seconds",
+    "Crit rate +20."
+   ],
+   [
+	"Deals (100% of attack) damage and gives you 20 energy. This damage can crit",
+	"Deals (150% of attack) damage and costs 40 energy. This damage can crit",
+	"Raises crit damage by 100. The boost goes away after you crit. Costs 10 energy",
+	"Deals (200% of attack) damage and costs 80 energy. This damage can crit",
+	"If an attack doesn't crit, crit rate goes up by 20, up to 3 times. The boost goes away after you crit",
+	"When you crit, the enemy deals -30% damage for 5 seconds",
+    "Crit rate +20."
+   ]
+  ]
+ },
+ "商人": {
+  "中文": [
+   [
+	"造成(50%攻击力)点伤害并获得25点能量",
+	"消耗20%金币并造成(1000%花的金币)点真实伤害",
+	"消耗20%金币并获得(1000%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
+	"获得10枚临时金币,最多10枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
+	"商店多0瓶药水、0个护符可以买",
+	"花掉的金币返还0%",
+    "获得的金币+25%。"
+   ],
+   [
+	"造成(60%攻击力)点伤害并获得25点能量",
+	"消耗20%金币并造成(1100%花的金币)点真实伤害",
+	"消耗20%金币并获得(1100%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
+	"获得20枚临时金币,最多20枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
+	"商店多1瓶药水、1个护符可以买",
+	"花掉的金币返还5%",
+    "获得的金币+25%。"
+   ],
+   [
+	"造成(70%攻击力)点伤害并获得25点能量",
+	"消耗20%金币并造成(1200%花的金币)点真实伤害",
+	"消耗20%金币并获得(1200%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
+	"获得30枚临时金币,最多30枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
+	"商店多2瓶药水、2个护符可以买",
+	"花掉的金币返还10%",
+    "获得的金币+25%。"
+   ],
+   [
+	"造成(80%攻击力)点伤害并获得25点能量",
+	"消耗20%金币并造成(1300%花的金币)点真实伤害",
+	"消耗20%金币并获得(1300%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
+	"获得40枚临时金币,最多40枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
+	"商店多3瓶药水、3个护符可以买",
+	"花掉的金币返还15%",
+    "获得的金币+25%。"
+   ],
+   [
+	"造成(90%攻击力)点伤害并获得25点能量",
+	"消耗20%金币并造成(1400%花的金币)点真实伤害",
+	"消耗20%金币并获得(1400%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
+	"获得50枚临时金币,最多50枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
+	"商店多4瓶药水、4个护符可以买",
+	"花掉的金币返还20%",
+    "获得的金币+25%。"
+   ],
+   [
+	"造成(100%攻击力)点伤害并获得25点能量",
+	"消耗20%金币并造成(1500%花的金币)点真实伤害",
+	"消耗20%金币并获得(1500%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
+	"获得60枚临时金币,最多60枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
+	"商店多5瓶药水、5个护符可以买",
+	"花掉的金币返还25%",
+    "获得的金币+25%。"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque) de daño y te da 25 de energía",
+	"Gasta el 20% de tus monedas y hace (1000% de las monedas gastadas) de daño verdadero",
+	"Gasta el 20% de tus monedas y te da (1000% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
+	"Ganas 10 monedas temporales, máximo 10. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
+	"En la tienda puedes comprar 0 pociones y 0 amuletos más",
+	"Te devuelve el 0% de las monedas que gastas",
+    "Monedas que ganas +25%."
+   ],
+   [
+	"Hace (60% del ataque) de daño y te da 25 de energía",
+	"Gasta el 20% de tus monedas y hace (1100% de las monedas gastadas) de daño verdadero",
+	"Gasta el 20% de tus monedas y te da (1100% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
+	"Ganas 20 monedas temporales, máximo 20. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
+	"En la tienda puedes comprar 1 pociones y 1 amuletos más",
+	"Te devuelve el 5% de las monedas que gastas",
+    "Monedas que ganas +25%."
+   ],
+   [
+	"Hace (70% del ataque) de daño y te da 25 de energía",
+	"Gasta el 20% de tus monedas y hace (1200% de las monedas gastadas) de daño verdadero",
+	"Gasta el 20% de tus monedas y te da (1200% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
+	"Ganas 30 monedas temporales, máximo 30. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
+	"En la tienda puedes comprar 2 pociones y 2 amuletos más",
+	"Te devuelve el 10% de las monedas que gastas",
+    "Monedas que ganas +25%."
+   ],
+   [
+	"Hace (80% del ataque) de daño y te da 25 de energía",
+	"Gasta el 20% de tus monedas y hace (1300% de las monedas gastadas) de daño verdadero",
+	"Gasta el 20% de tus monedas y te da (1300% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
+	"Ganas 40 monedas temporales, máximo 40. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
+	"En la tienda puedes comprar 3 pociones y 3 amuletos más",
+	"Te devuelve el 15% de las monedas que gastas",
+    "Monedas que ganas +25%."
+   ],
+   [
+	"Hace (90% del ataque) de daño y te da 25 de energía",
+	"Gasta el 20% de tus monedas y hace (1400% de las monedas gastadas) de daño verdadero",
+	"Gasta el 20% de tus monedas y te da (1400% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
+	"Ganas 50 monedas temporales, máximo 50. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
+	"En la tienda puedes comprar 4 pociones y 4 amuletos más",
+	"Te devuelve el 20% de las monedas que gastas",
+    "Monedas que ganas +25%."
+   ],
+   [
+	"Hace (100% del ataque) de daño y te da 25 de energía",
+	"Gasta el 20% de tus monedas y hace (1500% de las monedas gastadas) de daño verdadero",
+	"Gasta el 20% de tus monedas y te da (1500% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
+	"Ganas 60 monedas temporales, máximo 60. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
+	"En la tienda puedes comprar 5 pociones y 5 amuletos más",
+	"Te devuelve el 25% de las monedas que gastas",
+    "Monedas que ganas +25%."
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack) damage and gives you 25 energy",
+	"Spends 20% of your coins and deals (1000% of the coins spent) true damage",
+	"Spends 20% of your coins and gives you (1000% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
+	"Gain 10 temporary coins, max 10. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
+	"In the shop you can buy 0 more potions and 0 more amulets",
+	"Gives back 0% of the coins you spend",
+    "Coins you earn +25%."
+   ],
+   [
+	"Deals (60% of attack) damage and gives you 25 energy",
+	"Spends 20% of your coins and deals (1100% of the coins spent) true damage",
+	"Spends 20% of your coins and gives you (1100% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
+	"Gain 20 temporary coins, max 20. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
+	"In the shop you can buy 1 more potions and 1 more amulets",
+	"Gives back 5% of the coins you spend",
+    "Coins you earn +25%."
+   ],
+   [
+	"Deals (70% of attack) damage and gives you 25 energy",
+	"Spends 20% of your coins and deals (1200% of the coins spent) true damage",
+	"Spends 20% of your coins and gives you (1200% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
+	"Gain 30 temporary coins, max 30. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
+	"In the shop you can buy 2 more potions and 2 more amulets",
+	"Gives back 10% of the coins you spend",
+    "Coins you earn +25%."
+   ],
+   [
+	"Deals (80% of attack) damage and gives you 25 energy",
+	"Spends 20% of your coins and deals (1300% of the coins spent) true damage",
+	"Spends 20% of your coins and gives you (1300% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
+	"Gain 40 temporary coins, max 40. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
+	"In the shop you can buy 3 more potions and 3 more amulets",
+	"Gives back 15% of the coins you spend",
+    "Coins you earn +25%."
+   ],
+   [
+	"Deals (90% of attack) damage and gives you 25 energy",
+	"Spends 20% of your coins and deals (1400% of the coins spent) true damage",
+	"Spends 20% of your coins and gives you (1400% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
+	"Gain 50 temporary coins, max 50. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
+	"In the shop you can buy 4 more potions and 4 more amulets",
+	"Gives back 20% of the coins you spend",
+    "Coins you earn +25%."
+   ],
+   [
+	"Deals (100% of attack) damage and gives you 25 energy",
+	"Spends 20% of your coins and deals (1500% of the coins spent) true damage",
+	"Spends 20% of your coins and gives you (1500% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
+	"Gain 60 temporary coins, max 60. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
+	"In the shop you can buy 5 more potions and 5 more amulets",
+	"Gives back 25% of the coins you spend",
+    "Coins you earn +25%."
+   ]
+  ]
+ },
+ "狂战士": {
+  "中文": [
+   [
+	"造成(50%攻击力)点伤害并获得20点能量",
+	"消耗当前30%的生命值,攻击力+(10%最大生命值),持续15秒。",
+	"造成(50%攻击力 + 50%已损失生命值)点伤害并消耗30点能量",
+	"造成(75%攻击力 + 75%已损失生命值)点伤害,并吸血15%造成的伤害,消耗100点能量",
+	"当自身生命值低于50%时,造成的伤害加成+0%",
+	"恢复生命值的效果+0%",
+    "每缺少10点生命值增加1点攻击力"
+   ],
+   [
+	"造成(60%攻击力)点伤害并获得20点能量",
+	"消耗当前30%的生命值,攻击力+(14%最大生命值),持续15秒。",
+	"造成(60%攻击力 + 60%已损失生命值)点伤害并消耗30点能量",
+	"造成(90%攻击力 + 90%已损失生命值)点伤害,并吸血19%造成的伤害,消耗100点能量",
+	"当自身生命值低于50%时,造成的伤害加成+5%",
+	"恢复生命值的效果+5%",
+    "每缺少10点生命值增加1点攻击力"
+   ],
+   [
+	"造成(70%攻击力)点伤害并获得20点能量",
+	"消耗当前30%的生命值,攻击力+(18%最大生命值),持续15秒。",
+	"造成(70%攻击力 + 70%已损失生命值)点伤害并消耗30点能量",
+	"造成(105%攻击力 + 105%已损失生命值)点伤害,并吸血23%造成的伤害,消耗100点能量",
+	"当自身生命值低于50%时,造成的伤害加成+10%",
+	"恢复生命值的效果+10%",
+    "每缺少10点生命值增加1点攻击力"
+   ],
+   [
+	"造成(80%攻击力)点伤害并获得20点能量",
+	"消耗当前30%的生命值,攻击力+(22%最大生命值),持续15秒。",
+	"造成(80%攻击力 + 80%已损失生命值)点伤害并消耗30点能量",
+	"造成(120%攻击力 + 120%已损失生命值)点伤害,并吸血27%造成的伤害,消耗100点能量",
+	"当自身生命值低于50%时,造成的伤害加成+15%",
+	"恢复生命值的效果+15%",
+    "每缺少10点生命值增加1点攻击力"
+   ],
+   [
+	"造成(90%攻击力)点伤害并获得20点能量",
+	"消耗当前30%的生命值,攻击力+(26%最大生命值),持续15秒。",
+	"造成(90%攻击力 + 90%已损失生命值)点伤害并消耗30点能量",
+	"造成(135%攻击力 + 135%已损失生命值)点伤害,并吸血31%造成的伤害,消耗100点能量",
+	"当自身生命值低于50%时,造成的伤害加成+20%",
+	"恢复生命值的效果+20%",
+    "每缺少10点生命值增加1点攻击力"
+   ],
+   [
+	"造成(100%攻击力)点伤害并获得20点能量",
+	"消耗当前30%的生命值,攻击力+(30%最大生命值),持续15秒。",
+	"造成(100%攻击力 + 100%已损失生命值)点伤害并消耗30点能量",
+	"造成(150%攻击力 + 150%已损失生命值)点伤害,并吸血35%造成的伤害,消耗100点能量",
+	"当自身生命值低于50%时,造成的伤害加成+25%",
+	"恢复生命值的效果+25%",
+    "每缺少10点生命值增加1点攻击力"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque) de daño y te da 20 de energía",
+	"Gasta el 30% de tu vida actual y te da +(10% de la vida máx.) de ataque durante 15 segundos.",
+	"Hace (50% del ataque + 50% de la vida que te falta) de daño y gasta 30 de energía",
+	"Hace (75% del ataque + 75% de la vida que te falta) de daño, te curas el 15% del daño causado y gasta 100 de energía",
+	"Cuando tu vida está por debajo del 50%, haces un +0% de daño",
+	"Las curaciones te curan un +0%",
+    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+   ],
+   [
+	"Hace (60% del ataque) de daño y te da 20 de energía",
+	"Gasta el 30% de tu vida actual y te da +(14% de la vida máx.) de ataque durante 15 segundos.",
+	"Hace (60% del ataque + 60% de la vida que te falta) de daño y gasta 30 de energía",
+	"Hace (90% del ataque + 90% de la vida que te falta) de daño, te curas el 19% del daño causado y gasta 100 de energía",
+	"Cuando tu vida está por debajo del 50%, haces un +5% de daño",
+	"Las curaciones te curan un +5%",
+    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+   ],
+   [
+	"Hace (70% del ataque) de daño y te da 20 de energía",
+	"Gasta el 30% de tu vida actual y te da +(18% de la vida máx.) de ataque durante 15 segundos.",
+	"Hace (70% del ataque + 70% de la vida que te falta) de daño y gasta 30 de energía",
+	"Hace (105% del ataque + 105% de la vida que te falta) de daño, te curas el 23% del daño causado y gasta 100 de energía",
+	"Cuando tu vida está por debajo del 50%, haces un +10% de daño",
+	"Las curaciones te curan un +10%",
+    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+   ],
+   [
+	"Hace (80% del ataque) de daño y te da 20 de energía",
+	"Gasta el 30% de tu vida actual y te da +(22% de la vida máx.) de ataque durante 15 segundos.",
+	"Hace (80% del ataque + 80% de la vida que te falta) de daño y gasta 30 de energía",
+	"Hace (120% del ataque + 120% de la vida que te falta) de daño, te curas el 27% del daño causado y gasta 100 de energía",
+	"Cuando tu vida está por debajo del 50%, haces un +15% de daño",
+	"Las curaciones te curan un +15%",
+    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+   ],
+   [
+	"Hace (90% del ataque) de daño y te da 20 de energía",
+	"Gasta el 30% de tu vida actual y te da +(26% de la vida máx.) de ataque durante 15 segundos.",
+	"Hace (90% del ataque + 90% de la vida que te falta) de daño y gasta 30 de energía",
+	"Hace (135% del ataque + 135% de la vida que te falta) de daño, te curas el 31% del daño causado y gasta 100 de energía",
+	"Cuando tu vida está por debajo del 50%, haces un +20% de daño",
+	"Las curaciones te curan un +20%",
+    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+   ],
+   [
+	"Hace (100% del ataque) de daño y te da 20 de energía",
+	"Gasta el 30% de tu vida actual y te da +(30% de la vida máx.) de ataque durante 15 segundos.",
+	"Hace (100% del ataque + 100% de la vida que te falta) de daño y gasta 30 de energía",
+	"Hace (150% del ataque + 150% de la vida que te falta) de daño, te curas el 35% del daño causado y gasta 100 de energía",
+	"Cuando tu vida está por debajo del 50%, haces un +25% de daño",
+	"Las curaciones te curan un +25%",
+    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack) damage and gives you 20 energy",
+	"Spends 30% of your current HP and gives you +(10% of max HP) attack for 15 seconds.",
+	"Deals (50% of attack + 50% of missing HP) damage and costs 30 energy",
+	"Deals (75% of attack + 75% of missing HP) damage, heals you for 15% of the damage dealt and costs 100 energy",
+	"When your HP is below 50%, you deal +0% damage",
+	"Healing heals you +0%",
+    "For every 10 HP you're missing, gain 1 attack"
+   ],
+   [
+	"Deals (60% of attack) damage and gives you 20 energy",
+	"Spends 30% of your current HP and gives you +(14% of max HP) attack for 15 seconds.",
+	"Deals (60% of attack + 60% of missing HP) damage and costs 30 energy",
+	"Deals (90% of attack + 90% of missing HP) damage, heals you for 19% of the damage dealt and costs 100 energy",
+	"When your HP is below 50%, you deal +5% damage",
+	"Healing heals you +5%",
+    "For every 10 HP you're missing, gain 1 attack"
+   ],
+   [
+	"Deals (70% of attack) damage and gives you 20 energy",
+	"Spends 30% of your current HP and gives you +(18% of max HP) attack for 15 seconds.",
+	"Deals (70% of attack + 70% of missing HP) damage and costs 30 energy",
+	"Deals (105% of attack + 105% of missing HP) damage, heals you for 23% of the damage dealt and costs 100 energy",
+	"When your HP is below 50%, you deal +10% damage",
+	"Healing heals you +10%",
+    "For every 10 HP you're missing, gain 1 attack"
+   ],
+   [
+	"Deals (80% of attack) damage and gives you 20 energy",
+	"Spends 30% of your current HP and gives you +(22% of max HP) attack for 15 seconds.",
+	"Deals (80% of attack + 80% of missing HP) damage and costs 30 energy",
+	"Deals (120% of attack + 120% of missing HP) damage, heals you for 27% of the damage dealt and costs 100 energy",
+	"When your HP is below 50%, you deal +15% damage",
+	"Healing heals you +15%",
+    "For every 10 HP you're missing, gain 1 attack"
+   ],
+   [
+	"Deals (90% of attack) damage and gives you 20 energy",
+	"Spends 30% of your current HP and gives you +(26% of max HP) attack for 15 seconds.",
+	"Deals (90% of attack + 90% of missing HP) damage and costs 30 energy",
+	"Deals (135% of attack + 135% of missing HP) damage, heals you for 31% of the damage dealt and costs 100 energy",
+	"When your HP is below 50%, you deal +20% damage",
+	"Healing heals you +20%",
+    "For every 10 HP you're missing, gain 1 attack"
+   ],
+   [
+	"Deals (100% of attack) damage and gives you 20 energy",
+	"Spends 30% of your current HP and gives you +(30% of max HP) attack for 15 seconds.",
+	"Deals (100% of attack + 100% of missing HP) damage and costs 30 energy",
+	"Deals (150% of attack + 150% of missing HP) damage, heals you for 35% of the damage dealt and costs 100 energy",
+	"When your HP is below 50%, you deal +25% damage",
+	"Healing heals you +25%",
+    "For every 10 HP you're missing, gain 1 attack"
+   ]
+  ]
+ },
+
+"comment3":{
+	"_comment1": "【攻击形态】造成(90%攻击力)点伤害,消耗25点能量",
+	"_comment2": "【攻击形态】造成(60%攻击力)点伤害,切换成防御形态.",
+	"_comment3": "【攻击形态】造成(120%攻击力)点伤害,消耗100点能量"
+},
+
+ "重装骑士": {
+  "中文": [
+   [
+	"造成(50%攻击力)点伤害并获得20点能量",
+	"【防御形态】获得(25%防御力)点护盾,最多叠加至(75%防御力)点护盾,消耗25点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"【防御形态】5秒内,敌人下一次对你造成的伤害减少25%,受到伤害后切换成攻击形态",
+	"【防御形态】受到的伤害减少35%,持续15秒,切换形态提前结束,消耗100点能量",
+	"切换形态后的下一个回合,增加0%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
+	"普攻额外获得0点能量",
+    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+   ],
+   [
+	"造成(60%攻击力)点伤害并获得20点能量",
+	"【防御形态】获得(30%防御力)点护盾,最多叠加至(90%防御力)点护盾,消耗25点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"【防御形态】5秒内,敌人下一次对你造成的伤害减少30%,受到伤害后切换成攻击形态",
+	"【防御形态】受到的伤害减少42%,持续15秒,切换形态提前结束,消耗100点能量",
+	"切换形态后的下一个回合,增加10%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
+	"普攻额外获得5点能量",
+    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+   ],
+   [
+	"造成(70%攻击力)点伤害并获得20点能量",
+	"【防御形态】获得(35%防御力)点护盾,最多叠加至(105%防御力)点护盾,消耗25点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"【防御形态】5秒内,敌人下一次对你造成的伤害减少35%,受到伤害后切换成攻击形态",
+	"【防御形态】受到的伤害减少49%,持续15秒,切换形态提前结束,消耗100点能量",
+	"切换形态后的下一个回合,增加15%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
+	"普攻额外获得6.25点能量",
+    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+   ],
+   [
+	"造成(80%攻击力)点伤害并获得20点能量",
+	"【防御形态】获得(40%防御力)点护盾,最多叠加至(120%防御力)点护盾,消耗25点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"【防御形态】5秒内,敌人下一次对你造成的伤害减少40%,受到伤害后切换成攻击形态",
+	"【防御形态】受到的伤害减少56%,持续15秒,切换形态提前结束,消耗100点能量",
+	"切换形态后的下一个回合,增加20%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
+	"普攻额外获得7.5点能量",
+    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+   ],
+   [
+	"造成(90%攻击力)点伤害并获得20点能量",
+	"【防御形态】获得(45%防御力)点护盾,最多叠加至(135%防御力)点护盾,消耗25点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"【防御形态】5秒内,敌人下一次对你造成的伤害减少45%,受到伤害后切换成攻击形态",
+	"【防御形态】受到的伤害减少63%,持续15秒,切换形态提前结束,消耗100点能量",
+	"切换形态后的下一个回合,增加25%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
+	"普攻额外获得8.75点能量",
+    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+   ],
+   [
+	"造成(100%攻击力)点伤害并获得20点能量",
+	"【防御形态】获得(50%防御力)点护盾,最多叠加至(150%防御力)点护盾,消耗25点能量,持续15秒,重新使用将叠加护盾并刷新持续时间",
+	"【防御形态】5秒内,敌人下一次对你造成的伤害减少50%,受到伤害后切换成攻击形态",
+	"【防御形态】受到的伤害减少70%,持续15秒,切换形态提前结束,消耗100点能量",
+	"切换形态后的下一个回合,增加30%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
+	"普攻额外获得10点能量",
+    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque) de daño y te da 20 de energía",
+	"【Modo Defensa】Ganas (25% de la defensa) de escudo, hasta (75% de la defensa). Gasta 25 de energía, dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"【Modo Defensa】Durante 5 segundos, el próximo daño que te haga el enemigo baja un 25%. Si recibes daño pasas a Modo Ataque",
+	"【Modo Defensa】Recibes un 35% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
+	"El turno después de cambiar de modo, ganas un 0% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
+	"El ataque básico te da 0 de energía extra",
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+   ],
+   [
+	"Hace (60% del ataque) de daño y te da 20 de energía",
+	"【Modo Defensa】Ganas (30% de la defensa) de escudo, hasta (90% de la defensa). Gasta 25 de energía, dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"【Modo Defensa】Durante 5 segundos, el próximo daño que te haga el enemigo baja un 30%. Si recibes daño pasas a Modo Ataque",
+	"【Modo Defensa】Recibes un 42% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
+	"El turno después de cambiar de modo, ganas un 10% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
+	"El ataque básico te da 5 de energía extra",
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+   ],
+   [
+	"Hace (70% del ataque) de daño y te da 20 de energía",
+	"【Modo Defensa】Ganas (35% de la defensa) de escudo, hasta (105% de la defensa). Gasta 25 de energía, dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"【Modo Defensa】Durante 5 segundos, el próximo daño que te haga el enemigo baja un 35%. Si recibes daño pasas a Modo Ataque",
+	"【Modo Defensa】Recibes un 49% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
+	"El turno después de cambiar de modo, ganas un 15% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
+	"El ataque básico te da 6.25 de energía extra",
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+   ],
+   [
+	"Hace (80% del ataque) de daño y te da 20 de energía",
+	"【Modo Defensa】Ganas (40% de la defensa) de escudo, hasta (120% de la defensa). Gasta 25 de energía, dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"【Modo Defensa】Durante 5 segundos, el próximo daño que te haga el enemigo baja un 40%. Si recibes daño pasas a Modo Ataque",
+	"【Modo Defensa】Recibes un 56% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
+	"El turno después de cambiar de modo, ganas un 20% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
+	"El ataque básico te da 7.5 de energía extra",
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+   ],
+   [
+	"Hace (90% del ataque) de daño y te da 20 de energía",
+	"【Modo Defensa】Ganas (45% de la defensa) de escudo, hasta (135% de la defensa). Gasta 25 de energía, dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"【Modo Defensa】Durante 5 segundos, el próximo daño que te haga el enemigo baja un 45%. Si recibes daño pasas a Modo Ataque",
+	"【Modo Defensa】Recibes un 63% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
+	"El turno después de cambiar de modo, ganas un 25% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
+	"El ataque básico te da 8.75 de energía extra",
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+   ],
+   [
+	"Hace (100% del ataque) de daño y te da 20 de energía",
+	"【Modo Defensa】Ganas (50% de la defensa) de escudo, hasta (150% de la defensa). Gasta 25 de energía, dura 15 segundos y, si la vuelves a usar, el escudo se acumula y se reinicia la duración",
+	"【Modo Defensa】Durante 5 segundos, el próximo daño que te haga el enemigo baja un 50%. Si recibes daño pasas a Modo Ataque",
+	"【Modo Defensa】Recibes un 70% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
+	"El turno después de cambiar de modo, ganas un 30% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
+	"El ataque básico te da 10 de energía extra",
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack) damage and gives you 20 energy",
+	"【Defense Mode】Gain (25% of defense) shield, up to (75% of defense). Costs 25 energy, lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"【Defense Mode】For 5 seconds, the enemy's next hit on you drops by 25%. If you take damage you switch to Attack Mode",
+	"【Defense Mode】Take 35% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
+	"The turn after switching modes, gain 0% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
+	"Basic attack gives you 0 extra energy",
+    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+   ],
+   [
+	"Deals (60% of attack) damage and gives you 20 energy",
+	"【Defense Mode】Gain (30% of defense) shield, up to (90% of defense). Costs 25 energy, lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"【Defense Mode】For 5 seconds, the enemy's next hit on you drops by 30%. If you take damage you switch to Attack Mode",
+	"【Defense Mode】Take 42% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
+	"The turn after switching modes, gain 10% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
+	"Basic attack gives you 5 extra energy",
+    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+   ],
+   [
+	"Deals (70% of attack) damage and gives you 20 energy",
+	"【Defense Mode】Gain (35% of defense) shield, up to (105% of defense). Costs 25 energy, lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"【Defense Mode】For 5 seconds, the enemy's next hit on you drops by 35%. If you take damage you switch to Attack Mode",
+	"【Defense Mode】Take 49% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
+	"The turn after switching modes, gain 15% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
+	"Basic attack gives you 6.25 extra energy",
+    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+   ],
+   [
+	"Deals (80% of attack) damage and gives you 20 energy",
+	"【Defense Mode】Gain (40% of defense) shield, up to (120% of defense). Costs 25 energy, lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"【Defense Mode】For 5 seconds, the enemy's next hit on you drops by 40%. If you take damage you switch to Attack Mode",
+	"【Defense Mode】Take 56% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
+	"The turn after switching modes, gain 20% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
+	"Basic attack gives you 7.5 extra energy",
+    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+   ],
+   [
+	"Deals (90% of attack) damage and gives you 20 energy",
+	"【Defense Mode】Gain (45% of defense) shield, up to (135% of defense). Costs 25 energy, lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"【Defense Mode】For 5 seconds, the enemy's next hit on you drops by 45%. If you take damage you switch to Attack Mode",
+	"【Defense Mode】Take 63% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
+	"The turn after switching modes, gain 25% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
+	"Basic attack gives you 8.75 extra energy",
+    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+   ],
+   [
+	"Deals (100% of attack) damage and gives you 20 energy",
+	"【Defense Mode】Gain (50% of defense) shield, up to (150% of defense). Costs 25 energy, lasts 15 seconds, and using it again stacks the shield and refreshes the duration",
+	"【Defense Mode】For 5 seconds, the enemy's next hit on you drops by 50%. If you take damage you switch to Attack Mode",
+	"【Defense Mode】Take 70% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
+	"The turn after switching modes, gain 30% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
+	"Basic attack gives you 10 extra energy",
+    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+   ]
+  ]
+ },
+ "荆棘盾兵": {
+  "中文": [
+   [
+	"造成(50%攻击力)点伤害并获得15点能量",
+	"获得(25%防御力)点护盾,最多叠加至(50%防御力)点护盾,持续15秒,消耗20点能量。重新使用将叠加护盾并刷新持续时间。护盾被打没的时候,对敌人造成(35%防御力)点伤害;如果护盾是因为持续时间结束而消失的,这个伤害减半",
+	"防御力+15%,最多叠加2层,持续15秒,不耗能量,重新使用将刷新持续时间",
+	"消耗所有护盾造成(75%护盾 + 35%防御力)点伤害。有护盾的话,也会触发【玻璃脆盾】的效果,消耗100点能量",
+	"一下受到的伤害超过当前生命值的20%时,获得(0%防御力)点护盾(【玻璃脆盾】护盾量的0%,不超过【玻璃脆盾】的上限)。冷却20秒",
+	"每次受到伤害,把受到的伤害的0%回敬给敌人(真实伤害)。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "单次受到的伤害超过当前生命值的30%时,反击:造成【玻璃脆盾】的伤害"
+   ],
+   [
+	"造成(60%攻击力)点伤害并获得15点能量",
+	"获得(30%防御力)点护盾,最多叠加至(60%防御力)点护盾,持续15秒,消耗20点能量。重新使用将叠加护盾并刷新持续时间。护盾被打没的时候,对敌人造成(42%防御力)点伤害;如果护盾是因为持续时间结束而消失的,这个伤害减半",
+	"防御力+18%,最多叠加2层,持续15秒,不耗能量,重新使用将刷新持续时间",
+	"消耗所有护盾造成(90%护盾 + 42%防御力)点伤害。有护盾的话,也会触发【玻璃脆盾】的效果,消耗100点能量",
+	"一下受到的伤害超过当前生命值的20%时,获得(15%防御力)点护盾(【玻璃脆盾】护盾量的50%,不超过【玻璃脆盾】的上限)。冷却20秒",
+	"每次受到伤害,把受到的伤害的10%回敬给敌人(真实伤害)。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "单次受到的伤害超过当前生命值的30%时,反击:造成【玻璃脆盾】的伤害"
+   ],
+   [
+	"造成(70%攻击力)点伤害并获得15点能量",
+	"获得(35%防御力)点护盾,最多叠加至(70%防御力)点护盾,持续15秒,消耗20点能量。重新使用将叠加护盾并刷新持续时间。护盾被打没的时候,对敌人造成(49%防御力)点伤害;如果护盾是因为持续时间结束而消失的,这个伤害减半",
+	"防御力+21%,最多叠加2层,持续15秒,不耗能量,重新使用将刷新持续时间",
+	"消耗所有护盾造成(105%护盾 + 49%防御力)点伤害。有护盾的话,也会触发【玻璃脆盾】的效果,消耗100点能量",
+	"一下受到的伤害超过当前生命值的20%时,获得(21.88%防御力)点护盾(【玻璃脆盾】护盾量的62.5%,不超过【玻璃脆盾】的上限)。冷却20秒",
+	"每次受到伤害,把受到的伤害的16.25%回敬给敌人(真实伤害)。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "单次受到的伤害超过当前生命值的30%时,反击:造成【玻璃脆盾】的伤害"
+   ],
+   [
+	"造成(80%攻击力)点伤害并获得15点能量",
+	"获得(40%防御力)点护盾,最多叠加至(80%防御力)点护盾,持续15秒,消耗20点能量。重新使用将叠加护盾并刷新持续时间。护盾被打没的时候,对敌人造成(56%防御力)点伤害;如果护盾是因为持续时间结束而消失的,这个伤害减半",
+	"防御力+24%,最多叠加2层,持续15秒,不耗能量,重新使用将刷新持续时间",
+	"消耗所有护盾造成(120%护盾 + 56%防御力)点伤害。有护盾的话,也会触发【玻璃脆盾】的效果,消耗100点能量",
+	"一下受到的伤害超过当前生命值的20%时,获得(30%防御力)点护盾(【玻璃脆盾】护盾量的75%,不超过【玻璃脆盾】的上限)。冷却20秒",
+	"每次受到伤害,把受到的伤害的22.5%回敬给敌人(真实伤害)。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "单次受到的伤害超过当前生命值的30%时,反击:造成【玻璃脆盾】的伤害"
+   ],
+   [
+	"造成(90%攻击力)点伤害并获得15点能量",
+	"获得(45%防御力)点护盾,最多叠加至(90%防御力)点护盾,持续15秒,消耗20点能量。重新使用将叠加护盾并刷新持续时间。护盾被打没的时候,对敌人造成(63%防御力)点伤害;如果护盾是因为持续时间结束而消失的,这个伤害减半",
+	"防御力+27%,最多叠加2层,持续15秒,不耗能量,重新使用将刷新持续时间",
+	"消耗所有护盾造成(135%护盾 + 63%防御力)点伤害。有护盾的话,也会触发【玻璃脆盾】的效果,消耗100点能量",
+	"一下受到的伤害超过当前生命值的20%时,获得(39.38%防御力)点护盾(【玻璃脆盾】护盾量的87.5%,不超过【玻璃脆盾】的上限)。冷却20秒",
+	"每次受到伤害,把受到的伤害的28.75%回敬给敌人(真实伤害)。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "单次受到的伤害超过当前生命值的30%时,反击:造成【玻璃脆盾】的伤害"
+   ],
+   [
+	"造成(100%攻击力)点伤害并获得15点能量",
+	"获得(50%防御力)点护盾,最多叠加至(100%防御力)点护盾,持续15秒,消耗20点能量。重新使用将叠加护盾并刷新持续时间。护盾被打没的时候,对敌人造成(70%防御力)点伤害;如果护盾是因为持续时间结束而消失的,这个伤害减半",
+	"防御力+30%,最多叠加2层,持续15秒,不耗能量,重新使用将刷新持续时间",
+	"消耗所有护盾造成(150%护盾 + 70%防御力)点伤害。有护盾的话,也会触发【玻璃脆盾】的效果,消耗100点能量",
+	"一下受到的伤害超过当前生命值的20%时,获得(50%防御力)点护盾(【玻璃脆盾】护盾量的100%,不超过【玻璃脆盾】的上限)。冷却20秒",
+	"每次受到伤害,把受到的伤害的35%回敬给敌人(真实伤害)。被护盾挡住的伤害算50%。回敬一定打中,不能暴击,不吃造成的伤害加成和吸血",
+    "单次受到的伤害超过当前生命值的30%时,反击:造成【玻璃脆盾】的伤害"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque) de daño y te da 15 de energía",
+	"Ganas (25% de la defensa) de escudo, hasta (50% de la defensa). Dura 15 segundos y gasta 20 de energía. Si la vuelves a usar, el escudo se acumula y se reinicia la duración. Cuando te rompen el escudo, le haces (35% de la defensa) de daño al enemigo; si el escudo desaparece porque se acaba el tiempo, ese daño se reduce a la mitad",
+	"Defensa +15%, hasta 2 capas, dura 15 segundos. No gasta energía. Si la vuelves a usar, se reinicia la duración",
+	"Gasta todo tu escudo y hace (75% del escudo + 35% de la defensa) de daño. Si tenías escudo, también se activa el efecto de【Escudo de Cristal】. Gasta 100 de energía",
+	"Si un golpe te quita más del 20% de tu vida actual, ganas (0% de la defensa) de escudo (el 0% del escudo de【Escudo de Cristal】, sin pasar de su máximo). Enfriamiento de 20 segundos",
+	"Cada vez que recibes daño, le devuelves al enemigo el 0% del daño que recibas (daño verdadero). El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Si un golpe te quita más del 30% de tu vida actual, contraatacas con el daño de【Escudo de Cristal】"
+   ],
+   [
+	"Hace (60% del ataque) de daño y te da 15 de energía",
+	"Ganas (30% de la defensa) de escudo, hasta (60% de la defensa). Dura 15 segundos y gasta 20 de energía. Si la vuelves a usar, el escudo se acumula y se reinicia la duración. Cuando te rompen el escudo, le haces (42% de la defensa) de daño al enemigo; si el escudo desaparece porque se acaba el tiempo, ese daño se reduce a la mitad",
+	"Defensa +18%, hasta 2 capas, dura 15 segundos. No gasta energía. Si la vuelves a usar, se reinicia la duración",
+	"Gasta todo tu escudo y hace (90% del escudo + 42% de la defensa) de daño. Si tenías escudo, también se activa el efecto de【Escudo de Cristal】. Gasta 100 de energía",
+	"Si un golpe te quita más del 20% de tu vida actual, ganas (15% de la defensa) de escudo (el 50% del escudo de【Escudo de Cristal】, sin pasar de su máximo). Enfriamiento de 20 segundos",
+	"Cada vez que recibes daño, le devuelves al enemigo el 10% del daño que recibas (daño verdadero). El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Si un golpe te quita más del 30% de tu vida actual, contraatacas con el daño de【Escudo de Cristal】"
+   ],
+   [
+	"Hace (70% del ataque) de daño y te da 15 de energía",
+	"Ganas (35% de la defensa) de escudo, hasta (70% de la defensa). Dura 15 segundos y gasta 20 de energía. Si la vuelves a usar, el escudo se acumula y se reinicia la duración. Cuando te rompen el escudo, le haces (49% de la defensa) de daño al enemigo; si el escudo desaparece porque se acaba el tiempo, ese daño se reduce a la mitad",
+	"Defensa +21%, hasta 2 capas, dura 15 segundos. No gasta energía. Si la vuelves a usar, se reinicia la duración",
+	"Gasta todo tu escudo y hace (105% del escudo + 49% de la defensa) de daño. Si tenías escudo, también se activa el efecto de【Escudo de Cristal】. Gasta 100 de energía",
+	"Si un golpe te quita más del 20% de tu vida actual, ganas (21.88% de la defensa) de escudo (el 62.5% del escudo de【Escudo de Cristal】, sin pasar de su máximo). Enfriamiento de 20 segundos",
+	"Cada vez que recibes daño, le devuelves al enemigo el 16.25% del daño que recibas (daño verdadero). El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Si un golpe te quita más del 30% de tu vida actual, contraatacas con el daño de【Escudo de Cristal】"
+   ],
+   [
+	"Hace (80% del ataque) de daño y te da 15 de energía",
+	"Ganas (40% de la defensa) de escudo, hasta (80% de la defensa). Dura 15 segundos y gasta 20 de energía. Si la vuelves a usar, el escudo se acumula y se reinicia la duración. Cuando te rompen el escudo, le haces (56% de la defensa) de daño al enemigo; si el escudo desaparece porque se acaba el tiempo, ese daño se reduce a la mitad",
+	"Defensa +24%, hasta 2 capas, dura 15 segundos. No gasta energía. Si la vuelves a usar, se reinicia la duración",
+	"Gasta todo tu escudo y hace (120% del escudo + 56% de la defensa) de daño. Si tenías escudo, también se activa el efecto de【Escudo de Cristal】. Gasta 100 de energía",
+	"Si un golpe te quita más del 20% de tu vida actual, ganas (30% de la defensa) de escudo (el 75% del escudo de【Escudo de Cristal】, sin pasar de su máximo). Enfriamiento de 20 segundos",
+	"Cada vez que recibes daño, le devuelves al enemigo el 22.5% del daño que recibas (daño verdadero). El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Si un golpe te quita más del 30% de tu vida actual, contraatacas con el daño de【Escudo de Cristal】"
+   ],
+   [
+	"Hace (90% del ataque) de daño y te da 15 de energía",
+	"Ganas (45% de la defensa) de escudo, hasta (90% de la defensa). Dura 15 segundos y gasta 20 de energía. Si la vuelves a usar, el escudo se acumula y se reinicia la duración. Cuando te rompen el escudo, le haces (63% de la defensa) de daño al enemigo; si el escudo desaparece porque se acaba el tiempo, ese daño se reduce a la mitad",
+	"Defensa +27%, hasta 2 capas, dura 15 segundos. No gasta energía. Si la vuelves a usar, se reinicia la duración",
+	"Gasta todo tu escudo y hace (135% del escudo + 63% de la defensa) de daño. Si tenías escudo, también se activa el efecto de【Escudo de Cristal】. Gasta 100 de energía",
+	"Si un golpe te quita más del 20% de tu vida actual, ganas (39.38% de la defensa) de escudo (el 87.5% del escudo de【Escudo de Cristal】, sin pasar de su máximo). Enfriamiento de 20 segundos",
+	"Cada vez que recibes daño, le devuelves al enemigo el 28.75% del daño que recibas (daño verdadero). El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Si un golpe te quita más del 30% de tu vida actual, contraatacas con el daño de【Escudo de Cristal】"
+   ],
+   [
+	"Hace (100% del ataque) de daño y te da 15 de energía",
+	"Ganas (50% de la defensa) de escudo, hasta (100% de la defensa). Dura 15 segundos y gasta 20 de energía. Si la vuelves a usar, el escudo se acumula y se reinicia la duración. Cuando te rompen el escudo, le haces (70% de la defensa) de daño al enemigo; si el escudo desaparece porque se acaba el tiempo, ese daño se reduce a la mitad",
+	"Defensa +30%, hasta 2 capas, dura 15 segundos. No gasta energía. Si la vuelves a usar, se reinicia la duración",
+	"Gasta todo tu escudo y hace (150% del escudo + 70% de la defensa) de daño. Si tenías escudo, también se activa el efecto de【Escudo de Cristal】. Gasta 100 de energía",
+	"Si un golpe te quita más del 20% de tu vida actual, ganas (50% de la defensa) de escudo (el 100% del escudo de【Escudo de Cristal】, sin pasar de su máximo). Enfriamiento de 20 segundos",
+	"Cada vez que recibes daño, le devuelves al enemigo el 35% del daño que recibas (daño verdadero). El daño que para el escudo cuenta al 50%. Lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida",
+    "Si un golpe te quita más del 30% de tu vida actual, contraatacas con el daño de【Escudo de Cristal】"
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack) damage and gives you 15 energy",
+	"Gain (25% of defense) shield, up to (50% of defense). Lasts 15 seconds and costs 20 energy. Using it again stacks the shield and refreshes the duration. When your shield breaks, you deal (35% of defense) damage to the enemy; if the shield disappears because time ran out, that damage is halved",
+	"Defense +15%, up to 2 stacks, lasts 15 seconds. Costs no energy. Using it again refreshes the duration",
+	"Spends all your shield and deals (75% of shield + 35% of defense) damage. If you had a shield, the【Glass Shield】effect also triggers. Costs 100 energy",
+	"If a hit takes more than 20% of your current HP, gain (0% of defense) shield (0% of the shield from【Glass Shield】, without going over its max). 20-second cooldown",
+	"Every time you take damage, you return 0% of the damage you take to the enemy (true damage). Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "If a hit takes more than 30% of your current HP, you counterattack with the damage of【Glass Shield】"
+   ],
+   [
+	"Deals (60% of attack) damage and gives you 15 energy",
+	"Gain (30% of defense) shield, up to (60% of defense). Lasts 15 seconds and costs 20 energy. Using it again stacks the shield and refreshes the duration. When your shield breaks, you deal (42% of defense) damage to the enemy; if the shield disappears because time ran out, that damage is halved",
+	"Defense +18%, up to 2 stacks, lasts 15 seconds. Costs no energy. Using it again refreshes the duration",
+	"Spends all your shield and deals (90% of shield + 42% of defense) damage. If you had a shield, the【Glass Shield】effect also triggers. Costs 100 energy",
+	"If a hit takes more than 20% of your current HP, gain (15% of defense) shield (50% of the shield from【Glass Shield】, without going over its max). 20-second cooldown",
+	"Every time you take damage, you return 10% of the damage you take to the enemy (true damage). Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "If a hit takes more than 30% of your current HP, you counterattack with the damage of【Glass Shield】"
+   ],
+   [
+	"Deals (70% of attack) damage and gives you 15 energy",
+	"Gain (35% of defense) shield, up to (70% of defense). Lasts 15 seconds and costs 20 energy. Using it again stacks the shield and refreshes the duration. When your shield breaks, you deal (49% of defense) damage to the enemy; if the shield disappears because time ran out, that damage is halved",
+	"Defense +21%, up to 2 stacks, lasts 15 seconds. Costs no energy. Using it again refreshes the duration",
+	"Spends all your shield and deals (105% of shield + 49% of defense) damage. If you had a shield, the【Glass Shield】effect also triggers. Costs 100 energy",
+	"If a hit takes more than 20% of your current HP, gain (21.88% of defense) shield (62.5% of the shield from【Glass Shield】, without going over its max). 20-second cooldown",
+	"Every time you take damage, you return 16.25% of the damage you take to the enemy (true damage). Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "If a hit takes more than 30% of your current HP, you counterattack with the damage of【Glass Shield】"
+   ],
+   [
+	"Deals (80% of attack) damage and gives you 15 energy",
+	"Gain (40% of defense) shield, up to (80% of defense). Lasts 15 seconds and costs 20 energy. Using it again stacks the shield and refreshes the duration. When your shield breaks, you deal (56% of defense) damage to the enemy; if the shield disappears because time ran out, that damage is halved",
+	"Defense +24%, up to 2 stacks, lasts 15 seconds. Costs no energy. Using it again refreshes the duration",
+	"Spends all your shield and deals (120% of shield + 56% of defense) damage. If you had a shield, the【Glass Shield】effect also triggers. Costs 100 energy",
+	"If a hit takes more than 20% of your current HP, gain (30% of defense) shield (75% of the shield from【Glass Shield】, without going over its max). 20-second cooldown",
+	"Every time you take damage, you return 22.5% of the damage you take to the enemy (true damage). Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "If a hit takes more than 30% of your current HP, you counterattack with the damage of【Glass Shield】"
+   ],
+   [
+	"Deals (90% of attack) damage and gives you 15 energy",
+	"Gain (45% of defense) shield, up to (90% of defense). Lasts 15 seconds and costs 20 energy. Using it again stacks the shield and refreshes the duration. When your shield breaks, you deal (63% of defense) damage to the enemy; if the shield disappears because time ran out, that damage is halved",
+	"Defense +27%, up to 2 stacks, lasts 15 seconds. Costs no energy. Using it again refreshes the duration",
+	"Spends all your shield and deals (135% of shield + 63% of defense) damage. If you had a shield, the【Glass Shield】effect also triggers. Costs 100 energy",
+	"If a hit takes more than 20% of your current HP, gain (39.38% of defense) shield (87.5% of the shield from【Glass Shield】, without going over its max). 20-second cooldown",
+	"Every time you take damage, you return 28.75% of the damage you take to the enemy (true damage). Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "If a hit takes more than 30% of your current HP, you counterattack with the damage of【Glass Shield】"
+   ],
+   [
+	"Deals (100% of attack) damage and gives you 15 energy",
+	"Gain (50% of defense) shield, up to (100% of defense). Lasts 15 seconds and costs 20 energy. Using it again stacks the shield and refreshes the duration. When your shield breaks, you deal (70% of defense) damage to the enemy; if the shield disappears because time ran out, that damage is halved",
+	"Defense +30%, up to 2 stacks, lasts 15 seconds. Costs no energy. Using it again refreshes the duration",
+	"Spends all your shield and deals (150% of shield + 70% of defense) damage. If you had a shield, the【Glass Shield】effect also triggers. Costs 100 energy",
+	"If a hit takes more than 20% of your current HP, gain (50% of defense) shield (100% of the shield from【Glass Shield】, without going over its max). 20-second cooldown",
+	"Every time you take damage, you return 35% of the damage you take to the enemy (true damage). Damage blocked by the shield counts at 50%. What you return always hits, can't crit and gets no damage bonuses or lifesteal",
+    "If a hit takes more than 30% of your current HP, you counterattack with the damage of【Glass Shield】"
+   ]
+  ]
+ },
+
+"comment":{
+"_comment": "我觉得 前线装甲 不需要改回合。等冷却好了就算一回合",
+"_comment2": "前线装甲 使用大招不进入冷却，而是让玩家选择用技能1、2之后进入冷却"
+},
+
+ "前线装甲": {
+  "中文": [
+   [
+	"造成(50%攻击力)点伤害并获得20点能量",
+	"获得(20%防御力)点护盾并蓄力,下个回合自动造成(25%防御力)点伤害(到时候护盾还在的话,每点护盾伤害+1%),消耗25点能量", 
+	"蓄力。下个回合只能用【蓄力冲击】(把力放出去:防御力的10% + 每次蓄力15%防御力)或者【勾践式】(继续蓄力),不能普攻、喝药水",
+	"获得(20%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
+	"每次受到伤害,防御力+0%,最多叠加5层(这场战斗一直有效)",
+	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少0点(格挡)",
+    "防御力超过200的部分,每10点使造成的伤害+1%"
+   ],
+   [
+	"造成(60%攻击力)点伤害并获得20点能量",
+	"获得(20%防御力)点护盾并蓄力,下个回合自动造成(30%防御力)点伤害(到时候护盾还在的话,每点护盾伤害+1%),消耗25点能量",
+	"蓄力。下个回合只能用【蓄力冲击】(把力放出去:防御力的14% + 每次蓄力15%防御力)或者【勾践式】(继续蓄力),不能普攻、喝药水",
+	"获得(24%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
+	"每次受到伤害,防御力+3%,最多叠加5层(这场战斗一直有效)",
+	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少5点(格挡)",
+    "防御力超过200的部分,每10点使造成的伤害+1%"
+   ],
+   [
+	"造成(70%攻击力)点伤害并获得20点能量",
+	"获得(20%防御力)点护盾并蓄力,下个回合自动造成(35%防御力)点伤害(到时候护盾还在的话,每点护盾伤害+1%),消耗25点能量",
+	"蓄力。下个回合只能用【蓄力冲击】(把力放出去:防御力的18% + 每次蓄力15%防御力)或者【勾践式】(继续蓄力),不能普攻、喝药水",
+	"获得(28%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
+	"每次受到伤害,防御力+4.25%,最多叠加5层(这场战斗一直有效)",
+	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少6.25点(格挡)",
+    "防御力超过200的部分,每10点使造成的伤害+1%"
+   ],
+   [
+	"造成(80%攻击力)点伤害并获得20点能量",
+	"获得(20%防御力)点护盾并蓄力,下个回合自动造成(40%防御力)点伤害(到时候护盾还在的话,每点护盾伤害+1%),消耗25点能量",
+	"蓄力。下个回合只能用【蓄力冲击】(把力放出去:防御力的22% + 每次蓄力15%防御力)或者【勾践式】(继续蓄力),不能普攻、喝药水",
+	"获得(32%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
+	"每次受到伤害,防御力+5.5%,最多叠加5层(这场战斗一直有效)",
+	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少7.5点(格挡)",
+    "防御力超过200的部分,每10点使造成的伤害+1%"
+   ],
+   [
+	"造成(90%攻击力)点伤害并获得20点能量",
+	"获得(20%防御力)点护盾并蓄力,下个回合自动造成(45%防御力)点伤害(到时候护盾还在的话,每点护盾伤害+1%),消耗25点能量",
+	"蓄力。下个回合只能用【蓄力冲击】(把力放出去:防御力的26% + 每次蓄力15%防御力)或者【勾践式】(继续蓄力),不能普攻、喝药水",
+	"获得(36%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
+	"每次受到伤害,防御力+6.75%,最多叠加5层(这场战斗一直有效)",
+	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少8.75点(格挡)",
+    "防御力超过200的部分,每10点使造成的伤害+1%"
+   ],
+   [
+	"造成(100%攻击力)点伤害并获得20点能量",
+	"获得(20%防御力)点护盾并蓄力,下个回合自动造成(50%防御力)点伤害(到时候护盾还在的话,每点护盾伤害+1%),消耗25点能量",
+	"蓄力。下个回合只能用【蓄力冲击】(把力放出去:防御力的30% + 每次蓄力15%防御力)或者【勾践式】(继续蓄力),不能普攻、喝药水",
+	"获得(40%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
+	"每次受到伤害,防御力+8%,最多叠加5层(这场战斗一直有效)",
+	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少10点(格挡)",
+    "防御力超过200的部分,每10点使造成的伤害+1%"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque) de daño y te da 20 de energía",
+	"Ganas (20% de la defensa) de escudo y cargas: el turno siguiente haces (25% de la defensa) de daño (si para entonces te queda escudo, +1% de daño por cada punto de escudo). Gasta 25 de energía",
+	"Cargas. El turno siguiente solo puedes usar【Impacto Cargado】(soltarlo: 10% de la defensa + 15% de la defensa por cada carga) o【Paciencia de Goujian】(seguir cargando). No puedes usar el ataque básico ni beber pociones",
+	"Ganas (20% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
+	"Cada vez que recibes daño, defensa +0%, hasta 5 capas (dura todo el combate)",
+	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 0 (bloqueo)",
+    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+   ],
+   [
+	"Hace (60% del ataque) de daño y te da 20 de energía",
+	"Ganas (20% de la defensa) de escudo y cargas: el turno siguiente haces (30% de la defensa) de daño (si para entonces te queda escudo, +1% de daño por cada punto de escudo). Gasta 25 de energía",
+	"Cargas. El turno siguiente solo puedes usar【Impacto Cargado】(soltarlo: 14% de la defensa + 15% de la defensa por cada carga) o【Paciencia de Goujian】(seguir cargando). No puedes usar el ataque básico ni beber pociones",
+	"Ganas (24% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
+	"Cada vez que recibes daño, defensa +3%, hasta 5 capas (dura todo el combate)",
+	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 5 (bloqueo)",
+    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+   ],
+   [
+	"Hace (70% del ataque) de daño y te da 20 de energía",
+	"Ganas (20% de la defensa) de escudo y cargas: el turno siguiente haces (35% de la defensa) de daño (si para entonces te queda escudo, +1% de daño por cada punto de escudo). Gasta 25 de energía",
+	"Cargas. El turno siguiente solo puedes usar【Impacto Cargado】(soltarlo: 18% de la defensa + 15% de la defensa por cada carga) o【Paciencia de Goujian】(seguir cargando). No puedes usar el ataque básico ni beber pociones",
+	"Ganas (28% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
+	"Cada vez que recibes daño, defensa +4.25%, hasta 5 capas (dura todo el combate)",
+	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 6.25 (bloqueo)",
+    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+   ],
+   [
+	"Hace (80% del ataque) de daño y te da 20 de energía",
+	"Ganas (20% de la defensa) de escudo y cargas: el turno siguiente haces (40% de la defensa) de daño (si para entonces te queda escudo, +1% de daño por cada punto de escudo). Gasta 25 de energía",
+	"Cargas. El turno siguiente solo puedes usar【Impacto Cargado】(soltarlo: 22% de la defensa + 15% de la defensa por cada carga) o【Paciencia de Goujian】(seguir cargando). No puedes usar el ataque básico ni beber pociones",
+	"Ganas (32% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
+	"Cada vez que recibes daño, defensa +5.5%, hasta 5 capas (dura todo el combate)",
+	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 7.5 (bloqueo)",
+    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+   ],
+   [
+	"Hace (90% del ataque) de daño y te da 20 de energía",
+	"Ganas (20% de la defensa) de escudo y cargas: el turno siguiente haces (45% de la defensa) de daño (si para entonces te queda escudo, +1% de daño por cada punto de escudo). Gasta 25 de energía",
+	"Cargas. El turno siguiente solo puedes usar【Impacto Cargado】(soltarlo: 26% de la defensa + 15% de la defensa por cada carga) o【Paciencia de Goujian】(seguir cargando). No puedes usar el ataque básico ni beber pociones",
+	"Ganas (36% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
+	"Cada vez que recibes daño, defensa +6.75%, hasta 5 capas (dura todo el combate)",
+	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 8.75 (bloqueo)",
+    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+   ],
+   [
+	"Hace (100% del ataque) de daño y te da 20 de energía",
+	"Ganas (20% de la defensa) de escudo y cargas: el turno siguiente haces (50% de la defensa) de daño (si para entonces te queda escudo, +1% de daño por cada punto de escudo). Gasta 25 de energía",
+	"Cargas. El turno siguiente solo puedes usar【Impacto Cargado】(soltarlo: 30% de la defensa + 15% de la defensa por cada carga) o【Paciencia de Goujian】(seguir cargando). No puedes usar el ataque básico ni beber pociones",
+	"Ganas (40% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
+	"Cada vez que recibes daño, defensa +8%, hasta 5 capas (dura todo el combate)",
+	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 10 (bloqueo)",
+    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack) damage and gives you 20 energy",
+	"Gain (20% of defense) shield and charge: next turn you automatically deal (25% of defense) damage (if you still have shield by then, +1% damage per shield point). Costs 25 energy",
+	"Charge. Next turn you can only use【Charged Impact】(release it: 10% of defense + 15% of defense per charge) or【Goujian's Patience】(keep charging). You can't use basic attacks or drink potions",
+	"Gain (20% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
+	"Every time you take damage, defense +0%, up to 5 stacks (lasts the whole fight)",
+	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 0 (block)",
+    "Every 10 defense above 200 gives you +1% damage dealt"
+   ],
+   [
+	"Deals (60% of attack) damage and gives you 20 energy",
+	"Gain (20% of defense) shield and charge: next turn you automatically deal (30% of defense) damage (if you still have shield by then, +1% damage per shield point). Costs 25 energy",
+	"Charge. Next turn you can only use【Charged Impact】(release it: 14% of defense + 15% of defense per charge) or【Goujian's Patience】(keep charging). You can't use basic attacks or drink potions",
+	"Gain (24% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
+	"Every time you take damage, defense +3%, up to 5 stacks (lasts the whole fight)",
+	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 5 (block)",
+    "Every 10 defense above 200 gives you +1% damage dealt"
+   ],
+   [
+	"Deals (70% of attack) damage and gives you 20 energy",
+	"Gain (20% of defense) shield and charge: next turn you automatically deal (35% of defense) damage (if you still have shield by then, +1% damage per shield point). Costs 25 energy",
+	"Charge. Next turn you can only use【Charged Impact】(release it: 18% of defense + 15% of defense per charge) or【Goujian's Patience】(keep charging). You can't use basic attacks or drink potions",
+	"Gain (28% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
+	"Every time you take damage, defense +4.25%, up to 5 stacks (lasts the whole fight)",
+	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 6.25 (block)",
+    "Every 10 defense above 200 gives you +1% damage dealt"
+   ],
+   [
+	"Deals (80% of attack) damage and gives you 20 energy",
+	"Gain (20% of defense) shield and charge: next turn you automatically deal (40% of defense) damage (if you still have shield by then, +1% damage per shield point). Costs 25 energy",
+	"Charge. Next turn you can only use【Charged Impact】(release it: 22% of defense + 15% of defense per charge) or【Goujian's Patience】(keep charging). You can't use basic attacks or drink potions",
+	"Gain (32% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
+	"Every time you take damage, defense +5.5%, up to 5 stacks (lasts the whole fight)",
+	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 7.5 (block)",
+    "Every 10 defense above 200 gives you +1% damage dealt"
+   ],
+   [
+	"Deals (90% of attack) damage and gives you 20 energy",
+	"Gain (20% of defense) shield and charge: next turn you automatically deal (45% of defense) damage (if you still have shield by then, +1% damage per shield point). Costs 25 energy",
+	"Charge. Next turn you can only use【Charged Impact】(release it: 26% of defense + 15% of defense per charge) or【Goujian's Patience】(keep charging). You can't use basic attacks or drink potions",
+	"Gain (36% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
+	"Every time you take damage, defense +6.75%, up to 5 stacks (lasts the whole fight)",
+	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 8.75 (block)",
+    "Every 10 defense above 200 gives you +1% damage dealt"
+   ],
+   [
+	"Deals (100% of attack) damage and gives you 20 energy",
+	"Gain (20% of defense) shield and charge: next turn you automatically deal (50% of defense) damage (if you still have shield by then, +1% damage per shield point). Costs 25 energy",
+	"Charge. Next turn you can only use【Charged Impact】(release it: 30% of defense + 15% of defense per charge) or【Goujian's Patience】(keep charging). You can't use basic attacks or drink potions",
+	"Gain (40% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
+	"Every time you take damage, defense +8%, up to 5 stacks (lasts the whole fight)",
+	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 10 (block)",
+    "Every 10 defense above 200 gives you +1% damage dealt"
+   ]
+  ]
+ },
+
+"comment2":{
+"_comment": "这个是新版 虎杖，从 eljuego.py 照搬的description",	
+"_comment1": "# 数值改动：最大生命值 = 100，基础攻击力 = 50，基础防御力 = 50，基础暴击率 = 10，基础暴击伤害 = 150，普攻获得能量 = 10",
+"_comment2": "# 进阶被动：普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害（看 更新最终数值()）",
+"_comment3": "每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量",
+"_comment4": "暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）",
+"_comment5": "普攻：造成(50(~100)%攻击力 + 20%敌人当前生命值)伤害并获得10点能量",
+"_comment6": "技能1：造成(50(~100)%攻击力 + 20%敌人已损失生命值)伤害并获得10点能量",
+"_comment7": "技能2：下次攻击必定暴击，仅触发进阶被动的回血效果，消耗(20~10)能量",
+"_comment8": "大招：对敌人造成最多5次伤害，每次造成(37.5(~75)%攻击力伤害，每次造成伤害可以触发全部进阶被动效果，第五击必定暴击（需要在一个大招内打满五下）。大招拥有>20就可以使用，每消耗20能量(最多100)增加一次造成的伤害(最多5次)(开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招)",
+"_comment9": "# 被动1：每次攻击有2(~10)%的概率变成真实伤害（无视敌人的防御力）",
+"_comment10": "被动2：每5秒恢复1(~2.5)%最大生命值"
+},
+
+ "虎杖悠仁": {
+  "中文": [
+   [
+	"造成(50%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
+	"造成(50%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
+	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗20能量",
+	"对敌人造成最多5次伤害，每次造成(37.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"每次攻击有0%的概率变成真实伤害",
+	"每5秒恢复0%最大生命值",
+	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+   ],
+   [
+	"造成(60%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
+	"造成(60%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
+	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗18能量",
+	"对敌人造成最多5次伤害，每次造成(45%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"每次攻击有2%的概率变成真实伤害",
+	"每5秒恢复1%最大生命值",
+	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+   ],
+   [
+	"造成(70%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
+	"造成(70%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
+	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗16能量",
+	"对敌人造成最多5次伤害，每次造成(52.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"每次攻击有4%的概率变成真实伤害",
+	"每5秒恢复1.4%最大生命值",
+	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+   ],
+   [
+	"造成(80%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
+	"造成(80%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
+	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗14能量",
+	"对敌人造成最多5次伤害，每次造成(60%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"每次攻击有6%的概率变成真实伤害",
+	"每5秒恢复1.75%最大生命值",
+	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+   ],
+   [
+	"造成(90%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
+	"造成(90%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
+	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗12能量",
+	"对敌人造成最多5次伤害，每次造成(67.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"每次攻击有8%的概率变成真实伤害",
+	"每5秒恢复2.1%最大生命值",
+	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+   ],
+   [
+	"造成(100%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
+	"造成(100%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
+	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗10能量",
+	"对敌人造成最多5次伤害，每次造成(75%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"每次攻击有10%的概率变成真实伤害",
+	"每5秒恢复2.5%最大生命值",
+	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (50% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
+	"Hace (50% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
+	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 20 de energía",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (37.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Cada ataque tiene un 0% de probabilidades de convertirse en daño verdadero",
+	"Cada 5 segundos recuperas 0% de vida máxima",
+    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+   ],
+   [
+	"Hace (60% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
+	"Hace (60% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
+	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 18 de energía",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (45% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Cada ataque tiene un 2% de probabilidades de convertirse en daño verdadero",
+	"Cada 5 segundos recuperas 1% de vida máxima",
+    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+   ],
+   [
+	"Hace (70% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
+	"Hace (70% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
+	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 16 de energía",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (52.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Cada ataque tiene un 4% de probabilidades de convertirse en daño verdadero",
+	"Cada 5 segundos recuperas 1.4% de vida máxima",
+    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+   ],
+   [
+	"Hace (80% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
+	"Hace (80% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
+	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 14 de energía",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (60% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Cada ataque tiene un 6% de probabilidades de convertirse en daño verdadero",
+	"Cada 5 segundos recuperas 1.75% de vida máxima",
+    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+   ],
+   [
+	"Hace (90% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
+	"Hace (90% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
+	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 12 de energía",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (67.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Cada ataque tiene un 8% de probabilidades de convertirse en daño verdadero",
+	"Cada 5 segundos recuperas 2.1% de vida máxima",
+    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+   ],
+   [
+	"Hace (100% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
+	"Hace (100% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
+	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 10 de energía",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (75% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Cada ataque tiene un 10% de probabilidades de convertirse en daño verdadero",
+	"Cada 5 segundos recuperas 2.5% de vida máxima",
+    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (50% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
+	"Deals (50% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
+	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 20 energy",
+	"Hits the enemy up to 5 times; each hit deals (37.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Each attack has a 0% chance to become true damage",
+	"Every 5 seconds, you recover 0% max HP",
+    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+   ],
+   [
+	"Deals (60% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
+	"Deals (60% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
+	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 18 energy",
+	"Hits the enemy up to 5 times; each hit deals (45% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Each attack has a 2% chance to become true damage",
+	"Every 5 seconds, you recover 1% max HP",
+    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+   ],
+   [
+	"Deals (70% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
+	"Deals (70% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
+	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 16 energy",
+	"Hits the enemy up to 5 times; each hit deals (52.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Each attack has a 4% chance to become true damage",
+	"Every 5 seconds, you recover 1.4% max HP",
+    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+   ],
+   [
+	"Deals (80% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
+	"Deals (80% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
+	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 14 energy",
+	"Hits the enemy up to 5 times; each hit deals (60% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Each attack has a 6% chance to become true damage",
+	"Every 5 seconds, you recover 1.75% max HP",
+    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+   ],
+   [
+	"Deals (90% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
+	"Deals (90% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
+	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 12 energy",
+	"Hits the enemy up to 5 times; each hit deals (67.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Each attack has a 8% chance to become true damage",
+	"Every 5 seconds, you recover 2.1% max HP",
+    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+   ],
+   [
+	"Deals (100% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
+	"Deals (100% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
+	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 10 energy",
+	"Hits the enemy up to 5 times; each hit deals (75% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Each attack has a 10% chance to become true damage",
+	"Every 5 seconds, you recover 2.5% max HP",
+    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+   ]
+  ]
+ },
+ "拳脚武师": {
+  "中文": [
+   [
+	"造成(75%攻击力)点伤害,不能暴击",
+	"【拳】姿势:造成(50%攻击力)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【脚】姿势;没暴击:结束回合",
+	"【脚】姿势:造成(50%攻击力)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【拳】姿势;没暴击:结束回合",
+	"造成(50%攻击力×【连招】层数)点伤害,可以暴击。【连招】归0,结束回合",
+	"【拳打】、【脚踢】的伤害 + 攻击力的0%×【连招】层数",
+	"【拳脚并用】的伤害 + 敌人已损失生命值的0%",
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+   ],
+   [
+	"造成(90%攻击力)点伤害,不能暴击",
+	"【拳】姿势:造成(60%攻击力 + 25%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【脚】姿势;没暴击:结束回合",
+	"【脚】姿势:造成(60%攻击力 + 25%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【拳】姿势;没暴击:结束回合",
+	"造成(60%攻击力×【连招】层数 + 8%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
+	"【拳打】、【脚踢】的伤害 + 攻击力的25%×【连招】层数",
+	"【拳脚并用】的伤害 + 敌人已损失生命值的8%",
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+   ],
+   [
+	"造成(105%攻击力)点伤害,不能暴击",
+	"【拳】姿势:造成(70%攻击力 + 31.25%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【脚】姿势;没暴击:结束回合",
+	"【脚】姿势:造成(70%攻击力 + 31.25%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【拳】姿势;没暴击:结束回合",
+	"造成(70%攻击力×【连招】层数 + 10%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
+	"【拳打】、【脚踢】的伤害 + 攻击力的31.25%×【连招】层数",
+	"【拳脚并用】的伤害 + 敌人已损失生命值的10%",
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+   ],
+   [
+	"造成(120%攻击力)点伤害,不能暴击",
+	"【拳】姿势:造成(80%攻击力 + 37.5%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【脚】姿势;没暴击:结束回合",
+	"【脚】姿势:造成(80%攻击力 + 37.5%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【拳】姿势;没暴击:结束回合",
+	"造成(80%攻击力×【连招】层数 + 12%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
+	"【拳打】、【脚踢】的伤害 + 攻击力的37.5%×【连招】层数",
+	"【拳脚并用】的伤害 + 敌人已损失生命值的12%",
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+   ],
+   [
+	"造成(135%攻击力)点伤害,不能暴击",
+	"【拳】姿势:造成(90%攻击力 + 43.75%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【脚】姿势;没暴击:结束回合",
+	"【脚】姿势:造成(90%攻击力 + 43.75%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【拳】姿势;没暴击:结束回合",
+	"造成(90%攻击力×【连招】层数 + 14%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
+	"【拳打】、【脚踢】的伤害 + 攻击力的43.75%×【连招】层数",
+	"【拳脚并用】的伤害 + 敌人已损失生命值的14%",
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+   ],
+   [
+	"造成(150%攻击力)点伤害,不能暴击",
+	"【拳】姿势:造成(100%攻击力 + 50%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【脚】姿势;没暴击:结束回合",
+	"【脚】姿势:造成(100%攻击力 + 50%攻击力×【连招】层数)点伤害,可以暴击。暴击了:不结束回合,【连招】+1,换成【拳】姿势;没暴击:结束回合",
+	"造成(100%攻击力×【连招】层数 + 16%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
+	"【拳打】、【脚踢】的伤害 + 攻击力的50%×【连招】层数",
+	"【拳脚并用】的伤害 + 敌人已损失生命值的16%",
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+   ]
+  ],
+  "西班牙语": [
+   [
+	"Hace (75% del ataque) de daño, no puede ser crítico",
+	"En postura【Puño】: hace (50% del ataque) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Pie】; si no: se acaba tu turno",
+	"En postura【Pie】: hace (50% del ataque) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Puño】; si no: se acaba tu turno",
+	"Hace (50% del ataque × capas de【Combo】) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
+	"【Puñetazo】y【Patada】: daño + 0% del ataque ×【Combo】",
+	"【Puños y Patadas】: daño + 0% de la vida que le falta al enemigo",
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+   ],
+   [
+	"Hace (90% del ataque) de daño, no puede ser crítico",
+	"En postura【Puño】: hace (60% del ataque + 25% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Pie】; si no: se acaba tu turno",
+	"En postura【Pie】: hace (60% del ataque + 25% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Puño】; si no: se acaba tu turno",
+	"Hace (60% del ataque × capas de【Combo】 + 8% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
+	"【Puñetazo】y【Patada】: daño + 25% del ataque ×【Combo】",
+	"【Puños y Patadas】: daño + 8% de la vida que le falta al enemigo",
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+   ],
+   [
+	"Hace (105% del ataque) de daño, no puede ser crítico",
+	"En postura【Puño】: hace (70% del ataque + 31.25% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Pie】; si no: se acaba tu turno",
+	"En postura【Pie】: hace (70% del ataque + 31.25% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Puño】; si no: se acaba tu turno",
+	"Hace (70% del ataque × capas de【Combo】 + 10% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
+	"【Puñetazo】y【Patada】: daño + 31.25% del ataque ×【Combo】",
+	"【Puños y Patadas】: daño + 10% de la vida que le falta al enemigo",
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+   ],
+   [
+	"Hace (120% del ataque) de daño, no puede ser crítico",
+	"En postura【Puño】: hace (80% del ataque + 37.5% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Pie】; si no: se acaba tu turno",
+	"En postura【Pie】: hace (80% del ataque + 37.5% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Puño】; si no: se acaba tu turno",
+	"Hace (80% del ataque × capas de【Combo】 + 12% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
+	"【Puñetazo】y【Patada】: daño + 37.5% del ataque ×【Combo】",
+	"【Puños y Patadas】: daño + 12% de la vida que le falta al enemigo",
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+   ],
+   [
+	"Hace (135% del ataque) de daño, no puede ser crítico",
+	"En postura【Puño】: hace (90% del ataque + 43.75% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Pie】; si no: se acaba tu turno",
+	"En postura【Pie】: hace (90% del ataque + 43.75% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Puño】; si no: se acaba tu turno",
+	"Hace (90% del ataque × capas de【Combo】 + 14% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
+	"【Puñetazo】y【Patada】: daño + 43.75% del ataque ×【Combo】",
+	"【Puños y Patadas】: daño + 14% de la vida que le falta al enemigo",
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+   ],
+   [
+	"Hace (150% del ataque) de daño, no puede ser crítico",
+	"En postura【Puño】: hace (100% del ataque + 50% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Pie】; si no: se acaba tu turno",
+	"En postura【Pie】: hace (100% del ataque + 50% del ataque ×【Combo】) de daño y puede ser crítico. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a postura【Puño】; si no: se acaba tu turno",
+	"Hace (100% del ataque × capas de【Combo】 + 16% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
+	"【Puñetazo】y【Patada】: daño + 50% del ataque ×【Combo】",
+	"【Puños y Patadas】: daño + 16% de la vida que le falta al enemigo",
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+   ]
+  ],
+  "英语": [
+   [
+	"Deals (75% of attack) damage, can't crit",
+	"In【Fist】stance: deals (50% of attack) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Foot】stance; if not: your turn ends",
+	"In【Foot】stance: deals (50% of attack) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Fist】stance; if not: your turn ends",
+	"Deals (50% of attack ×【Combo】stacks) damage and can crit. 【Combo】goes back to 0 and your turn ends",
+	"【Punch】and【Kick】damage: + 0% of attack ×【Combo】",
+	"【Fists and Feet】damage: + 0% of the enemy's missing HP",
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+   ],
+   [
+	"Deals (90% of attack) damage, can't crit",
+	"In【Fist】stance: deals (60% of attack + 25% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Foot】stance; if not: your turn ends",
+	"In【Foot】stance: deals (60% of attack + 25% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Fist】stance; if not: your turn ends",
+	"Deals (60% of attack ×【Combo】stacks + 8% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
+	"【Punch】and【Kick】damage: + 25% of attack ×【Combo】",
+	"【Fists and Feet】damage: + 8% of the enemy's missing HP",
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+   ],
+   [
+	"Deals (105% of attack) damage, can't crit",
+	"In【Fist】stance: deals (70% of attack + 31.25% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Foot】stance; if not: your turn ends",
+	"In【Foot】stance: deals (70% of attack + 31.25% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Fist】stance; if not: your turn ends",
+	"Deals (70% of attack ×【Combo】stacks + 10% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
+	"【Punch】and【Kick】damage: + 31.25% of attack ×【Combo】",
+	"【Fists and Feet】damage: + 10% of the enemy's missing HP",
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+   ],
+   [
+	"Deals (120% of attack) damage, can't crit",
+	"In【Fist】stance: deals (80% of attack + 37.5% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Foot】stance; if not: your turn ends",
+	"In【Foot】stance: deals (80% of attack + 37.5% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Fist】stance; if not: your turn ends",
+	"Deals (80% of attack ×【Combo】stacks + 12% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
+	"【Punch】and【Kick】damage: + 37.5% of attack ×【Combo】",
+	"【Fists and Feet】damage: + 12% of the enemy's missing HP",
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+   ],
+   [
+	"Deals (135% of attack) damage, can't crit",
+	"In【Fist】stance: deals (90% of attack + 43.75% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Foot】stance; if not: your turn ends",
+	"In【Foot】stance: deals (90% of attack + 43.75% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Fist】stance; if not: your turn ends",
+	"Deals (90% of attack ×【Combo】stacks + 14% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
+	"【Punch】and【Kick】damage: + 43.75% of attack ×【Combo】",
+	"【Fists and Feet】damage: + 14% of the enemy's missing HP",
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+   ],
+   [
+	"Deals (150% of attack) damage, can't crit",
+	"In【Fist】stance: deals (100% of attack + 50% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Foot】stance; if not: your turn ends",
+	"In【Foot】stance: deals (100% of attack + 50% of attack ×【Combo】) damage and can crit. If it crits: your turn continues, 【Combo】+1 and you switch to【Fist】stance; if not: your turn ends",
+	"Deals (100% of attack ×【Combo】stacks + 16% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
+	"【Punch】and【Kick】damage: + 50% of attack ×【Combo】",
+	"【Fists and Feet】damage: + 16% of the enemy's missing HP",
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+   ]
+  ]
+ }
+}

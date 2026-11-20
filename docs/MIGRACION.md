@@ -1,0 +1,510 @@
+# Migración de eljuego.py a Godot 4.7 — estado
+
+- Motor: Godot 4.7 (GL Compatibility). Ejecutable usado para probar: `C:\Users\Admin\Documents\Godot_v4.7.2-stable_win64.exe`.
+- Original: `C:\Users\Admin\Documents\LearningPython\python_work\juego\eljuego.py` (~9.500 líneas, identificadores en chino).
+  Congelado desde el 2026-11-15: solo se consulta; los cambios de reglas del usuario van al port (ver
+  «Cambios del usuario respecto a eljuego.py»).
+- Material preparado: `...\juego\godot_datos\` (REGLAS.md + 3 JSON + los scripts que los generan).
+- **Desde el 2026-11-20 el combate pasa a ATB** (tiempo real, equipo, odio): ver «Cambio de rumbo», «Plan» y
+  «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos.
+
+## Estructura del proyecto
+
+```
+res://
+├─ datos/      los 3 JSON copiados tal cual (fuente de verdad; no se editan a mano)
+├─ nucleo/     sin nodos de UI
+│   ├─ datos.gd      autoload «Datos»: carga los JSON, acceso por sección/clave
+│   ├─ idioma.gd     autoload «Idioma»: zh/es/en, textos de textos.json, nombres, colores
+│   ├─ azar.gd       azar con semilla (entero, real, sorteo por pesos)
+│   └─ formulas.gd   acierto, crítico, defensa, bonos/reducciones
+├─ combate/
+│   ├─ jugador.gd              stats base/extra/finales, energía, niveles de habilidad
+│   ├─ enemigo.gd              generación por piso/tipo, 4 habilidades, nivel de IA
+│   ├─ habilidades_enemigo.gd  las 13 habilidades enemigas (números y efectos)
+│   ├─ ia_enemigo.gd           decisión de la IA, niveles 1–5 (sección 敌人智能)
+│   ├─ combate.gd              máquina de turnos + señales
+│   ├─ texto_estado.gd         barra de estado en texto (状态栏), para la escena de prueba
+│   └─ clases/
+│       ├─ clase_jugador.gd    base con los «ganchos» de clase (combate y lo que la IA sabe de la clase)
+│       ├─ guerrero.gd         战士
+│       ├─ tanque.gd           坦克
+│       ├─ asesino.gd          刺客
+│       └─ escudero_de_espinas.gd  荆棘盾兵 (avanzada del Tanque)
+└─ pruebas/
+    ├─ escena_prueba.tscn/.gd  escena fea para jugar un combate con una de las clases portadas (es la escena principal)
+    ├─ prueba_logica.tscn/.gd  comprobaciones automáticas (números calculados a mano)
+    └─ diferencial/            el Python original contra el port, con las mismas tiradas
+        ├─ comparar.py         carga las funciones reales de eljuego.py, lanza Godot y compara
+        └─ traza_godot.tscn/.gd  lado Godot: juega los mismos escenarios y escribe su traza
+```
+
+## Convenciones
+
+- Los JSON conservan las claves en chino del original. El código GDScript usa nombres en español y cita
+  en los comentarios la función Python de la que sale cada cosa (p. ej. `## 战斗攻击力()`), para portar
+  función por función.
+- Ningún número de balance vive en el código: sale de `Datos` (datos_juego.json). Las únicas constantes
+  numéricas escritas en GDScript son las que el original tiene como literales dentro de sus funciones
+  (rangos de 刷新敌人(), el 150 de la defensa, el tope 100 del bono, las 2 capas de 对策检查()), con su
+  referencia.
+- Textos: la clave de un texto es su plantilla en chino tal como está en textos.json.
+  `Idioma.formatear(clave, entorno)` resuelve las llaves `{expresión Python}` con el entorno (las
+  «variables locales» de la función original) y devuelve `{zh, es, en}`. La lógica emite ese diccionario y
+  la interfaz enseña el del idioma actual. Los números que el original colorea salen en BBCode
+  (`Idioma.marcar_colores`).
+- Lo que el original escribe a mano en cada idioma sin pasar por `文()` no está en textos.json (el extractor
+  solo recoge las llamadas a `文()`): se copia del Python al código y se resuelve con
+  `Idioma.formatear_tres(zh, es, en, entorno)`. Hoy son los nombres de élite y las frases de contramedida
+  de la IA de nivel 5.
+- La lógica no toca nodos: `Combate` (RefCounted) avisa con señales (`mensaje`, `vida_cambiada`,
+  `energia_cambiada`, `turno_jugador_iniciado`, `turno_enemigo_iniciado`, `combate_terminado`…).
+- El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
+
+## Cómo probar
+
+```
+Godot --headless --path . --import                                              (solo tras añadir scripts con class_name)
+Godot --headless --path . --quit-after 6000 res://pruebas/prueba_logica.tscn   (comprobaciones; código de salida 0 = bien)
+Godot --path . -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es          (captura de la escena de prueba)
+        opcionales de la captura: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
+        --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
+```
+
+Ojo: si un script no compila, la escena de pruebas no llega a su `quit()`; por eso el `--quit-after`.
+Con `--log-file ruta` la salida queda en un archivo. La captura escribe además el registro del combate por
+la salida (líneas `REGISTRO`), que es más barato de revisar que la imagen.
+
+### Prueba diferencial contra el original (la comprobación de fidelidad)
+
+```
+python pruebas/diferencial/comparar.py --godot RUTA\Godot.exe --original RUTA\eljuego.py [--escenarios 3000] [--semilla 1]
+```
+
+`comparar.py` ejecuta eljuego.py hasta justo antes de su parte interactiva, sustituye `random` por una
+secuencia de tiradas fija (`AzarComun`, idéntica en Python y en GDScript) y juega combates de las clases
+portadas (lista `CLASES`: hoy Guerrero, Tanque, Asesino y 荆棘盾兵, sorteada por escenario; las avanzadas,
+`AVANZADAS`, se crean como en el juego: su clase original y luego 转职) con las funciones reales
+(刷新敌人, 玩家普攻, 玩家用技能, 敌人回合, 回合结束, 战斗状态文字, 敌人技能说明…). Godot
+juega los mismos combates con el port y se comparan las dos trazas: enemigo generado, estado tras cada
+acción y textos en zh/es/en. Como las tiradas salen de la misma secuencia, una tirada de más, de menos o en
+otro orden también se detecta. Lo único que el guion reescribe del original es el esqueleto del bucle de
+战斗事件() (función `paso()`).
+
+Para la IA compara además:
+- lo que «piensa» el enemigo tras cada turno (敌人_吃草概率, 敌人_重击占比, 敌人_忍住大招);
+- las **sondas**: justo antes de cada turno del enemigo, lo que devuelven las funciones de la IA que
+  calculan sin tirar dados (玩家威胁, 敌人技能期望伤害, 敌人斩杀, 敌人保命, 对策检查…), para los niveles 4 y
+  5, se usen o no en ese turno;
+- la frase de contramedida del nivel 5 (el original se ejecuta con 敌人智能_显示对策 encendido).
+
+Cada escenario fija el nivel de IA (o deja el del sorteo), la energía inicial del enemigo y el estilo del
+jugador, para que los cinco niveles y todos los pasos salgan a menudo. Al final enseña un **recuento** de
+cuántas veces decidió cada paso de la IA del original (los de 主动对策 y 对策检查, por clase) y de los casos
+de cada clase (para el Tanque: escudo ganado o rechazado, definitiva lanzada, daño devuelto con la
+habilidad 2 o la pasiva 2, contra el escudo del enemigo, de menos de 1 punto, que lo mata, habilidad 2
+perdida…): un caso que salga con 0 no ha sido probado. Todo sale ×3 (cada escenario se juega una vez por
+idioma). La salida lleva nombres en chino: desde bash, `PYTHONIOENCODING=utf-8` para leerla.
+
+El 40 % de los escenarios se juegan **rebalanceados**: con números de balance de la IA y de las
+habilidades enemigas cambiados, igual en los dos lados (en el original, sus variables; en Godot, `Datos`
+en memoria; lista `REBALANCEO` de comparar.py). Muchos de esos números valen hoy lo mismo (cuatro
+parámetros valen 20, tres valen 30…): leer uno por otro no se notaría con los valores de siempre y así sí.
+Al portar algo que lea números nuevos de `Datos`, añadir sus claves a `REBALANCEO`.
+
+Al portar una clase nueva (lo dice también la cabecera de `comparar.py`): añadirla a `CLASES` (y, si es
+avanzada, a `AVANZADAS`), darle sus repartos de acciones (`PESOS_POR_CLASE`, uno normal y los que llevan
+a lo que mira la IA de nivel 5) y su
+energía inicial (`ENERGIAS_POR_CLASE`), sus números de balance a `REBALANCEO_CLASES`, su estado de
+combate (y lo que dure toda la partida) a `estado()` y a `_estado()` de `traza_godot.gd`, y sus casos a
+`contar_decisiones()` / `contar_clases()`. Lo de las clases sale de un generador aparte: un escenario al
+que le toca el Guerrero es el mismo que salía antes con esa semilla (los demás pasan a ser de otras
+clases). Exigir que siga saliendo «coincide con el original» y que el recuento enseñe todos los casos de la
+clase. Si un caso no sale, mirar en la traza por qué (para el Asesino hizo falta un perfil propio, ver la
+fase 4) en vez de darlo por imposible.
+
+Un combate que se queda sin acciones a medias se cierra al final como en el juego (清空战斗状态 vía
+`terminar()`): si no, su estado de clase pasaría al escenario o idioma siguiente, y el `更新最终数值()` de
+`preparar()` lo leería (检查刺客突破 mira las capas de la pasiva 1 del Asesino).
+
+## Fase 1 — hecha
+
+- JSON copiados y autoloads `Datos` e `Idioma` (los tres idiomas desde el principio).
+- Fórmulas del golpe básico, stats del jugador (更新最终数值, 更新技能, pasiva pre-avanzada), generación de
+  enemigos (刷新敌人, 抽取智能等级, 抽取敌人技能).
+- Combate por turnos (战斗事件 como máquina de estados) con señales.
+- Guerrero completo: habilidad 1 (capas), habilidad 2, definitiva, pasivas 1 y 2, pasiva pre-avanzada.
+- Las 13 habilidades enemigas y la IA de nivel 1 (敌人智能_等级1 + 按概率选行动 + 敌人决定行动).
+- Barra de estado en texto y descripciones de las habilidades enemigas (敌人技能说明).
+- Escena de prueba y comprobaciones automáticas (incluye 210 combates completos al azar).
+- Prueba diferencial contra el Python real: 3.000 combates sin ninguna diferencia. Encontró y dejó
+  corregido un único fallo: `round(x, 1)` de Python redondea el valor exacto del float (13.65 → 13.7); ver
+  `Idioma.redondear_decimales()`.
+
+## Fase 2 — IA enemiga de niveles 2 a 5 — hecha (2026-11-13)
+
+Toda la sección 敌人智能 está en `combate/ia_enemigo.gd`, función por función y en el orden del original.
+
+- **Niveles 2 y 3** (敌人智能_等级2 / 等级3): ajustan `prob_recuperarse` y `proporcion_golpe_fuerte` sobre
+  las del nivel 1.
+- **Niveles 4 y 5** (聪明的敌人): fallo del 10 % (敌人智能_失误率) → rematar (敌人斩杀) → salvarse (敌人保命) →
+  [nivel 5] contramedida activa (主动对策) → definitiva (该放大招了, con 俱焚划算) → 嗜血 / 变硬 / 汲取
+  (敌人新技能的时机) → guardar energía (该攒能量了) → probabilidades del nivel 3 con el sorteo «listo»
+  (按概率选行动(聪明)) → [nivel 5] revisión (对策检查). Cuando falla, juega por el camino de los niveles 1–3.
+- **La clase del jugador** (solo la mira el nivel 5) entra por tres ganchos de `ClaseJugador`:
+  `golpes_previstos()` (玩家最强一击), `contramedida_activa()` (主动对策) y `contramedida_al_revisar()`
+  (对策检查). El Guerrero rellena el primero (la habilidad 2 con sus capas) y el tercero (con 2 capas o más
+  el enemigo se guarda la definitiva, como mucho 敌人智能_最多忍几回合 turnos seguidos). Los ganchos usan las
+  funciones públicas de `IAEnemigo` (`esperar_o_golpear()`, `ataque_mas_doloroso()`, `conviene_parar()`…).
+- **La frase de contramedida** (看穿了) no va al registro del jugador: sale por la señal de depuración
+  `Combate.contramedida_ia`, una vez por frase y combate. Decisión del usuario (2026-11-12): «no se verá
+  hacia el jugador; puede quedar como log». Por eso el dato 敌人智能_显示对策 no se consulta en la lógica; la
+  escena de prueba lo usa solo como valor inicial de su casilla «Ver contramedidas».
+- **Escena de prueba**: selector «IA enemiga: automática / 1–5». Automática = lo que hacen los eventos del
+  original (sorteo por piso; jefe final, 最终头目智能等级). Un nivel fijo vale también para el enemigo que
+  ya está en pantalla (como `/iq` en la consola del original, que no está portada).
+- **Verificación**: 21.810 comprobaciones de lógica (cada nivel y cada paso, con números a mano) y
+  diferencial sin ninguna diferencia en 7.000 combates: 3.000 con la semilla 1 (30.475 acciones, 21.951
+  turnos del enemigo con sondas, ~3 millones de valores, 1.145 rebalanceados), 3.000 con la semilla 2
+  (30.468 acciones, 22.138 turnos, 1.191 rebalanceados) y 1.000 con la semilla 3. En cada tanda salen los
+  cinco niveles y deciden todos los pasos de la IA (ver el recuento que imprime `comparar.py`).
+  Intercambiar a propósito dos parámetros que valen 20 (玩家残血加成 / 自身残血减成) hace fallar la
+  diferencial: los rebalanceados detectan ese tipo de error.
+
+Lo que queda señalado para cuando se porten las otras clases (las ramas del Guerrero, el Tanque y el
+Asesino ya están):
+
+| Dónde (original) | Clases que faltan | Qué hacer al portarlas |
+|---|---|---|
+| 玩家最强一击() | las 6 que faltan | sobrescribir `golpes_previstos()` (前线装甲 cargando no tiene básico; 拳脚武师 usa 拳脚武师一回合伤害()) |
+| 主动对策() | 狂战士, 重装骑士, 前线装甲, 拳脚武师 | sobrescribir `contramedida_activa()` |
+| 对策检查() | 重装骑士, 虎杖悠仁, 商人 | sobrescribir `contramedida_al_revisar()`. La frase de 重装骑士 es la misma que la del Tanque (`Tanque.FRASE_HABILIDAD_2_VISTA`, con 技能名(2, 形态="防御形态")) |
+| 更新最终数值(), rama 虎杖悠仁 | 虎杖悠仁 | su crítico y su daño crítico finales son solo los base (ni amuletos, ni pociones, ni talentos): añadirlo a `Jugador.actualizar_stats_finales()`. Sin eso, `Jugador.evolucionar()` ya le pone bien los stats base |
+| 玩家闪避概率() | 虎杖悠仁 | `IAEnemigo._esquiva_del_jugador()` devuelve 0: pasarlo a un gancho junto con la esquiva real en `Combate.atacar_jugador()` |
+| 前线装甲格挡() | 前线装甲 | `IAEnemigo._bloqueo_del_jugador()` devuelve 0: pasarlo a un gancho junto con el bloqueo real en `Combate._danar_jugador()` (va después de las reducciones y antes del escudo, y cuenta para «recibir daño») |
+| 大招能用() / 大招要多少能量() | 拳脚武师, 前线装甲 | ya son ganchos (`definitiva_disponible()`, `coste_definitiva()`; el Asesino ya usa el segundo) |
+| 普攻能暴击() | 拳脚武师 | ya es gancho (`basico_puede_criticar()`) |
+| 暴击判定以后() | 虎杖悠仁 (虎杖悠仁暴击了()) | ya es gancho (`tras_decidir_critico()`, lo usa el Asesino) |
+
+Las frases de contramedida de esas clases tampoco están en textos.json: copiarlas del Python (líneas
+3132–3226) como se hizo con las del Guerrero, el Tanque, el Asesino y el 荆棘盾兵 (`Guerrero.FRASE_DEFINITIVA_GUARDADA`,
+`Tanque.FRASE_ROMPER_ESCUDO`, `Tanque.FRASE_HABILIDAD_2_VISTA`, `Asesino.FRASE_RITMO_ROTO`,
+`EscuderoDeEspinas.FRASE_ESPINAS`).
+
+## Fase 3 — Tanque (坦克) — hecha (2026-11-15)
+
+Primera de las clases que faltaban (una por conversación). Orden propuesto para las siguientes: 刺客 →
+荆棘盾兵 → 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 (al final: toca monedas). Las
+avanzadas necesitarán además crear al jugador con los stats de 突破 (sección 转职); eso no está portado.
+
+- **`combate/clases/tanque.gd`**, función por función: 坦克技能1 (escudo: % de la defensa de combate,
+  con tope; 坦克_技能1消耗能量), 坦克技能2 (坦克_技能2减伤 % menos al próximo golpe y devolver un % del
+  daño; 坦克_技能2消耗能量), 坦克大招 (escudo × %; solo si acierta gasta escudo y energía), pasiva 1
+  (坦克普攻额外伤害, por `dano_extra_basico()`), pasiva 2 (devolver un %, salvo en el golpe que para la
+  habilidad 2), su línea de 战斗状态文字 y sus ramas de 玩家受到伤害减免, 回合结束 y 敌人对玩家造成伤害. La
+  pasiva pre-avanzada (defensa base +%) ya estaba en `Jugador`.
+- **Ganchos nuevos de `ClaseJugador`** (neutros por defecto):
+  - `al_recibir_dano(combate, golpe: DanoRecibido)`: lo que 敌人对玩家造成伤害() hace tras quitar la vida.
+    Se llama si el golpe hizo daño (aunque lo parase el escudo) y también si mató al jugador (lo que se
+    gasta al recibir daño se gasta igual); lo de 坦克系受伤以后() solo si sigue vivo. `DanoRecibido` lleva
+    los argumentos de 坦克系受伤以后() (a la vida, parado por el escudo, escudo roto, vida de antes) y
+    `dano_sufrido()` (受到的伤害: lo parado cuenta 护盾挡住算几成 %). Lo usarán 荆棘盾兵, 前线装甲 y 重装骑士.
+  - `fin_de_turno(combate, quien)`: la parte de clase de 回合结束(), antes de las cuentas atrás del
+    enemigo. 重装骑士 tiene partes DESPUÉS de las del enemigo (su definitiva y su habilidad 2): necesitará
+    otro gancho.
+- **`Combate.dano_extra_al_enemigo()`** = 玩家额外伤害(): no falla ni es crítico, sin bonos de daño hecho
+  (sí las reducciones), defensa del enemigo salvo daño verdadero, primero su escudo; si a la vida llega
+  menos de 1, lo enseña con un decimal. **`Tanque.ganar_escudo()`** = 坦克系加护盾() (la usará 荆棘盾兵).
+- **IA de nivel 5**: `golpes_previstos()` (la definitiva si está lista y hay escudo), `contramedida_activa()`
+  (le rompe el escudo con su ataque más doloroso antes de la definitiva) y `contramedida_al_revisar()` (con
+  la habilidad 2 preparada no le pega: espera o da el golpe más flojo).
+- **Escena de prueba**: selector de clase (y `--clase=` para las capturas).
+- Lo único del Tanque que el juego no puede alcanzar es el aviso «已经准备好了…» de la habilidad 2: cada
+  turno del enemigo la gasta o la cancela. Solo lo prueba `prueba_logica`.
+- **Verificación**: `prueba_logica` 22.812 comprobaciones (secciones «Tanque», «Daño extra al enemigo»,
+  «IA de nivel 5 contra el Tanque» y combates al azar de las dos clases). Diferencial sin ninguna diferencia
+  en 6.000 combates: semilla 1 (1.538 del Tanque y 1.462 del Guerrero; 61.806 acciones, 32.284 turnos del
+  enemigo con sondas, 5,1 millones de valores, 1.145 rebalanceados) y semilla 2 (1.507 / 1.493; 61.879
+  acciones, 33.117 turnos, 5,2 millones de valores, 1.191 rebalanceados). En las dos salen todos los casos
+  del Tanque (cuentas ya divididas entre los tres idiomas): definitiva lanzada (49 / 41 veces), 主动对策
+  contra él (63 / 72), 对策检查 cambiando jugadas de todo tipo y aguantando la definitiva hasta que ya no
+  espera (3 / 2), daño devuelto con la habilidad 2 y con la pasiva 2, contra el escudo del enemigo, de
+  menos de 1 punto y que lo mata (80 / 67).
+
+## Fase 4 — Asesino (刺客) — hecha (2026-11-15)
+
+- **`combate/clases/asesino.gd`**, función por función: 刺客技能1 (特攻: golpe que puede ser crítico; gasta
+  刺客_技能1消耗能量 solo si acierta), 刺客技能2 (专注: +暴击伤害 hasta el próximo crítico; mientras está
+  puesta se rechaza con su aviso, antes que el de energía; 刺客_技能2消耗能量), 刺客大招 (超攻: golpe que
+  puede ser crítico; se puede usar con 刺客_大招消耗能量, sin la energía llena, y solo la gasta si acierta),
+  刺客攻击以后 (tras cada golpe que podía ser crítico, acierte o no: el crítico gasta la subida de la
+  habilidad 2, quita las capas de la pasiva 1 y pone la pasiva 2; sin crítico, una capa más de la pasiva 1
+  hasta 刺客_被动1最多层数), sus ramas de 战斗暴击率, 战斗暴击伤害, 玩家受到伤害减免 (la pasiva 2), 回合结束
+  (la pasiva 2 se pierde al acabar el turno del enemigo, sin aviso) y 大招要多少能量, y su parte de
+  战斗状态文字. La pasiva pre-avanzada (+20 de crítico) ya estaba en `Jugador`.
+- **Gancho nuevo de `ClaseJugador`**: `tras_decidir_critico(combate, fue_critico)` = 暴击判定以后(). Lo
+  llama `Combate.atacar_enemigo()` al final de todo golpe con `puede_criticar` o `critico_seguro`, también
+  si falla, después de los mensajes del daño. Lo usará también 虎杖悠仁. (Al portar 狂战士: su
+  狂战士攻击了一次() va justo antes.)
+- **El 突破 del Asesino, en `Jugador`** (dura toda la partida; se guardará con ella): `asesino_criticos_seguidos`
+  (刺客连续暴击) y `asesino_evolucion` (刺客突破), con `comprobar_evolucion_asesino()` (检查刺客突破): lo
+  primero que cumpla en la partida, un crítico de combate de 刺客突破_暴击率 o más → 虎杖悠仁, o
+  刺客突破_连续暴击 críticos seguidos → 拳脚武师. No avisa y, una vez apuntado, no cambia. Se comprueba tras
+  cada golpe (con el crítico de combate) y en `actualizar_stats_finales()` (con `prob_critico`, que hoy es lo
+  mismo: solo se llama fuera de combate o tras 清空战斗状态; ver la nota de las pociones en «Pendiente»).
+  La cuenta de críticos sigue de un combate al siguiente. El 转职 que lo lee no está portado.
+- **IA de nivel 5**: `golpes_previstos()` (además del básico, la habilidad 1 si hay energía para ella y la
+  definitiva si está disponible, las dos con crítico medio) y `contramedida_al_revisar()` (con la pasiva 2
+  puesta se guarda los golpes pesados, 是重的招: espera o da el golpe normal; frase `FRASE_RITMO_ROTO`). Sin
+  主动对策, como el original. El nivel 4 ya veía la definitiva disponible con 80 de energía (por
+  `definitiva_disponible()`).
+- **Escena de prueba**: el Asesino en el selector de clase (`--clase=2`).
+- **Diferencial**: lo de siempre (repartos de acciones, energías, rebalanceo de los 刺客_X, de
+  准进阶被动_暴击率提升 y de los 刺客突破_X, su estado más el crítico de combate y el 突破) y dos cosas
+  propias del Asesino:
+  - crítico extra, como el de los amuletos (额外暴击率加成), en parte de sus escenarios (`CRITICO_EXTRA_POR_CLASE`);
+  - un perfil «a por la pasiva 2» (`PARTE_ASESINO_PASIVA_2`): 60 de crítico extra, la pasiva 2, IA de nivel
+    5, el enemigo con la energía llena, el 魔王, vida extra y las habilidades a nivel 0 (menos la pasiva 2).
+    Sin él, el 对策检查 contra el Asesino casi no salía: la pasiva 2 solo dura el turno siguiente del
+    enemigo y, con mucho crítico, el enemigo se ve amenazado de muerte y se salva (y entonces no revisa nada).
+- **Verificación**: `prueba_logica` 23.806 comprobaciones (secciones «Asesino», «Asesino: 突破», «IA de
+  nivel 5 contra el Asesino» y combates al azar de las tres clases). Diferencial sin ninguna diferencia en
+  6.000 combates: semilla 1 (995 del Asesino, 974 del Tanque y 1.031 del Guerrero; 51.803 acciones, 27.236
+  turnos del enemigo con sondas, 4,7 millones de valores, 1.145 rebalanceados) y semilla 2 (975 / 990 /
+  1.035; 51.619 acciones, 27.036 turnos, 4,7 millones de valores, 1.191 rebalanceados). En las dos salen
+  todos los casos del Asesino (cuentas ya divididas entre los tres idiomas): cada golpe acertando con y sin
+  crítico y fallando, cada rechazo (sin energía; la habilidad 2 también por estar ya subida), cada rama de
+  刺客攻击以后, la pasiva 2 que reduce un golpe (1.132 / 1.023) y la que se pierde, 对策检查 cambiando
+  jugadas de todo tipo (324 / 294) y aguantando la definitiva hasta que ya no espera (9 / 5), y el 突破
+  apuntado de las tres maneras: 拳脚武师 tras un golpe (124 / 98), 虎杖悠仁 al recalcular los stats
+  (121 / 148) y 虎杖悠仁 tras un golpe (11 / 4).
+- **Visto al probar la escena** (no es de esta fase): descripciones_habilidades.json dice que el básico da 25
+  de energía en las cuatro clases base; en el juego son 25 el Guerrero y el Mercader, 15 el Tanque y 20 el
+  Asesino (普攻获得能量). Se arreglará solo al generar las descripciones con los números actuales
+  (更新行动详情). **Arreglado en el JSON el 2026-11-16** (ver «Cambios del usuario»).
+
+## Fase 5 — Escudero de Espinas (荆棘盾兵) — hecha (2026-11-16)
+
+La primera clase avanzada. El usuario (sabiendo ya lo del combate ATB) dejó decidir qué hacer
+primero: se siguió con el 荆棘盾兵 (el ATB no está decidido), empezando por lo que vale igual en los
+dos sistemas (el 转职) y anotando lo que depende de los turnos (sección siguiente).
+
+- **El 转职, en `Jugador`**: `evolucionar(clase)` = 转职(新职业, 显示 = False) entero, con sus tres ramas
+  (% de vida, ataque y defensa base para 狂战士 / 重装骑士 / 荆棘盾兵 / 前线装甲 —转职数值改动()—; stats
+  fijos para 虎杖悠仁 y 拳脚武师, que además se queda sin energía), la energía del básico de
+  进阶职业_普攻获得能量 y la vida actual subiendo o bajando lo mismo que la máxima (mínimo 1).
+  `clase_original()` = 进阶职业的原职业. `crear(clase)` acepta una avanzada: crea la original y la
+  evoluciona, como la orden `class` de la consola (控制台_转职; tampoco desbloquea la pre-avanzada). La
+  pre-avanzada de la clase original deja de sumar tras el 转职 salvo con 转职后保留准进阶加成 (ya lo hacía
+  `_es_del_linaje()`). Sin portar: lo del entrenamiento que lleva al 转职 (找突破, 能转职, 满级再升级: las
+  condiciones secretas y el cobro) y los mensajes de 显示 = True (solo la consola).
+- **`combate/clases/escudero_de_espinas.gd`** (`EscuderoDeEspinas extends ClaseJugador`, no del Tanque),
+  función por función: 荆棘盾兵技能1 (`Tanque.ganar_escudo()` con sus números; el escudo sale de la defensa
+  de combate, así que su tope sube con la habilidad 2), 荆棘盾兵技能2 (capas de defensa, la cuenta de
+  turnos vuelve a empezar al usarla; nunca se rechaza), 荆棘盾兵大招 (escudo × % + defensa × %; solo si
+  acierta gasta la energía y el escudo, que entonces estalla; se puede lanzar sin escudo),
+  荆棘盾兵护盾被打没 / 荆棘盾兵破盾伤害 (el estallido), su rama de 坦克系受伤以后 en `al_recibir_dano()`
+  (en orden: estallido si el golpe rompió el escudo, pasiva 2 con daño verdadero, pasiva 1 con su
+  enfriamiento —no salta ni se enfría si no hay escudo que dar—, contraataque de la pasiva avanzada, sin
+  enfriamiento), sus ramas de 计算防御力, 回合结束 y 战斗状态文字. No hizo falta ningún gancho nuevo.
+- **IA de nivel 5**: `golpes_previstos()` (la definitiva disponible, más el estallido si hay escudo) y
+  `contramedida_al_revisar()` (si lo pensado hace saltar las espinas y un ataque que no las hace saltar
+  hace más de media que lo pensado menos lo que cuestan, cambia; frase `FRASE_ESPINAS`). Las tres
+  funciones del original que solo sirven contra él son públicas en la clase: `coste_de_espinas()`
+  (荆棘反击代价), `provoca_espinas()` (会被荆棘反击) y `ataque_sin_espinas()` (不会被荆棘反击的最痛攻击). Sin
+  主动对策, como el original.
+- **Escena de prueba**: el 荆棘盾兵 en el selector (`--clase=3`); en las avanzadas, la línea de la
+  pasiva avanzada sale siempre.
+- **Diferencial**: el 荆棘盾兵 en `CLASES` y en `AVANZADAS`: `preparar()` crea al Tanque y llama a
+  转职(…, False) con la vida a medias en parte de los escenarios (`VIDA_AL_EVOLUCIONAR`); en Godot,
+  `Jugador.evolucionar()`. Siempre con la pre-avanzada desbloqueada (sin ella no hay 转职) y, en el 25 %,
+  con 转职后保留准进阶加成 encendido (`INTERRUPTORES`). Sus números (荆棘盾兵_X, también los del 转职) en
+  `REBALANCEO_CLASES`; sus repartos de acciones y energías; su estado (`capas_escudero`,
+  `turnos_escudero`, `enfriamiento_escudero`); en `generado`, la clase, la vida máxima y la energía del
+  básico (comprueban el 转职); sondas propias («espinas»: 荆棘反击代价 y 会被荆棘反击 de cada habilidad,
+  不会被荆棘反击的最痛攻击 y 荆棘盾兵破盾伤害); y sus casos en `contar_escudero()` y en `al_revisar()`.
+- **Verificación**: `prueba_logica` 25.161 comprobaciones (secciones «Jugador: 转职» —las tres ramas, la
+  vida mínima de 1, los extras, los niveles y la pre-avanzada—, «荆棘盾兵», «IA de nivel 5 contra el
+  荆棘盾兵» y combates al azar de las cuatro clases). Diferencial sin ninguna diferencia en 6.000
+  combates: semilla 1 (749 del 荆棘盾兵, 762 del Asesino, 735 del Tanque y 754 del Guerrero; 57.173
+  acciones, 33.995 turnos del enemigo con sondas, 5,8 millones de valores, 1.254 rebalanceados) y
+  semilla 2 (713 / 752 / 801 / 734; 55.004 acciones, 32.463 turnos, 5,5 millones de valores, 1.302
+  rebalanceados). En las dos salen todos los casos del 荆棘盾兵 (cuentas ya divididas entre los tres
+  idiomas): habilidad 1 (gana escudo, sin energía, escudo lleno), habilidad 2 (primera capa, otra, en el
+  tope), definitiva (sin energía, falla con y sin escudo, acierta sin escudo, con escudo y estallido
+  —14 / 14—, con escudo matándolo con el golpe —15 / 13—), escudo roto que estalla, pasiva 2, pasiva 1
+  (salta —258 / 196, recortada por el tope 19 / 4—, enfriándose, a nivel 0, con el escudo por encima del
+  tope —2 / 1—), contraataque (622 / 566), daño verdadero contra su escudo, de menos de 1 punto y que
+  lo mata, y 对策检查 cambiando jugadas (29 / 30), quedándose porque compensa (44 / 44) o porque no hay
+  ataque sin espinas (96 / 79) y aguantando la definitiva hasta que ya no espera (1 / 1).
+- Con cuatro clases, al Tanque le tocan la mitad de escenarios que en la fase 3: su caso «对策检查 ya
+  aguantó bastante» ya solo sale en la semilla 2 (2 veces). Los demás casos de las otras clases siguen
+  saliendo en las dos.
+- **Visto al probar** (no es de esta fase): descripciones_habilidades.json dice que el básico del
+  荆棘盾兵 da 25 de energía; el juego da 15 (进阶职业_普攻获得能量). Mismo arreglo pendiente que el de
+  las clases base (更新行动详情).
+
+## Cambio de rumbo (2026-11-20): combate ATB
+
+El usuario mandó un PDF de diseño (copia en `docs/diseno/`) con «新玩法：ATB（应该）»: combate en tiempo real
+sobre una rejilla de 8×6, equipo de hasta 4 personajes con líder, odio, velocidad, campamento con banco y
+almacén, logros nuevos. Está pasado a `DISENO_ATB.md`, `DISENO_MOCHILA.md`, `DISENO_CAMPAMENTO.md` y
+`DISENO_PROGRESION.md`, cada uno con sus dudas abiertas. Las historias de los personajes y el casino nuevo
+son DLC: no se hacen.
+
+Decisión (el usuario dejó decidir las tareas y la forma de trabajar; falta que confirme el ATB, que el PDF
+marca «应该»):
+
+- **Se para el port 1:1 por turnos.** Las 4 clases portadas se quedan; las 6 que faltan ya no se portan por
+  turnos (luego habría que rehacer todo lo de turnos): se harán directamente en ATB.
+- **Lo que se queda, ya verificado**: `nucleo/` (Datos, Idioma, Azar, Formulas), `Jugador` (stats, niveles,
+  转职), `Enemigo` (generación), `HabilidadesEnemigo` (números y efectos), lo de cada golpe de las 4 clases y
+  los textos. A `Jugador` y `Enemigo` se les añaden velocidad, movimiento, alcance y odio.
+- **Lo que se sustituye**: la máquina de turnos de `Combate` (pasa a un combate por tiempo, con una función
+  `avanzar(dt)` de paso fijo y azar con semilla, para poder probarlo sin pantalla), las cuentas atrás en
+  turnos de 回合结束 y de las clases (pasan a segundos, sección siguiente) y, según la duda A1 de
+  `DISENO_ATB.md`, la IA.
+- **Pruebas**: `prueba_logica` sigue y crece; los ejemplos con números del PDF (enfriamiento 5,556 s, odio
+  520 → 505, `10 × x^1.1`…) entran como comprobaciones. La diferencial contra eljuego.py se queda para lo
+  compartido (generación, fórmulas, golpes de las clases): pasarla al tocar código compartido. El ATB no se
+  puede comparar con el original, que es por turnos.
+- Los cambios de personajes del PDF (stats nuevos, pasivas avanzadas) son «cambios del usuario» y se anotan
+  en su sección al aplicarlos.
+
+## Lo que depende de los turnos (pasa a tiempo con el ATB)
+
+Lo demás (números, fórmulas, escudos, lo que pasa en cada golpe) no depende de que haya turnos.
+
+**Ya en segundos** en descripciones_habilidades.json (lo cambió el usuario): escudo del Tanque 15 s y su
+habilidad 2 «10秒内»; pasiva 2 del Asesino 5 s; escudo del 商人 10 s; habilidad 1 del 狂战士 15 s; 重装骑士:
+escudo 15 s, habilidad 2 5 s, definitiva 15 s, pasiva 1 20 s; 荆棘盾兵: escudo 15 s, habilidad 2 15 s,
+pasiva 1 con enfriamiento de 20 s; 虎杖悠仁: pasiva 2 cada 5 s y definitiva con 2 s para pulsar.
+**Regla del usuario** (comentario de descripciones_habilidades.json, 前线装甲): «等冷却好了就算一回合» — para
+el 前线装甲, un turno es hasta que se le acaba el enfriamiento; su definitiva no entra en enfriamiento, deja
+elegir la habilidad 1 o 2 y después sí. Lo mismo para el 拳脚武师: «不结束回合» = sigue sin enfriamiento.
+**Todavía en turnos y sin segundos** (duda C5 de `DISENO_ATB.md`): 变硬 (敌人_变硬冷却回合 3), 嗜血
+(敌人_嗜血持续回合 3), pociones (药水持续回合 3, 持续型多几回合 1), 剧情杀回合 3, 敌人智能_最多忍几回合 2, y
+«切换形态后的下一个回合» de la pasiva 1 del 重装骑士.
+
+Lo que estaba anotado por clase:
+- **Combate y enemigo**: el bucle 战斗事件 (acción del jugador → turno del enemigo), 回合结束 con las
+  cuentas atrás de 变硬 y 嗜血, y la IA, que decide una vez por turno del enemigo (敌人_忍住大招 cuenta
+  turnos aguantando la definitiva).
+- **Tanque**: la habilidad 2 vale para el turno siguiente del enemigo y se pierde si en él no le hacen daño.
+- **Asesino**: la pasiva 2 dura hasta el final del turno siguiente del enemigo.
+- **荆棘盾兵**: la habilidad 2 dura 荆棘盾兵_技能2持续 turnos del enemigo; la pasiva 1 se enfría
+  荆棘盾兵_被动1冷却回合 turnos (los dos en `fin_de_turno()`); y la revisión de su IA de nivel 5
+  (`contramedida_al_revisar()`) se hace antes de cada turno del enemigo. El estallido, las espinas, el
+  contraataque y la definitiva dependen solo de cada golpe.
+
+## Cambios del usuario respecto a eljuego.py
+
+eljuego.py está **congelado** desde el 2026-11-15 (decisión del usuario: «ya no se tocará más, solo se
+verá»): es la referencia y no se modifica. Las reglas que el usuario cambie existen solo en el port.
+`comparar.py` las aplica al original en memoria (`aplicar_cambios_del_usuario()`), así que la diferencial
+compara el port con «eljuego.py + estos cambios». Cada cambio de reglas nuevo se añade aquí y allí, y se
+queda para siempre.
+
+- **2026-11-15 — Guerrero: la habilidad 2 (自信一击) necesita al menos una capa de【增益】.** Sin capas no se
+  usa ni gasta el turno (`Guerrero._golpe_de_confianza()`), y la IA de nivel 5 no la cuenta entre sus
+  golpes posibles (rama 战士 de 玩家最强一击 → `Guerrero.golpes_previstos()`; decisión del usuario:
+  «不要算没有增益时的技能2»). Se rechaza sin ningún mensaje y no se añaden textos (decisión del usuario:
+  «不用改文本» / «no lo conectes»); igual en el parche de `comparar.py`.
+  - Verificado: `prueba_logica` 22.750 comprobaciones; diferencial con los dos cambios aplicados al
+    original, sin ninguna diferencia en 6.000 combates: semilla 1 (1.462 del Guerrero; 63.526 acciones,
+    32.644 turnos del enemigo, 5,2 millones de valores) y semilla 2 (1.493 del Guerrero; 63.867 acciones,
+    33.557 turnos, 5,3 millones de valores). Sin aplicar la regla al original salen diferencias: la
+    diferencial la detecta.
+- **2026-11-16 — 虎杖悠仁: números nuevos, los de descripciones_habilidades.json** (decisión del usuario:
+  «sigue el descripciones_habilidades.json, cambia datos_juego.json»; el básico da 10). Editado a mano
+  `datos/datos_juego.json` (excepción a «no se editan a mano», pedida por el usuario):
+  进阶职业_普攻获得能量[虎杖] 5 → 10, 虎杖悠仁_基础暴击率 1 → 10, 暴击率倍率 2.5 → 1.25, 暴击率上限
+  75 → 95, 暴击伤害上限 300 → 400, 暴击能量 5 → 10, 新战斗暴击率倍率 0.75 → 0.8, y una clave nueva
+  **虎杖悠仁_暴击率最低 = 1** (en el original el mínimo al empezar combate era el propio 基础暴击率; la
+  descripción nueva separa «empieza en 10» y «mínimo 1»). Parche en `aplicar_cambios_del_usuario()` (los
+  globales); al portar la clase hay que parchear también dónde el original usa 基础暴击率 como mínimo.
+  **Tabla de niveles** (también pedido por el usuario): 等级表_虎杖悠仁 y 技能等级0-5_虎杖悠仁 pasan a la
+  versión nueva, misma posición por habilidad [básico % ataque, habilidad 1 % ataque, habilidad 2 coste de
+  energía, definitiva % ataque por golpe, pasiva 1 % daño verdadero, pasiva 2 % vida máx. cada 5 s]:
+  nivel 0 [50, 50, 20, 37.5, 0, 0] … nivel 5 [100, 100, 10, 75, 10, 2.5] (antes: [50, 50, 10, 25, 0, 0] …
+  con otro significado: esquiva, energía ganada, esquiva tras la definitiva). Las cifras fijas de la
+  descripción nueva (20 % de vida del enemigo en básico y habilidad 1, definitiva de hasta 5 golpes a 20
+  de energía cada uno, 2 s para pulsar, curación cada 5 s) **aún no tienen clave** en datos_juego.json:
+  añadirlas al portar la clase. El 虎杖 nuevo es otra clase distinta de la del original, así que no se
+  podrá comparar con la diferencial; la tabla no se parchea en `comparar.py`.
+  - Verificado: `prueba_logica` 25.161 comprobaciones (actualizada la de 转职 a 虎杖: crítico 10, básico
+    10); diferencial semilla 1, 600 escenarios, sin diferencias.
+- **2026-11-16 — descripciones_habilidades.json corregido** (a petición del usuario, tras una revisión):
+  energía del básico en niveles 1-5 (刺客/狂战士/重装骑士/前线装甲 20, 荆棘盾兵 15; ponía 25), duración
+  «3秒» → «15秒» en niveles 1-5 (狂战士 1, 重装骑士 3, 荆棘盾兵 2), 刷星 → 刷新, traducción de 前线装甲 6,
+  fuera la nota «看 更新最终数值()», fuera «转职的时候:» (荆棘盾兵 6, 前线装甲 6), y frases partidas o
+  aclaradas (坦克 5, 荆棘盾兵 1/5, 重装骑士 4, 虎杖 3, 拳脚武师 1/2/6 con «姿势/postura/stance»).
+
+## Diseño nuevo anotado, sin implementar
+
+Origen de casi todo: `docs/diseno/2026-11-20_角色故事和更多内容.pdf` (copia del PDF del usuario).
+
+- `docs/DISENO_ATB.md` (2026-11-20): combate ATB (rejilla, velocidad, movimiento, alcance), odio, cambios
+  de los personajes, efectos de líder, fórmula de stats, IA nueva y etiquetas de enemigo. Hay un
+  prototipo desechable de la idea del 2026-11-15 en `prototipos/atb/` (proyecto Godot aparte; este
+  proyecto no lo ve por `prototipos/.gdignore`; usa posiciones continuas, el diseño nuevo usa casillas).
+- `docs/DISENO_MOCHILA.md` (2026-11-14, ampliado el 2026-11-20): mochila de casillas, casillas de amuleto y
+  joyería (sustituye a los amuletos del original; solo existe la joya con amuleto). No portar `护符槽` ni
+  `最大持有护符的数量`. Recoge también los problemas de ese texto que ya se resolvieron el 2026-11-14.
+- `docs/DISENO_CAMPAMENTO.md` (2026-11-20): la tienda pasa a ser el campamento, con banco, almacén, venta y
+  ampliar la mochila.
+- `docs/DISENO_PROGRESION.md` (2026-11-20): flujo de la partida, modo equipo, nombres de los personajes,
+  logros nuevos y DLC (vacío a propósito).
+
+## Plan (desde el 2026-11-20)
+
+Una fase por conversación (en la 10, una clase por conversación). Antes de programar cada una: propuesta de
+estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas dudas de los DISENO_*.md:
+
+| Fase | Qué | Necesita respuesta a |
+|---|---|---|
+| 6 | El PDF por escrito en los DISENO_*.md — **hecha (2026-11-20)** | — |
+| 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos de 刷新敌人: rejilla 8×6, enfriamiento por velocidad, cuenta atrás, multiplicador del tiempo, moverse, alcance, habilidades, victoria y derrota, señales; escena de prueba fea | C1–C9, A1, S6 |
+| 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya | T1–T4, E1–E3 |
+| 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json | — |
+| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 | S1–S5 |
+| 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
+| 12 | Mochila, joyas y pociones | M1–M7 |
+| 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
+| 14 | Interfaz definitiva (boceto de la p. 5 del PDF) con los retratos ya hechos | — |
+
+Para la fase 10, de lo anotado antes: lo que la IA de nivel 5 sabe de cada clase (tabla de la fase 2) solo
+sirve si la IA de ahora se queda (duda A1); los ganchos `al_recibir_dano()` y `tras_decidir_critico()` siguen
+valiendo; `fin_de_turno()` pasa a tiempo; las avanzadas se crean con `Jugador.evolucionar()` mientras no
+cambie el 转职 (duda S1); las del Asesino salen de su 突破 (`Jugador.asesino_evolucion`).
+
+Sigue pendiente de antes (irá en la fase que toque):
+- Del 转职: lo del entrenamiento (锻炼) que lleva a él —找突破, 能转职, 满级再升级 (condiciones secretas, tres
+  avisos de «ya al máximo» antes de descubrirlo, 50G) y 解锁职业—, con los eventos de sala.
+- De 战斗状态文字(), la parte que no es de clase: los efectos de pociones y la línea «受到的伤害减免已到上限».
+- De 战斗事件: derrota de guion (一定输 / 剧情杀), jefes «instantánea» (快照), talentos (打赢以后, 每回合恢复,
+  吸血), recompensas. Al portar las pociones: hacen que 更新最终数值() se llame en pleno combate, y entonces
+  el 突破 del Asesino se tiene que comprobar con el crítico de combate (capas de la pasiva 1 incluidas), no
+  con `prob_critico` (nota en `Jugador.actualizar_stats_finales()`).
+- Descripciones de las habilidades del jugador con sus números actuales (更新行动详情).
+- Consola de desarrollo (`/iq` y compañía).
+
+## Forma de trabajar (desde el 2026-11-20)
+
+- **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
+  - Explore, de solo lectura y con un modelo más barato: buscar y resumir en eljuego.py las funciones que
+    necesita una fase. Devuelve nombres, líneas y reglas, no volcados.
+  - Uno de implementación solo para piezas cerradas con archivos propios (p. ej. una clase, cuando el núcleo
+    y sus ganchos ya existan), con un encargo que apunte a los DISENO_*.md. Su diff se revisa y las pruebas
+    se pasan antes de darlo por bueno.
+  - Uno de revisión (code-reviewer) al final de cada fase, antes de decir que está hecha.
+  - Como mucho 2 a la vez, nunca dos en los mismos archivos; nada de flujos multiagente (Workflow) salvo que
+    el usuario lo pida. (El 2026-11-12, 4 revisores en paralelo gastaron ~233 k tokens y murieron contra el
+    límite sin devolver nada.)
+- **Números**: ninguno inventado. Los nuevos salen de los DISENO_*.md y van a un archivo de datos aparte de los
+  3 JSON del original (se decide en la propuesta de la fase 7), cada uno con su referencia. Un valor
+  provisional solo si el usuario lo pide, y marcado como tal.
+- **Dudas**: por tandas, en los DISENO_*.md, con la fase que bloquean.
+- **Al acabar cada fase**: MIGRACION.md al día y el prompt para la conversación siguiente.
+- **Git**: el proyecto no tiene. Propuesto el 2026-11-20 iniciar un repositorio local (sin remoto) antes de la
+  fase 7, para poder deshacer cualquier cambio de un agente.

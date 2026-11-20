@@ -1,0 +1,18 @@
+f01 a484f5d2-ec9a-477e-8770-e7bc1ac72b3e (seed 1401) 塔盾长矛
+f02 b9e5e634-91d3-4771-8df2-547c80f40ad4 (seed 1402) 战锤肩甲
+f03 f2cdb6f5-1ffc-4472-8f38-055e2df9c0af (seed 1403) 大盾蹲守
+f04 7e12efa3-a629-4f16-a89a-77a28a271273 (seed 1404) 长戟哨兵
+f05 0ab0916f-5c38-4ac5-9677-2a5735bf9b56 (seed 1405) 铁甲老兵
+f06 5f6a02f6-73f0-4c4c-bad0-2e531ea6f1d8 (seed 1406) 双盾铁壁
+f07 9114e2cd-6e3e-4f12-b741-c87a0da73ab6 (seed 1407) 旗手
+f08 93500a23-063c-4127-8c05-6f759a2e5743 (seed 1408) 巨斧重甲
+f04_sinfondo / f06_sinfondo = sin el panel opaco (relleno desde el borde)
+--- solo escudo, yelmo cerrado (seeds 1501..1508)
+s01 4641f61a-09fa-4113-ba82-0673c1063482 (seed 1501) 塔盾双手
+s02 6f366f6d-3f8e-48dd-9818-b7f5b0c857ee (seed 1502) 圆盾撞击
+s03 26549736-ad7f-433d-a5b6-a61e4e7cffa6 (seed 1503) 鸢盾十字
+s04 f4ce3f7b-cda7-4f06-b7a8-d1632f43bea1 (seed 1504) 双盾
+s05 844f97d0-ee10-4446-9e1f-14efdd10cd9b (seed 1505) 黑铁弧盾
+s06 2da37703-fc1d-48c3-b61e-5b78e9d9f69c (seed 1506) 跪姿大盾
+s07 1f55e4c0-806e-406d-8e82-5907804023be (seed 1507) 哥特纹章盾
+s08 b93a3ace-c334-456e-beab-09e5c457b272 (seed 1508) 门板巨盾

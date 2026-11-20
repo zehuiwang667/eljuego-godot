@@ -1,0 +1,161 @@
+class_name ClaseJugador
+extends RefCounted
+## Lo que cambia de una clase a otra dentro de un combate. En el original son los
+## `if 行动详情_角色 == "…"` repartidos por la sección 玩家战斗; aquí cada clase es una subclase
+## que sobrescribe los «ganchos» que necesita y guarda su estado de combate (capas, formas…).
+##
+## Esta base es una clase sin nada especial. Los ganchos reciben el Combate en vez de guardarlo
+## (Combate ya guarda la clase: guardarse mutuamente dejaría los dos objetos sin liberar).
+##
+## Para portar una clase nueva: crear la subclase, registrarla en Combate._crear_clase() y, si
+## necesita un gancho que aún no existe (los `if` de clase que quedan en 敌人对玩家造成伤害(),
+## 回合结束(), 玩家普攻()…), añadirlo aquí con el comportamiento neutro y llamarlo desde Combate.
+## Y rellenar los tres ganchos del final, que son lo que la IA enemiga de nivel 5 sabe de la clase.
+
+
+## Lo que sabe la clase de un golpe enemigo que le acaba de hacer daño (al_recibir_dano()): son los
+## argumentos de 坦克系受伤以后() del original.
+class DanoRecibido extends RefCounted:
+	## 扣生命值: lo que quitó de vida (lo que quedó tras las reducciones y el escudo).
+	var a_la_vida: float
+	## 护盾抵消: lo que paró el escudo del jugador.
+	var parado_por_escudo: float
+	## 护盾破了: el jugador tenía escudo y este golpe se lo dejó a 0.
+	var escudo_roto: bool
+	## 挨打前的生命值: la vida del jugador antes del golpe.
+	var vida_antes: float
+
+	func _init(vida_quitada: float, parado: float, roto: bool, vida_previa: float) -> void:
+		a_la_vida = vida_quitada
+		parado_por_escudo = parado
+		escudo_roto = roto
+		vida_antes = vida_previa
+
+	## 受到的伤害 de 坦克系受伤以后(): lo que quitó de vida más 护盾挡住算几成 % de lo que paró el
+	## escudo. Es lo que cuentan las clases que devuelven el daño o reaccionan a los golpes fuertes.
+	func dano_sufrido() -> float:
+		return a_la_vida + parado_por_escudo * Datos.num(Datos.S_CLASES, "护盾挡住算几成") / 100.0
+
+
+## Parte de clase de 清空战斗状态(): se llama al empezar y al acabar cada combate.
+func limpiar_estado() -> void:
+	pass
+
+
+## Parte de clase de 敌人对玩家造成伤害(), después de quitarle la vida al jugador. Solo se llama si el
+## golpe le hizo daño (quedó algo tras las reducciones, aunque lo parase el escudo), y también si lo
+## ha matado: lo que se gasta al recibir daño se gasta igual. Lo de 坦克系受伤以后() (devolver el
+## daño…) solo pasa si sigue vivo; eso lo mira cada clase (combate.jugador.vida > 0).
+func al_recibir_dano(_combate: Combate, _golpe: DanoRecibido) -> void:
+	pass
+
+
+## Parte de clase de 暴击判定以后(): tras cada golpe del jugador que podía ser crítico (los de
+## Combate.atacar_enemigo() con puede_criticar o critico_seguro), acierte o falle, después de los
+## mensajes del daño. `fue_critico` es 玩家刚才暴击了 (si falló, false). Lo usa el Asesino
+## (刺客攻击以后()); cuando se porte, también 虎杖悠仁 (虎杖悠仁暴击了()).
+func tras_decidir_critico(_combate: Combate, _fue_critico: bool) -> void:
+	pass
+
+
+## Parte de clase de 回合结束(): al acabar el turno de `quien` (Combate.JUGADOR / Combate.ENEMIGO).
+## Va antes de las cuentas atrás del enemigo (变硬, 嗜血), como en el original. (Al portar 重装骑士:
+## su definitiva y su habilidad 2 se cuentan DESPUÉS de las del enemigo; necesitará otro gancho.)
+func fin_de_turno(_combate: Combate, _quien: StringName) -> void:
+	pass
+
+
+## 战斗攻击力(): ataque que cuenta para el daño dentro del combate.
+func ataque_en_combate(jugador: Jugador) -> float:
+	return jugador.ataque
+
+
+## 战斗防御力(): defensa que cuenta dentro del combate.
+func defensa_en_combate(jugador: Jugador) -> float:
+	return jugador.defensa
+
+
+## 战斗暴击率()
+func prob_critico_en_combate(jugador: Jugador) -> float:
+	return jugador.prob_critico
+
+
+## 战斗暴击伤害()
+func dano_critico_en_combate(jugador: Jugador) -> float:
+	return jugador.dano_critico
+
+
+## 普攻能暴击()
+func basico_puede_criticar() -> bool:
+	return true
+
+
+## Daño que el ataque básico suma al del ataque (坦克普攻额外伤害()).
+func dano_extra_basico(_combate: Combate) -> float:
+	return 0.0
+
+
+## Parte de clase de 玩家造成伤害加成(), en %.
+func bono_dano_hecho(_combate: Combate) -> float:
+	return 0.0
+
+
+## Parte de clase de 玩家受到伤害减免(), en %.
+func reduccion_dano_recibido(_combate: Combate) -> float:
+	return 0.0
+
+
+## 有能量条(): si la clase usa energía (y por tanto se enseña).
+func usa_energia() -> bool:
+	return true
+
+
+## 大招要多少能量()
+func coste_definitiva(jugador: Jugador) -> float:
+	return jugador.energia_max
+
+
+## 大招能用()
+func definitiva_disponible(combate: Combate) -> bool:
+	return combate.jugador.energia >= coste_definitiva(combate.jugador)
+
+
+## 玩家用技能(): usa la habilidad 1, la 2 o la definitiva (Combate.Accion). Devuelve true si se
+## usó y el turno termina; false si no se pudo usar (el jugador elige otra cosa).
+func usar_habilidad(_combate: Combate, _accion: int) -> bool:
+	return false
+
+
+## Parte de clase de 战斗状态文字(): los efectos activos, cada uno como texto {zh, es, en}.
+func textos_estado(_combate: Combate) -> Array[Dictionary]:
+	return []
+
+
+# ---------------------------------------------------------------------------------------------
+# Lo que la IA enemiga de nivel 5 sabe de esta clase (sección 敌人智能 del original).
+# En el original son las ramas `if 职业 == "…"` de 玩家最强一击(), 主动对策() y 对策检查(); cada
+# clase rellena aquí las suyas con ayuda de las funciones públicas de IAEnemigo.
+# ---------------------------------------------------------------------------------------------
+
+## Parte de clase de 玩家最强一击(): el daño que la IA calcula para cada jugada con la que el
+## jugador podría pegarle en su próximo turno, contando solo lo que se ve en la barra de estado
+## (energía, capas, escudo…). Esta base pone el ataque básico; cada clase añade sus habilidades
+## que pegan, o lo sustituye todo si en ese momento no puede usar el básico. Los daños se calculan
+## con ia.dano_de_golpe_del_jugador() (玩家出手伤害()).
+func golpes_previstos(ia: IAEnemigo) -> Array[float]:
+	var jugador := ia.jugador
+	var basico := ataque_en_combate(jugador) * jugador.valores_habilidad[0] / 100.0 + dano_extra_basico(ia.combate)
+	var golpes: Array[float] = [ia.dano_de_golpe_del_jugador(basico, basico_puede_criticar())]
+	return golpes
+
+
+## Parte de clase de 主动对策(): antes de pensar su jugada, la IA puede decidir una directamente
+## para contrarrestar a esta clase. null = ahora no hay nada que contrarrestar.
+func contramedida_activa(_ia: IAEnemigo, _amenaza: float) -> IAEnemigo.Contramedida:
+	return null
+
+
+## Parte de clase de 对策检查(): la IA ya pensó usar la habilidad de `casilla`; si contra esta
+## clase eso es caer en su trampa, devuelve la jugada que hará en su lugar. null = la jugada vale.
+func contramedida_al_revisar(_ia: IAEnemigo, _casilla: Enemigo.Casilla, _amenaza: float) -> IAEnemigo.Contramedida:
+	return null

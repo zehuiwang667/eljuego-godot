@@ -1,0 +1,5 @@
+v01 198bc5bb-c47b-4b11-9327-2c64b75ef4f7 (seed 1301)
+v02 cb2d2a57-2955-41bc-888b-bfab1f826094 (seed 1302)
+v03 644d09ad-512b-4254-a77d-2966364caecb (seed 1303)
+v04 d5d97ef8-1db9-4a35-b3e0-3d735473aefd (seed 1304)
+v02_sinfondo = v02 sin el panel opaco (relleno desde el borde)

@@ -1,0 +1,2861 @@
+extends Node
+## Comprobaciones automáticas de la lógica de combate. Se lanza sin ventana:
+##     Godot --headless --path . res://pruebas/prueba_logica.tscn
+## Sale con código 0 si todo va bien y 1 si algo falla. Cada número esperado está calculado a
+## mano a partir de las fórmulas de REGLAS.md y de los valores de datos_juego.json.
+
+const SLIME := "史莱姆"
+const HABILIDADES_BASICAS: Array[String] = [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.DEFINITIVA]
+const TOLERANCIA := 0.0001
+
+## Lo que queda del daño tras la defensa del Guerrero (45) y la del enemigo de prueba (50).
+const RESTO_GUERRERO := 1.0 - 45.0 / 195.0
+const RESTO_ENEMIGO := 0.75
+## Con dos capas el Guerrero tiene 54 de defensa (45 + 2 × 4,5).
+const RESTO_GUERRERO_DOS_CAPAS := 1.0 - 54.0 / 204.0
+## Lo que deja pasar la defensa del Tanque (80).
+const RESTO_TANQUE := 1.0 - 80.0 / 230.0
+## Lo que deja pasar la defensa del Asesino (40).
+const RESTO_ASESINO := 1.0 - 40.0 / 190.0
+
+# Enemigos de prueba para la IA: [golpe, golpe fuerte, recuperación, definitiva].
+const CON_ENDURECERSE: Array[String] = [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.ENDURECERSE, HabilidadesEnemigo.DEFINITIVA]
+const CON_ABSORBER: Array[String] = [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.ABSORBER, HabilidadesEnemigo.DEFINITIVA]
+const CON_SED_DE_SANGRE: Array[String] = [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.SED_DE_SANGRE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.ULTRADEFINITIVA]
+const CON_AUTODESTRUCCION: Array[String] = [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.AUTODESTRUCCION]
+const CON_ARDER_JUNTOS: Array[String] = [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.ARDER_JUNTOS]
+## Tirada del «fallo» de los niveles 4 y 5 (la primera entera de cada decisión): con más de 10, calcula.
+const NO_FALLA := 50
+const C_GOLPE := Enemigo.Casilla.GOLPE
+const C_FUERTE := Enemigo.Casilla.GOLPE_FUERTE
+const C_RECUPERACION := Enemigo.Casilla.RECUPERACION
+const C_DEFINITIVA := Enemigo.Casilla.DEFINITIVA
+
+var _comprobaciones: int = 0
+var _fallos: Array[String] = []
+var _seccion: String = ""
+
+
+## Azar con las tiradas escritas a mano: cada tirada saca el siguiente valor de su cola.
+class AzarGuion extends Azar:
+	var enteros: Array[int] = []
+	var reales: Array[float] = []
+	var sin_guion: int = 0  ## Tiradas pedidas con la cola vacía.
+
+	func entero(minimo: int, _maximo: int) -> int:
+		if enteros.is_empty():
+			sin_guion += 1
+			return minimo
+		return enteros.pop_front()
+
+	func real(minimo: float, _maximo: float) -> float:
+		if reales.is_empty():
+			sin_guion += 1
+			return minimo
+		return reales.pop_front()
+
+	func guion(nuevos_enteros: Array[int], nuevos_reales: Array[float]) -> void:
+		enteros.append_array(nuevos_enteros)
+		reales.append_array(nuevos_reales)
+
+
+## Un combate montado para probar: jugador nuevo (Guerrero, si no se pide otra clase) contra un
+## enemigo de stats fijos.
+class Banco extends RefCounted:
+	var azar := AzarGuion.new()
+	var jugador: Jugador
+	var enemigo: Enemigo
+	var combate: Combate
+	var guerrero: Guerrero  ## null si la clase es otra
+	var tanque: Tanque  ## null si la clase es otra
+	var asesino: Asesino  ## null si la clase es otra
+	var escudero: EscuderoDeEspinas  ## null si la clase es otra
+	var mensajes: Array[Dictionary] = []
+	var contramedidas: Array[Dictionary] = []  ## Avisos de depuración de la IA de nivel 5.
+	var eventos: Array[String] = []
+
+	func _init(habilidades: Array[String], turno_enemigo_automatico: bool = false, nivel_ia: int = 1,
+			clase_zh: String = Jugador.CLASE_GUERRERO) -> void:
+		jugador = Jugador.crear(clase_zh)
+		enemigo = Enemigo.new()
+		enemigo.nombre = SLIME
+		enemigo.vida_max = 200.0
+		enemigo.vida = 200.0
+		enemigo.ataque_base = 50.0
+		enemigo.ataque = 50.0
+		enemigo.defensa_base = 50.0
+		enemigo.defensa = 50.0
+		enemigo.precision_base = 50.0
+		enemigo.precision = 50.0
+		enemigo.prob_critico_base = 10.0
+		enemigo.prob_critico = 10.0
+		enemigo.dano_critico_base = 200.0
+		enemigo.dano_critico = 200.0
+		enemigo.energia_max = 100.0
+		enemigo.habilidades.assign(habilidades)
+		combate = Combate.new(jugador, azar)
+		combate.turno_enemigo_automatico = turno_enemigo_automatico
+		combate.mensaje.connect(_al_mensaje)
+		combate.combate_iniciado.connect(_al_evento.bind("iniciado"))
+		combate.turno_jugador_iniciado.connect(_al_evento_numerado.bind("turno_jugador"))
+		combate.turno_enemigo_iniciado.connect(_al_evento_numerado.bind("turno_enemigo"))
+		combate.ronda_terminada.connect(_al_evento_numerado.bind("ronda_terminada"))
+		combate.combate_terminado.connect(_al_terminar)
+		combate.contramedida_ia.connect(_al_avisar_contramedida)
+		combate.empezar(enemigo, nivel_ia)
+		guerrero = combate.clase as Guerrero
+		tanque = combate.clase as Tanque
+		asesino = combate.clase as Asesino
+		escudero = combate.clase as EscuderoDeEspinas
+
+	func _al_mensaje(texto: Dictionary) -> void:
+		mensajes.append(texto)
+
+	func _al_avisar_contramedida(texto: Dictionary) -> void:
+		contramedidas.append(texto)
+
+	func _al_evento(nombre: String) -> void:
+		eventos.append(nombre)
+
+	func _al_evento_numerado(numero: int, nombre: String) -> void:
+		eventos.append("%s %d" % [nombre, numero])
+
+	func _al_terminar(victoria: bool) -> void:
+		eventos.append("terminado " + ("victoria" if victoria else "derrota"))
+
+	## Los mensajes emitidos desde la última llamada, en un idioma.
+	func leer(codigo: String) -> Array[String]:
+		var textos: Array[String] = []
+		for mensaje in mensajes:
+			textos.append(mensaje[codigo])
+		mensajes.clear()
+		return textos
+
+	## El enemigo juega su turno eligiendo el golpe normal y fallándolo (precisión 50, tirada 100).
+	func turno_enemigo_en_blanco() -> void:
+		azar.guion([100], [0.0])
+		combate.resolver_turno_enemigo()
+		mensajes.clear()
+
+
+func _ready() -> void:
+	Idioma.marcar_colores = false
+	_probar_datos()
+	_probar_formulas()
+	_probar_azar()
+	_probar_textos()
+	_probar_jugador()
+	_probar_generacion_de_enemigos()
+	_probar_golpe_basico()
+	_probar_guerrero()
+	_probar_tanque()
+	_probar_asesino()
+	_probar_evolucion_del_asesino()
+	_probar_evolucion()
+	_probar_escudero()
+	_probar_dano_extra()
+	_probar_ia()
+	_probar_ia_nivel_2()
+	_probar_ia_nivel_3()
+	_probar_ia_calculos()
+	_probar_ia_nivel_4()
+	_probar_ia_nivel_5()
+	_probar_ia_en_combate()
+	_probar_ia_contra_el_tanque()
+	_probar_ia_contra_el_asesino()
+	_probar_ia_contra_el_escudero()
+	_probar_habilidades_enemigas()
+	_probar_flujo()
+	_probar_texto_de_estado()
+	_probar_combates_al_azar()
+	_probar_textos_sin_huecos()
+	_probar_claves_del_codigo()
+	print("")
+	if _fallos.is_empty():
+		print("RESULTADO: TODO BIEN (%d comprobaciones)" % _comprobaciones)
+	else:
+		print("RESULTADO: %d FALLOS de %d comprobaciones" % [_fallos.size(), _comprobaciones])
+		for fallo in _fallos:
+			print("  FALLO  " + fallo)
+	get_tree().quit(0 if _fallos.is_empty() else 1)
+
+
+# ---------------------------------------------------------------------------------------------
+# Utilidades
+# ---------------------------------------------------------------------------------------------
+
+func _empezar(seccion: String) -> void:
+	_seccion = seccion
+	print("· " + seccion)
+
+
+func _cierto(condicion: bool, que: String) -> void:
+	_comprobaciones += 1
+	if not condicion:
+		_fallos.append("[%s] %s" % [_seccion, que])
+
+
+func _igual(obtenido: Variant, esperado: Variant, que: String) -> void:
+	var iguales := false
+	if (obtenido is float or obtenido is int) and (esperado is float or esperado is int):
+		iguales = absf(float(obtenido) - float(esperado)) <= TOLERANCIA
+	else:
+		iguales = typeof(obtenido) == typeof(esperado) and obtenido == esperado
+	_comprobaciones += 1
+	if not iguales:
+		_fallos.append("[%s] %s: esperaba %s y salió %s" % [_seccion, que, var_to_str(esperado), var_to_str(obtenido)])
+
+
+func _entre(obtenido: float, minimo: float, maximo: float, que: String) -> void:
+	_comprobaciones += 1
+	if obtenido < minimo - TOLERANCIA or obtenido > maximo + TOLERANCIA:
+		_fallos.append("[%s] %s: %s no está entre %s y %s" % [_seccion, que, obtenido, minimo, maximo])
+
+
+func _sin_tiradas_pendientes(banco: Banco, que: String) -> void:
+	_cierto(banco.azar.sin_guion == 0, que + ": pidió tiradas que el guion no tenía")
+	_cierto(banco.azar.enteros.is_empty() and banco.azar.reales.is_empty(), que + ": sobraron tiradas del guion")
+
+
+# ---------------------------------------------------------------------------------------------
+# Datos, fórmulas, azar
+# ---------------------------------------------------------------------------------------------
+
+func _probar_datos() -> void:
+	_empezar("Datos")
+	_cierto(not Datos.juego.is_empty(), "datos_juego.json cargado")
+	_cierto(Datos.descripciones.has(Jugador.CLASE_GUERRERO), "descripciones del Guerrero cargadas")
+	_igual(Datos.textos.size(), 772, "número de textos")
+	for seccion: String in [Datos.S_GENERAL, Datos.S_IDIOMA, Datos.S_STATS_INICIALES, Datos.S_CLASES,
+			Datos.S_HABILIDADES_ENEMIGO, Datos.S_IA, Datos.S_EVENTOS, Datos.S_CAPITULOS]:
+		_cierto(Datos.juego.has(seccion), "existe la sección " + seccion)
+	_igual(Datos.num(Datos.S_GENERAL, "伤害减免上限"), 95.0, "tope de reducción de daño")
+	_igual(Datos.entero(Datos.S_CLASES, "战士_增益最多层数"), 3, "capas máximas del Guerrero")
+
+
+func _probar_formulas() -> void:
+	_empezar("Fórmulas")
+	_igual(Formulas.resto_tras_defensa(45.0), 1.0 - 45.0 / 195.0, "defensa 45")
+	_igual(Formulas.resto_tras_defensa(0.0), 1.0, "defensa 0")
+	_cierto(Formulas.resto_tras_defensa(100000.0) > 0.0, "la defensa nunca anula el daño")
+	_igual(Formulas.factor_bono_reduccion(20.0, 30.0), 0.9, "bono 20, reducción 30")
+	_igual(Formulas.factor_bono_reduccion(0.0, 120.0), 0.05, "la reducción se queda en 95")
+	_igual(Formulas.factor_bono_reduccion(250.0, 0.0), 2.0, "el bono se queda en 100")
+	_igual(Formulas.factor_bono_reduccion(-10.0, -10.0), 1.0, "bono y reducción no bajan de 0")
+	_igual(Formulas.critico_medio(20.0, 200.0), 1.2, "crítico medio")
+	var azar := AzarGuion.new()
+	azar.guion([90, 91], [4.999, 5.0])
+	_cierto(Formulas.acierta(azar, 90.0), "tirada 90 con precisión 90 acierta")
+	_cierto(not Formulas.acierta(azar, 90.0), "tirada 91 con precisión 90 falla")
+	_cierto(Formulas.es_critico(azar, 5.0), "tirada 4,999 con 5 % es crítico")
+	_cierto(not Formulas.es_critico(azar, 5.0), "tirada 5 con 5 % no es crítico")
+
+
+func _probar_azar() -> void:
+	_empezar("Azar")
+	var azar := Azar.new(7)
+	var veces := [0, 0, 0]
+	for i in 3000:
+		veces[azar.sorteo([30.0, 0.0, 70.0])] += 1
+	_igual(veces[1], 0, "un peso 0 nunca sale")
+	_entre(veces[0] / 3000.0, 0.26, 0.34, "peso 30 de 100")
+	var guion := AzarGuion.new()
+	guion.reales = [0.0, 30.0, 30.001, 100.0]
+	_igual(guion.sorteo([30.0, 0.0, 70.0]), 0, "tirada 0")
+	_igual(guion.sorteo([30.0, 0.0, 70.0]), 0, "tirada en el borde del primer tramo")
+	_igual(guion.sorteo([30.0, 0.0, 70.0]), 2, "tirada justo después del borde")
+	_igual(guion.sorteo([30.0, 0.0, 70.0]), 2, "tirada máxima")
+	guion.reales = [0.0]
+	_igual(guion.sorteo([0.0, 5.0]), 1, "tirada 0 con el primer peso a 0")
+	var mismo_a := Azar.new(99)
+	var mismo_b := Azar.new(99)
+	_igual(mismo_a.entero(1, 1000000), mismo_b.entero(1, 1000000), "misma semilla, misma tirada")
+	for i in 200:
+		var tirada := azar.entero(1, 100)
+		if tirada < 1 or tirada > 100:
+			_cierto(false, "entero(1, 100) dio %d" % tirada)
+
+
+# ---------------------------------------------------------------------------------------------
+# Textos e idiomas
+# ---------------------------------------------------------------------------------------------
+
+func _probar_textos() -> void:
+	_empezar("Textos e idiomas")
+	_igual(Idioma.redondear(22.5), 22, "round(22.5) de Python")
+	_igual(Idioma.redondear(23.5), 24, "round(23.5) de Python")
+	_igual(Idioma.redondear(0.4), 0, "round(0.4)")
+	_igual(Idioma.redondear(-2.5), -2, "round(-2.5) de Python")
+	# round(x, n): [x, n, resultado de Python]. Python redondea el valor exacto del float.
+	var redondeos := [[13.65, 1, 13.7], [2.675, 2, 2.67], [1.625, 2, 1.62], [0.125, 2, 0.12], [-13.65, 1, -13.7],
+			[1.005, 2, 1.0], [0.35, 1, 0.3], [0.45, 1, 0.5], [6.0, 1, 6.0], [22.75, 1, 22.8], [5.4, 1, 5.4],
+			[99.95, 1, 100.0], [-0.05, 1, -0.1], [123456.785, 2, 123456.79], [0.0, 1, 0.0]]
+	for caso: Array in redondeos:
+		_igual(Idioma.redondear_decimales(caso[0], caso[1]), caso[2], "round(%s, %d) de Python" % [caso[0], caso[1]])
+	_igual(Idioma.texto_vida(0.4), "1", "con algo de vida se enseña 1 como mínimo")
+	_igual(Idioma.texto_vida(0.0), "0", "vida 0")
+	_igual(Idioma.texto_valor(10.0), "10", "数值文字(10.0)")
+	_igual(Idioma.texto_valor(12.5), "12.5", "数值文字(12.5)")
+	_igual(Idioma.texto_vida_y_escudo(80.2, 0.0, 100.0), "80/100", "vida sin escudo")
+	_igual(Idioma.texto_vida_y_escudo(100.0, 30.0, 100.0), "100+30/100", "vida con escudo")
+
+	_igual(Idioma.nombre("战士", Idioma.ES), "Guerrero", "nombre en español")
+	_igual(Idioma.nombre("战士", Idioma.EN), "Warrior", "nombre en inglés")
+	_igual(Idioma.nombre("战士", Idioma.ZH), "战士", "nombre en chino")
+	_igual(Idioma.nombre("虎杖悠仁", Idioma.ZH), "狐战犹人", "nombre que el chino enseña distinto")
+	_igual(Idioma.nombre("no existe", Idioma.ES), "no existe", "nombre desconocido se deja igual")
+
+	var nombre_del_enemigo := func(_argumentos: Array, codigo: String) -> String:
+		return Idioma.nombre(SLIME, codigo)
+	var entorno := {"敌人名字": SLIME, "敌人名字文字": nombre_del_enemigo, "扣生命值": 22.5}
+	var dano := Idioma.formatear("对{敌人名字}造成了{上色(round(扣生命值), '伤害')}点伤害！", entorno)
+	_igual(dano[Idioma.ZH], "对史莱姆造成了22点伤害！", "daño en chino")
+	_igual(dano[Idioma.ES], "¡Le haces 22 de daño a Slime!", "daño en español")
+	_igual(dano[Idioma.EN], "You deal 22 damage to Slime!", "daño en inglés")
+
+	Idioma.marcar_colores = true
+	var con_color := Idioma.formatear("对{敌人名字}造成了{上色(round(扣生命值), '伤害')}点伤害！", entorno)
+	_igual(con_color[Idioma.ES], "¡Le haces [color=#ff5f57]22[/color] de daño a Slime!", "daño con color")
+	_igual(Idioma.color("护盾"), "#5fffff", "color ANSI 87 pasado a hexadecimal")
+	_igual(Idioma.color("能量"), "#af87ff", "color ANSI 141 pasado a hexadecimal")
+	_igual(Idioma.tres("[1]", "[1]", "[1]")[Idioma.ES], "[lb]1]", "los corchetes se escapan con colores activos")
+	Idioma.marcar_colores = false
+
+	var decimales := Idioma.formatear("【增益】×{增益层数}(每层攻击力+{上色(round(每层增益攻击力(), 1), '伤害')},防御力+{上色(round(每层增益防御力(), 1), '防御')})",
+			{"增益层数": 2, "每层增益攻击力()": 6.0, "每层增益防御力()": 4.5})
+	_igual(decimales[Idioma.ES], "【Mejora】×2 (cada capa: ataque +6.0, defensa +4.5)", "round(x, 1) conserva el .0 como Python")
+
+	# Plantillas escritas a mano (lo que el original no pasa por 文() y no está en textos.json).
+	var a_mano := Idioma.formatear_tres("{敌人名字}有{层数}层", "{敌人名字文字()} tiene {层数} capas", "{敌人名字文字()} has {层数} stacks",
+			{"敌人名字": SLIME, "敌人名字文字": nombre_del_enemigo, "层数": 2})
+	_igual(a_mano, {"zh": "史莱姆有2层", "es": "Slime tiene 2 capas", "en": "Slime has 2 stacks"}, "plantillas dadas a mano en los tres idiomas")
+
+	var elite := Enemigo.new()
+	elite.nombre = Enemigo.PREFIJO_ELITE + SLIME
+	_igual(elite.nombre_mostrado(Idioma.ZH), "精英史莱姆", "élite en chino")
+	_igual(elite.nombre_mostrado(Idioma.ES), "Slime de élite", "élite en español")
+	_igual(elite.nombre_mostrado(Idioma.EN), "Elite Slime", "élite en inglés")
+
+	var anterior := Idioma.actual
+	Idioma.actual = Idioma.EN
+	_igual(Idioma.t("暴击！"), "Critical hit!", "t() usa el idioma actual")
+	_igual(Idioma.elegir(dano), "You deal 22 damage to Slime!", "elegir() usa el idioma actual")
+	Idioma.actual = anterior
+
+	var descripcion := Idioma.descripcion_habilidad(Jugador.CLASE_GUERRERO, 0, 0)
+	_igual(descripcion[Idioma.ES], "Hace (50% del ataque) de daño y te da 25 de energía", "descripción del básico a nivel 0")
+	_cierto(not (descripcion[Idioma.ZH] as String).is_empty() and not (descripcion[Idioma.EN] as String).is_empty(), "descripción en los tres idiomas")
+
+
+# ---------------------------------------------------------------------------------------------
+# Jugador
+# ---------------------------------------------------------------------------------------------
+
+func _probar_jugador() -> void:
+	_empezar("Jugador")
+	var j := Jugador.crear(Jugador.CLASE_GUERRERO)
+	_igual(j.vida_maxima(), 100.0, "vida máxima")
+	_igual(j.vida, 100.0, "empieza con la vida llena")
+	_igual(j.ataque, 60.0, "ataque")
+	_igual(j.defensa, 45.0, "defensa")
+	_igual(j.precision, 90.0, "precisión")
+	_igual(j.prob_critico, 5.0, "prob. de crítico")
+	_igual(j.dano_critico, 170.0, "daño crítico")
+	_igual(j.suerte, 1.0, "suerte")
+	_igual(j.monedas, 3, "monedas")
+	_igual(j.max_amuletos, 7, "huecos de amuleto")
+	_igual(j.energia, 0.0, "energía inicial")
+	_igual(j.energia_max, 100.0, "energía máxima")
+	_igual(j.energia_por_basico, 25.0, "energía por ataque básico")
+	_igual(j.valores_habilidad, [50.0, 10.0, 75.0, 10.0, 5.0, 1.0, 1.0] as Array[float], "valores a nivel 0")
+	_igual(j.nivel_maximo(), 5, "nivel máximo")
+
+	j.poner_nivel(Jugador.Ranura.HABILIDAD_2, 3)
+	_igual(j.valores_habilidad, [50.0, 10.0, 120.0, 16.0, 5.0, 1.0, 1.0] as Array[float], "la habilidad 2 a nivel 3 cambia sus dos posiciones")
+	j.poner_nivel(Jugador.Ranura.PASIVA_1, 5)
+	j.poner_nivel(Jugador.Ranura.DEFINITIVA, 99)
+	_igual(j.valores_habilidad, [50.0, 10.0, 120.0, 16.0, 10.0, 2.0, 1.0] as Array[float], "pasiva 1 y definitiva al máximo")
+
+	_igual(j.nombre_habilidad(0), "普攻", "el básico no tiene nombre propio")
+	_igual(j.nombre_habilidad(1), "自我鼓励", "nombre de la habilidad 1")
+	_igual(j.nombre_habilidad(5), "坚毅之魂", "nombre de la pasiva 2")
+
+	j.pre_avanzada_desbloqueada = true
+	j.actualizar_stats_finales()
+	_igual(j.ataque, 78.0, "pasiva pre-avanzada: ataque base +30 %")
+	_igual(j.defensa, 45.0, "la pre-avanzada del Guerrero no toca la defensa")
+	j.extra_ataque = 25.0
+	j.extra_vida = 45.0
+	j.actualizar_stats_finales()
+	_igual(j.ataque, 103.0, "los extras no se multiplican: 60 × 1,3 + 25")
+	_igual(j.vida_maxima(), 145.0, "vida máxima con extra")
+	_igual(j.vida, 100.0, "subir el máximo no cura")
+	j.extra_vida = -20.0
+	j.actualizar_stats_finales()
+	_igual(j.vida, 80.0, "bajar el máximo recorta la vida")
+	j.vida = -5.0
+	_igual(j.vida, 0.0, "la vida no baja de 0")
+	j.energia = 500.0
+	_igual(j.energia, 100.0, "la energía no pasa del máximo")
+
+
+# ---------------------------------------------------------------------------------------------
+# Generación de enemigos
+# ---------------------------------------------------------------------------------------------
+
+func _probar_generacion_de_enemigos() -> void:
+	_empezar("Generación de enemigos")
+	var seccion := Datos.S_HABILIDADES_ENEMIGO
+	var casillas: Array = Datos.lista(seccion, "敌人技能格子")
+
+	# Tiradas escritas: vida 80, ataque 50, defensa 40, precisión 75, crítico 8, daño crítico 180.
+	var guion := AzarGuion.new()
+	guion.guion([80, 50, 40, 75, 8, 180], [0.0, 0.0, 0.0, 0.0, 0.0])
+	var fijo := Enemigo.generar(guion, 4, SLIME, 20.0, Enemigo.TIPO_ELITE)
+	_igual(fijo.vida_max, 144.0, "vida: 80 × (1 + 4/8) × 1,2")
+	_igual(fijo.vida, 144.0, "empieza con la vida llena")
+	_igual(fijo.ataque, 90.0, "ataque: 50 × 1,5 × 1,2")
+	_igual(fijo.defensa, 72.0, "defensa: 40 × 1,5 × 1,2")
+	_igual(fijo.precision, 100.0, "precisión: 75 × 1,4 recortada a 100")
+	_igual(fijo.prob_critico, 11.2, "crítico: 8 × 1,4 (la mejora no lo toca)")
+	_igual(fijo.dano_critico, 252.0, "daño crítico: 180 × 1,4")
+	_igual(fijo.energia, 0.0, "energía inicial")
+	_igual(fijo.energia_max, 100.0, "energía máxima")
+	_igual(fijo.nivel_ia, 1, "tirada 0 → nivel de IA 1")
+	_igual(fijo.habilidades, HABILIDADES_BASICAS, "tirada 0 en cada casilla → las cuatro básicas")
+	_cierto(guion.sin_guion == 0 and guion.enteros.is_empty() and guion.reales.is_empty(), "número de tiradas de la generación")
+
+	var azar := Azar.new(2024)
+	for piso: int in [0, 10]:
+		var cuerpo := 1.0 + piso / 8.0
+		var punteria := 1.0 + piso / 10.0
+		for i in 300:
+			var e := Enemigo.generar(azar, piso, SLIME)
+			_entre(e.vida_max, 50.0 * cuerpo, 100.0 * cuerpo, "vida en el piso %d" % piso)
+			_entre(e.ataque, 40.0 * cuerpo, 60.0 * cuerpo, "ataque en el piso %d" % piso)
+			_entre(e.defensa, 30.0 * cuerpo, 50.0 * cuerpo, "defensa en el piso %d" % piso)
+			_entre(e.precision, minf(70.0 * punteria, 100.0), minf(80.0 * punteria, 100.0), "precisión en el piso %d" % piso)
+			_entre(e.prob_critico, 5.0 * punteria, 10.0 * punteria, "crítico en el piso %d" % piso)
+			_entre(e.dano_critico, 150.0 * punteria, 200.0 * punteria, "daño crítico en el piso %d" % piso)
+			_cierto(e.habilidades.size() == 4, "cuatro habilidades")
+			for c in e.habilidades.size():
+				_cierto(HabilidadesEnemigo.casilla_de(e.habilidades[c]) == casillas[c], "la habilidad %s está en su casilla" % e.habilidades[c])
+
+	var vistas := {}
+	for tipo: String in [Enemigo.TIPO_NORMAL, Enemigo.TIPO_ELITE, Enemigo.TIPO_JEFE, Enemigo.TIPO_JEFE_FINAL]:
+		vistas[tipo] = {}
+		for i in 1500:
+			for habilidad in Enemigo.sortear_habilidades(azar, tipo):
+				vistas[tipo][habilidad] = true
+	_cierto(not vistas[Enemigo.TIPO_NORMAL].has(HabilidadesEnemigo.ULTRADEFINITIVA), "a un monstruo normal nunca le toca 究极大招 (peso 0)")
+	_cierto(not vistas[Enemigo.TIPO_JEFE_FINAL].has(HabilidadesEnemigo.AUTODESTRUCCION), "a un jefe final nunca le toca 自爆 (peso 0)")
+	_igual(vistas[Enemigo.TIPO_ELITE].size(), 13, "a los élites les pueden tocar las 13")
+	for i in 1500:
+		_cierto(not Enemigo.sortear_habilidades(azar, Enemigo.TIPO_NORMAL, true).has(HabilidadesEnemigo.AUTODESTRUCCION), "con derrota forzada no hay 自爆")
+
+	# Nivel de IA: el nivel central tiene peso 1 y cada nivel de distancia lo multiplica por 0,4.
+	var esperado := {0: [1, 1.0 / 1.6496], 5: [3, 1.0 / 2.12], 10: [5, 1.0 / 1.6496]}
+	for piso: int in esperado:
+		var cuenta := 0
+		for i in 4000:
+			var nivel := Enemigo.sortear_nivel_ia(azar, piso)
+			_cierto(nivel >= 1 and nivel <= 5, "nivel de IA entre 1 y 5")
+			if nivel == esperado[piso][0]:
+				cuenta += 1
+		_entre(cuenta / 4000.0, esperado[piso][1] - 0.04, esperado[piso][1] + 0.04, "frecuencia del nivel central en el piso %d" % piso)
+
+
+# ---------------------------------------------------------------------------------------------
+# Golpe básico y Guerrero
+# ---------------------------------------------------------------------------------------------
+
+func _probar_golpe_basico() -> void:
+	_empezar("Golpe básico")
+	var banco := Banco.new(HABILIDADES_BASICAS)
+	_igual(banco.combate.fase, Combate.Fase.TURNO_JUGADOR, "empieza en el turno del jugador")
+
+	# Acierta (1 ≤ 90) y no es crítico (50 ≥ 5): 60 × 50 % × 0,75 = 22,5.
+	banco.azar.guion([1], [50.0])
+	_cierto(banco.combate.accion_jugador(Combate.Accion.BASICO), "el básico consume el turno")
+	_igual(banco.enemigo.vida, 177.5, "vida del enemigo tras el básico")
+	_igual(banco.jugador.energia, 25.0, "el básico que acierta da 25 de energía")
+	_cierto(not banco.combate.ultimo_golpe_critico, "no fue crítico")
+	_igual(banco.combate.fase, Combate.Fase.TURNO_ENEMIGO, "pasa al turno del enemigo")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Le haces 22 de daño a Slime!"] as Array[String], "registro del básico")
+	_cierto(not banco.combate.accion_jugador(Combate.Accion.BASICO), "fuera de su turno el jugador no actúa")
+	_sin_tiradas_pendientes(banco, "básico")
+	banco.turno_enemigo_en_blanco()
+
+	# Crítico (1 < 5): 60 × 50 % × 1,7 × 0,75 = 38,25.
+	banco.azar.guion([90], [1.0])
+	banco.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(banco.enemigo.vida, 177.5 - 38.25, "vida del enemigo tras el crítico")
+	_cierto(banco.combate.ultimo_golpe_critico, "fue crítico")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Crítico!", "¡Le haces 38 de daño a Slime!"] as Array[String], "registro del crítico")
+	_igual(banco.jugador.energia, 50.0, "energía tras dos básicos")
+	banco.turno_enemigo_en_blanco()
+
+	# Falla (91 > 90): sin daño, sin energía y sin tirada de crítico.
+	banco.azar.guion([91], [])
+	_cierto(banco.combate.accion_jugador(Combate.Accion.BASICO), "fallar también consume el turno")
+	_igual(banco.enemigo.vida, 177.5 - 38.25, "fallar no hace daño")
+	_igual(banco.jugador.energia, 50.0, "fallar no da energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!"] as Array[String], "registro del fallo")
+	_sin_tiradas_pendientes(banco, "fallo")
+	banco.turno_enemigo_en_blanco()
+
+	# El escudo del enemigo para el golpe antes que la vida.
+	banco.enemigo.escudo = 10.0
+	banco.azar.guion([1], [50.0])
+	banco.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(banco.enemigo.escudo, 0.0, "el escudo se gasta")
+	_igual(banco.enemigo.vida, 177.5 - 38.25 - 12.5, "a la vida solo llega lo que no paró el escudo")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡El escudo de Slime para 10 de daño!", "¡Le haces 12 de daño a Slime!"] as Array[String], "registro con escudo")
+	banco.turno_enemigo_en_blanco()
+
+	# Bonos y reducciones de daño hecho: 22,5 × (1 + (20 − 30) / 100).
+	banco.jugador.bono_dano_hecho = 20.0
+	banco.jugador.reduccion_dano_hecho = 30.0
+	var vida_antes := banco.enemigo.vida
+	banco.azar.guion([1], [50.0])
+	banco.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(vida_antes - banco.enemigo.vida, 22.5 * 0.9, "bono y reducción del daño hecho")
+
+	# Energía: no pasa del máximo.
+	banco.turno_enemigo_en_blanco()
+	banco.jugador.energia = 90.0
+	banco.azar.guion([1], [50.0])
+	banco.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(banco.jugador.energia, 100.0, "la energía se queda en el máximo")
+
+
+func _probar_guerrero() -> void:
+	_empezar("Guerrero")
+	var banco := Banco.new(HABILIDADES_BASICAS)
+	var c := banco.combate
+	var g := banco.guerrero
+	var j := banco.jugador
+	_cierto(g != null, "la clase del combate es Guerrero")
+
+	# Habilidad 1: una capa por uso; no gasta energía ni tira dados.
+	_cierto(c.accion_jugador(Combate.Accion.HABILIDAD_1), "la habilidad 1 consume el turno")
+	_igual(g.capas, 1, "una capa")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Darse Ánimos】! Ganas una capa de【Mejora】(1/3 capas, cada capa: ataque +6.0, defensa +4.5)"] as Array[String], "registro de la habilidad 1")
+	_igual(g.ataque_en_combate(j), 66.0, "ataque con una capa: 60 + 6")
+	_igual(g.defensa_en_combate(j), 49.5, "defensa con una capa: 45 + 4,5")
+	banco.turno_enemigo_en_blanco()
+	c.accion_jugador(Combate.Accion.HABILIDAD_1)
+	banco.turno_enemigo_en_blanco()
+	_igual(g.ataque_en_combate(j), 72.0, "ataque con dos capas")
+	_igual(g.defensa_en_combate(j), 54.0, "defensa con dos capas")
+
+	# Habilidad 2 que falla: las capas se quedan.
+	banco.azar.guion([100], [])
+	_cierto(c.accion_jugador(Combate.Accion.HABILIDAD_2), "la habilidad 2 consume el turno aunque falle")
+	_igual(g.capas, 2, "si falla, las capas se quedan")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Golpe de Confianza】!", "...¡pero falla!", ">> Has fallado, la【Mejora】se queda."] as Array[String], "registro de la habilidad 2 fallada")
+	banco.turno_enemigo_en_blanco()
+
+	# Habilidad 2 que acierta: 72 × (75 + 10 × 2) % × 0,75 = 51,3. No puede ser crítico aunque la
+	# tirada de crítico sea 0.
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.HABILIDAD_2)
+	_igual(banco.enemigo.vida, 200.0 - 51.3, "daño de la habilidad 2 con dos capas")
+	_igual(g.capas, 0, "si acierta, gasta todas las capas")
+	_cierto(not c.ultimo_golpe_critico, "la habilidad 2 no puede ser crítica")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Golpe de Confianza】!", "¡Le haces 51 de daño a Slime!", ">> Gastas 2 capas de【Mejora】."] as Array[String], "registro de la habilidad 2")
+	_igual(j.energia, 0.0, "las habilidades 1 y 2 no dan ni gastan energía")
+	banco.turno_enemigo_en_blanco()
+
+	# Habilidad 2 sin capas: no se puede usar (hace falta al menos una; cambio del usuario del
+	# 2026-11-15), no gasta el turno ni tira dados, y no avisa con ningún mensaje (decisión del usuario).
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_2), "sin capas, la habilidad 2 no se usa")
+	_igual(c.fase, Combate.Fase.TURNO_JUGADOR, "sigue siendo su turno")
+	_igual(banco.enemigo.vida, 200.0 - 51.3, "sin capas no hace daño")
+	_igual(banco.leer(Idioma.ES), [] as Array[String], "sin aviso")
+	_sin_tiradas_pendientes(banco, "habilidad 2 sin capas")
+
+	# Definitiva sin energía: no se usa y el turno sigue siendo del jugador.
+	_cierto(not c.definitiva_disponible(), "sin energía no hay definitiva")
+	_cierto(not c.accion_jugador(Combate.Accion.DEFINITIVA), "la definitiva sin energía no consume el turno")
+	_igual(c.fase, Combate.Fase.TURNO_JUGADOR, "sigue siendo el turno del jugador")
+	_igual(banco.leer(Idioma.ES), [">> ¡No tienes suficiente energía para【Intrépido】! (necesitas 100)"] as Array[String], "aviso de energía")
+
+	# Definitiva con energía: +5 puntos por capa, se queda sin energía.
+	j.energia = 100.0
+	_cierto(c.definitiva_disponible(), "con 100 de energía hay definitiva")
+	_cierto(c.accion_jugador(Combate.Accion.DEFINITIVA), "la definitiva consume el turno")
+	_igual(g.bono_definitiva, 5.0, "bono de la definitiva")
+	_igual(j.energia, 0.0, "la definitiva gasta toda la energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Intrépido】! Cada capa de【Mejora】da +5 de ataque (en este combate llevas +5 en total)"] as Array[String], "registro de la definitiva")
+	_igual(g.ataque_por_capa(j), 11.0, "ataque por capa tras la definitiva: 6 + 5")
+	_igual(g.defensa_por_capa(j), 4.5, "la definitiva no sube la defensa por capa")
+	banco.turno_enemigo_en_blanco()
+
+	# La definitiva se acumula.
+	j.energia = 100.0
+	c.accion_jugador(Combate.Accion.DEFINITIVA)
+	_igual(g.bono_definitiva, 10.0, "la definitiva se acumula")
+	banco.turno_enemigo_en_blanco()
+	g.bono_definitiva = 5.0
+
+	# Pasivas (ejemplos de los comentarios del original): (6 + 5) × 1,5 = 16,5 y 4,5 × 1,5 = 6,75.
+	j.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	j.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	_igual(g.ataque_por_capa(j), 11.0, "una pasiva sin desbloquear no cuenta aunque tenga nivel")
+	j.pasiva_1_desbloqueada = true
+	j.pasiva_2_desbloqueada = true
+	_igual(g.ataque_por_capa(j), 16.5, "pasiva 1: multiplica el ataque por capa")
+	_igual(g.defensa_por_capa(j), 6.75, "pasiva 2: multiplica la defensa por capa")
+
+	# Tope de capas: la cuarta no entra y no consume el turno.
+	for i in 3:
+		c.accion_jugador(Combate.Accion.HABILIDAD_1)
+		banco.turno_enemigo_en_blanco()
+	_igual(g.capas, 3, "tres capas")
+	_igual(g.ataque_en_combate(j), 60.0 + 3 * 16.5, "ataque con tres capas y pasiva")
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_1), "la cuarta capa no consume el turno")
+	_igual(g.capas, 3, "no pasa de tres capas")
+	_igual(banco.leer(Idioma.ES), [">> ¡Ya tienes las 3 capas de【Mejora】!"] as Array[String], "aviso de capas al máximo")
+	_igual(c.fase, Combate.Fase.TURNO_JUGADOR, "tras el aviso sigue siendo su turno")
+
+	# Las capas también suben la defensa con la que recibe los golpes: 45 + 3 × 6,75 = 65,25.
+	# El jugador falla la habilidad 2 (las capas siguen) y el enemigo acierta un golpe normal (15).
+	banco.azar.guion([100], [])
+	c.accion_jugador(Combate.Accion.HABILIDAD_2)
+	_igual(g.defensa_en_combate(j), 65.25, "defensa con tres capas y pasiva 2")
+	_igual(j.vida, 100.0, "hasta aquí el enemigo no ha acertado ningún golpe")
+	banco.azar.guion([1], [0.0, 50.0])
+	c.resolver_turno_enemigo()
+	_igual(100.0 - j.vida, 15.0 * Formulas.resto_tras_defensa(65.25), "el golpe recibido usa la defensa de combate")
+	_cierto(Formulas.resto_tras_defensa(65.25) < RESTO_GUERRERO, "más defensa, menos daño")
+	_sin_tiradas_pendientes(banco, "guerrero")
+
+	# Al acabar el combate se pierde todo el estado de clase, pero no la energía.
+	var final := Banco.new(HABILIDADES_BASICAS)
+	final.combate.accion_jugador(Combate.Accion.HABILIDAD_1)
+	final.turno_enemigo_en_blanco()
+	final.jugador.energia = 40.0
+	final.guerrero.bono_definitiva = 5.0
+	final.enemigo.vida = 1.0
+	final.azar.guion([1], [50.0])
+	final.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(final.combate.fase, Combate.Fase.TERMINADO, "el combate termina al caer el enemigo")
+	_cierto(final.combate.victoria, "victoria")
+	_igual(final.guerrero.capas, 0, "al terminar se pierden las capas")
+	_igual(final.guerrero.bono_definitiva, 0.0, "al terminar se pierde el bono de la definitiva")
+	_igual(final.jugador.energia, 65.0, "la energía se conserva entre combates")
+
+
+## Tanque nivel 0: 40 de ataque, 80 de defensa, 80 de precisión; valores [50, 25, 50, 75, 100, 0, 0].
+## El enemigo de prueba falla con 100 (precisión 50) y su golpe normal es de 15 (30 % de 50).
+func _probar_tanque() -> void:
+	_empezar("Tanque")
+	var banco := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_TANQUE)
+	var c := banco.combate
+	var t := banco.tanque
+	var j := banco.jugador
+	var e := banco.enemigo
+	_cierto(t != null, "la clase del combate es Tanque")
+	_igual(j.defensa, 80.0, "defensa inicial")
+	_igual(j.energia_por_basico, 15.0, "el básico del Tanque da 15 de energía")
+
+	# Habilidad 1 sin energía: no se usa y sigue su turno.
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_1), "sin 15 de energía no levanta el escudo")
+	_igual(c.fase, Combate.Fase.TURNO_JUGADOR, "sigue siendo su turno")
+	_igual(banco.leer(Idioma.ES), [">> ¡No tienes suficiente energía! (necesitas 15)"] as Array[String], "aviso de energía de la habilidad 1")
+
+	# Habilidad 1: 80 × 25 % = 20 de escudo (tope: 80 × 50 % = 40) por 15 de energía. No tira dados.
+	j.energia = 100.0
+	_cierto(c.accion_jugador(Combate.Accion.HABILIDAD_1), "la habilidad 1 consume el turno")
+	_igual(j.escudo, 20.0, "20 de escudo")
+	_igual(j.energia, 85.0, "gasta 15 de energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Alzar el Escudo】! Ganas 20 de escudo (20/40)"] as Array[String], "registro de la habilidad 1")
+	_sin_tiradas_pendientes(banco, "habilidad 1")
+	banco.turno_enemigo_en_blanco()
+	c.accion_jugador(Combate.Accion.HABILIDAD_1)
+	_igual(j.escudo, 40.0, "segundo uso: 40, el tope")
+	banco.turno_enemigo_en_blanco()
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_1), "con el escudo en el tope no se usa")
+	_igual(banco.leer(Idioma.ES), [">> ¡Tu escudo ya está lleno! (máximo 40)"] as Array[String], "aviso de escudo lleno")
+	_igual(j.energia, 70.0, "el aviso no gasta energía")
+	j.escudo = 30.0
+	c.accion_jugador(Combate.Accion.HABILIDAD_1)
+	_igual(j.escudo, 40.0, "cerca del tope solo gana lo que cabe")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Alzar el Escudo】! Ganas 10 de escudo (40/40)"] as Array[String], "registro: gana 10")
+	_igual(j.energia, 55.0, "cada uso gasta 15")
+	banco.turno_enemigo_en_blanco()
+
+	# Pasiva pre-avanzada: defensa base +30 % (80 → 104).
+	j.pre_avanzada_desbloqueada = true
+	j.actualizar_stats_finales()
+	_igual(j.defensa, 104.0, "pasiva pre-avanzada: defensa 80 + 24")
+	j.pre_avanzada_desbloqueada = false
+	j.actualizar_stats_finales()
+
+	# Pasiva 1 (nivel 2: 15 % de la defensa): el básico hace (40 × 50 % + 12) × 0,75 = 24.
+	j.poner_nivel(Jugador.Ranura.PASIVA_1, 2)
+	_igual(t.dano_extra_basico(c), 0.0, "sin desbloquear, la pasiva 1 no suma")
+	j.pasiva_1_desbloqueada = true
+	_igual(t.dano_extra_basico(c), 12.0, "pasiva 1: 15 % de 80")
+	banco.azar.guion([1], [50.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(e.vida, 176.0, "el básico suma la defensa")
+	_igual(j.energia, 70.0, "el básico que acierta da 15")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Le haces 24 de daño a Slime!"] as Array[String], "registro del básico con la pasiva 1")
+	_igual(IAEnemigo.new(c).dano_basico_del_jugador(), 32.0 * 1.025 * RESTO_ENEMIGO, "la IA cuenta la pasiva 1 en el básico")
+	banco.turno_enemigo_en_blanco()
+
+	# Habilidad 2: sin 25 de energía, no.
+	j.energia = 10.0
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_2), "sin 25 de energía no se prepara")
+	_igual(banco.leer(Idioma.ES), [">> ¡No tienes suficiente energía! (necesitas 25)"] as Array[String], "aviso de energía de la habilidad 2")
+	# Prepara −35 % y devolver el 75 %, por 25 de energía. No tira dados.
+	j.energia = 25.0
+	j.escudo = 0.0
+	_cierto(c.accion_jugador(Combate.Accion.HABILIDAD_2), "la habilidad 2 consume el turno")
+	_igual(t.reduccion_proximo_golpe, 35.0, "prepara la reducción")
+	_igual(c.reduccion_dano_recibido(), 35.0, "cuenta como reducción del daño recibido")
+	_igual(j.energia, 0.0, "gasta 25 de energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Escudo de Contraataque】! El daño del enemigo en su próximo turno baja un 35% y, si te da, le devuelves el 75% (si no te da, se cancela)"] as Array[String], "registro de la habilidad 2")
+	_igual(Idioma.unir(t.textos_estado(c), " | ")[Idioma.ES], "Escudo de Contraataque: próximo daño que recibes -35%, devuelves el 75%", "estado mientras está preparada")
+	_sin_tiradas_pendientes(banco, "habilidad 2 preparada")
+
+	# El enemigo acierta un golpe normal: 15 × 150/230 × 0,65 = 6,3587 a la vida. Le devuelve el 75 %,
+	# que su defensa reduce: 6,3587 × 0,75 × 0,75 = 3,5768.
+	var recibido := 15.0 * RESTO_TANQUE * 0.65
+	banco.azar.guion([1], [0.0, 50.0])
+	c.resolver_turno_enemigo()
+	_igual(j.vida, 120.0 - recibido, "la habilidad 2 quita el 35 % del golpe")
+	_igual(e.vida, 176.0 - recibido * 0.75 * RESTO_ENEMIGO, "devuelve el 75 % (lo reduce la defensa del enemigo)")
+	_igual(t.reduccion_proximo_golpe, 0.0, "el golpe gasta la habilidad 2")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Golpe】!", "¡Recibes 6 de daño!", ">> Escudo de Contraataque · devolver: ¡le haces 4 de daño a Slime!"] as Array[String], "registro del golpe parado")
+	_igual(Idioma.unir(t.textos_estado(c), " | ")[Idioma.ES], "", "gastada, ya no sale en el estado")
+	_sin_tiradas_pendientes(banco, "golpe parado")
+	var vida_jugador := j.vida
+	var vida_enemigo := e.vida
+
+	# Si en el turno del enemigo no le hacen daño, se pierde (y lo avisa).
+	j.energia = 25.0
+	c.accion_jugador(Combate.Accion.HABILIDAD_2)
+	banco.leer(Idioma.ES)
+	banco.azar.guion([100], [0.0])
+	c.resolver_turno_enemigo()
+	_igual(t.reduccion_proximo_golpe, 0.0, "se pierde al acabar el turno del enemigo")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Golpe】!", "...¡pero falla!", ">> Este turno no has recibido daño, así que se cancela【Escudo de Contraataque】."] as Array[String], "aviso de que se pierde")
+
+	# Ya preparada, no se vuelve a preparar (el aviso va antes que el de la energía).
+	t.reduccion_proximo_golpe = 35.0
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_2), "no se prepara dos veces")
+	_igual(banco.leer(Idioma.ES), [">> ¡Ya lo tienes preparado, el próximo daño que recibas será menor!"] as Array[String], "aviso de que ya está preparada")
+
+	# Con escudo, lo que para cuenta la mitad (护盾挡住算几成 = 50): 6,3587 − 4 = 2,3587 a la vida, y
+	# devuelve el 75 % de 2,3587 + 2 = 4,3587. Con la pasiva 2 desbloqueada, en el golpe que para la
+	# habilidad 2 solo devuelve la habilidad 2. El jugador falla el básico (100 > 80).
+	j.poner_nivel(Jugador.Ranura.PASIVA_2, 1)  # devuelve el 5 %
+	j.pasiva_2_desbloqueada = true
+	j.escudo = 4.0
+	banco.azar.guion([100, 1], [0.0, 50.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	c.resolver_turno_enemigo()
+	_igual(j.escudo, 0.0, "el escudo para lo que puede")
+	_igual(j.vida, vida_jugador - (recibido - 4.0), "a la vida llega el resto")
+	_igual(e.vida, vida_enemigo - (recibido - 4.0 + 2.0) * 0.75 * RESTO_ENEMIGO, "lo parado cuenta la mitad")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", "¡Slime usa【Golpe】!", "¡Tu escudo bloquea 4 de daño!", "¡Recibes 2 de daño!", ">> Escudo de Contraataque · devolver: ¡le haces 2 de daño a Slime!"] as Array[String], "registro: solo devuelve la habilidad 2")
+	vida_jugador = j.vida
+	vida_enemigo = e.vida
+
+	# Pasiva 2 sola: devuelve el 5 % de 15 × 150/230 = 9,7826 → 0,3668, que se enseña con un decimal.
+	var golpe_entero := 15.0 * RESTO_TANQUE
+	banco.azar.guion([100, 1], [0.0, 50.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	c.resolver_turno_enemigo()
+	_igual(j.vida, vida_jugador - golpe_entero, "sin la habilidad 2, el golpe entero")
+	_igual(e.vida, vida_enemigo - golpe_entero * 0.05 * RESTO_ENEMIGO, "la pasiva 2 devuelve el 5 %")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", "¡Slime usa【Golpe】!", "¡Recibes 10 de daño!", ">> Erizo Humano · devolver: ¡le haces 0.4 de daño a Slime!"] as Array[String], "registro de la pasiva 2 (menos de 1: con un decimal)")
+	vida_enemigo = e.vida
+
+	# Lo devuelto gasta antes el escudo del enemigo: 0,3668 − 0,3 = 0,0668 a la vida (sale «0.1»).
+	e.escudo = 0.3
+	banco.azar.guion([100, 1], [0.0, 50.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	c.resolver_turno_enemigo()
+	_igual(e.escudo, 0.0, "lo devuelto gasta el escudo del enemigo")
+	_igual(e.vida, vida_enemigo - (golpe_entero * 0.05 * RESTO_ENEMIGO - 0.3), "a su vida llega el resto")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", "¡Slime usa【Golpe】!", "¡Recibes 10 de daño!", "¡El escudo de Slime para 0 de daño!", ">> Erizo Humano · devolver: ¡le haces 0.1 de daño a Slime!"] as Array[String], "registro con el escudo del enemigo")
+	_sin_tiradas_pendientes(banco, "devolver el daño")
+
+	# Si el golpe lo mata, la habilidad 2 se gasta igual (no sale el aviso de que se pierde) y no
+	# devuelve nada.
+	var muere := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_TANQUE)
+	muere.jugador.vida = 5.0
+	muere.jugador.energia = 25.0
+	muere.combate.accion_jugador(Combate.Accion.HABILIDAD_2)
+	muere.leer(Idioma.ES)
+	muere.azar.guion([1], [0.0, 50.0])
+	muere.combate.resolver_turno_enemigo()
+	_cierto(muere.combate.fase == Combate.Fase.TERMINADO and not muere.combate.victoria, "el golpe lo mata")
+	_igual(muere.enemigo.vida, 200.0, "muerto, no devuelve el daño")
+	_igual(muere.leer(Idioma.ES), ["¡Slime usa【Golpe】!", "¡Recibes 6 de daño!", "Has caído..."] as Array[String], "registro: ni devuelve ni avisa de que se pierde")
+
+	# Lo devuelto puede acabar el combate en el turno del enemigo: 6,3587 − 1 de escudo → devuelve el
+	# 75 % de 5,3587 + 0,5 = 3,2955 a un enemigo con 3. Al terminar se pierden el escudo y la habilidad 2.
+	var gana := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_TANQUE)
+	gana.jugador.energia = 25.0
+	gana.jugador.escudo = 1.0
+	gana.enemigo.vida = 3.0
+	gana.combate.accion_jugador(Combate.Accion.HABILIDAD_2)
+	gana.leer(Idioma.ES)
+	gana.azar.guion([1], [0.0, 50.0])
+	gana.combate.resolver_turno_enemigo()
+	_cierto(gana.combate.fase == Combate.Fase.TERMINADO and gana.combate.victoria, "lo devuelto lo mata: victoria")
+	var registro_gana := gana.leer(Idioma.ES)
+	_cierto(registro_gana.has(">> Escudo de Contraataque · devolver: ¡le haces 3 de daño a Slime!"), "lo mata lo devuelto")
+	_igual(gana.jugador.escudo, 0.0, "al terminar se pierde el escudo")
+	_igual(gana.tanque.reduccion_proximo_golpe, 0.0, "…y la habilidad 2")
+
+	# 汲取 que muere por lo devuelto no se cura (en el original: «不然会活过来»).
+	var absorbe := Banco.new(CON_ABSORBER, false, 1, Jugador.CLASE_TANQUE)
+	absorbe.tanque.reduccion_proximo_golpe = 35.0
+	absorbe.enemigo.vida = 1.0
+	absorbe.enemigo.energia = 50.0
+	absorbe.azar.guion([1], [50.0])
+	HabilidadesEnemigo.ejecutar(absorbe.combate, HabilidadesEnemigo.ABSORBER)
+	_igual(absorbe.enemigo.vida, 0.0, "lo devuelto lo mata")
+	_igual(absorbe.enemigo.energia, 50.0, "muerto, no gasta energía…")
+	_cierto(not "\n".join(absorbe.leer(Idioma.ES)).contains("recupera"), "…ni se cura")
+	_sin_tiradas_pendientes(absorbe, "汲取 contra la habilidad 2")
+
+	# Definitiva: sin energía, no; sin escudo, tampoco.
+	var u := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_TANQUE)
+	u.jugador.escudo = 40.0
+	u.jugador.energia = 50.0
+	_cierto(not u.combate.accion_jugador(Combate.Accion.DEFINITIVA), "sin energía no hay definitiva")
+	_igual(u.leer(Idioma.ES), [">> ¡No tienes suficiente energía para【Embestida de Escudo】! (necesitas 100)"] as Array[String], "aviso de energía de la definitiva")
+	u.jugador.energia = 100.0
+	u.jugador.escudo = 0.0
+	_cierto(not u.combate.accion_jugador(Combate.Accion.DEFINITIVA), "sin escudo no se usa")
+	_igual(u.leer(Idioma.ES), [">> No tienes escudo, ¡【Embestida de Escudo】no haría daño! (primero junta escudo con【Alzar el Escudo】)"] as Array[String], "aviso de que no hay escudo")
+	_igual(u.combate.fase, Combate.Fase.TURNO_JUGADOR, "sigue siendo su turno")
+	# Falla (100 > 80): se quedan el escudo y la energía; sin tirada de crítico.
+	u.jugador.escudo = 40.0
+	u.azar.guion([100], [])
+	_cierto(u.combate.accion_jugador(Combate.Accion.DEFINITIVA), "fallar la definitiva consume el turno")
+	_igual(u.jugador.escudo, 40.0, "si falla, el escudo se queda")
+	_igual(u.jugador.energia, 100.0, "…y la energía también")
+	_igual(u.leer(Idioma.ES), ["¡Usas【Embestida de Escudo】!", "...¡pero falla!", ">> Has fallado, el escudo se queda."] as Array[String], "registro de la definitiva fallada")
+	u.turno_enemigo_en_blanco()
+	# Acierta: 40 × 100 % × 0,75 = 30. Nunca es crítica (la tirada de 0 no lo hace crítico).
+	u.azar.guion([1], [0.0])
+	u.combate.accion_jugador(Combate.Accion.DEFINITIVA)
+	_igual(u.enemigo.vida, 170.0, "pega el escudo × 100 %")
+	_cierto(not u.combate.ultimo_golpe_critico, "la definitiva no puede ser crítica")
+	_igual(u.jugador.escudo, 0.0, "gasta el escudo")
+	_igual(u.jugador.energia, 0.0, "gasta la energía")
+	_igual(u.leer(Idioma.ES), ["¡Usas【Embestida de Escudo】!", "¡Le haces 30 de daño a Slime!", ">> Gastas 40 de escudo."] as Array[String], "registro de la definitiva")
+	_sin_tiradas_pendientes(u, "definitiva del Tanque")
+
+
+## 刺客, con el enemigo de prueba (defensa 50 → 0,75) y 1000 de vida para que aguante toda la prueba.
+## El Asesino: ataque 70, defensa 40, precisión 95, crítico 20, daño crítico 200; a nivel 0, sus
+## números son [50, 75, 50, 100, 0, 0].
+func _probar_asesino() -> void:
+	_empezar("Asesino")
+	var banco := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ASESINO)
+	var c := banco.combate
+	var a := banco.asesino
+	var j := banco.jugador
+	var e := banco.enemigo
+	e.vida_max = 1000.0
+	e.vida = 1000.0
+	_cierto(a != null, "la clase del combate es Asesino")
+	_igual(j.prob_critico, 20.0, "prob. de crítico inicial")
+	_igual(j.dano_critico, 200.0, "daño crítico inicial")
+	_igual(j.energia_por_basico, 20.0, "el básico del Asesino da 20 de energía")
+	_cierto((TextoEstado.jugador(c)[Idioma.ES] as String).contains("Precisión:【95】|Prob. crítico:【20】|Daño crítico:【200】|Monedas:【10】"), "barra de estado inicial")
+
+	# Pasiva pre-avanzada: prob. de crítico +20 (puntos, no %).
+	j.pre_avanzada_desbloqueada = true
+	j.actualizar_stats_finales()
+	_igual(j.prob_critico, 40.0, "pasiva pre-avanzada: crítico 20 + 20")
+	j.pre_avanzada_desbloqueada = false
+	j.actualizar_stats_finales()
+
+	# Básico sin pasivas: 70 × 50 % × 0,75 = 26,25. Sin crítico (50 ≥ 20) no pasa nada más.
+	banco.azar.guion([1], [50.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(e.vida, 1000.0 - 26.25, "básico: 70 × 50 % × 0,75")
+	_igual(j.energia, 20.0, "el básico que acierta da 20")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Le haces 26 de daño a Slime!"] as Array[String], "registro del básico sin pasivas")
+	_sin_tiradas_pendientes(banco, "básico del Asesino")
+	banco.turno_enemigo_en_blanco()
+
+	# Habilidad 1 sin 40 de energía: no se usa y sigue su turno.
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_1), "sin 40 de energía no hay ataque especial")
+	_igual(c.fase, Combate.Fase.TURNO_JUGADOR, "sigue siendo su turno")
+	_igual(banco.leer(Idioma.ES), [">> ¡No tienes suficiente energía! (necesitas 40)"] as Array[String], "aviso de energía de la habilidad 1")
+
+	# Habilidad 1 crítica (10 < 20): 70 × 75 % × 2 × 0,75 = 78,75. Acierta, así que gasta 40.
+	j.energia = 100.0
+	var vida_enemigo := e.vida
+	banco.azar.guion([1], [10.0])
+	_cierto(c.accion_jugador(Combate.Accion.HABILIDAD_1), "la habilidad 1 consume el turno")
+	_igual(e.vida, vida_enemigo - 78.75, "habilidad 1 crítica")
+	_cierto(c.ultimo_golpe_critico, "la habilidad 1 puede ser crítica")
+	_igual(j.energia, 60.0, "acierta: gasta 40")
+	_igual(j.asesino_criticos_seguidos, 1, "lleva un crítico seguido")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque Especial】!", "¡Crítico!", "¡Le haces 79 de daño a Slime!"] as Array[String], "registro de la habilidad 1 (sin pasivas ni subida, nada más)")
+	_sin_tiradas_pendientes(banco, "habilidad 1")
+	banco.turno_enemigo_en_blanco()
+
+	# Si falla (100 > 95) no gasta energía ni se tira el crítico, y corta los críticos seguidos.
+	banco.azar.guion([100], [])
+	c.accion_jugador(Combate.Accion.HABILIDAD_1)
+	_igual(j.energia, 60.0, "si falla, no gasta energía")
+	_igual(j.asesino_criticos_seguidos, 0, "fallar corta los críticos seguidos")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque Especial】!", "...¡pero falla!"] as Array[String], "registro de la habilidad 1 fallada")
+	_sin_tiradas_pendientes(banco, "habilidad 1 fallada")
+	banco.turno_enemigo_en_blanco()
+
+	# Pasiva 1 (nivel 2: +12,5 por capa, hasta 3): cada golpe sin crítico gana una capa, falle o no.
+	j.poner_nivel(Jugador.Ranura.PASIVA_1, 2)
+	j.pasiva_1_desbloqueada = true
+	banco.azar.guion([100], [])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(a.capas_pasiva_1, 1, "un básico fallado gana una capa")
+	_igual(a.prob_critico_en_combate(j), 32.5, "crítico de combate: 20 + 12,5")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", ">> La Próxima Seguro: no ha sido crítico, prob. de crítico +12.5 (1/3 capas, ahora 32.5)"] as Array[String], "registro de la primera capa")
+	_cierto((TextoEstado.jugador(c)[Idioma.ES] as String).contains("Prob. crítico:【32.5】"), "la barra de estado enseña el crítico de combate")
+	banco.turno_enemigo_en_blanco()
+	banco.azar.guion([1], [40.0])  # 40 ≥ 32,5: no es crítico
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(a.capas_pasiva_1, 2, "un básico sin crítico gana otra")
+	_igual(j.energia, 80.0, "…y da su energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Le haces 26 de daño a Slime!", ">> La Próxima Seguro: no ha sido crítico, prob. de crítico +12.5 (2/3 capas, ahora 45)"] as Array[String], "registro de la segunda capa")
+	banco.turno_enemigo_en_blanco()
+	banco.azar.guion([100], [])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(a.capas_pasiva_1, 3, "tercera capa")
+	_igual(banco.leer(Idioma.ES).back(), ">> La Próxima Seguro: no ha sido crítico, prob. de crítico +12.5 (3/3 capas, ahora 57.5)", "aviso de la tercera capa")
+	banco.turno_enemigo_en_blanco()
+	banco.azar.guion([100], [])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(a.capas_pasiva_1, 3, "en el tope no gana más")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!"] as Array[String], "en el tope no avisa")
+	_igual(Idioma.unir(a.textos_estado(c), " | ")[Idioma.ES], "La Próxima Seguro: prob. de crítico +37.5 (3/3 capas)", "estado con las capas")
+	_igual(IAEnemigo.new(c).dano_basico_del_jugador(), 35.0 * 1.575 * RESTO_ENEMIGO, "la IA cuenta las capas en el crítico medio")
+	banco.turno_enemigo_en_blanco()
+
+	# Crítico (50 < 57,5): 70 × 50 % × 2 × 0,75 = 52,5, que se enseña «52» (round de Python: al par).
+	# Quita las capas; sin la pasiva 2, nada más.
+	vida_enemigo = e.vida
+	banco.azar.guion([1], [50.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(e.vida, vida_enemigo - 52.5, "básico crítico")
+	_igual(a.capas_pasiva_1, 0, "el crítico quita las capas")
+	_igual(a.reduccion_pasiva_2, 0.0, "sin la pasiva 2, el crítico no la pone")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Crítico!", "¡Le haces 52 de daño a Slime!", ">> Se quita la subida de prob. de crítico de【La Próxima Seguro】."] as Array[String], "registro del crítico que quita las capas")
+	banco.turno_enemigo_en_blanco()
+
+	# Habilidad 2: sin 10 de energía, no.
+	j.energia = 5.0
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_2), "sin 10 de energía no se concentra")
+	_igual(banco.leer(Idioma.ES), [">> ¡No tienes suficiente energía! (necesitas 10)"] as Array[String], "aviso de energía de la habilidad 2")
+	# Sube el daño crítico 50 (nivel 0) por 10 de energía. No falla ni tira dados.
+	j.energia = 100.0
+	_cierto(c.accion_jugador(Combate.Accion.HABILIDAD_2), "la habilidad 2 consume el turno")
+	_igual(a.bono_dano_critico, 50.0, "sube el daño crítico 50")
+	_igual(a.dano_critico_en_combate(j), 250.0, "daño crítico de combate: 250")
+	_igual(j.energia, 90.0, "gasta 10")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Concentración】! Daño crítico +50 (ahora 250), se gasta en tu próximo crítico"] as Array[String], "registro de la habilidad 2")
+	_igual(Idioma.unir(a.textos_estado(c), " | ")[Idioma.ES], "Concentración: daño crítico +50 (se gasta en el próximo crítico)", "estado con la subida")
+	_sin_tiradas_pendientes(banco, "habilidad 2")
+	banco.turno_enemigo_en_blanco()
+	# Con la subida puesta no se vuelve a usar (y ese aviso va antes que el de la energía).
+	j.energia = 5.0
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_2), "no se acumula")
+	_igual(banco.leer(Idioma.ES), [">> Ya tienes el daño crítico subido (+50), ¡haz un crítico antes de volver a usarla!"] as Array[String], "aviso de que ya está subido")
+	_igual(j.energia, 5.0, "el aviso no gasta energía")
+	j.energia = 90.0
+
+	# Un golpe sin crítico no gasta la subida (y gana una capa).
+	banco.azar.guion([1], [90.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(a.bono_dano_critico, 50.0, "sin crítico la subida se queda")
+	_igual(a.capas_pasiva_1, 1, "…y gana una capa")
+	banco.leer(Idioma.ES)
+	banco.turno_enemigo_en_blanco()
+
+	# Pasiva 2 (nivel 1: 15 %). El crítico (0 < 32,5) usa la subida: 70 × 50 % × 2,5 × 0,75 = 65,625;
+	# la gasta, quita la capa y pone la pasiva 2, y avisa en ese orden.
+	j.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	j.pasiva_2_desbloqueada = true
+	vida_enemigo = e.vida
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(e.vida, vida_enemigo - 65.625, "el crítico usa la subida de la habilidad 2")
+	_igual(a.bono_dano_critico, 0.0, "el crítico gasta la subida")
+	_igual(a.capas_pasiva_1, 0, "…y quita las capas")
+	_igual(a.reduccion_pasiva_2, 15.0, "pasiva 2: el enemigo hará un 15 % menos")
+	_igual(c.reduccion_dano_recibido(), 15.0, "cuenta como reducción del daño recibido")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Crítico!", "¡Le haces 66 de daño a Slime!",
+			">> Se gasta la subida de daño crítico de【Concentración】.", ">> Se quita la subida de prob. de crítico de【La Próxima Seguro】.",
+			">> Perturbar: ¡este golpe le rompe el ritmo al enemigo! En su próximo turno hace un -15% de daño"] as Array[String], "registro del crítico que lo gasta todo")
+	_igual(Idioma.unir(a.textos_estado(c), " | ")[Idioma.ES], "Perturbar: el enemigo hace un -15% de daño en su próximo turno", "estado con la pasiva 2")
+	_igual(IAEnemigo.new(c).dano_al_jugador(HabilidadesEnemigo.GOLPE), 15.0 * RESTO_ASESINO * 0.85, "la IA cuenta la pasiva 2")
+
+	# El enemigo acierta el golpe normal: 15 × 150/190 × 0,85 = 10,07. Al acabar su turno se pierde.
+	banco.azar.guion([1], [0.0, 50.0])
+	c.resolver_turno_enemigo()
+	_igual(j.vida, 80.0 - 15.0 * RESTO_ASESINO * 0.85, "la pasiva 2 le quita el 15 % al golpe")
+	_igual(a.reduccion_pasiva_2, 0.0, "se pierde al acabar el turno del enemigo")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Golpe】!", "¡Recibes 10 de daño!"] as Array[String], "registro del golpe reducido (perderla no avisa)")
+	_sin_tiradas_pendientes(banco, "pasiva 2")
+
+	# Otro crítico la vuelve a poner igual (no se acumula); si el enemigo falla, se pierde igual.
+	a.reduccion_pasiva_2 = 15.0
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(a.reduccion_pasiva_2, 15.0, "otro crítico no la acumula")
+	banco.leer(Idioma.ES)
+	banco.turno_enemigo_en_blanco()
+	_igual(a.reduccion_pasiva_2, 0.0, "si el enemigo falla, se pierde igual")
+
+	# Los tres efectos a la vez, en los tres idiomas.
+	a.capas_pasiva_1 = 2
+	a.bono_dano_critico = 50.0
+	a.reduccion_pasiva_2 = 15.0
+	_igual(Idioma.unir(a.textos_estado(c), " | "), {
+		"zh": "下次一定:暴击率+25(2/3层) | 专注:暴击伤害+50(下次暴击用掉) | 扰乱:敌人下一回合造成的伤害-15%",
+		"es": "La Próxima Seguro: prob. de crítico +25 (2/3 capas) | Concentración: daño crítico +50 (se gasta en el próximo crítico) | Perturbar: el enemigo hace un -15% de daño en su próximo turno",
+		"en": "Next Time for Sure: crit rate +25 (2/3 stacks) | Focus: crit damage +50 (spent on your next crit) | Disrupt: the enemy deals -15% damage on its next turn",
+	}, "estado con todo, en los tres idiomas")
+	a.limpiar_estado()
+
+	# Definitiva: con menos de 80 de energía, no (no hace falta tenerla llena).
+	j.energia = 79.0
+	_cierto(not c.definitiva_disponible(), "con 79 de energía no está disponible")
+	_cierto(not c.accion_jugador(Combate.Accion.DEFINITIVA), "…ni se usa")
+	_igual(banco.leer(Idioma.ES), [">> ¡No tienes suficiente energía para【Superataque】! (necesitas 80)"] as Array[String], "aviso de energía de la definitiva")
+	j.energia = 85.0
+	_cierto(c.definitiva_disponible(), "con 80 ya está disponible")
+	# Falla: la energía se queda y no se tira el crítico (la pasiva 1 gana su capa).
+	banco.azar.guion([100], [])
+	_cierto(c.accion_jugador(Combate.Accion.DEFINITIVA), "fallar la definitiva consume el turno")
+	_igual(j.energia, 85.0, "si falla, no gasta energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Superataque】!", "...¡pero falla!", ">> La Próxima Seguro: no ha sido crítico, prob. de crítico +12.5 (1/3 capas, ahora 32.5)"] as Array[String], "registro de la definitiva fallada")
+	banco.turno_enemigo_en_blanco()
+	# Crítica (0 < 32,5): 70 × 100 % × 2 × 0,75 = 105. Gasta 80 y le quedan 5.
+	vida_enemigo = e.vida
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.DEFINITIVA)
+	_igual(e.vida, vida_enemigo - 105.0, "definitiva crítica")
+	_cierto(c.ultimo_golpe_critico, "la definitiva puede ser crítica")
+	_igual(j.energia, 5.0, "gasta 80 y la que sobra se queda")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Superataque】!", "¡Crítico!", "¡Le haces 105 de daño a Slime!", ">> Se quita la subida de prob. de crítico de【La Próxima Seguro】.",
+			">> Perturbar: ¡este golpe le rompe el ritmo al enemigo! En su próximo turno hace un -15% de daño"] as Array[String], "registro de la definitiva")
+	_sin_tiradas_pendientes(banco, "definitiva del Asesino")
+	banco.turno_enemigo_en_blanco()
+
+	# Al acabar el combate se pierden la subida, las capas y la pasiva 2.
+	a.capas_pasiva_1 = 2
+	a.bono_dano_critico = 50.0
+	a.reduccion_pasiva_2 = 15.0
+	e.vida = 1.0
+	banco.azar.guion([1], [90.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_cierto(c.fase == Combate.Fase.TERMINADO and c.victoria, "el básico lo mata: victoria")
+	_cierto(_sin_estado_de_combate(c), "al terminar no queda nada del Asesino")
+
+
+## 检查刺客突破(): la condición del 突破 que el Asesino cumpla antes en la partida queda apuntada, sin
+## avisar, y ya no cambia: 4 críticos seguidos (刺客突破_连续暴击) → 拳脚武师; un crítico de combate de
+## 100 o más (刺客突破_暴击率) → 虎杖悠仁. La cuenta de críticos sigue de un combate al siguiente.
+func _probar_evolucion_del_asesino() -> void:
+	_empezar("Asesino: 突破")
+	var banco := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ASESINO)
+	var j := banco.jugador
+	var c := banco.combate
+	banco.enemigo.vida_max = 1000.0
+	banco.enemigo.vida = 1000.0
+	for golpe in 3:
+		banco.azar.guion([1], [0.0])
+		c.accion_jugador(Combate.Accion.BASICO)
+		banco.turno_enemigo_en_blanco()
+	_igual(j.asesino_criticos_seguidos, 3, "tres críticos seguidos")
+	_igual(j.asesino_evolucion, "", "con tres todavía no")
+	banco.azar.guion([1], [90.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	banco.turno_enemigo_en_blanco()
+	_igual(j.asesino_criticos_seguidos, 0, "un golpe sin crítico corta la cuenta")
+	# Dos críticos, y el segundo gana el combate: la cuenta sigue en el siguiente.
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	banco.turno_enemigo_en_blanco()
+	banco.enemigo.vida = 1.0
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_cierto(c.fase == Combate.Fase.TERMINADO and c.victoria, "el segundo crítico gana el combate")
+	_igual(j.asesino_criticos_seguidos, 2, "acabar el combate no borra la cuenta")
+	banco.enemigo.vida = 1000.0
+	c.empezar(banco.enemigo, 1)
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	banco.turno_enemigo_en_blanco()
+	_igual(j.asesino_evolucion, "", "tres seguidos (uno en este combate): todavía no")
+	banco.leer(Idioma.ES)
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(j.asesino_criticos_seguidos, 4, "cuatro críticos seguidos")
+	_igual(j.asesino_evolucion, Jugador.CLASE_ARTISTA_MARCIAL, "cuatro seguidos: 拳脚武师")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Crítico!", "¡Le haces 52 de daño a Slime!"] as Array[String], "sin ningún aviso")
+	banco.turno_enemigo_en_blanco()
+	# Una vez apuntado ya no cambia, aunque luego llegue a 100 de crítico.
+	j.extra_prob_critico = 80.0
+	j.actualizar_stats_finales()
+	_igual(j.asesino_evolucion, Jugador.CLASE_ARTISTA_MARCIAL, "ya apuntado, no cambia")
+	_sin_tiradas_pendientes(banco, "críticos seguidos")
+
+	# Crítico de combate de 100: pre-avanzada (40) + 3 capas de la pasiva 1 a nivel 5 (20 cada una).
+	var otro := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ASESINO)
+	var j2 := otro.jugador
+	otro.enemigo.vida_max = 1000.0
+	otro.enemigo.vida = 1000.0
+	j2.pre_avanzada_desbloqueada = true
+	j2.pasiva_1_desbloqueada = true
+	j2.poner_nivel(Jugador.Ranura.PASIVA_1, 5)
+	j2.actualizar_stats_finales()
+	for fallo in 2:
+		otro.azar.guion([100], [])
+		otro.combate.accion_jugador(Combate.Accion.BASICO)
+		otro.turno_enemigo_en_blanco()
+	_igual(otro.asesino.prob_critico_en_combate(j2), 80.0, "40 + 2 capas × 20")
+	_igual(j2.asesino_evolucion, "", "con 80 todavía no")
+	otro.azar.guion([100], [])
+	otro.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(j2.asesino_evolucion, Jugador.CLASE_IDATORI, "con 100 de crítico de combate: 虎杖悠仁")
+	_igual(otro.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", ">> La Próxima Seguro: no ha sido crítico, prob. de crítico +20 (3/3 capas, ahora 100)"] as Array[String], "sin ningún aviso más")
+	otro.turno_enemigo_en_blanco()
+	# Aunque el crítico quite las capas (y baje) y luego haga cuatro seguidos, ya no cambia.
+	for golpe in 4:
+		otro.azar.guion([1], [0.0])
+		otro.combate.accion_jugador(Combate.Accion.BASICO)
+		otro.turno_enemigo_en_blanco()
+	_igual(j2.asesino_criticos_seguidos, 4, "cuatro críticos seguidos")
+	_igual(j2.asesino_evolucion, Jugador.CLASE_IDATORI, "ya apuntado, no cambia")
+	_sin_tiradas_pendientes(otro, "crítico de 100")
+
+	# Fuera de combate cuenta el crítico de siempre (更新最终数值()); las otras clases no apuntan nada.
+	var fuera := Jugador.crear(Jugador.CLASE_ASESINO)
+	fuera.extra_prob_critico = 79.0
+	fuera.actualizar_stats_finales()
+	_igual(fuera.asesino_evolucion, "", "con 99 de crítico, no")
+	fuera.extra_prob_critico = 80.0
+	fuera.actualizar_stats_finales()
+	_igual(fuera.asesino_evolucion, Jugador.CLASE_IDATORI, "con 100, al actualizar los stats: 虎杖悠仁")
+	var guerrero := Jugador.crear(Jugador.CLASE_GUERRERO)
+	guerrero.extra_prob_critico = 100.0
+	guerrero.actualizar_stats_finales()
+	_igual(guerrero.asesino_evolucion, "", "las otras clases no apuntan nada")
+
+
+## 转职 (Jugador.evolucionar()): stats nuevos, vida, energía del básico y tabla de números.
+func _probar_evolucion() -> void:
+	_empezar("Jugador: 转职")
+	_igual(Jugador.clase_original(Jugador.CLASE_ESCUDERO_ESPINAS), Jugador.CLASE_TANQUE, "el 荆棘盾兵 sale del Tanque")
+	_igual(Jugador.clase_original(Jugador.CLASE_TANQUE), Jugador.CLASE_TANQUE, "una clase base es su propia original")
+
+	# Tanque → 荆棘盾兵 (vida +20 %, ataque −20 %, defensa +25 %): 120 → 144, 40 → 32, 80 → 100. Con la
+	# vida llena, sigue llena.
+	var j := Jugador.crear(Jugador.CLASE_TANQUE)
+	j.evolucionar(Jugador.CLASE_ESCUDERO_ESPINAS)
+	_igual(j.clase, Jugador.CLASE_ESCUDERO_ESPINAS, "cambia de clase")
+	_igual(j.vida_maxima(), 144.0, "vida máxima 120 × 1,2")
+	_igual(j.vida, 144.0, "con la vida llena, sigue llena")
+	_igual(j.ataque, 32.0, "ataque 40 × 0,8")
+	_igual(j.defensa, 100.0, "defensa 80 × 1,25")
+	_igual(j.energia_por_basico, 15.0, "el básico da 15 de energía (进阶职业_普攻获得能量)")
+	_igual(j.valores_habilidad, [50.0, 25.0, 50.0, 35.0, 15.0, 75.0, 35.0, 0.0, 0.0] as Array[float], "sus números a nivel 0")
+	_igual(j.nombre_habilidad(1), "玻璃脆盾", "los nombres de sus habilidades")
+
+	# A medias, con extras de amuletos y niveles subidos: la vida sube lo mismo que la máxima, los
+	# extras no cambian y los niveles se quedan (con la tabla del 荆棘盾兵).
+	var medio := Jugador.crear(Jugador.CLASE_TANQUE)
+	medio.extra_vida = 30.0
+	medio.extra_ataque = 5.0
+	medio.extra_defensa = 10.0
+	medio.actualizar_stats_finales()
+	medio.vida = 60.0
+	medio.niveles.assign([2, 1, 0, 0, 3, 0])
+	medio.actualizar_habilidades()
+	medio.evolucionar(Jugador.CLASE_ESCUDERO_ESPINAS)
+	_igual(medio.vida_maxima(), 174.0, "144 + 30 de los amuletos")
+	_igual(medio.vida, 84.0, "60 + 24")
+	_igual(medio.ataque, 37.0, "32 + 5")
+	_igual(medio.defensa, 110.0, "100 + 10")
+	_igual(medio.valores_habilidad, [70.0, 30.0, 60.0, 42.0, 15.0, 75.0, 35.0, 75.0, 0.0] as Array[float], "los niveles se quedan")
+
+	# La pre-avanzada del Tanque (defensa base +30 %) deja de sumar tras el 转职, salvo con
+	# 转职后保留准进阶加成.
+	var pre := Jugador.crear(Jugador.CLASE_TANQUE)
+	pre.pre_avanzada_desbloqueada = true
+	pre.actualizar_stats_finales()
+	_igual(pre.defensa, 104.0, "Tanque con la pre-avanzada: 80 + 24")
+	pre.evolucionar(Jugador.CLASE_ESCUDERO_ESPINAS)
+	_igual(pre.defensa, 100.0, "tras el 转职, la pre-avanzada ya no suma")
+	var de_clases: Dictionary = Datos.juego[Datos.S_CLASES]
+	de_clases["转职后保留准进阶加成"] = true
+	pre.actualizar_stats_finales()
+	_igual(pre.defensa, 130.0, "con 转职后保留准进阶加成 sigue sumando: 100 + 30")
+	de_clases["转职后保留准进阶加成"] = false
+	pre.actualizar_stats_finales()
+
+	# Un 转职 que baja la vida máxima no deja al jugador por debajo de 1: Guerrero → 重装骑士 (vida
+	# −25 %, ataque y defensa +30 %) con 10 de vida: 10 − 25 → 1.
+	var caballero := Jugador.crear(Jugador.CLASE_GUERRERO)
+	caballero.vida = 10.0
+	caballero.evolucionar("重装骑士")
+	_igual(caballero.vida_maxima(), 75.0, "vida máxima 100 × 0,75")
+	_igual(caballero.vida, 1.0, "la vida no baja de 1")
+	_igual(caballero.ataque, 78.0, "ataque 60 × 1,3")
+	_igual(caballero.defensa, 58.5, "defensa 45 × 1,3")
+	_igual(caballero.energia_por_basico, 20.0, "el básico pasa a dar 20")
+
+	# Las del Asesino toman stats fijos: 虎杖悠仁 (vida 100, ataque 50, defensa 50, crítico 10, daño crítico
+	# 150; el básico da 10; cambio del usuario del 2026-11-16) y 拳脚武师 (70, 30, 65, 20, 150; el básico no da nada y pierde la energía).
+	var idatori := Jugador.crear(Jugador.CLASE_ASESINO)
+	idatori.evolucionar(Jugador.CLASE_IDATORI)
+	_igual([idatori.vida_maxima(), idatori.vida, idatori.ataque, idatori.defensa, idatori.prob_critico_base,
+			idatori.dano_critico_base, idatori.energia_por_basico], [100.0, 100.0, 50.0, 50.0, 10.0, 150.0, 10.0],
+			"虎杖悠仁: vida (80 → 100, llena), ataque, defensa, crítico, daño crítico y energía del básico")
+	var artista := Jugador.crear(Jugador.CLASE_ASESINO)
+	artista.energia = 60.0
+	artista.vida = 40.0
+	artista.evolucionar(Jugador.CLASE_ARTISTA_MARCIAL)
+	_igual([artista.vida_maxima(), artista.vida, artista.ataque, artista.defensa, artista.prob_critico_base,
+			artista.dano_critico_base, artista.energia_por_basico, artista.energia], [70.0, 30.0, 30.0, 65.0, 20.0, 150.0, 0.0, 0.0],
+			"拳脚武师: vida (40 − 10), ataque, defensa, crítico, daño crítico, energía del básico y energía")
+
+	# Jugador.crear() con una avanzada: la original + 转职, como la orden «class» de la consola (que no
+	# desbloquea la pre-avanzada).
+	var directo := Jugador.crear(Jugador.CLASE_ESCUDERO_ESPINAS)
+	_igual([directo.clase, directo.vida, directo.ataque, directo.defensa], [Jugador.CLASE_ESCUDERO_ESPINAS, 144.0, 32.0, 100.0],
+			"creado directamente como 荆棘盾兵")
+	_cierto(not directo.pre_avanzada_desbloqueada, "sin la pre-avanzada")
+
+
+## 荆棘盾兵 nivel 0 (el Tanque tras el 转职: vida 144, ataque 32, defensa 100, precisión 80); sus números
+## [50, 25, 50, 35, 15, 75, 35, 0, 0]. Su defensa deja pasar 1 − 100/250 = 0,6: el golpe normal del
+## enemigo de prueba (15) le quita 9. El escudo estalla con 100 × 35 % = 35, que la defensa del
+## enemigo deja en 26,25.
+func _probar_escudero() -> void:
+	_empezar("荆棘盾兵")
+	var banco := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ESCUDERO_ESPINAS)
+	var c := banco.combate
+	var s := banco.escudero
+	var j := banco.jugador
+	var e := banco.enemigo
+	_cierto(s != null, "la clase del combate es EscuderoDeEspinas")
+	_igual(j.vida, 144.0, "vida del 转职")
+	_igual(s.defensa_en_combate(j), 100.0, "sin la habilidad 2, la defensa de siempre")
+	_igual(s.dano_de_estallido(j), 35.0, "el escudo estalla con el 35 % de la defensa")
+
+	# Habilidad 1: sin 20 de energía, no; con ella, 100 × 25 % = 25 de escudo (tope 50). No tira dados.
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_1), "sin 20 de energía no hay escudo")
+	_igual(c.fase, Combate.Fase.TURNO_JUGADOR, "sigue siendo su turno")
+	_igual(banco.leer(Idioma.ES), [">> ¡No tienes suficiente energía! (necesitas 20)"] as Array[String], "aviso de energía de la habilidad 1")
+	j.energia = 100.0
+	_cierto(c.accion_jugador(Combate.Accion.HABILIDAD_1), "la habilidad 1 consume el turno")
+	_igual(j.escudo, 25.0, "25 de escudo")
+	_igual(j.energia, 80.0, "gasta 20 de energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Escudo de Cristal】! Ganas 25 de escudo (25/50)"] as Array[String], "registro de la habilidad 1")
+	_sin_tiradas_pendientes(banco, "habilidad 1")
+	banco.turno_enemigo_en_blanco()
+	c.accion_jugador(Combate.Accion.HABILIDAD_1)
+	_igual(j.escudo, 50.0, "segundo uso: 50, el tope")
+	banco.turno_enemigo_en_blanco()
+	_cierto(not c.accion_jugador(Combate.Accion.HABILIDAD_1), "con el escudo en el tope no se usa")
+	_igual(banco.leer(Idioma.ES), [">> ¡Tu escudo ya está lleno! (máximo 50)"] as Array[String], "aviso de escudo lleno")
+	_igual(j.energia, 60.0, "el aviso no gasta energía")
+
+	# Habilidad 2: +15 % de defensa por capa durante los 2 turnos siguientes del enemigo. Sin energía ni dados.
+	_cierto(c.accion_jugador(Combate.Accion.HABILIDAD_2), "la habilidad 2 consume el turno")
+	_igual(s.capas_habilidad_2, 1, "una capa")
+	_igual(s.turnos_habilidad_2, 2, "dura los 2 turnos siguientes del enemigo")
+	_igual(s.defensa_en_combate(j), 115.0, "defensa 100 × 1,15")
+	_igual(j.energia, 60.0, "no gasta energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Con la Frente en Alto】! Defensa +15% (1/2 capas, durante los 2 turnos siguientes del enemigo)"] as Array[String], "registro de la habilidad 2")
+	_igual(Idioma.unir(s.textos_estado(c), " | ")[Idioma.ES], "Con la Frente en Alto: defensa +15% (1 capas, quedan 2 turnos)", "estado con una capa")
+	_sin_tiradas_pendientes(banco, "habilidad 2")
+	banco.turno_enemigo_en_blanco()
+	_igual(s.turnos_habilidad_2, 1, "el turno del enemigo cuenta")
+	c.accion_jugador(Combate.Accion.HABILIDAD_2)
+	_igual(s.capas_habilidad_2, 2, "dos capas")
+	_igual(s.turnos_habilidad_2, 2, "usarla otra vez empieza la cuenta de nuevo")
+	_igual(s.defensa_en_combate(j), 130.0, "defensa 100 × 1,3")
+	banco.turno_enemigo_en_blanco()
+	c.accion_jugador(Combate.Accion.HABILIDAD_2)
+	_igual(s.capas_habilidad_2, 2, "no pasa del tope de capas")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Con la Frente en Alto】! Defensa +30% (2/2 capas, durante los 2 turnos siguientes del enemigo)"] as Array[String], "registro con el tope de capas")
+	banco.turno_enemigo_en_blanco()
+	# La habilidad 1 sale de la defensa de combate: tope 130 × 50 % = 65, así que caben 15 más.
+	c.accion_jugador(Combate.Accion.HABILIDAD_1)
+	_igual(j.escudo, 65.0, "el tope sube con la defensa de combate")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Escudo de Cristal】! Ganas 15 de escudo (65/65)"] as Array[String], "registro: gana lo que cabe")
+	# Segundo turno del enemigo: se acaban las capas (y lo avisa). El escudo de más se queda.
+	banco.azar.guion([100], [0.0])
+	c.resolver_turno_enemigo()
+	_igual(s.capas_habilidad_2, 0, "se pierden las capas")
+	_igual(s.defensa_en_combate(j), 100.0, "vuelve la defensa de siempre")
+	_igual(j.escudo, 65.0, "el escudo se queda aunque pase del tope")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Golpe】!", "...¡pero falla!", ">> Se acaba la defensa extra de【Con la Frente en Alto】."] as Array[String], "aviso de que se acaba")
+	_igual(Idioma.unir(s.textos_estado(c), " | ")[Idioma.ES], "", "sin nada en el estado")
+
+	# Definitiva: sin la energía llena, no; si falla (100 > 80), se quedan el escudo y la energía.
+	_cierto(not c.accion_jugador(Combate.Accion.DEFINITIVA), "sin energía no hay definitiva")
+	_igual(banco.leer(Idioma.ES), [">> ¡No tienes suficiente energía para【Escudo Explosivo】! (necesitas 100)"] as Array[String], "aviso de energía de la definitiva")
+	j.energia = 100.0
+	banco.azar.guion([100], [])
+	_cierto(c.accion_jugador(Combate.Accion.DEFINITIVA), "fallar la definitiva consume el turno")
+	_igual(j.escudo, 65.0, "si falla, el escudo se queda")
+	_igual(j.energia, 100.0, "…y la energía también")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Escudo Explosivo】!", "...¡pero falla!", ">> Has fallado, el escudo y la energía se quedan."] as Array[String], "registro de la definitiva fallada")
+	banco.turno_enemigo_en_blanco()
+	# Acierta: (65 × 75 % + 100 × 35 %) × 0,75 = 62,8125; gasta la energía y el escudo, que estalla
+	# (26,25). Nunca es crítica.
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.DEFINITIVA)
+	_igual(e.vida, 200.0 - 62.8125 - 26.25, "pega escudo y defensa, y el escudo estalla")
+	_cierto(not c.ultimo_golpe_critico, "la definitiva no puede ser crítica")
+	_igual(j.escudo, 0.0, "gasta el escudo")
+	_igual(j.energia, 0.0, "gasta la energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Escudo Explosivo】!", "¡Le haces 63 de daño a Slime!", ">> Gastas 65 de escudo.",
+			">> ¡Se rompe el escudo! ¡Los trozos salen disparados contra el enemigo!",
+			">> Escudo de Cristal · escudo roto: ¡le haces 26 de daño a Slime!"] as Array[String], "registro de la definitiva con escudo")
+	_sin_tiradas_pendientes(banco, "definitiva con escudo")
+	banco.turno_enemigo_en_blanco()
+	# Sin escudo también se puede: solo la parte de la defensa, 100 × 35 % × 0,75 = 26,25, sin estallido.
+	j.energia = 100.0
+	banco.azar.guion([1], [0.0])
+	c.accion_jugador(Combate.Accion.DEFINITIVA)
+	_igual(e.vida, 200.0 - 62.8125 - 26.25 - 26.25, "sin escudo, la parte de la defensa")
+	_igual(j.energia, 0.0, "gasta la energía")
+	_igual(banco.leer(Idioma.ES), ["¡Usas【Escudo Explosivo】!", "¡Le haces 26 de daño a Slime!"] as Array[String], "sin escudo: ni lo gasta ni estalla")
+	banco.turno_enemigo_en_blanco()
+	# El básico: 32 × 50 % × 0,75 = 12 y 15 de energía.
+	banco.azar.guion([1], [50.0])
+	c.accion_jugador(Combate.Accion.BASICO)
+	_igual(e.vida, 200.0 - 62.8125 - 26.25 - 26.25 - 12.0, "el básico")
+	_igual(j.energia, 15.0, "el básico que acierta da 15")
+	_sin_tiradas_pendientes(banco, "básico del 荆棘盾兵")
+
+	# Un golpe que le rompe el escudo (5): a la vida llegan 4 y el escudo estalla. «Golpe» = 4 + 5 × 50 %
+	# = 6,5, lejos de las líneas de las pasivas (20 % y 30 % de 144). En cada turno de esta parte el
+	# jugador falla el básico (100 > 80) y el enemigo da el golpe normal y acierta (1).
+	var rompe := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ESCUDERO_ESPINAS)
+	rompe.jugador.escudo = 5.0
+	_turno_con_golpe(rompe)
+	_igual(rompe.jugador.vida, 140.0, "a la vida llega lo que no paró el escudo")
+	_igual(rompe.enemigo.vida, 200.0 - 26.25, "el escudo estalla")
+	_igual(rompe.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", "¡Slime usa【Golpe】!", "¡Tu escudo bloquea 5 de daño!", "¡Recibes 4 de daño!",
+			">> ¡Se rompe el escudo! ¡Los trozos salen disparados contra el enemigo!", ">> Escudo de Cristal · escudo roto: ¡le haces 26 de daño a Slime!"] as Array[String], "registro del escudo roto")
+	_sin_tiradas_pendientes(rompe, "escudo roto")
+
+	# Pasiva 2 (nivel 1: el 10 %), como daño verdadero: 9 × 10 % = 0,9, que la defensa no reduce.
+	var espinas := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ESCUDERO_ESPINAS)
+	espinas.jugador.pasiva_2_desbloqueada = true
+	espinas.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	_turno_con_golpe(espinas)
+	_igual(espinas.enemigo.vida, 200.0 - 0.9, "devuelve el 10 % sin que lo reduzca la defensa")
+	_igual(espinas.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", "¡Slime usa【Golpe】!", "¡Recibes 9 de daño!",
+			">> Rosa con Espinas · devolver: ¡le haces 0.9 de daño a Slime! (daño verdadero)"] as Array[String], "registro de la pasiva 2")
+
+	# Pasiva 1 (nivel 1: el 50 % del escudo de la habilidad 1, 12,5) y el contraataque de la pasiva
+	# avanzada (35 × 50 % × 0,75 = 13,125), turno a turno. Las líneas son el 20 % y el 30 % de la vida
+	# de antes del golpe.
+	var estres := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ESCUDERO_ESPINAS)
+	var se := estres.escudero
+	estres.jugador.pasiva_1_desbloqueada = true
+	estres.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	# Con 40 de vida el golpe (9) pasa de 8 pero no de 12: salta la pasiva 1 (round(12,5) = 12, como en
+	# Python) y se enfría 3 turnos, el de este golpe incluido.
+	estres.jugador.vida = 40.0
+	_turno_con_golpe(estres)
+	_igual(estres.jugador.vida, 31.0, "recibe el golpe entero")
+	_igual(estres.jugador.escudo, 12.5, "gana el 50 % del escudo de la habilidad 1")
+	_igual(se.enfriamiento_pasiva_1, 2, "enfriándose: el turno del golpe ya contó")
+	_igual(estres.enemigo.vida, 200.0, "sin contraataque (no pasa del 30 %)")
+	_igual(estres.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", "¡Slime usa【Golpe】!", "¡Recibes 9 de daño!",
+			">> Reacción al Estrés: ¡ese golpe ha dolido! Ganas 12 de escudo (Escudo: 12/50)"] as Array[String], "registro de la pasiva 1")
+	_igual(Idioma.unir(se.textos_estado(estres.combate), " | ")[Idioma.ES], "【Reacción al Estrés】en enfriamiento (quedan 2 turnos)", "estado mientras se enfría")
+	# Con 31 el golpe pasa de 6,2, pero la pasiva 1 se está enfriando; no pasa de 9,3.
+	estres.jugador.escudo = 0.0
+	_turno_con_golpe(estres)
+	_igual(estres.jugador.escudo, 0.0, "enfriándose, no salta")
+	_igual(se.enfriamiento_pasiva_1, 1, "le queda un turno")
+	_igual(estres.leer(Idioma.ES).back(), "¡Recibes 9 de daño!", "registro: nada después del golpe")
+	# Con 22 pasa de 6,6: contraataca (sin enfriamiento). La pasiva 1 aún se enfría.
+	_turno_con_golpe(estres)
+	_igual(estres.enemigo.vida, 200.0 - 13.125, "el contraataque")
+	_igual(estres.jugador.escudo, 0.0, "la pasiva 1 aún no salta")
+	_igual(se.enfriamiento_pasiva_1, 0, "ya se ha enfriado")
+	_igual(estres.leer(Idioma.ES).back(), ">> Pasiva avanzada · contraataque: ¡le haces 13 de daño a Slime!", "registro del contraataque")
+	# Con 13, las dos: primero la pasiva 1 y luego el contraataque.
+	_turno_con_golpe(estres)
+	_igual(estres.jugador.vida, 4.0, "le quedan 4")
+	_igual(estres.jugador.escudo, 12.5, "salta otra vez la pasiva 1")
+	_igual(estres.enemigo.vida, 200.0 - 13.125 * 2.0, "y contraataca otra vez")
+	_igual(estres.leer(Idioma.ES).slice(4), [">> Reacción al Estrés: ¡ese golpe ha dolido! Ganas 12 de escudo (Escudo: 12/50)",
+			">> Pasiva avanzada · contraataque: ¡le haces 13 de daño a Slime!"] as Array[String], "registro: la pasiva 1 y luego el contraataque")
+	se.capas_habilidad_2 = 2
+	se.turnos_habilidad_2 = 1
+	_igual(Idioma.unir(se.textos_estado(estres.combate), " | ")[Idioma.ES],
+			"Con la Frente en Alto: defensa +30% (2 capas, quedan 1 turnos) | 【Reacción al Estrés】en enfriamiento (quedan 2 turnos)", "estado con las dos cosas")
+	_sin_tiradas_pendientes(estres, "pasiva 1 y contraataque")
+
+	# Con el escudo por encima del tope (65 de 50), un golpe todo parado (9 → «golpe» 4,5) pasa del 20 %
+	# de 20, pero la pasiva 1 no tiene nada que dar: no salta ni se enfría.
+	var lleno := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ESCUDERO_ESPINAS)
+	lleno.jugador.pasiva_1_desbloqueada = true
+	lleno.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	lleno.jugador.vida = 20.0
+	lleno.jugador.escudo = 65.0
+	_turno_con_golpe(lleno)
+	_igual(lleno.jugador.escudo, 56.0, "el escudo solo para el golpe")
+	_igual(lleno.escudero.enfriamiento_pasiva_1, 0, "no se enfría")
+	_igual(lleno.leer(Idioma.ES).slice(2), ["¡Slime usa【Golpe】!", "¡Tu escudo bloquea 9 de daño!", "¡Recibes 0 de daño!"] as Array[String], "registro sin la pasiva 1")
+	# Con 50 de escudo, tras el golpe (41) solo caben 9 de los 12,5.
+	var recorta := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ESCUDERO_ESPINAS)
+	recorta.jugador.pasiva_1_desbloqueada = true
+	recorta.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	recorta.jugador.vida = 20.0
+	recorta.jugador.escudo = 50.0
+	_turno_con_golpe(recorta)
+	_igual(recorta.jugador.escudo, 50.0, "gana solo lo que cabe")
+	_igual(recorta.leer(Idioma.ES).back(), ">> Reacción al Estrés: ¡ese golpe ha dolido! Ganas 9 de escudo (Escudo: 50/50)", "registro: gana 9")
+
+	# Si el golpe lo mata, ni estalla el escudo ni saltan las pasivas.
+	var muere := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ESCUDERO_ESPINAS)
+	muere.jugador.pasiva_1_desbloqueada = true
+	muere.jugador.pasiva_2_desbloqueada = true
+	muere.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	muere.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	muere.jugador.vida = 3.0
+	muere.jugador.escudo = 2.0
+	_turno_con_golpe(muere)
+	_cierto(muere.combate.fase == Combate.Fase.TERMINADO and not muere.combate.victoria, "el golpe lo mata")
+	_igual(muere.enemigo.vida, 200.0, "muerto, no hace nada")
+	_igual(muere.leer(Idioma.ES).slice(2), ["¡Slime usa【Golpe】!", "¡Tu escudo bloquea 2 de daño!", "¡Recibes 7 de daño!", "Has caído..."] as Array[String], "registro: solo la derrota")
+
+	# El estallido puede acabar el combate en el turno del enemigo. Lo de después ya no hace daño (el
+	# contraataque no sale), pero la pasiva 1 salta igual; al terminar se pierden su escudo y su enfriamiento.
+	var gana := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_ESCUDERO_ESPINAS)
+	gana.jugador.pasiva_1_desbloqueada = true
+	gana.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	gana.jugador.vida = 20.0
+	gana.jugador.escudo = 5.0
+	gana.enemigo.vida = 20.0
+	_turno_con_golpe(gana)
+	_cierto(gana.combate.fase == Combate.Fase.TERMINADO and gana.combate.victoria, "el estallido lo mata: victoria")
+	_igual(gana.leer(Idioma.ES).slice(3), ["¡Tu escudo bloquea 5 de daño!", "¡Recibes 4 de daño!", ">> ¡Se rompe el escudo! ¡Los trozos salen disparados contra el enemigo!",
+			">> Escudo de Cristal · escudo roto: ¡le haces 26 de daño a Slime!", ">> Reacción al Estrés: ¡ese golpe ha dolido! Ganas 12 de escudo (Escudo: 12/50)",
+			"¡Slime cae! ¡Has ganado el combate!"] as Array[String], "registro: sin contraataque tras matarlo")
+	_igual(gana.jugador.escudo, 0.0, "al terminar se pierde el escudo")
+	_igual(gana.escudero.enfriamiento_pasiva_1, 0, "…y el enfriamiento")
+
+
+## Un turno de las pruebas del 荆棘盾兵: el jugador falla el básico (100 > 80) y el enemigo de prueba da
+## el golpe normal y acierta (1), sin crítico (50 > 10).
+func _turno_con_golpe(banco: Banco) -> void:
+	banco.azar.guion([100, 1], [0.0, 50.0])
+	banco.combate.accion_jugador(Combate.Accion.BASICO)
+	banco.combate.resolver_turno_enemigo()
+
+
+## Combate.dano_extra_al_enemigo() (玩家额外伤害()), con el enemigo de prueba (defensa 50 → 0,75).
+func _probar_dano_extra() -> void:
+	_empezar("Daño extra al enemigo")
+	var banco := Banco.new(HABILIDADES_BASICAS, false, 1, Jugador.CLASE_TANQUE)
+	var c := banco.combate
+	var e := banco.enemigo
+	var origen := Idioma.igual("Prueba")
+	_igual(c.dano_extra_al_enemigo(10.0, false, origen), 7.5, "lo reduce la defensa del enemigo")
+	_igual(e.vida, 192.5, "le quita la vida")
+	_igual(banco.leer(Idioma.ES), [">> Prueba: ¡le haces 8 de daño a Slime!"] as Array[String], "registro")
+	_igual(c.dano_extra_al_enemigo(10.0, true, origen), 10.0, "el daño verdadero no lo reduce la defensa")
+	var mensajes := banco.mensajes.duplicate()
+	_igual(banco.leer(Idioma.ES), [">> Prueba: ¡le haces 10 de daño a Slime! (daño verdadero)"] as Array[String], "registro del daño verdadero")
+	_igual(mensajes.size(), 1, "un solo mensaje")
+	if mensajes.size() == 1:
+		_igual(mensajes[0], {"zh": ">> Prueba：对史莱姆造成了10点伤害！（真实伤害）", "es": ">> Prueba: ¡le haces 10 de daño a Slime! (daño verdadero)",
+				"en": ">> Prueba: you deal 10 damage to Slime! (true damage)"}, "en los tres idiomas")
+	# Los bonos de daño hecho no le suman; las reducciones sí le restan: 10 × 0,75 × 0,8 = 6.
+	banco.jugador.bono_dano_hecho = 50.0
+	banco.jugador.reduccion_dano_hecho = 20.0
+	_igual(c.dano_extra_al_enemigo(10.0, false, origen), 6.0, "sin bono de daño, con reducción")
+	banco.jugador.bono_dano_hecho = 0.0
+	banco.jugador.reduccion_dano_hecho = 0.0
+	banco.leer(Idioma.ES)
+	# Nada que hacer: sin daño, o con el enemigo ya caído.
+	_igual(c.dano_extra_al_enemigo(0.0, false, origen), 0.0, "sin daño no hace nada")
+	e.vida = 0.0
+	_igual(c.dano_extra_al_enemigo(10.0, false, origen), 0.0, "al enemigo caído no le hace nada")
+	_igual(banco.leer(Idioma.ES).size(), 0, "…y no dice nada")
+	_sin_tiradas_pendientes(banco, "daño extra")
+
+
+# ---------------------------------------------------------------------------------------------
+# IA y habilidades enemigas
+# ---------------------------------------------------------------------------------------------
+
+func _probar_ia() -> void:
+	_empezar("IA de nivel 1")
+	var banco := Banco.new(HABILIDADES_BASICAS)
+	var e := banco.enemigo
+
+	# Con el 50 % de vida: prob. de pastar = 0,5² × 100 = 25; 30 % de los ataques son fuertes.
+	# Tramos: golpe 52,5 | fuerte 22,5 | pastar 25.
+	e.vida = 100.0
+	e.energia = 50.0
+	banco.azar.guion([], [52.4, 52.6, 74.9, 75.1])
+	_igual(IAEnemigo.decidir(banco.combate), Enemigo.Casilla.GOLPE, "tirada 52,4 → golpe")
+	_igual(e.prob_recuperarse, 25.0, "probabilidad de pastar con media vida")
+	_igual(e.proporcion_golpe_fuerte, 30.0, "proporción de golpes fuertes")
+	_igual(IAEnemigo.decidir(banco.combate), Enemigo.Casilla.GOLPE_FUERTE, "tirada 52,6 → golpe fuerte")
+	_igual(IAEnemigo.decidir(banco.combate), Enemigo.Casilla.GOLPE_FUERTE, "tirada 74,9 → golpe fuerte")
+	_igual(IAEnemigo.decidir(banco.combate), Enemigo.Casilla.RECUPERACION, "tirada 75,1 → pastar")
+
+	# Sin energía no puede ni el golpe fuerte ni pastar: todo va al golpe normal.
+	e.energia = 0.0
+	banco.azar.guion([], [99.9])
+	_igual(IAEnemigo.decidir(banco.combate), Enemigo.Casilla.GOLPE, "sin energía solo queda el golpe")
+
+	# Con la vida llena nunca pasta: golpe 70 | fuerte 30.
+	e.vida = 200.0
+	e.energia = 50.0
+	banco.azar.guion([], [69.9, 99.9])
+	_igual(IAEnemigo.decidir(banco.combate), Enemigo.Casilla.GOLPE, "vida llena, tirada 69,9 → golpe")
+	_igual(IAEnemigo.decidir(banco.combate), Enemigo.Casilla.GOLPE_FUERTE, "vida llena, tirada 99,9 → golpe fuerte")
+	_igual(e.prob_recuperarse, 0.0, "con la vida llena no quiere pastar")
+
+	# Con la energía llena usa la definitiva sin tirar dados.
+	e.energia = 100.0
+	_igual(IAEnemigo.decidir(banco.combate), Enemigo.Casilla.DEFINITIVA, "energía llena → definitiva")
+	_sin_tiradas_pendientes(banco, "decisiones de la IA")
+
+	# Lo que no sirve de nada no se puede usar.
+	_cierto(not e.puede_usar(HabilidadesEnemigo.PASTAR), "no pasta con la vida llena")
+	e.vida = 150.0
+	_cierto(e.puede_usar(HabilidadesEnemigo.PASTAR), "pasta si le falta vida")
+	e.energia = 5.0
+	_cierto(not e.puede_usar(HabilidadesEnemigo.PASTAR), "no pasta sin energía")
+	_cierto(not e.puede_usar(HabilidadesEnemigo.GOLPE_FUERTE), "no da el golpe fuerte sin energía")
+	_cierto(e.puede_usar(HabilidadesEnemigo.GOLPE), "el golpe normal siempre se puede")
+	e.energia = 99.0
+	_cierto(not e.puede_usar(HabilidadesEnemigo.ARDER_JUNTOS), "las de la casilla de definitiva piden la energía llena")
+	e.energia = 100.0
+	_cierto(e.puede_usar(HabilidadesEnemigo.ARDER_JUNTOS), "con la energía llena puede")
+	_cierto(e.puede_usar(HabilidadesEnemigo.ENDURECERSE), "se endurece si no tiene el escudo al tope")
+	e.escudo = e.escudo_maximo()
+	_cierto(not e.puede_usar(HabilidadesEnemigo.ENDURECERSE), "no se endurece con el escudo al tope")
+	e.escudo = 0.0
+	e.enfriamiento_endurecerse = 1
+	_cierto(not e.puede_usar(HabilidadesEnemigo.ENDURECERSE), "no se endurece en enfriamiento")
+	e.turnos_sed_de_sangre = 1
+	_cierto(not e.puede_usar(HabilidadesEnemigo.SED_DE_SANGRE), "no repite la sed de sangre mientras dura")
+
+
+# ---------------------------------------------------------------------------------------------
+# IA de los niveles 2 a 5
+#
+# Enemigo del Banco: vida 200, ataque 50, defensa 50, precisión 50, crítico 10 % × 200 % (de media × 1,1).
+# Guerrero nuevo: vida 100, ataque 60, defensa 45, precisión 90, crítico 5 % × 170 % (de media × 1,035);
+# básico 50 %, habilidad 2 75 % (+10 % por capa); cada capa da +6 de ataque y +4,5 de defensa.
+# Lo que le hace cada habilidad enemiga al Guerrero si acierta (× RESTO_GUERRERO):
+#   平A 15 → 11,54 · 至尊平A 25 → 19,23 · 重击 30 → 23,08 · 蛮横重击 40 → 30,77 · 汲取 35 → 26,92 ·
+#   大招 50 → 38,46 · 究极大招 100 → 76,92
+# Lo que le hace el Guerrero al enemigo: básico 60 × 50 % × 1,035 × 0,75 = 23,2875. La habilidad 2
+# necesita al menos una capa (cambio del usuario del 2026-11-15): con una, 66 × 85 % × 0,75 = 42,075.
+# En los niveles 4 y 5 la primera tirada entera de cada decisión es la del fallo (NO_FALLA = calcula).
+# ---------------------------------------------------------------------------------------------
+
+func _banco_ia(nivel: int, habilidades: Array[String], vida_enemigo: float = 200.0, energia_enemigo: float = 0.0,
+		clase_zh: String = Jugador.CLASE_GUERRERO) -> Banco:
+	var banco := Banco.new(habilidades, false, nivel, clase_zh)
+	banco.enemigo.vida = vida_enemigo
+	banco.enemigo.energia = energia_enemigo
+	return banco
+
+
+## Una decisión de la IA con las tiradas dadas: tiene que elegir `esperada` sin pedir tiradas que
+## el guion no tenga ni dejar ninguna sin usar.
+func _decide(banco: Banco, enteros: Array[int], reales: Array[float], esperada: int, que: String) -> void:
+	banco.azar.guion(enteros, reales)
+	_igual(IAEnemigo.decidir(banco.combate), esperada, que)
+	_sin_tiradas_pendientes(banco, que)
+	banco.azar.sin_guion = 0
+	banco.azar.enteros.clear()
+	banco.azar.reales.clear()
+
+
+func _probar_ia_nivel_2() -> void:
+	_empezar("IA de nivel 2")
+	var banco := _banco_ia(2, HABILIDADES_BASICAS, 100.0, 50.0)
+	var e := banco.enemigo
+	var j := banco.jugador
+
+	# Enemigo a media vida y jugador sano: 25 (nivel 1) − 0 (jugador sano) + 10 (él a medias) = 35.
+	# Sus vidas se parecen poco (50 puntos de diferencia, más de 20): sin descuento.
+	# Tramos: golpe 45,5 | fuerte 19,5 | pastar 35.
+	_decide(banco, [], [45.4], C_GOLPE, "tirada 45,4 → golpe")
+	_igual(e.prob_recuperarse, 35.0, "enemigo a media vida contra jugador sano")
+	_igual(e.proporcion_golpe_fuerte, 30.0, "el nivel 2 no toca la proporción de golpes fuertes")
+	_decide(banco, [], [45.6], C_FUERTE, "tirada 45,6 → golpe fuerte")
+	_decide(banco, [], [64.9], C_FUERTE, "tirada 64,9 → golpe fuerte")
+	_decide(banco, [], [65.1], C_RECUPERACION, "tirada 65,1 → pastar")
+
+	# Jugador también a media vida: 25 − 10 (jugador herido) + 10 − 15 (misma proporción) = 10.
+	j.vida = 50.0
+	_decide(banco, [], [0.0], C_GOLPE, "decisión con los dos a media vida")
+	_igual(e.prob_recuperarse, 10.0, "con los dos igual de heridos quiere pelear")
+	# Jugador al 60 %: 25 − 8 + 10 − 7,5 (a 10 puntos de distancia: medio descuento) = 19,5.
+	j.vida = 60.0
+	_decide(banco, [], [0.0], C_GOLPE, "decisión con el jugador al 60 %")
+	_igual(e.prob_recuperarse, 19.5, "el descuento por igualdad baja con la distancia")
+	# Los dos sanos: 0 − 0 + 0 − 15 = −15, que en el sorteo cuenta como 0. Golpe 70 | fuerte 30.
+	e.vida = 200.0
+	j.vida = 100.0
+	_decide(banco, [], [69.9], C_GOLPE, "los dos sanos, tirada 69,9 → golpe")
+	_igual(e.prob_recuperarse, -15.0, "las ganas de pastar pueden salir negativas")
+	_decide(banco, [], [70.1], C_FUERTE, "los dos sanos, tirada 70,1 → golpe fuerte")
+
+
+func _probar_ia_nivel_3() -> void:
+	_empezar("IA de nivel 3")
+	var banco := _banco_ia(3, HABILIDADES_BASICAS, 100.0, 50.0)
+	var e := banco.enemigo
+	var j := banco.jugador
+
+	# Puntos del enemigo contra el Guerrero: vida 100 = 100 → 0; ataque 50 < 60 → −2; defensa
+	# 50 > 45 → +2; precisión 50 < 90 → −1; crítico 10 > 5 → +1; daño crítico 200 > 170 → +1. Total +1.
+	# Pastar: 35 (nivel 2) − 1 × 3 = 32. Golpe fuerte: 30 + 1 × 2 = 32 %.
+	# Tramos: golpe 46,24 | fuerte 21,76 | pastar 32.
+	_decide(banco, [], [46.2], C_GOLPE, "tirada 46,2 → golpe")
+	_igual(e.prob_recuperarse, 32.0, "un punto de ventaja: menos ganas de pastar")
+	_igual(e.proporcion_golpe_fuerte, 32.0, "un punto de ventaja: más golpes fuertes")
+	_decide(banco, [], [46.3], C_FUERTE, "tirada 46,3 → golpe fuerte")
+	_decide(banco, [], [67.9], C_FUERTE, "tirada 67,9 → golpe fuerte")
+	_decide(banco, [], [68.1], C_RECUPERACION, "tirada 68,1 → pastar")
+
+	# La energía del jugador asusta a partir de la mitad: 75 → +10; 100 → +20; 50 → +0.
+	j.energia = 75.0
+	_decide(banco, [], [0.0], C_GOLPE, "decisión con el jugador a 75 de energía")
+	_igual(e.prob_recuperarse, 42.0, "energía del jugador al 75 %")
+	j.energia = 100.0
+	_decide(banco, [], [0.0], C_GOLPE, "decisión con el jugador a 100 de energía")
+	_igual(e.prob_recuperarse, 52.0, "energía del jugador llena")
+	j.energia = 50.0
+	_decide(banco, [], [0.0], C_GOLPE, "decisión con el jugador a 50 de energía")
+	_igual(e.prob_recuperarse, 32.0, "hasta la mitad de la energía no cuenta")
+	j.energia = 0.0
+
+	# El escudo del enemigo cuenta como vida: 110 > 100 → +1. Total +2: 35 − 6 = 29; 30 + 4 = 34.
+	e.escudo = 10.0
+	_decide(banco, [], [0.0], C_GOLPE, "decisión con escudo")
+	_igual(e.prob_recuperarse, 29.0, "con escudo tiene más «vida» que el jugador")
+	_igual(e.proporcion_golpe_fuerte, 34.0, "dos puntos de ventaja")
+	e.escudo = 0.0
+
+	# Con dos capas el Guerrero tiene ataque 72 y defensa 54 > 50: la defensa pasa de +2 a −2.
+	# Total −3: 35 + 9 = 44; 30 − 6 = 24.
+	banco.guerrero.capas = 2
+	_decide(banco, [], [0.0], C_GOLPE, "decisión contra dos capas")
+	_igual(e.prob_recuperarse, 44.0, "compara con la defensa de combate del jugador")
+	_igual(e.proporcion_golpe_fuerte, 24.0, "tres puntos de desventaja")
+	banco.guerrero.capas = 0
+
+	# Con sed de sangre su ataque es 65 > 60: el ataque pasa de −2 a +2. Total +5: 35 − 15 = 20; 40.
+	e.turnos_sed_de_sangre = 2
+	_decide(banco, [], [0.0], C_GOLPE, "decisión con sed de sangre")
+	_igual(e.prob_recuperarse, 20.0, "compara con su ataque de combate")
+	_igual(e.proporcion_golpe_fuerte, 40.0, "cinco puntos de ventaja")
+
+	# Con la energía llena usa la definitiva sin pensar, sea la que sea.
+	var ardiente := _banco_ia(3, CON_ARDER_JUNTOS, 90.0, 100.0)
+	_decide(ardiente, [], [], C_DEFINITIVA, "俱焚 en cuanto puede, aunque le quede poca vida")
+	var bomba := _banco_ia(3, CON_AUTODESTRUCCION, 40.0, 100.0)
+	_decide(bomba, [], [], C_DEFINITIVA, "自爆 en cuanto puede, aunque no mate")
+	# Sin pastar si casi no le falta vida: eso solo lo miran los niveles 4 y 5 (ver _probar_ia_nivel_4).
+	# Con 195 de vida y la energía del jugador llena: golpe 65,05 | fuerte 33,51 | pastar 1,4375.
+	var sobrado := _banco_ia(3, HABILIDADES_BASICAS, 195.0, 50.0)
+	sobrado.jugador.energia = 100.0
+	_decide(sobrado, [], [99.5], C_RECUPERACION, "pasta aunque solo le falten 5 de vida")
+	_igual(sobrado.enemigo.prob_recuperarse, 1.4375, "ganas de pastar casi sano contra un jugador con la energía llena")
+
+
+func _probar_ia_calculos() -> void:
+	_empezar("IA de niveles 4 y 5: lo que calcula")
+	var banco := _banco_ia(4, HABILIDADES_BASICAS)
+	var e := banco.enemigo
+	var j := banco.jugador
+	var ia := IAEnemigo.new(banco.combate)
+
+	# 敌人技能打玩家伤害(): el golpe acertado y sin crítico, tras la defensa del jugador.
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.GOLPE), 15.0 * RESTO_GUERRERO, "平A: 30 % del ataque")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.GOLPE_FUERTE), 30.0 * RESTO_GUERRERO, "重击: 60 %")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.ULTRADEFINITIVA), 100.0 * RESTO_GUERRERO, "究极大招: 200 %")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.ABSORBER), 35.0 * RESTO_GUERRERO, "汲取: 70 %")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.PASTAR), 0.0, "pastar no pega")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.ENDURECERSE), 0.0, "endurecerse no pega")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.SED_DE_SANGRE), 0.0, "la sed de sangre no pega")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.AUTODESTRUCCION), 500.0 * RESTO_GUERRERO, "自爆: 250 % de su vida (200)")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.ARDER_JUNTOS), 150.0 * RESTO_GUERRERO, "俱焚: quema media vida y pega el 150 % de lo quemado")
+	e.vida = 80.0
+	e.turnos_sed_de_sangre = 2
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.GOLPE), 19.5 * RESTO_GUERRERO, "con sed de sangre el ataque es 65")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.AUTODESTRUCCION), 200.0 * RESTO_GUERRERO, "自爆 va con la vida que le queda, no con el ataque")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.ARDER_JUNTOS), 60.0 * RESTO_GUERRERO, "俱焚 también")
+	e.vida = 200.0
+	e.turnos_sed_de_sangre = 0
+	banco.guerrero.capas = 2
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.GOLPE), 15.0 * RESTO_GUERRERO_DOS_CAPAS, "cuenta la defensa de combate del jugador (capas)")
+	banco.guerrero.capas = 0
+	j.reduccion_dano_recibido = 20.0
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.GOLPE), 15.0 * RESTO_GUERRERO * 0.8, "cuenta la reducción de daño del jugador")
+	j.bono_dano_recibido = 10.0
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.GOLPE), 15.0 * RESTO_GUERRERO * 0.9, "…y el bono de daño recibido")
+	j.reduccion_dano_recibido = 0.0
+	j.bono_dano_recibido = 0.0
+
+	# 敌人技能命中率() y 敌人技能期望伤害(): × probabilidad de acertar; el golpe normal, además, × crítico medio.
+	_igual(ia.prob_acierto(HabilidadesEnemigo.GOLPE_FUERTE), 0.5, "acierta la mitad de las veces")
+	_igual(ia.prob_acierto(HabilidadesEnemigo.AUTODESTRUCCION), 1.0, "自爆 no falla")
+	_igual(ia.prob_acierto(HabilidadesEnemigo.ARDER_JUNTOS), 1.0, "俱焚 no falla")
+	_igual(ia.dano_esperado(HabilidadesEnemigo.GOLPE, false), 15.0 * RESTO_GUERRERO * 0.5 * 1.1, "平A: acierto y crítico medio")
+	_igual(ia.dano_esperado(HabilidadesEnemigo.GOLPE_SUPREMO, false), 25.0 * RESTO_GUERRERO * 0.5 * 1.1, "至尊平A también puede ser crítico")
+	_igual(ia.dano_esperado(HabilidadesEnemigo.GOLPE_FUERTE, false), 30.0 * RESTO_GUERRERO * 0.5, "重击 no puede ser crítico")
+	_igual(ia.dano_esperado(HabilidadesEnemigo.ARDER_JUNTOS, false), 150.0 * RESTO_GUERRERO, "俱焚: el daño entero")
+	_igual(ia.dano_esperado(HabilidadesEnemigo.GOLPE, true), 15.0 * RESTO_GUERRERO * 0.5 * 1.1, "contra el Guerrero (que no esquiva) el nivel 5 espera lo mismo")
+	e.precision = 120.0
+	_igual(ia.prob_acierto(HabilidadesEnemigo.GOLPE), 1.0, "la precisión no cuenta por encima de 100")
+	e.precision = 50.0
+
+	# 玩家出手伤害(): un golpe del jugador con el crítico de media.
+	_igual(ia.dano_de_golpe_del_jugador(100.0), 75.0, "sin crítico: solo la defensa del enemigo")
+	_igual(ia.dano_de_golpe_del_jugador(100.0, true), 77.625, "con crítico posible: × 1,035")
+	_igual(ia.dano_de_golpe_del_jugador(100.0, false, true), 127.5, "con crítico seguro: × 170 %")
+	_igual(ia.dano_de_golpe_del_jugador(100.0, false, false, true), 100.0, "el daño verdadero se salta la defensa")
+	j.bono_dano_hecho = 20.0
+	_igual(ia.dano_de_golpe_del_jugador(100.0), 90.0, "cuenta el bono de daño del jugador")
+	j.bono_dano_hecho = 0.0
+
+	# 玩家打敌人伤害(), 玩家最强一击() y 玩家威胁().
+	_igual(ia.dano_basico_del_jugador(), 23.2875, "el básico con el crítico de media")
+	# Sin capas el Guerrero no puede usar la habilidad 2 (cambio del usuario del 2026-11-15): no cuenta.
+	_igual(ia.golpe_mas_fuerte_del_jugador(), 23.2875, "sin capas, su golpe más fuerte es el básico")
+	_igual(ia.amenaza_del_jugador(false), 23.2875, "nivel 4: solo sabe del básico")
+	_igual(ia.amenaza_del_jugador(true), 23.2875, "nivel 5: sin capas no cuenta la habilidad 2")
+	j.energia = 100.0
+	_igual(ia.amenaza_del_jugador(false), 46.575, "nivel 4: con la definitiva del jugador lista cuenta el doble")
+	_igual(ia.amenaza_del_jugador(true), 23.2875, "nivel 5: sabe que la definitiva del Guerrero no pega")
+	j.energia = 0.0
+	banco.guerrero.capas = 1
+	_igual(ia.amenaza_del_jugador(true), 42.075, "una capa: habilidad 2 al 85 % de 66")
+	banco.guerrero.capas = 2
+	_igual(ia.amenaza_del_jugador(false), 27.945, "dos capas: básico con ataque 72")
+	_igual(ia.amenaza_del_jugador(true), 51.3, "dos capas: habilidad 2 al 95 % de 72")
+	banco.guerrero.bono_definitiva = 5.0
+	_igual(ia.amenaza_del_jugador(true), 58.425, "dos capas tras una definitiva (+5 por capa): ataque 82")
+	banco.guerrero.capas = 0
+	banco.guerrero.bono_definitiva = 0.0
+
+	# 敌人保命后生命(): vida + escudo que tendría después (lo que cura, de media).
+	e.vida = 20.0
+	_igual(ia.vida_tras_salvarse(HabilidadesEnemigo.PASTAR), 40.0, "pastar cura de media el 10 % (20)")
+	_igual(ia.vida_tras_salvarse(HabilidadesEnemigo.PASTAR_CON_ESTILO), 60.0, "霸气吃草 cura de media el 20 % (40)")
+	_igual(ia.vida_tras_salvarse(HabilidadesEnemigo.ENDURECERSE), 57.5, "endurecerse da el 75 % de su defensa en escudo")
+	_igual(ia.vida_tras_salvarse(HabilidadesEnemigo.ABSORBER), 20.0 + 35.0 * RESTO_GUERRERO * 0.25, "absorber cura la mitad del daño esperado")
+	_igual(ia.vida_tras_salvarse(HabilidadesEnemigo.GOLPE), 20.0, "lo que no cura lo deja igual")
+	e.vida = 195.0
+	e.escudo = 50.0
+	_igual(ia.vida_tras_salvarse(HabilidadesEnemigo.PASTAR), 250.0, "no cura por encima de la vida máxima")
+	_igual(ia.vida_tras_salvarse(HabilidadesEnemigo.ENDURECERSE), 270.0, "el escudo no pasa de su tope (75)")
+	e.escudo = 0.0
+
+	# 回血会浪费(): le falta menos de la mitad de lo que cura de media.
+	e.vida = 191.0
+	_cierto(ia.curarse_es_desperdicio(HabilidadesEnemigo.PASTAR), "le faltan 9 y la mitad de la media es 10")
+	_cierto(not ia.curarse_es_desperdicio(HabilidadesEnemigo.ENDURECERSE), "solo vale para pastar")
+	e.vida = 190.0
+	_cierto(not ia.curarse_es_desperdicio(HabilidadesEnemigo.PASTAR), "le faltan 10: ya no es desperdicio")
+	_cierto(ia.curarse_es_desperdicio(HabilidadesEnemigo.PASTAR_CON_ESTILO), "霸气吃草 cura el doble: con 10 aún es desperdicio")
+	e.vida = 180.0
+	_cierto(not ia.curarse_es_desperdicio(HabilidadesEnemigo.PASTAR_CON_ESTILO), "le faltan 20")
+
+	# 俱焚划算(): con media vida o más, y si lo que le queda aguanta el golpe del jugador.
+	e.vida = 100.0
+	_cierto(ia.compensa_arder(23.2875), "media vida justa y le quedarían 50")
+	_cierto(not ia.compensa_arder(50.0), "le quedarían 50 y el jugador quita 50")
+	e.escudo = 1.0
+	_cierto(ia.compensa_arder(50.0), "el escudo cuenta: 51 > 50")
+	e.escudo = 0.0
+	e.vida = 99.0
+	_cierto(not ia.compensa_arder(0.0), "con menos de media vida, nunca")
+	e.vida = 200.0
+
+	# 正在攒大招(): dos golpes normales más y llena la energía (solo con 大招 o 究极大招).
+	e.energia = 70.0
+	_cierto(ia.esta_cargando_definitiva(), "70 + 2 × 15 llega a 100")
+	e.energia = 69.0
+	_cierto(not ia.esta_cargando_definitiva(), "69 + 30 no llega")
+	var supremo := _banco_ia(4, [HabilidadesEnemigo.GOLPE_SUPREMO, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.ULTRADEFINITIVA], 200.0, 50.0)
+	_cierto(IAEnemigo.new(supremo.combate).esta_cargando_definitiva(), "至尊平A da 25: con 50 ya está cargando")
+	var kamikaze := _banco_ia(4, CON_AUTODESTRUCCION, 200.0, 90.0)
+	_cierto(not IAEnemigo.new(kamikaze.combate).esta_cargando_definitiva(), "自爆 no se «carga»")
+
+	# 伤害最高的格子(), 敌人斩杀() y 敌人保命() cuando no hay nada que hacer.
+	e.energia = 100.0
+	_igual(ia.casilla_mas_danina(false, true), C_DEFINITIVA, "con energía, la definitiva es lo que más duele")
+	e.energia = 10.0
+	_igual(ia.casilla_mas_danina(false, true), C_FUERTE, "sin la definitiva, el golpe fuerte")
+	e.energia = 0.0
+	_igual(ia.casilla_mas_danina(false, true), C_GOLPE, "sin energía, el golpe normal")
+	kamikaze.enemigo.energia = 100.0
+	_igual(IAEnemigo.new(kamikaze.combate).casilla_mas_danina(false, true), C_DEFINITIVA, "自爆 cuenta cuando se le deja")
+	_igual(IAEnemigo.new(kamikaze.combate).casilla_mas_danina(false, false), C_FUERTE, "…y no cuando no")
+	_igual(ia.rematar(false), IAEnemigo.NINGUNA, "no puede rematar a un jugador sano")
+	_igual(ia.salvarse(23.2875, false), IAEnemigo.NINGUNA, "sano no necesita salvarse")
+
+	# 该挡一下(): endurecerse porque el jugador le va a quitar el 30 % o más de lo que le queda.
+	var duro := _banco_ia(4, CON_ENDURECERSE, 70.0, 20.0)
+	var ia_duro := IAEnemigo.new(duro.combate)
+	_cierto(ia_duro.conviene_parar(23.2875), "23,29 de 70 es más del 30 %")
+	duro.enemigo.escudo = 5.0
+	_cierto(ia_duro.conviene_parar(23.2875), "23,29 de 75 sigue siendo el 30 %, y el escudo (5) no lo para")
+	duro.enemigo.escudo = 30.0
+	_cierto(not ia_duro.conviene_parar(23.2875), "con 30 de escudo ya lo para")
+	duro.enemigo.escudo = 0.0
+	duro.enemigo.vida = 78.0
+	_cierto(not ia_duro.conviene_parar(23.2875), "23,29 de 78 no llega al 30 %")
+	_cierto(not ia.conviene_parar(1000.0), "sin 变硬 no hay con qué parar")
+
+	# 敌人等一回合() y 等一回合或者平A(): con qué esperar sin pegar (变硬 → 嗜血 → pastar).
+	e.energia = 10.0
+	_igual(ia.esperar_un_turno(), IAEnemigo.NINGUNA, "sano no puede pastar: nada con que esperar")
+	_igual(ia.esperar_o_golpear(), C_GOLPE, "…así que golpea")
+	e.vida = 150.0
+	_igual(ia.esperar_un_turno(), C_RECUPERACION, "herido, espera pastando")
+	e.vida = 195.0
+	_igual(ia.esperar_un_turno(), IAEnemigo.NINGUNA, "pastar para nada no es esperar")
+	e.vida = 200.0
+	var paciente := _banco_ia(4, [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.SED_DE_SANGRE, HabilidadesEnemigo.ENDURECERSE, HabilidadesEnemigo.DEFINITIVA], 200.0, 20.0)
+	var ia_paciente := IAEnemigo.new(paciente.combate)
+	_igual(ia_paciente.esperar_un_turno(), C_RECUPERACION, "primero 变硬")
+	paciente.enemigo.enfriamiento_endurecerse = 2
+	_igual(ia_paciente.esperar_un_turno(), C_FUERTE, "si no puede, 嗜血")
+	paciente.enemigo.turnos_sed_de_sangre = 1
+	_igual(ia_paciente.esperar_o_golpear(), C_GOLPE, "si tampoco, golpea")
+
+	# 敌人最痛的攻击(): lo que más duele sin 自爆 (y con 俱焚 solo si compensa).
+	var ardiente := _banco_ia(5, CON_ARDER_JUNTOS, 200.0, 100.0)
+	var ia_ardiente := IAEnemigo.new(ardiente.combate)
+	_igual(ia_ardiente.ataque_mas_doloroso(33.75), C_DEFINITIVA, "俱焚 cuando compensa")
+	ardiente.enemigo.vida = 90.0
+	_igual(ia_ardiente.ataque_mas_doloroso(33.75), C_FUERTE, "si 俱焚 no compensa, el golpe fuerte")
+	_igual(IAEnemigo.new(kamikaze.combate).ataque_mas_doloroso(33.75), C_FUERTE, "自爆 nunca cuenta")
+
+	# 是打人的招() y 是重的招().
+	for habilidad: String in [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_SUPREMO, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.GOLPE_BESTIAL,
+			HabilidadesEnemigo.DEFINITIVA, HabilidadesEnemigo.ULTRADEFINITIVA, HabilidadesEnemigo.ABSORBER, HabilidadesEnemigo.AUTODESTRUCCION, HabilidadesEnemigo.ARDER_JUNTOS]:
+		_cierto(ia.es_ataque(habilidad), "%s pega al jugador" % habilidad)
+	for habilidad: String in [HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.PASTAR_CON_ESTILO, HabilidadesEnemigo.ENDURECERSE, HabilidadesEnemigo.SED_DE_SANGRE]:
+		_cierto(not ia.es_ataque(habilidad), "%s no pega al jugador" % habilidad)
+	for habilidad: String in [HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.GOLPE_BESTIAL, HabilidadesEnemigo.ABSORBER, HabilidadesEnemigo.DEFINITIVA,
+			HabilidadesEnemigo.ULTRADEFINITIVA, HabilidadesEnemigo.AUTODESTRUCCION, HabilidadesEnemigo.ARDER_JUNTOS]:
+		_cierto(ia.es_golpe_pesado(habilidad), "%s es un golpe pesado" % habilidad)
+	for habilidad: String in [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_SUPREMO, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.PASTAR_CON_ESTILO,
+			HabilidadesEnemigo.ENDURECERSE, HabilidadesEnemigo.SED_DE_SANGRE]:
+		_cierto(not ia.es_golpe_pesado(habilidad), "%s no es un golpe pesado" % habilidad)
+
+
+func _probar_ia_nivel_4() -> void:
+	_empezar("IA de nivel 4")
+
+	# --- El fallo: una de cada diez veces juega como un nivel 3 ---
+	# Enemigo con 20 de vida y 10 de energía: si calcula, pasta para aguantar el básico del jugador;
+	# si falla, sortea como el nivel 3: golpe 0,7 | fuerte 0,3 | pastar 99.
+	var torpe := _banco_ia(4, HABILIDADES_BASICAS, 20.0, 10.0)
+	_decide(torpe, [11], [], C_RECUPERACION, "tirada 11: calcula y pasta sin sortear")
+	_decide(torpe, [10], [0.5], C_GOLPE, "tirada 10: falla y sortea como el nivel 3")
+	_igual(torpe.enemigo.prob_recuperarse, 99.0, "al fallar usa las probabilidades del nivel 3")
+
+	# --- Rematar (敌人斩杀) ---
+	var remate := _banco_ia(4, HABILIDADES_BASICAS)
+	remate.jugador.vida = 10.0
+	_decide(remate, [NO_FALLA], [], C_GOLPE, "al jugador le quedan 10: el golpe normal (11,54) lo mata")
+	remate.enemigo.energia = 100.0
+	_decide(remate, [NO_FALLA], [], C_GOLPE, "si varias matan con la misma seguridad, la primera (la más barata)")
+	remate.jugador.vida = 20.0
+	remate.enemigo.energia = 10.0
+	_decide(remate, [NO_FALLA], [], C_FUERTE, "al jugador le quedan 20: hace falta el golpe fuerte (23,08)")
+	remate.jugador.vida = 10.0
+	remate.jugador.escudo = 5.0
+	_decide(remate, [NO_FALLA], [], C_FUERTE, "el escudo del jugador cuenta como vida (15)")
+	remate.jugador.escudo = 0.0
+	remate.jugador.vida = 15.0 * RESTO_GUERRERO
+	remate.enemigo.energia = 0.0
+	_decide(remate, [NO_FALLA], [], C_GOLPE, "si el golpe quita justo la vida que queda, también remata")
+	var kamikaze := _banco_ia(4, CON_AUTODESTRUCCION, 200.0, 100.0)
+	_decide(kamikaze, [NO_FALLA], [], C_DEFINITIVA, "自爆 (384,6) mata al jugador sano: revienta")
+	kamikaze.jugador.vida = 10.0
+	_decide(kamikaze, [NO_FALLA], [], C_DEFINITIVA, "entre las que matan, la que no puede fallar")
+
+	# --- Salvarse (敌人保命): el básico del jugador le quita 23,29 ---
+	var apurado := _banco_ia(4, HABILIDADES_BASICAS, 20.0, 10.0)
+	_decide(apurado, [NO_FALLA], [], C_RECUPERACION, "le van a matar y pastando aguanta (20 + 20 > 23,29)")
+	apurado.enemigo.vida = 2.0
+	_decide(apurado, [NO_FALLA], [], C_FUERTE, "ni pastando aguanta (22): pega con lo que más duele")
+	apurado.enemigo.energia = 0.0
+	_decide(apurado, [NO_FALLA], [], C_GOLPE, "sin energía lo que más duele es el golpe normal")
+	apurado.enemigo.vida = 40.0
+	apurado.enemigo.energia = 10.0
+	apurado.jugador.energia = 100.0
+	_decide(apurado, [NO_FALLA], [], C_RECUPERACION, "con la definitiva del jugador lista teme el doble (46,58 ≥ 40)")
+	apurado.jugador.energia = 0.0
+	# Sin esa amenaza (23,29 < 40) no hay peligro y sortea: golpe 14 | fuerte 6 | pastar 80.
+	_decide(apurado, [NO_FALLA], [13.9], C_GOLPE, "sin peligro, sortea: tirada 13,9 → golpe")
+	_igual(apurado.enemigo.prob_recuperarse, 80.0, "…con las probabilidades del nivel 3")
+	_decide(apurado, [NO_FALLA], [20.1], C_RECUPERACION, "tirada 20,1 → pastar")
+	var acorralado := _banco_ia(4, [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.ENDURECERSE, HabilidadesEnemigo.AUTODESTRUCCION], 20.0, 100.0)
+	_decide(acorralado, [NO_FALLA], [], C_RECUPERACION, "le van a matar y endureciéndose aguanta (20 + 37,5)")
+	acorralado.enemigo.enfriamiento_endurecerse = 1
+	_decide(acorralado, [NO_FALLA], [], C_DEFINITIVA, "sin poder endurecerse, se lleva por delante lo que pueda: 自爆 (38,46)")
+
+	# --- La definitiva (该放大招了) ---
+	var cargado := _banco_ia(4, HABILIDADES_BASICAS, 200.0, 100.0)
+	_decide(cargado, [NO_FALLA], [], C_DEFINITIVA, "con la energía llena usa la definitiva")
+	# 俱焚 quema la mitad de su vida: solo con media vida o más.
+	var ardiente := _banco_ia(4, CON_ARDER_JUNTOS, 200.0, 100.0)
+	_decide(ardiente, [NO_FALLA], [], C_DEFINITIVA, "俱焚 con la vida llena")
+	ardiente.enemigo.vida = 90.0
+	# Con 90 de vida se la guarda y sortea: golpe 41,125 | fuerte 17,625 | pastar 41,25.
+	_decide(ardiente, [NO_FALLA], [41.0], C_GOLPE, "俱焚 con menos de media vida: se la guarda")
+	_igual(ardiente.enemigo.prob_recuperarse, 41.25, "ganas de pastar con 90 de vida")
+	_decide(ardiente, [10], [], C_DEFINITIVA, "…salvo cuando falla, que la usa como un nivel 3")
+	# 自爆 no se usa por tener la energía llena: solo para matar o al ir a morir.
+	var bomba := _banco_ia(4, CON_AUTODESTRUCCION, 40.0, 100.0)
+	# Con 40 de vida: golpe 14 | fuerte 6 | pastar 80.
+	_decide(bomba, [NO_FALLA], [13.9], C_GOLPE, "自爆 no mata (76,9) ni él está en peligro: no revienta")
+	_decide(bomba, [10], [13.9], C_GOLPE, "ni siquiera cuando falla")
+
+	# --- Sed de sangre (该嗜血了): el preludio de la definitiva ---
+	var sediento := _banco_ia(4, CON_SED_DE_SANGRE, 200.0, 95.0)
+	_decide(sediento, [NO_FALLA], [], C_FUERTE, "嗜血 ahora, golpe (llena la energía) y definitiva")
+	sediento.enemigo.energia = 94.0
+	_decide(sediento, [NO_FALLA], [99.9], C_GOLPE, "aún es pronto (tras 嗜血 y un golpe se quedaría en 99): golpea")
+	sediento.enemigo.energia = 95.0
+	sediento.enemigo.vida = 40.0
+	# En dos turnos puede morir (2 × 23,29 ≥ 40): no gasta en 嗜血 y sortea: golpe 20 | pastar 80.
+	_decide(sediento, [NO_FALLA], [19.9], C_GOLPE, "si en dos turnos puede morir, nada de 嗜血")
+	_decide(sediento, [NO_FALLA], [20.1], C_RECUPERACION, "…y casi siempre pasta")
+	sediento.enemigo.vida = 200.0
+	sediento.jugador.vida = 80.0
+	_decide(sediento, [NO_FALLA], [], C_GOLPE, "si golpe y definitiva (76,92) ya matan, sobra 嗜血: golpea")
+	var flojo := _banco_ia(4, [HabilidadesEnemigo.GOLPE_SUPREMO, HabilidadesEnemigo.SED_DE_SANGRE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.DEFINITIVA], 200.0, 85.0)
+	_decide(flojo, [NO_FALLA], [99.9], C_GOLPE, "su definitiva no llega al triple del golpe normal: no merece 嗜血")
+
+	# --- Endurecerse (该变硬了) ---
+	var duro := _banco_ia(4, CON_ENDURECERSE, 70.0, 20.0)
+	_decide(duro, [NO_FALLA], [], C_RECUPERACION, "el jugador le quita el 30 % o más de lo que le queda: se endurece")
+	duro.jugador.vida = 24.0
+	# Jugador por debajo del 25 %: a por él. Ni se endurece ni tira el dado de «por si acaso».
+	# Sortea: golpe 47,98 | fuerte 24,72 | endurecerse 27,3.
+	_decide(duro, [NO_FALLA], [47.9], C_GOLPE, "con el jugador casi muerto no se endurece")
+	_igual(duro.enemigo.prob_recuperarse, 27.3, "ganas de recuperarse con 70 de vida contra un jugador con 24")
+	duro.jugador.vida = 100.0
+	duro.enemigo.vida = 200.0
+	# Sano y sin escudo: el 30 % de las veces se endurece igualmente. Si no, sortea: golpe 66 | fuerte 34.
+	_decide(duro, [NO_FALLA, 30], [], C_RECUPERACION, "sano y sin escudo: con un 30 se endurece")
+	_decide(duro, [NO_FALLA, 31], [65.9], C_GOLPE, "…y con un 31 no: sortea, tirada 65,9 → golpe")
+	_decide(duro, [NO_FALLA, 31], [66.1], C_FUERTE, "tirada 66,1 → golpe fuerte")
+	duro.enemigo.escudo = 10.0
+	_decide(duro, [NO_FALLA], [65.9], C_GOLPE, "con algo de escudo no tira ese dado")
+	duro.enemigo.escudo = 0.0
+	duro.enemigo.energia = 70.0
+	_decide(duro, [NO_FALLA], [99.9], C_GOLPE, "cargando la definitiva no gasta energía: ni 变硬 ni golpe fuerte")
+
+	# --- Absorber (该汲取了): daño esperado 13,46 ---
+	var vampiro := _banco_ia(4, CON_ABSORBER, 190.0, 30.0)
+	_decide(vampiro, [NO_FALLA], [], C_RECUPERACION, "herido: pega y se cura")
+	vampiro.enemigo.vida = 200.0
+	_decide(vampiro, [NO_FALLA, 60], [], C_RECUPERACION, "sano: lo usa como ataque el 60 % de las veces")
+	_decide(vampiro, [NO_FALLA, 61], [65.9], C_GOLPE, "…y si no, sortea sin contar con 汲取: tirada 65,9 → golpe")
+	_decide(vampiro, [NO_FALLA, 61], [66.1], C_FUERTE, "tirada 66,1 → golpe fuerte")
+	vampiro.enemigo.energia = 70.0
+	_decide(vampiro, [NO_FALLA], [99.9], C_GOLPE, "cargando la definitiva no gasta en 汲取")
+	var bruto := _banco_ia(4, [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_BESTIAL, HabilidadesEnemigo.ABSORBER, HabilidadesEnemigo.DEFINITIVA], 200.0, 30.0)
+	_decide(bruto, [NO_FALLA], [66.1], C_FUERTE, "sano y con un golpe fuerte que duele más (15,38): no se plantea 汲取")
+
+	# --- Guardar energía (该攒能量了) ---
+	var paciente := _banco_ia(4, HABILIDADES_BASICAS, 200.0, 85.0)
+	paciente.jugador.vida = 44.0
+	_decide(paciente, [NO_FALLA], [], C_GOLPE, "un golpe más y la definitiva (38,46) remataría: golpea para llenar la energía")
+	paciente.jugador.vida = 46.0
+	_decide(paciente, [NO_FALLA], [99.9], C_GOLPE, "si no remataría, sortea (y cargando la definitiva solo golpea)")
+
+	# --- El sorteo de los listos: no pasta si casi no le falta vida ---
+	# 195 de vida y la energía del jugador llena: golpe 66,49 (con lo de pastar) | fuerte 33,51.
+	var sobrado := _banco_ia(4, HABILIDADES_BASICAS, 195.0, 50.0)
+	sobrado.jugador.energia = 100.0
+	_decide(sobrado, [NO_FALLA], [99.5], C_FUERTE, "le faltan 5 y pastar cura 20 de media: no pasta")
+	_igual(sobrado.enemigo.prob_recuperarse, 1.4375, "aunque algo de ganas tiene")
+	_decide(sobrado, [10], [99.5], C_RECUPERACION, "si falla, pasta como un nivel 3")
+
+
+func _probar_ia_nivel_5() -> void:
+	_empezar("IA de nivel 5")
+
+	# --- Sabe qué clase tiene delante: con una capa el Guerrero pega 42,075 con la habilidad 2 ---
+	var precavido := _banco_ia(5, HABILIDADES_BASICAS, 30.0, 10.0)
+	precavido.guerrero.capas = 1
+	_decide(precavido, [NO_FALLA], [], C_RECUPERACION, "le quedan 30 y la habilidad 2 lo mataría: pasta")
+	# Sin capas no puede usarla (cambio del usuario del 2026-11-15): solo cuenta el básico (23,29), no
+	# ve peligro y sortea (golpe 7,525 | fuerte 3,225 | pastar 89,25).
+	precavido.guerrero.capas = 0
+	_decide(precavido, [NO_FALLA], [7.4], C_GOLPE, "sin capas la habilidad 2 no cuenta: sortea")
+	# El nivel 4 solo cuenta el básico (con una capa, 25,62) y sortea igual (los puntos de la
+	# comparación no cambian: con la capa sigue ganando en ataque y perdiendo en defensa).
+	var confiado := _banco_ia(4, HABILIDADES_BASICAS, 30.0, 10.0)
+	confiado.guerrero.capas = 1
+	_decide(confiado, [NO_FALLA], [7.4], C_GOLPE, "el nivel 4, con una capa, no ve el peligro")
+	# …y la definitiva del Guerrero no hace daño: no le asusta que esté lista (al nivel 4 sí).
+	# Con 40 de vida y la energía del jugador llena, las ganas de pastar son 80 + 20 = 100.
+	var tranquilo := _banco_ia(5, HABILIDADES_BASICAS, 40.0, 10.0)
+	tranquilo.jugador.energia = 100.0
+	_decide(tranquilo, [NO_FALLA], [50.0], C_RECUPERACION, "no se «salva» de la definitiva del Guerrero: sortea")
+	_igual(tranquilo.enemigo.prob_recuperarse, 100.0, "…aunque el sorteo solo pueda dar pastar")
+
+	# --- Contramedida contra el Guerrero (对策检查): con 2 capas o más se guarda la definitiva ---
+	var listo := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 100.0)
+	listo.guerrero.capas = 1
+	_decide(listo, [NO_FALLA], [], C_DEFINITIVA, "con una capa usa la definitiva")
+	_cierto(listo.enemigo.explicacion_contramedida.is_empty(), "…y no hay nada que explicar")
+	listo.guerrero.capas = 2
+	_decide(listo, [NO_FALLA], [], C_GOLPE, "con dos capas se la guarda; sin nada útil con que esperar, golpea")
+	_igual(listo.enemigo.explicacion_contramedida, {
+		"zh": "史莱姆发现你叠了2层【增益】，大招先留着……",
+		"es": "Slime ve que llevas 2 capas de【Mejora】 y se guarda la Definitiva...",
+		"en": "Slime sees you have 2【Buff】stacks and saves its Ultimate for later...",
+	}, "explica por qué, en los tres idiomas")
+	listo.enemigo.vida = 150.0
+	_decide(listo, [NO_FALLA], [], C_RECUPERACION, "si le falta vida, espera pastando")
+	listo.enemigo.vida = 195.0
+	_decide(listo, [NO_FALLA], [], C_GOLPE, "si pastar sería un desperdicio, golpea")
+	listo.enemigo.vida = 200.0
+	listo.enemigo.definitiva_aguantada = 1
+	_decide(listo, [NO_FALLA], [], C_GOLPE, "un turno aguantándola: sigue esperando")
+	listo.enemigo.definitiva_aguantada = 2
+	_decide(listo, [NO_FALLA], [], C_DEFINITIVA, "dos turnos aguantándola: ya no espera más")
+	_cierto(listo.enemigo.explicacion_contramedida.is_empty(), "…y entonces no hay contramedida que explicar")
+	listo.enemigo.definitiva_aguantada = 0
+	listo.jugador.vida = 30.0
+	_decide(listo, [NO_FALLA], [], C_DEFINITIVA, "si la definitiva mata (36,76 ≥ 30), las capas no la frenan")
+
+	var nivel_4 := _banco_ia(4, HABILIDADES_BASICAS, 200.0, 100.0)
+	nivel_4.guerrero.capas = 2
+	_decide(nivel_4, [NO_FALLA], [], C_DEFINITIVA, "el nivel 4 no sabe nada de capas")
+	var con_escudo := _banco_ia(5, CON_ENDURECERSE, 200.0, 100.0)
+	con_escudo.guerrero.capas = 2
+	_decide(con_escudo, [NO_FALLA], [], C_RECUPERACION, "mientras espera, se endurece")
+	var con_sed := _banco_ia(5, [HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.SED_DE_SANGRE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.DEFINITIVA], 200.0, 100.0)
+	con_sed.guerrero.capas = 3
+	_decide(con_sed, [NO_FALLA], [], C_FUERTE, "mientras espera, 嗜血")
+	_igual(con_sed.enemigo.explicacion_contramedida.get("es", ""), "Slime ve que llevas 3 capas de【Mejora】 y se guarda la Definitiva...", "la frase dice cuántas capas ve")
+	# Solo frena lo que va en la casilla de la definitiva. Con dos capas y 50 de energía sortea
+	# (tres puntos de desventaja): golpe 74 | fuerte 26.
+	var sin_energia := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 50.0)
+	sin_energia.guerrero.capas = 2
+	_decide(sin_energia, [NO_FALLA], [74.1], C_FUERTE, "el golpe fuerte no se revisa")
+	_cierto(sin_energia.enemigo.explicacion_contramedida.is_empty(), "…ni se explica")
+	_igual(IAEnemigo.new(sin_energia.combate).revisar_jugada(C_FUERTE, 51.3), C_FUERTE, "revisar una jugada que no es la definitiva la deja igual")
+
+
+func _probar_ia_en_combate() -> void:
+	_empezar("IA de nivel 5 dentro del combate")
+	var banco := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 100.0)
+	var e := banco.enemigo
+	banco.guerrero.capas = 2
+
+	# Ronda 1. Tiradas: el jugador falla el básico (100); el enemigo calcula (50), se guarda la
+	# definitiva y falla el golpe normal (100).
+	banco.azar.guion([100, NO_FALLA, 100], [])
+	banco.combate.accion_jugador(Combate.Accion.BASICO)
+	banco.combate.resolver_turno_enemigo()
+	var registro := banco.leer(Idioma.ES)
+	_cierto(registro.has("¡Slime usa【Golpe】!"), "con dos capas golpea en vez de usar la definitiva")
+	_igual(e.definitiva_aguantada, 1, "lleva un turno aguantando la definitiva")
+	_igual(banco.contramedidas, [{
+		"zh": ">> 史莱姆发现你叠了2层【增益】，大招先留着……",
+		"es": ">> Slime ve que llevas 2 capas de【Mejora】 y se guarda la Definitiva...",
+		"en": ">> Slime sees you have 2【Buff】stacks and saves its Ultimate for later...",
+	}] as Array[Dictionary], "avisa de la contramedida por su propia señal, en los tres idiomas")
+	_cierto(not "\n".join(registro).contains("Mejora"), "el aviso no entra en el registro del jugador")
+
+	# Ronda 2: el jugador gana la tercera capa (sin tiradas); el enemigo vuelve a guardársela.
+	banco.azar.guion([NO_FALLA, 100], [])
+	banco.combate.accion_jugador(Combate.Accion.HABILIDAD_1)
+	banco.combate.resolver_turno_enemigo()
+	_igual(e.definitiva_aguantada, 2, "lleva dos turnos aguantándola")
+	_igual(banco.contramedidas.size(), 2, "con tres capas la frase es otra: vuelve a avisar")
+	var segundo_aviso: Dictionary = {} if banco.contramedidas.is_empty() else banco.contramedidas.back()
+	_igual(segundo_aviso.get("es", ""), ">> Slime ve que llevas 3 capas de【Mejora】 y se guarda la Definitiva...", "el segundo aviso")
+
+	# Ronda 3: ya la aguantó dos turnos: la usa (y la falla, así que conserva la energía).
+	banco.leer(Idioma.ES)
+	banco.azar.guion([100, NO_FALLA, 100], [])
+	banco.combate.accion_jugador(Combate.Accion.BASICO)
+	banco.combate.resolver_turno_enemigo()
+	_cierto(banco.leer(Idioma.ES).has("¡Slime usa【Definitiva】!"), "al tercer turno usa la definitiva")
+	_igual(e.definitiva_aguantada, 0, "al usarla, la cuenta vuelve a cero")
+	_igual(banco.contramedidas.size(), 2, "esta vez no hay contramedida")
+
+	# Ronda 4: vuelve a guardársela, pero la frase de las tres capas ya la dijo en este combate.
+	banco.azar.guion([100, NO_FALLA, 100], [])
+	banco.combate.accion_jugador(Combate.Accion.BASICO)
+	banco.combate.resolver_turno_enemigo()
+	_igual(e.definitiva_aguantada, 1, "empieza otra vez a aguantarla")
+	_igual(banco.contramedidas.size(), 2, "cada frase sale una sola vez por combate")
+	_sin_tiradas_pendientes(banco, "cuatro rondas contra el nivel 5")
+
+
+## Lo que la IA de nivel 5 sabe del Tanque (玩家最强一击, 主动对策 y 对策检查, ramas 坦克).
+func _probar_ia_contra_el_tanque() -> void:
+	_empezar("IA de nivel 5 contra el Tanque")
+	# Golpes que prevé: el básico, 40 × 50 % × 1,025 (crítico medio: 5 %, 150) × 0,75 = 15,375; con la
+	# energía llena y escudo, también la definitiva, 40 × 100 % × 0,75 = 30 (no puede ser crítica).
+	var banco := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 50.0, Jugador.CLASE_TANQUE)
+	var t := banco.tanque
+	var j := banco.jugador
+	var e := banco.enemigo
+	var ia := IAEnemigo.new(banco.combate)
+	j.escudo = 40.0
+	var golpes := t.golpes_previstos(ia)
+	_igual(golpes.size(), 1, "sin energía, solo el básico")
+	_igual(golpes[0], 15.375, "el básico")
+	j.energia = 100.0
+	golpes = t.golpes_previstos(ia)
+	_igual(golpes.size(), 2, "con la energía llena y escudo, también la definitiva")
+	_igual(golpes[golpes.size() - 1], 30.0, "la definitiva: el escudo × 100 %")
+	_igual(ia.amenaza_del_jugador(true), 30.0, "su golpe más fuerte es la definitiva")
+	j.escudo = 0.0
+	_igual(t.golpes_previstos(ia).size(), 1, "sin escudo, la definitiva no cuenta")
+	j.escudo = 40.0
+
+	# 主动对策: con la definitiva lista y escudo, le rompe el escudo con su ataque más doloroso, el
+	# golpe fuerte: 30 × 150/230 × 0,5 = 9,78 contra 15 × 150/230 × 0,5 × 1,1 = 5,38 del normal. Sin sortear.
+	_decide(banco, [NO_FALLA], [], C_FUERTE, "rompe el escudo con el golpe fuerte")
+	_igual(e.explicacion_contramedida, {
+		"zh": "史莱姆想在你放【护盾冲击】之前把护盾打掉！",
+		"es": "¡Slime quiere romperte el escudo antes de tu【Embestida de Escudo】!",
+		"en": "Slime wants to break your shield before your【Shield Bash】!",
+	}, "explica por qué, en los tres idiomas")
+	j.energia = 99.0
+	_cierto(t.contramedida_activa(ia, 30.0) == null, "sin la energía de la definitiva, nada que romper")
+	j.energia = 100.0
+	j.escudo = 0.0
+	_cierto(t.contramedida_activa(ia, 30.0) == null, "sin escudo, tampoco")
+	j.escudo = 40.0
+	t.reduccion_proximo_golpe = 35.0
+	_cierto(t.contramedida_activa(ia, 30.0) == null, "con la habilidad 2 preparada, esto no")
+
+	# 对策检查: con la habilidad 2 preparada no le pega (le devolvería el daño): espera o da el golpe
+	# normal, el más flojo. Pastar no es pegar. (Con la vida llena, pastar sería un desperdicio.)
+	e.explicacion_contramedida = {}
+	_igual(ia.revisar_jugada(C_FUERTE, 30.0), C_GOLPE, "en vez del golpe fuerte, el normal")
+	_igual(e.explicacion_contramedida, {
+		"zh": "史莱姆看穿了你的【反击之盾】……",
+		"es": "Slime ve venir tu【Escudo de Contraataque】...",
+		"en": "Slime sees your【Counter Shield】coming...",
+	}, "explica por qué, en los tres idiomas")
+	e.explicacion_contramedida = {}
+	_igual(ia.revisar_jugada(C_GOLPE, 30.0), C_GOLPE, "el golpe normal se queda")
+	_cierto(e.explicacion_contramedida.is_empty(), "…y no hay nada que explicar")
+	_igual(ia.revisar_jugada(C_RECUPERACION, 30.0), C_RECUPERACION, "pastar no es pegar: se queda")
+	e.vida = 150.0
+	_igual(ia.revisar_jugada(C_FUERTE, 30.0), C_RECUPERACION, "si le falta vida, espera pastando")
+	e.vida = 200.0
+	t.reduccion_proximo_golpe = 0.0
+	e.explicacion_contramedida = {}
+	_igual(ia.revisar_jugada(C_FUERTE, 30.0), C_FUERTE, "sin la habilidad 2 no cambia nada")
+	_cierto(e.explicacion_contramedida.is_empty(), "…ni lo explica")
+
+	# Dentro del combate: el jugador falla el básico (100 > 80); el enemigo calcula (50), va a por el
+	# escudo con el golpe fuerte y lo falla (100). El aviso sale por su señal.
+	var combate_5 := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 50.0, Jugador.CLASE_TANQUE)
+	combate_5.jugador.energia = 100.0
+	combate_5.jugador.escudo = 40.0
+	combate_5.azar.guion([100, NO_FALLA, 100], [])
+	combate_5.combate.accion_jugador(Combate.Accion.BASICO)
+	combate_5.combate.resolver_turno_enemigo()
+	_cierto(combate_5.leer(Idioma.ES).has("¡Slime usa【Porrazo】!"), "usa el golpe fuerte")
+	_igual(combate_5.contramedidas, [{
+		"zh": ">> 史莱姆想在你放【护盾冲击】之前把护盾打掉！",
+		"es": ">> ¡Slime quiere romperte el escudo antes de tu【Embestida de Escudo】!",
+		"en": ">> Slime wants to break your shield before your【Shield Bash】!",
+	}] as Array[Dictionary], "avisa por su propia señal")
+	_sin_tiradas_pendientes(combate_5, "contramedida contra el Tanque en combate")
+
+
+## Lo que la IA de nivel 5 sabe del Asesino (玩家最强一击 y 对策检查, ramas 刺客; no tiene 主动对策).
+func _probar_ia_contra_el_asesino() -> void:
+	_empezar("IA de nivel 5 contra el Asesino")
+	# Golpes que prevé, con el crítico medio (20 %, 200 → ×1,2) y la defensa del enemigo (0,75): el
+	# básico, 70 × 50 % → 31,5; con 40 de energía, la habilidad 1, 70 × 75 % → 47,25; con 80, también
+	# la definitiva, 70 × 100 % → 63.
+	var banco := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 100.0, Jugador.CLASE_ASESINO)
+	var a := banco.asesino
+	var j := banco.jugador
+	var e := banco.enemigo
+	var ia := IAEnemigo.new(banco.combate)
+	j.energia = 39.0
+	var golpes := a.golpes_previstos(ia)
+	_igual(golpes.size(), 1, "con 39 de energía, solo el básico")
+	_igual(golpes[0], 31.5, "el básico")
+	j.energia = 40.0
+	golpes = a.golpes_previstos(ia)
+	_igual(golpes.size(), 2, "con 40, también la habilidad 1")
+	_igual(golpes[golpes.size() - 1], 47.25, "la habilidad 1, con crítico medio")
+	j.energia = 80.0
+	golpes = a.golpes_previstos(ia)
+	_igual(golpes.size(), 3, "con 80, también la definitiva")
+	_igual(golpes[golpes.size() - 1], 63.0, "la definitiva, con crítico medio")
+	_igual(ia.amenaza_del_jugador(true), 63.0, "su golpe más fuerte es la definitiva")
+	# El nivel 4 ve la definitiva disponible con 80 (sin la energía llena): el básico × 2.
+	_igual(ia.amenaza_del_jugador(false), 63.0, "el nivel 4, con la definitiva disponible: el básico × 2")
+	j.energia = 79.0
+	_igual(ia.amenaza_del_jugador(false), 31.5, "…y con 79, solo el básico")
+	# Las capas de la pasiva 1 y la subida de la habilidad 2 cuentan en el crítico medio: 45 %, 250 → ×1,675.
+	j.poner_nivel(Jugador.Ranura.PASIVA_1, 2)
+	a.capas_pasiva_1 = 2
+	a.bono_dano_critico = 50.0
+	_igual(a.golpes_previstos(ia)[0], 35.0 * 1.675 * RESTO_ENEMIGO, "el básico con dos capas y la subida")
+	a.limpiar_estado()
+	_cierto(a.contramedida_activa(ia, 63.0) == null, "contra el Asesino no hay contramedida activa")
+
+	# 对策检查: sin la pasiva 2, nada.
+	e.explicacion_contramedida = {}
+	_igual(ia.revisar_jugada(C_DEFINITIVA, 63.0), C_DEFINITIVA, "sin la pasiva 2, la definitiva se queda")
+	_cierto(e.explicacion_contramedida.is_empty(), "…y no hay nada que explicar")
+	# Con la pasiva 2 (este turno hará menos daño) se guarda los golpes pesados: espera o da el golpe
+	# normal. (Con la vida llena, pastar sería un desperdicio.)
+	a.reduccion_pasiva_2 = 15.0
+	_igual(ia.revisar_jugada(C_DEFINITIVA, 63.0), C_GOLPE, "en vez de la definitiva, el golpe normal")
+	_igual(e.explicacion_contramedida, {
+		"zh": "史莱姆被你打乱了节奏，先稳一稳……",
+		"es": "Le has roto el ritmo a Slime, que se lo toma con calma...",
+		"en": "You've broken Slime's rhythm, so it takes it easy...",
+	}, "explica por qué, en los tres idiomas")
+	_igual(ia.revisar_jugada(C_FUERTE, 63.0), C_GOLPE, "el golpe fuerte también es pesado")
+	e.explicacion_contramedida = {}
+	_igual(ia.revisar_jugada(C_GOLPE, 63.0), C_GOLPE, "el golpe normal no es pesado: se queda")
+	_igual(ia.revisar_jugada(C_RECUPERACION, 63.0), C_RECUPERACION, "pastar tampoco")
+	_cierto(e.explicacion_contramedida.is_empty(), "…y no hay nada que explicar")
+	e.vida = 150.0
+	_igual(ia.revisar_jugada(C_FUERTE, 63.0), C_RECUPERACION, "si le falta vida, espera pastando")
+	e.vida = 200.0
+	e.definitiva_aguantada = 2
+	_igual(ia.revisar_jugada(C_DEFINITIVA, 63.0), C_DEFINITIVA, "dos turnos aguantando la definitiva: ya no espera más")
+	_igual(ia.revisar_jugada(C_FUERTE, 63.0), C_GOLPE, "…pero el golpe fuerte sigue esperando")
+	e.definitiva_aguantada = 0
+	# 汲取 también es pesado; con 变硬, espera endureciéndose.
+	var absorbe := _banco_ia(5, CON_ABSORBER, 200.0, 50.0, Jugador.CLASE_ASESINO)
+	absorbe.asesino.reduccion_pasiva_2 = 15.0
+	_igual(IAEnemigo.new(absorbe.combate).revisar_jugada(C_RECUPERACION, 31.5), C_GOLPE, "汲取 es pesado: el golpe normal")
+	var duro := _banco_ia(5, CON_ENDURECERSE, 200.0, 50.0, Jugador.CLASE_ASESINO)
+	duro.asesino.reduccion_pasiva_2 = 15.0
+	_igual(IAEnemigo.new(duro.combate).revisar_jugada(C_FUERTE, 31.5), C_RECUPERACION, "mientras espera, se endurece")
+
+	# Dentro del combate: el básico del jugador es crítico (10 < 20) y pone la pasiva 2; el enemigo (con
+	# 2000 de vida, para que pastar sea un desperdicio) tiene la energía llena, pero calcula (50), se
+	# guarda la definitiva y falla el golpe normal (100 > 50). El aviso sale por su señal.
+	var combate_5 := _banco_ia(5, HABILIDADES_BASICAS, 2000.0, 100.0, Jugador.CLASE_ASESINO)
+	combate_5.enemigo.vida_max = 2000.0
+	combate_5.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	combate_5.jugador.pasiva_2_desbloqueada = true
+	combate_5.azar.guion([1, NO_FALLA, 100], [10.0])
+	combate_5.combate.accion_jugador(Combate.Accion.BASICO)
+	combate_5.combate.resolver_turno_enemigo()
+	_cierto(combate_5.leer(Idioma.ES).has("¡Slime usa【Golpe】!"), "golpe normal en vez de la definitiva")
+	_igual(combate_5.enemigo.definitiva_aguantada, 1, "lleva un turno aguantándola")
+	_igual(combate_5.contramedidas, [{
+		"zh": ">> 史莱姆被你打乱了节奏，先稳一稳……",
+		"es": ">> Le has roto el ritmo a Slime, que se lo toma con calma...",
+		"en": ">> You've broken Slime's rhythm, so it takes it easy...",
+	}] as Array[Dictionary], "avisa por su propia señal")
+	_igual(combate_5.asesino.reduccion_pasiva_2, 0.0, "al acabar el turno del enemigo se pierde la pasiva 2")
+	_sin_tiradas_pendientes(combate_5, "contramedida contra el Asesino en combate")
+
+
+## Lo que la IA de nivel 5 sabe del 荆棘盾兵 (玩家最强一击 y 对策检查, ramas 荆棘盾兵; no tiene 主动对策).
+## Los golpes del enemigo de prueba (precisión 50) contra su defensa (0,6): 平A 50 × 30 % × 0,6 = 9,
+## 重击 18 y 大招 30. Las espinas: el contraataque, 35 × 50 % × 0,75 = 13,125; la pasiva 1 a nivel 1, 12,5
+## de escudo.
+func _probar_ia_contra_el_escudero() -> void:
+	_empezar("IA de nivel 5 contra el 荆棘盾兵")
+	var banco := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 50.0, Jugador.CLASE_ESCUDERO_ESPINAS)
+	var s := banco.escudero
+	var j := banco.jugador
+	var e := banco.enemigo
+	var ia := IAEnemigo.new(banco.combate)
+	# Golpes que prevé: el básico, 32 × 50 % × 1,025 (crítico medio: 5 %, 150) × 0,75 = 12,3; con la
+	# energía llena, la definitiva: sin escudo, 100 × 35 % × 0,75 = 26,25; con 40 de escudo,
+	# (30 + 35) × 0,75 = 48,75 y el estallido, 26,25: 75.
+	var golpes := s.golpes_previstos(ia)
+	_igual(golpes.size(), 1, "sin energía, solo el básico")
+	_igual(golpes[0], 12.3, "el básico")
+	j.energia = 100.0
+	golpes = s.golpes_previstos(ia)
+	_igual(golpes.size(), 2, "con la energía llena, también la definitiva")
+	_igual(golpes[1], 26.25, "la definitiva sin escudo: la parte de la defensa")
+	j.escudo = 40.0
+	_igual(s.golpes_previstos(ia)[1], 75.0, "con escudo, también el estallido")
+	_igual(ia.amenaza_del_jugador(true), 75.0, "su golpe más fuerte es la definitiva")
+	_cierto(s.contramedida_activa(ia, 75.0) == null, "contra el 荆棘盾兵 no hay contramedida activa")
+	j.escudo = 0.0
+	j.energia = 0.0
+
+	# 荆棘反击代价: con la vida llena (144) ningún golpe pasa del 30 % (43,2), y la pasiva 1 está bloqueada.
+	for habilidad in e.habilidades:
+		_igual(s.coste_de_espinas(ia, habilidad), 0.0, "con la vida llena, %s no hace saltar nada" % habilidad)
+	# Con 40 de vida el contraataque salta con más de 12: con 重击 y 大招 (aunque ahora no lo pueda usar),
+	# no con 平A. Por acertar (50 %): 6,5625. 吃草 no pega.
+	j.vida = 40.0
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE), 0.0, "平A (9) no pasa de 12")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE_FUERTE), 6.5625, "重击: el contraataque")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.PASTAR), 0.0, "吃草 no pega")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.DEFINITIVA), 6.5625, "大招: el contraataque")
+	_cierto(not s.provoca_espinas(ia, HabilidadesEnemigo.GOLPE) and s.provoca_espinas(ia, HabilidadesEnemigo.GOLPE_FUERTE),
+			"会被荆棘反击: 重击 sí, 平A no")
+	# Con la pasiva 1 cuenta también el escudo que ganaría, con más de 8: 平A 12,5 × 50 % = 6,25; 重击 y
+	# 大招 (13,125 + 12,5) × 50 % = 12,8125. Enfriándose, no.
+	j.pasiva_1_desbloqueada = true
+	j.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE), 6.25, "平A: el escudo de la pasiva 1")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE_FUERTE), 12.8125, "重击: contraataque y escudo")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.DEFINITIVA), 12.8125, "大招: también")
+	s.enfriamiento_pasiva_1 = 1
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE), 0.0, "con la pasiva 1 enfriándose, 平A ya no cuesta nada")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE_FUERTE), 6.5625, "…y 重击, solo el contraataque")
+	s.enfriamiento_pasiva_1 = 0
+	# Lo que pararía el escudo cuenta la mitad, y el escudo que ganaría se mide con el que quedaría tras
+	# el golpe. Con 20 de escudo: 平A (todo parado: 4,5) no llega; 重击 (todo parado: 9) solo hace saltar
+	# la pasiva 1, 6,25; 大招 (20 parados y 10 a la vida: 20) las dos, 12,8125.
+	j.escudo = 20.0
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE), 0.0, "con escudo, 平A no llega")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE_FUERTE), 6.25, "重击 parado por el escudo: solo la pasiva 1")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.DEFINITIVA), 12.8125, "大招: las dos")
+	j.escudo = 0.0
+	# Un golpe que lo mataría no cuesta nada: con 25 de vida, 大招 (30) lo mata; 重击 (18), no.
+	j.vida = 25.0
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.DEFINITIVA), 0.0, "un golpe que lo mata no hace saltar nada")
+	_igual(s.coste_de_espinas(ia, HabilidadesEnemigo.GOLPE_FUERTE), 12.8125, "重击 no lo mata y pasa de las dos líneas")
+
+	# 不会被荆棘反击的最痛攻击: con 45 de vida (líneas 9 y 13,5), 平A no hace saltar nada y 重击 sí. Con 40
+	# (línea de la pasiva 1: 8), todos los ataques las hacen saltar.
+	j.vida = 45.0
+	_igual(s.ataque_sin_espinas(ia), C_GOLPE, "平A es el ataque sin espinas")
+	j.vida = 40.0
+	_igual(s.ataque_sin_espinas(ia), IAEnemigo.NINGUNA, "con 40 de vida no hay ataque sin espinas")
+
+	# 对策检查 con 45 de vida: 重击 hace 9 de media y sus espinas cuestan 12,8125: menos que 平A (9 × 50 %
+	# × 1,1 = 4,95). Cambia a 平A y lo explica.
+	j.vida = 45.0
+	e.explicacion_contramedida = {}
+	_igual(ia.revisar_jugada(C_FUERTE, 0.0), C_GOLPE, "en vez del golpe fuerte, el normal")
+	_igual(e.explicacion_contramedida, {
+		"zh": "史莱姆怕被荆棘扎到，出手很小心……",
+		"es": "Slime tiene miedo de las espinas y ataca con cuidado...",
+		"en": "Slime is afraid of the thorns and attacks carefully...",
+	}, "explica por qué, en los tres idiomas")
+	e.explicacion_contramedida = {}
+	_igual(ia.revisar_jugada(C_GOLPE, 0.0), C_GOLPE, "平A no hace saltar las espinas: se queda")
+	_igual(ia.revisar_jugada(C_RECUPERACION, 0.0), C_RECUPERACION, "pastar no pega: se queda")
+	_cierto(e.explicacion_contramedida.is_empty(), "…y no hay nada que explicar")
+	# Con la energía llena, el 大招 (30 × 50 % = 15) menos sus espinas (12,8125) también vale menos que
+	# 平A… salvo si ya lleva 敌人智能_最多忍几回合 turnos aguantándolo.
+	e.energia = 100.0
+	_igual(ia.revisar_jugada(C_DEFINITIVA, 0.0), C_GOLPE, "la definitiva también cambia a 平A")
+	e.definitiva_aguantada = 2
+	_igual(ia.revisar_jugada(C_DEFINITIVA, 0.0), C_DEFINITIVA, "dos turnos aguantándola: ya no espera más")
+	e.definitiva_aguantada = 0
+	# Sin la pasiva 1 al 大招 solo le cuesta el contraataque: 15 − 6,5625 = 8,4375 > 4,95, compensa.
+	j.pasiva_1_desbloqueada = false
+	e.explicacion_contramedida = {}
+	_igual(ia.revisar_jugada(C_DEFINITIVA, 0.0), C_DEFINITIVA, "si lo pensado compensa las espinas, se queda")
+	_cierto(e.explicacion_contramedida.is_empty(), "…sin nada que explicar")
+	# Sin ataque sin espinas se queda con lo pensado: con 40 de vida y la pasiva 1, todos las hacen saltar.
+	j.pasiva_1_desbloqueada = true
+	j.vida = 40.0
+	_igual(ia.revisar_jugada(C_FUERTE, 0.0), C_FUERTE, "sin ataque sin espinas, se queda")
+
+	# Dentro del combate: el enemigo (con 2000 de vida y la energía llena) quiere su definitiva, pero con
+	# 45 de vida y la pasiva 1 el 荆棘盾兵 se la castigaría: da el golpe normal y lo falla (100 > 50).
+	var combate_5 := _banco_ia(5, HABILIDADES_BASICAS, 2000.0, 100.0, Jugador.CLASE_ESCUDERO_ESPINAS)
+	combate_5.enemigo.vida_max = 2000.0
+	combate_5.jugador.vida = 45.0
+	combate_5.jugador.pasiva_1_desbloqueada = true
+	combate_5.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	combate_5.azar.guion([100, NO_FALLA, 100], [])
+	combate_5.combate.accion_jugador(Combate.Accion.BASICO)
+	combate_5.combate.resolver_turno_enemigo()
+	_cierto(combate_5.leer(Idioma.ES).has("¡Slime usa【Golpe】!"), "golpe normal en vez de la definitiva")
+	_igual(combate_5.enemigo.definitiva_aguantada, 1, "lleva un turno aguantándola")
+	_igual(combate_5.contramedidas, [{
+		"zh": ">> 史莱姆怕被荆棘扎到，出手很小心……",
+		"es": ">> Slime tiene miedo de las espinas y ataca con cuidado...",
+		"en": ">> Slime is afraid of the thorns and attacks carefully...",
+	}] as Array[Dictionary], "avisa por su propia señal")
+	_sin_tiradas_pendientes(combate_5, "contramedida contra el 荆棘盾兵 en combate")
+
+
+func _probar_habilidades_enemigas() -> void:
+	_empezar("Habilidades enemigas")
+	var banco := Banco.new(HABILIDADES_BASICAS)
+	var c := banco.combate
+	var e := banco.enemigo
+	var j := banco.jugador
+
+	# 平A: 50 × 30 % = 15 antes de la defensa. Puede ser crítico (×2).
+	banco.azar.guion([50], [50.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.GOLPE)
+	_igual(100.0 - j.vida, 15.0 * RESTO_GUERRERO, "golpe normal")
+	_igual(e.energia, 15.0, "el golpe que acierta da 15 de energía")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Golpe】!", "¡Recibes 12 de daño!"] as Array[String], "registro del golpe")
+	j.vida = 100.0
+	banco.azar.guion([50], [9.9])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.GOLPE)
+	_igual(100.0 - j.vida, 30.0 * RESTO_GUERRERO, "golpe normal crítico")
+	_igual(banco.leer(Idioma.EN), ["Slime uses【Strike】!", "Critical hit!", "You take 23 damage!"] as Array[String], "registro del golpe crítico")
+	j.vida = 100.0
+	banco.azar.guion([51], [])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.GOLPE)
+	_igual(j.vida, 100.0, "golpe fallado (51 > 50)")
+	_igual(e.energia, 30.0, "fallar no da energía")
+	_igual(banco.leer(Idioma.ZH), ["史莱姆使用了【平A】！", "……但是落空了！"] as Array[String], "registro del golpe fallado")
+
+	# 至尊平A: 50 %, +25 de energía.
+	banco.azar.guion([1], [50.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.GOLPE_SUPREMO)
+	_igual(100.0 - j.vida, 25.0 * RESTO_GUERRERO, "golpe supremo")
+	_igual(e.energia, 55.0, "el golpe supremo da 25 de energía")
+	j.vida = 100.0
+
+	# 重击 / 蛮横重击: 60 % y 80 %, sin crítico, gastan energía solo si aciertan.
+	banco.azar.guion([1], [0.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.GOLPE_FUERTE)
+	_igual(100.0 - j.vida, 30.0 * RESTO_GUERRERO, "golpe fuerte (sin crítico aunque la tirada sea 0)")
+	_igual(e.energia, 45.0, "el golpe fuerte gasta 10")
+	j.vida = 100.0
+	banco.azar.guion([100], [])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.GOLPE_BESTIAL)
+	_igual(e.energia, 45.0, "el golpe bestial fallado no gasta")
+	banco.azar.guion([1], [50.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.GOLPE_BESTIAL)
+	_igual(100.0 - j.vida, 40.0 * RESTO_GUERRERO, "golpe bestial")
+	_igual(e.energia, 25.0, "el golpe bestial gasta 20")
+	j.vida = 100.0
+
+	# 大招 / 究极大招: 100 % y 200 %; al acertar se queda sin energía, al fallar la conserva.
+	e.energia = 100.0
+	banco.azar.guion([100], [])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.DEFINITIVA)
+	_igual(e.energia, 100.0, "la definitiva fallada conserva la energía")
+	banco.azar.guion([1], [50.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.DEFINITIVA)
+	_igual(100.0 - j.vida, 50.0 * RESTO_GUERRERO, "definitiva")
+	_igual(e.energia, 0.0, "la definitiva que acierta vacía la energía")
+	j.vida = 100.0
+	e.energia = 100.0
+	banco.azar.guion([1], [50.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ULTRADEFINITIVA)
+	_igual(100.0 - j.vida, 100.0 * RESTO_GUERRERO, "ultradefinitiva")
+	j.vida = 100.0
+	banco.leer(Idioma.ES)
+
+	# 吃草 / 霸气吃草: recupera un % al azar de la vida máxima, sin pasarse.
+	e.energia = 50.0
+	e.vida = 100.0
+	banco.azar.guion([10], [])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.PASTAR)
+	_igual(e.vida, 120.0, "pastar: 10 % de 200")
+	_igual(e.energia, 40.0, "pastar gasta 10")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Pastar】!", ">> ¡Slime recupera 20 de vida!"] as Array[String], "registro de pastar")
+	e.vida = 190.0
+	banco.azar.guion([30], [])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.PASTAR_CON_ESTILO)
+	_igual(e.vida, 200.0, "pastar no pasa de la vida máxima")
+	_igual(e.energia, 20.0, "pastar con estilo gasta 20")
+	_igual(HabilidadesEnemigo.rango_pastar(HabilidadesEnemigo.PASTAR), Vector2i(5, 15), "rango de pastar")
+	_igual(HabilidadesEnemigo.rango_pastar(HabilidadesEnemigo.PASTAR_CON_ESTILO), Vector2i(10, 30), "rango de pastar con estilo")
+	banco.leer(Idioma.ES)
+
+	# 变硬: escudo = 75 % de la defensa (37,5), tope 150 % (75), gasta 20, enfriamiento 3.
+	e.energia = 100.0
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ENDURECERSE)
+	_igual(e.escudo, 37.5, "escudo de endurecerse")
+	_igual(e.energia, 80.0, "endurecerse gasta 20")
+	_igual(e.enfriamiento_endurecerse, 3, "enfriamiento de endurecerse")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Endurecerse】!", ">> ¡Slime se pone duro como una piedra y gana 38 de escudo! (Escudo: 38/75)"] as Array[String], "registro de endurecerse")
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ENDURECERSE)
+	_igual(e.escudo, 75.0, "segundo escudo")
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ENDURECERSE)
+	_igual(e.escudo, 75.0, "el escudo no pasa del tope")
+	e.escudo = 0.0
+	e.enfriamiento_endurecerse = 0
+	banco.leer(Idioma.ES)
+
+	# 嗜血: ataque +30 % durante 3 turnos contando el del uso.
+	e.energia = 50.0
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.SED_DE_SANGRE)
+	_igual(e.turnos_sed_de_sangre, 3, "duración de la sed de sangre")
+	_igual(e.ataque_en_combate(), 65.0, "ataque con sed de sangre")
+	_igual(e.energia, 40.0, "la sed de sangre gasta 10")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Sed de Sangre】!", ">> ¡A Slime se le ponen los ojos rojos! Ataque +30% (los próximos 2 turnos)"] as Array[String], "registro de la sed de sangre")
+	e.turnos_sed_de_sangre = 0
+
+	# 汲取: 70 %, sin crítico; al acertar gasta 30 y se cura la mitad del daño hecho.
+	e.vida = 100.0
+	e.energia = 50.0
+	banco.azar.guion([1], [0.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ABSORBER)
+	var absorbido := 35.0 * RESTO_GUERRERO
+	_igual(100.0 - j.vida, absorbido, "daño de absorber")
+	_igual(e.vida, 100.0 + absorbido / 2.0, "absorber cura la mitad del daño")
+	_igual(e.energia, 20.0, "absorber gasta 30")
+	j.vida = 100.0
+	banco.azar.guion([100], [])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ABSORBER)
+	_igual(e.energia, 20.0, "absorber fallado no gasta")
+	e.vida = 195.0
+	e.energia = 50.0
+	banco.azar.guion([1], [50.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ABSORBER)
+	_igual(e.vida, 200.0, "absorber no cura por encima del máximo")
+	j.vida = 100.0
+	banco.leer(Idioma.ES)
+
+	# 俱焚: quema la mitad de su vida y hace el 150 % de lo quemado; nunca falla (ni tira acierto… sí
+	# tira, pero con precisión 100).
+	e.vida = 80.0
+	e.energia = 100.0
+	banco.azar.guion([100], [0.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ARDER_JUNTOS)
+	_igual(e.vida, 40.0, "arder juntos quema la mitad de su vida")
+	_igual(e.energia, 0.0, "arder juntos vacía la energía")
+	_igual(100.0 - j.vida, 60.0 * RESTO_GUERRERO, "daño de arder juntos (sin crítico)")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【Arder Juntos】!", ">> ¡Slime quema 40 de su propia vida!", "¡Recibes 46 de daño!"] as Array[String], "registro de arder juntos")
+	j.vida = 100.0
+
+	# El escudo del jugador para el golpe antes que la vida, y «absorber» cuenta lo que paró.
+	j.escudo = 10.0
+	e.vida = 100.0
+	e.energia = 50.0
+	banco.azar.guion([1], [50.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.ABSORBER)
+	_igual(j.escudo, 0.0, "el escudo del jugador se gasta")
+	_igual(100.0 - j.vida, absorbido - 10.0, "a la vida llega lo que no paró el escudo")
+	_igual(e.vida, 100.0 + absorbido / 2.0, "absorber cura contando lo que paró el escudo")
+	_igual(banco.leer(Idioma.ES)[1], "¡Tu escudo bloquea 10 de daño!", "registro del escudo del jugador")
+	j.vida = 100.0
+
+	# Bonos y reducciones de daño recibido.
+	j.bono_dano_recibido = 50.0
+	j.reduccion_dano_recibido = 200.0
+	banco.azar.guion([1], [50.0])
+	HabilidadesEnemigo.ejecutar(c, HabilidadesEnemigo.GOLPE)
+	_igual(100.0 - j.vida, 15.0 * RESTO_GUERRERO * (1.0 + (50.0 - 95.0) / 100.0), "la reducción recibida se queda en 95")
+	j.bono_dano_recibido = 0.0
+	j.reduccion_dano_recibido = 0.0
+	j.vida = 100.0
+	_sin_tiradas_pendientes(banco, "habilidades enemigas")
+
+	# 自爆: 250 % de la vida que le queda, nunca falla, y muere. Si mata al jugador, este pierde.
+	var bomba := Banco.new([HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.AUTODESTRUCCION])
+	bomba.enemigo.vida = 20.0
+	bomba.enemigo.energia = 100.0
+	bomba.combate.accion_jugador(Combate.Accion.HABILIDAD_1)
+	bomba.leer(Idioma.ES)
+	bomba.azar.guion([100], [50.0])
+	bomba.combate.resolver_turno_enemigo()
+	# El jugador tiene una capa: defensa 49,5.
+	_igual(100.0 - bomba.jugador.vida, 50.0 * Formulas.resto_tras_defensa(49.5), "daño de la autodestrucción")
+	_igual(bomba.enemigo.vida, 0.0, "el enemigo muere al autodestruirse")
+	_cierto(bomba.combate.fase == Combate.Fase.TERMINADO and bomba.combate.victoria, "si el jugador sobrevive, gana")
+	_igual(bomba.leer(Idioma.ES), ["¡Slime usa【Autodestrucción】!", "¡Recibes 38 de daño!", ">> Slime ha reventado...", "¡Slime cae! ¡Has ganado el combate!"] as Array[String], "registro de la autodestrucción")
+	_igual(bomba.eventos.back(), "terminado victoria", "señal de victoria")
+
+	var bomba_mortal := Banco.new([HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.AUTODESTRUCCION])
+	bomba_mortal.enemigo.energia = 100.0
+	bomba_mortal.combate.accion_jugador(Combate.Accion.HABILIDAD_1)
+	bomba_mortal.leer(Idioma.ES)
+	bomba_mortal.azar.guion([100], [50.0])
+	bomba_mortal.combate.resolver_turno_enemigo()
+	_igual(bomba_mortal.jugador.vida, 0.0, "la autodestrucción con 200 de vida mata al jugador")
+	_cierto(bomba_mortal.combate.fase == Combate.Fase.TERMINADO and not bomba_mortal.combate.victoria, "si caen los dos, pierde el jugador")
+	_igual(bomba_mortal.leer(Idioma.ES).back(), "Has caído...", "mensaje de derrota")
+	_igual(bomba_mortal.eventos.back(), "terminado derrota", "señal de derrota")
+
+
+# ---------------------------------------------------------------------------------------------
+# Flujo de turnos y señales
+# ---------------------------------------------------------------------------------------------
+
+func _probar_flujo() -> void:
+	_empezar("Flujo de turnos y señales")
+	var banco := Banco.new(HABILIDADES_BASICAS, true)
+	var vidas: Array[String] = []
+	var energias: Array[String] = []
+	banco.combate.vida_cambiada.connect(func(quien: StringName, vida: float, _vida_max: float) -> void: vidas.append("%s %.2f" % [quien, vida]))
+	banco.combate.energia_cambiada.connect(func(quien: StringName, energia: float, _energia_max: float) -> void: energias.append("%s %d" % [quien, roundi(energia)]))
+	_igual(banco.eventos, ["iniciado", "turno_jugador 1"] as Array[String], "señales al empezar")
+
+	# Ronda completa: básico del jugador (22,5) y golpe normal del enemigo (15 × resto).
+	# Reales: crítico del jugador, decisión de la IA, crítico del enemigo.
+	banco.azar.guion([1, 1], [50.0, 0.0, 99.0])
+	_cierto(banco.combate.accion_jugador(Combate.Accion.BASICO), "acción del jugador")
+	_igual(banco.eventos, ["iniciado", "turno_jugador 1", "turno_enemigo 1", "ronda_terminada 1", "turno_jugador 2"] as Array[String], "señales de una ronda")
+	_igual(vidas, ["enemigo 177.50", "jugador %.2f" % (100.0 - 15.0 * RESTO_GUERRERO)] as Array[String], "señales de vida")
+	_igual(energias, ["jugador 25", "enemigo 15"] as Array[String], "señales de energía")
+	_igual(banco.combate.ronda, 2, "número de ronda")
+	_igual(banco.combate.fase, Combate.Fase.TURNO_JUGADOR, "vuelve el turno del jugador")
+	_sin_tiradas_pendientes(banco, "ronda completa")
+
+	# Sed de sangre: dura el turno del uso y los dos siguientes; avisa al acabarse.
+	var sed := Banco.new([HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.SED_DE_SANGRE, HabilidadesEnemigo.PASTAR, HabilidadesEnemigo.DEFINITIVA], true)
+	sed.enemigo.energia = 10.0
+	# Ronda 1: el jugador falla; la IA elige la casilla del golpe fuerte (tirada 70 de 100).
+	sed.azar.guion([100], [70.0])
+	sed.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(sed.enemigo.turnos_sed_de_sangre, 2, "tras el turno del uso quedan 2")
+	_igual(sed.enemigo.energia, 0.0, "gastó 10 de energía")
+	# Rondas 2 y 3: el jugador falla; el enemigo (sin energía) golpea y falla.
+	sed.azar.guion([100, 100], [0.0])
+	sed.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(sed.enemigo.turnos_sed_de_sangre, 1, "queda 1")
+	_igual(sed.enemigo.ataque_en_combate(), 65.0, "sigue con el ataque subido")
+	sed.leer(Idioma.ES)
+	sed.azar.guion([100, 100], [0.0])
+	sed.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(sed.enemigo.turnos_sed_de_sangre, 0, "se acabó")
+	_igual(sed.enemigo.ataque_en_combate(), 50.0, "vuelve a su ataque")
+	_igual(sed.leer(Idioma.ES).back(), ">> Slime se calma (se acaba la Sed de Sangre).", "aviso de fin de la sed de sangre")
+
+	# Enfriamiento de endurecerse: 3 → 2 → 1 → 0 al final de cada turno del enemigo.
+	var duro := Banco.new([HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.GOLPE_FUERTE, HabilidadesEnemigo.ENDURECERSE, HabilidadesEnemigo.DEFINITIVA], true)
+	duro.enemigo.energia = 20.0
+	duro.enemigo.vida = 100.0
+	# Con media vida y sin poder dar el golpe fuerte tras gastar… tramos: golpe 52,5 | fuerte 22,5 | recuperación 25.
+	duro.azar.guion([100], [80.0])
+	duro.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(duro.enemigo.escudo, 37.5, "se endureció")
+	_igual(duro.enemigo.enfriamiento_endurecerse, 2, "tras el turno del uso quedan 2")
+	duro.azar.guion([100, 100], [99.0])
+	duro.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(duro.enemigo.enfriamiento_endurecerse, 1, "queda 1")
+
+	# Definitiva aguantada: solo cuenta si podía usarla y no la usó (aquí siempre la usa).
+	var lleno := Banco.new(HABILIDADES_BASICAS, true)
+	lleno.enemigo.energia = 100.0
+	lleno.azar.guion([100, 100], [])
+	lleno.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(lleno.enemigo.definitiva_aguantada, 0, "usó la definitiva en cuanto pudo")
+	_igual(lleno.enemigo.energia, 100.0, "la definitiva fallada conserva la energía")
+	_igual(lleno.leer(Idioma.ES)[2], "¡Slime usa【Definitiva】!", "con la energía llena usa la definitiva")
+
+	# Derrota normal.
+	var derrota := Banco.new(HABILIDADES_BASICAS, true)
+	derrota.jugador.vida = 5.0
+	derrota.azar.guion([100, 1], [0.0, 50.0])
+	derrota.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(derrota.jugador.vida, 0.0, "el jugador cae")
+	_igual(derrota.eventos.slice(-2), ["ronda_terminada 1", "terminado derrota"] as Array[String], "señales de la derrota")
+	_cierto(not derrota.combate.accion_jugador(Combate.Accion.BASICO), "tras terminar no se puede actuar")
+
+	# El mismo objeto sirve para otro combate, y un jugador sin vida pierde al instante.
+	derrota.eventos.clear()
+	derrota.combate.empezar(Enemigo.generar(Azar.new(1), 0, SLIME), 1)
+	_igual(derrota.eventos, ["iniciado", "terminado derrota"] as Array[String], "empezar sin vida es perder")
+	derrota.jugador.vida = 50.0
+	derrota.eventos.clear()
+	derrota.combate.empezar(Enemigo.generar(Azar.new(1), 0, SLIME), 1)
+	_igual(derrota.eventos, ["iniciado", "turno_jugador 1"] as Array[String], "segundo combate con el mismo objeto")
+	_igual(derrota.combate.ronda, 1, "la ronda vuelve a empezar")
+
+	# Turno del enemigo a mano.
+	var manual := Banco.new(HABILIDADES_BASICAS, false)
+	manual.azar.guion([100], [])
+	manual.combate.accion_jugador(Combate.Accion.BASICO)
+	_igual(manual.eventos.back(), "turno_enemigo 1", "espera en el turno del enemigo")
+	manual.turno_enemigo_en_blanco()
+	_igual(manual.eventos.back(), "turno_jugador 2", "tras resolverlo vuelve el jugador")
+
+
+# ---------------------------------------------------------------------------------------------
+# Texto de estado
+# ---------------------------------------------------------------------------------------------
+
+func _probar_texto_de_estado() -> void:
+	_empezar("Texto de estado")
+	var banco := Banco.new([HabilidadesEnemigo.GOLPE, HabilidadesEnemigo.SED_DE_SANGRE, HabilidadesEnemigo.ENDURECERSE, HabilidadesEnemigo.ARDER_JUNTOS])
+	banco.combate.accion_jugador(Combate.Accion.HABILIDAD_1)
+	banco.turno_enemigo_en_blanco()
+	banco.guerrero.bono_definitiva = 5.0
+	var jugador := TextoEstado.jugador(banco.combate)
+	_igual(jugador[Idioma.ES], "\n[Jugador]\n    Vida:【100/100】|Energía:【0】|Ataque:【71】|Defensa:【50】\n    Precisión:【90】|Prob. crítico:【5】|Daño crítico:【170】|Monedas:【3】\n    Estado: 【Mejora】×1 (cada capa: ataque +11.0, defensa +4.5) | Intrépido: cada capa de【Mejora】+5", "estado del jugador en español")
+	_cierto((jugador[Idioma.ZH] as String).begins_with("\n[玩家]\n    生命值:【100/100】|能量:【0】|攻击力:【71】"), "estado del jugador en chino")
+	_cierto((jugador[Idioma.EN] as String).contains("Status: 【Buff】×1 (each stack: attack +11.0, defense +4.5) | Fearless: each【Buff】stack +5"), "estado del jugador en inglés")
+
+	banco.enemigo.turnos_sed_de_sangre = 2
+	banco.enemigo.enfriamiento_endurecerse = 1
+	banco.enemigo.escudo = 30.0
+	banco.enemigo.vida = 120.4
+	var enemigo := TextoEstado.enemigo(banco.combate)
+	var esperado := "\n[Slime]\n    Vida:【120+30/200】|Energía:【0】|Ataque:【65】|Defensa:【50】\n    Precisión:【50】|Prob. crítico:【10】|Daño crítico:【200】|Nivel de IA:【1】" \
+			+ "\n    Estado: Sed de Sangre: ataque +15 (quedan 2 turnos) | Endurecerse en enfriamiento (faltan 1 turnos)" \
+			+ "\n    Golpe: Te hace 20 de daño (puede ser crítico); si acierta gana 15 de energía" \
+			+ "\n    Sed de Sangre: Ataque +15 durante 3 turnos (el turno en que la usa cuenta como el 1.º); gasta 10 de energía" \
+			+ "\n    Endurecerse: Gana 38 de escudo (como mucho 75); gasta 20 de energía; enfriamiento de 3 turnos (el turno en que la usa cuenta como el 1.º); en enfriamiento (faltan 1 turnos)" \
+			+ "\n    Arder Juntos: Necesita la energía llena. Quema 60 de su vida y te hace 90 de daño; nunca falla"
+	_igual(enemigo[Idioma.ES], esperado, "estado del enemigo en español")
+	_cierto((enemigo[Idioma.ZH] as String).contains("变硬: 获得38点护盾(最多叠到75点),消耗20点能量,冷却3回合(用的那回合算第1回合),冷却中(还要等1回合)"), "estado del enemigo en chino")
+	_cierto((enemigo[Idioma.EN] as String).contains("Harden: Gains 38 shield (at most 75); spends 20 energy; 3-turn cooldown (the turn it uses it counts as the 1st); on cooldown (1 turns left)"), "estado del enemigo en inglés")
+
+	# Las 13 descripciones se resuelven en los tres idiomas.
+	for habilidad: String in Datos.lista(Datos.S_HABILIDADES_ENEMIGO, "敌人技能列表"):
+		var descripcion := TextoEstado.descripcion_habilidad_enemigo(banco.enemigo, habilidad)
+		for codigo in Idioma.CODIGOS:
+			var texto: String = descripcion[codigo]
+			_cierto(not texto.is_empty() and not texto.contains("{"), "descripción de %s en %s" % [habilidad, codigo])
+
+
+# ---------------------------------------------------------------------------------------------
+# Combates completos al azar
+# ---------------------------------------------------------------------------------------------
+
+func _probar_combates_al_azar() -> void:
+	_empezar("Combates completos al azar")
+	var tipos: Array[String] = [Enemigo.TIPO_NORMAL, Enemigo.TIPO_ELITE, Enemigo.TIPO_JEFE, Enemigo.TIPO_JEFE_FINAL]
+	var acciones: Array[int] = [Combate.Accion.BASICO, Combate.Accion.HABILIDAD_1, Combate.Accion.HABILIDAD_2, Combate.Accion.DEFINITIVA]
+	var combates := 0
+	var victorias := 0
+	var habilidades_vistas := {}
+	var niveles_vistos := {}
+	var contadores := {"terminados": 0, "mensajes": 0, "huecos": 0}
+	for clase_zh: String in [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS]:
+		for semilla in 150:
+			var azar := Azar.new(semilla)
+			var jugador := Jugador.crear(clase_zh)
+			jugador.pasiva_1_desbloqueada = semilla % 2 == 0
+			jugador.pasiva_2_desbloqueada = semilla % 3 == 0
+			for ranura in 6:
+				jugador.poner_nivel(ranura, azar.entero(0, 5))
+			var combate := Combate.new(jugador, azar)
+			combate.combate_terminado.connect(func(_victoria: bool) -> void: contadores["terminados"] += 1)
+			combate.mensaje.connect(func(texto: Dictionary) -> void:
+				contadores["mensajes"] += 1
+				for codigo in Idioma.CODIGOS:
+					if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+						contadores["huecos"] += 1)
+			var donde := "%s, semilla %d" % [clase_zh, semilla]
+			for numero in 6:
+				if jugador.vida <= 0.0:
+					break
+				var piso := azar.entero(0, 10)
+				var enemigo := Enemigo.generar(azar, piso, SLIME, azar.entero(0, 30), tipos[azar.entero(0, 3)])
+				for habilidad in enemigo.habilidades:
+					habilidades_vistas[habilidad] = true
+				niveles_vistos[enemigo.nivel_ia] = true
+				var terminados_antes: int = contadores["terminados"]
+				combate.empezar(enemigo)
+				var pasos := 0
+				while combate.en_curso() and pasos < 5000:
+					pasos += 1
+					combate.accion_jugador(acciones[azar.entero(0, 3)])
+					if jugador.vida < 0.0 or enemigo.vida < 0.0 or jugador.energia < 0.0 or jugador.energia > jugador.energia_max \
+							or enemigo.energia < 0.0 or enemigo.energia > enemigo.energia_max or enemigo.escudo > enemigo.escudo_maximo() + TOLERANCIA:
+						_cierto(false, "valores fuera de rango (%s)" % donde)
+						break
+				combates += 1
+				_cierto(combate.fase == Combate.Fase.TERMINADO, "el combate termina (%s)" % donde)
+				_cierto(contadores["terminados"] == terminados_antes + 1, "combate_terminado se emite una sola vez (%s)" % donde)
+				_cierto(combate.victoria == (jugador.vida > 0.0), "gana quien sigue vivo (%s)" % donde)
+				if combate.victoria:
+					victorias += 1
+					_cierto(enemigo.vida <= 0.0, "si gana, el enemigo cayó (%s)" % donde)
+				_cierto(_sin_estado_de_combate(combate), "al terminar no queda estado de combate (%s)" % donde)
+	_cierto(combates > 150, "se jugaron varios combates por partida (%d)" % combates)
+	_cierto(victorias > 0 and victorias < combates, "hubo victorias y derrotas (%d de %d)" % [victorias, combates])
+	_igual(contadores["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % contadores["mensajes"])
+	_igual(habilidades_vistas.size(), 13, "en los combates salieron las 13 habilidades enemigas")
+	_igual(niveles_vistos.size(), 5, "en los combates salieron los cinco niveles de IA")
+	print("    %d combates, %d victorias, %d mensajes" % [combates, victorias, contadores["mensajes"]])
+
+
+## Tras terminar un combate no queda escudo ni nada de la clase (capas, habilidad 2 preparada…).
+func _sin_estado_de_combate(combate: Combate) -> bool:
+	if combate.jugador.escudo != 0.0:
+		return false
+	if combate.clase is Guerrero:
+		var guerrero := combate.clase as Guerrero
+		return guerrero.capas == 0 and guerrero.bono_definitiva == 0.0
+	if combate.clase is Tanque:
+		return (combate.clase as Tanque).reduccion_proximo_golpe == 0.0
+	if combate.clase is Asesino:
+		var asesino := combate.clase as Asesino
+		return asesino.capas_pasiva_1 == 0 and asesino.bono_dano_critico == 0.0 and asesino.reduccion_pasiva_2 == 0.0
+	if combate.clase is EscuderoDeEspinas:
+		var escudero := combate.clase as EscuderoDeEspinas
+		return escudero.capas_habilidad_2 == 0 and escudero.turnos_habilidad_2 == 0 and escudero.enfriamiento_pasiva_1 == 0
+	return true
+
+
+func _probar_textos_sin_huecos() -> void:
+	_empezar("Textos pedidos")
+	_igual(Idioma.claves_desconocidas, [] as Array[String], "todas las claves de texto usadas existen en textos.json")
+	_igual(Idioma.expresiones_sin_resolver, [] as Array[String], "todas las expresiones de los textos se resolvieron")
+
+
+## Comprobación estática: toda clave de texto escrita en los scripts de res://combate (el primer
+## argumento de decir()/formatear() y las constantes privadas con plantillas) existe en
+## textos.json, aunque ninguna prueba pase por esa línea.
+func _probar_claves_del_codigo() -> void:
+	_empezar("Claves de texto escritas en el código")
+	var llamada := RegEx.new()
+	llamada.compile("(?:decir|formatear)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var constante := RegEx.new()
+	constante.compile("(?m)^const _\\w+ := \"((?:[^\"\\\\]|\\\\.)*)\"$")
+	var total := 0
+	for ruta in _scripts_de("res://combate"):
+		var codigo := FileAccess.get_file_as_string(ruta)
+		var claves: Array[String] = []
+		for hallazgo in llamada.search_all(codigo):
+			claves.append(hallazgo.get_string(1).c_unescape())
+		for hallazgo in constante.search_all(codigo):
+			var valor := hallazgo.get_string(1).c_unescape()
+			if valor.contains("{"):
+				claves.append(valor)
+		for clave in claves:
+			total += 1
+			_cierto(Idioma.existe(clave), "%s usa «%s», que no está en textos.json" % [ruta, clave])
+	_cierto(total >= 40, "se encontraron las claves del código (%d)" % total)
+	print("    %d claves de texto en el código" % total)
+
+
+func _scripts_de(carpeta: String) -> Array[String]:
+	var rutas: Array[String] = []
+	for nombre in DirAccess.get_files_at(carpeta):
+		if nombre.ends_with(".gd"):
+			rutas.append(carpeta.path_join(nombre))
+	for subcarpeta in DirAccess.get_directories_at(carpeta):
+		rutas.append_array(_scripts_de(carpeta.path_join(subcarpeta)))
+	return rutas

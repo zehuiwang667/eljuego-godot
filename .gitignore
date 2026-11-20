@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Imágenes personales, no son del juego
+wallpapers/
+
+# Python
+__pycache__/

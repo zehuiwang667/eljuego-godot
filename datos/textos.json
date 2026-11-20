@@ -1,0 +1,5406 @@
+[
+ {
+  "funcion": "名单",
+  "linea": 78,
+  "zh": "、",
+  "es": ", ",
+  "en": ", "
+ },
+ {
+  "funcion": "选择语言",
+  "linea": 103,
+  "zh": ">> 语言：中文",
+  "es": ">> Idioma: castellano",
+  "en": ">> Language: English"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 518,
+  "zh": "选择职业:\n",
+  "es": "Elige tu clase:\n",
+  "en": "Choose your class:\n"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 521,
+  "zh": "      [{编号 + 1}] {职业[编号]}\n",
+  "es": "      [{编号 + 1}] {名(职业[编号])}\n",
+  "en": "      [{编号 + 1}] {名(职业[编号])}\n"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 523,
+  "zh": "      [/] {职业[编号]}（打完{坦克解锁章节}解锁）\n",
+  "es": "      [/] {名(职业[编号])} (se desbloquea al completar el {名(坦克解锁章节)})\n",
+  "en": "      [/] {名(职业[编号])} (unlocks after completing {名(坦克解锁章节)})\n"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 527,
+  "zh": "      [/] {职业[编号]}（在一局里赌场连赢{刺客解锁_赌场连赢}次解锁）\n",
+  "es": "      [/] {名(职业[编号])} (se desbloquea ganando {刺客解锁_赌场连赢} apuestas seguidas en el casino en una misma partida)\n",
+  "en": "      [/] {名(职业[编号])} (unlocks after winning {刺客解锁_赌场连赢} bets in a row at the casino in a single run)\n"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 531,
+  "zh": "      [/] {职业[编号]}（一次把商店的药水、护符全部买光解锁）\n",
+  "es": "      [/] {名(职业[编号])} (se desbloquea comprando todas las pociones y amuletos de la tienda en una misma visita)\n",
+  "en": "      [/] {名(职业[编号])} (unlocks after buying every potion and amulet in the shop in a single visit)\n"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 535,
+  "zh": "      [/] {职业[编号]}（暂未开放）\n",
+  "es": "      [/] {名(职业[编号])} (todavía no disponible)\n",
+  "en": "      [/] {名(职业[编号])} (not available yet)\n"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 543,
+  "zh": ">> 坦克还没解锁：先打完{坦克解锁章节}!",
+  "es": ">> El Tanque todavía está bloqueado: ¡primero completa el {名(坦克解锁章节)}!",
+  "en": ">> The Tank is still locked: complete {名(坦克解锁章节)} first!"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 547,
+  "zh": ">> 刺客还没解锁：先在一局里赌场连赢{刺客解锁_赌场连赢}次!",
+  "es": ">> El Asesino todavía está bloqueado: ¡primero gana {刺客解锁_赌场连赢} apuestas seguidas en el casino en una misma partida!",
+  "en": ">> The Assassin is still locked: first win {刺客解锁_赌场连赢} bets in a row at the casino in a single run!"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 551,
+  "zh": ">> 商人还没解锁：先在一次逛商店的时候把药水、护符全部买光!",
+  "es": ">> El Mercader todavía está bloqueado: ¡primero compra todas las pociones y amuletos de la tienda en una misma visita!",
+  "en": ">> The Merchant is still locked: first buy every potion and amulet in the shop in a single visit!"
+ },
+ {
+  "funcion": "选择职业",
+  "linea": 555,
+  "zh": ">> {职业[选择角色 - 1]}暂未开放，敬请期待~",
+  "es": ">> {名(职业[选择角色 - 1])} todavía no está disponible, ¡próximamente~!",
+  "en": ">> {名(职业[选择角色 - 1])} isn't available yet, coming soon~!"
+ },
+ {
+  "funcion": "行动文字",
+  "linea": 647,
+  "zh": "{行动}",
+  "es": "{全部行动_西班牙语[位置]}",
+  "en": "{全部行动_英语[位置]}"
+ },
+ {
+  "funcion": "倍率文字",
+  "linea": 890,
+  "zh": "{数字}%{一行[0]}",
+  "es": "{数字}% {一行[1]}",
+  "en": "{数字}% {一行[2]}"
+ },
+ {
+  "funcion": "现在的数字",
+  "linea": 904,
+  "zh": "{中文}",
+  "es": "{西班牙语}",
+  "en": "{英语}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 950,
+  "zh": "×【增益】层数)",
+  "es": " ×capas de【Mejora】)",
+  "en": " ×【Buff】stacks)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 954,
+  "zh": "造成{伤害数字(数值[0])}点伤害并获得{上色(普攻获得能量, '能量')}点能量",
+  "es": "Hace {伤害数字(数值[0])} de daño y te da {上色(普攻获得能量, '能量')} de energía",
+  "en": "Deals {伤害数字(数值[0])} damage and gives you {上色(普攻获得能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 957,
+  "zh": "获得一层【增益】,每层【增益】攻击力+{每层攻击力}、防御力+{每层防御力},最多叠加{战士_增益最多层数}层",
+  "es": "Ganas una capa de【Mejora】. Cada capa da +{每层攻击力} de ataque y +{每层防御力} de defensa, hasta {战士_增益最多层数} capas",
+  "en": "Gain one【Buff】stack. Each stack gives +{每层攻击力} attack and +{每层防御力} defense, up to {战士_增益最多层数} stacks"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 960,
+  "zh": "消耗所有【增益】并造成{技能2伤害}点伤害{技能2现在}",
+  "es": "Gasta todas las capas de【Mejora】y hace {技能2伤害} de daño{技能2现在}",
+  "en": "Spends all【Buff】stacks and deals {技能2伤害} damage{技能2现在}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 963,
+  "zh": "每层【增益】提升的攻击力增加{上色(数值[4], '伤害')}点,每放一次都会叠加(无上限),这场战斗一直有效",
+  "es": "Cada capa de【Mejora】da {上色(数值[4], '伤害')} de ataque más. Se acumula cada vez que la usas (sin límite) y dura todo el combate",
+  "en": "Each【Buff】stack gives {上色(数值[4], '伤害')} more attack. It stacks every time you use it (no limit) and lasts the whole fight"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 966,
+  "zh": "每层【增益】提升的攻击力×{上色(数值[5], '伤害')}",
+  "es": "El ataque que da cada capa de【Mejora】×{上色(数值[5], '伤害')}",
+  "en": "Attack given by each【Buff】stack ×{上色(数值[5], '伤害')}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 969,
+  "zh": "每层【增益】提升的防御力×{上色(数值[6], '防御')}",
+  "es": "La defensa que da cada capa de【Mejora】×{上色(数值[6], '防御')}",
+  "en": "Defense given by each【Buff】stack ×{上色(数值[6], '防御')}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 972,
+  "zh": "基础攻击力提升{上色(准进阶被动_攻击力提升, '伤害')}%。可转职：【狂战士】【重装骑士】（怎么转职要靠自己发现）",
+  "es": "Ataque base +{上色(准进阶被动_攻击力提升, '伤害')}%. Puedes cambiar de clase:【Berserker】【Caballero acorazado】(cómo se hace lo tienes que descubrir tú)",
+  "en": "Base attack +{上色(准进阶被动_攻击力提升, '伤害')}%. You can change class:【Berserker】【Armored Knight】(you have to find out how by yourself)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 983,
+  "zh": "(含【{技能名(4)}】的{上色(round(坦克普攻额外伤害()), '伤害')}点)",
+  "es": " (incluye {上色(round(坦克普攻额外伤害()), '伤害')} de【{技能名(4)}】)",
+  "en": " (includes {上色(round(坦克普攻额外伤害()), '伤害')} from【{技能名(4)}】)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 984,
+  "zh": "(含【{技能名(4)}】)",
+  "es": " (incluye【{技能名(4)}】)",
+  "en": " (includes【{技能名(4)}】)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 990,
+  "zh": "造成{普攻伤害}点伤害{普攻说明}并获得{上色(普攻获得能量, '能量')}点能量",
+  "es": "Hace {普攻伤害} de daño{普攻说明} y te da {上色(普攻获得能量, '能量')} de energía",
+  "en": "Deals {普攻伤害} damage{普攻说明} and gives you {上色(普攻获得能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 993,
+  "zh": "获得{护盾}点护盾,最多叠加至{护盾上限}点护盾,消耗{上色(坦克_技能1消耗能量, '能量')}点能量",
+  "es": "Ganas {护盾} de escudo, hasta un máximo de {护盾上限}. Gasta {上色(坦克_技能1消耗能量, '能量')} de energía",
+  "en": "Gain {护盾} shield, up to a max of {护盾上限}. Costs {上色(坦克_技能1消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 996,
+  "zh": "敌人下一回合对你造成的伤害减少{上色(坦克_技能2减伤, '伤害')}%,并把受到的伤害的{上色(数值[3], '伤害')}%回敬给敌人(会被敌人的防御力减少),消耗{上色(坦克_技能2消耗能量, '能量')}点能量(那回合没受到伤害就取消)",
+  "es": "El daño que te haga el enemigo en su próximo turno baja un {上色(坦克_技能2减伤, '伤害')}% y le devuelves el {上色(数值[3], '伤害')}% del daño que recibas (lo reduce su defensa). Gasta {上色(坦克_技能2消耗能量, '能量')} de energía (si ese turno no recibes daño, se cancela)",
+  "en": "The damage the enemy deals to you on its next turn drops by {上色(坦克_技能2减伤, '伤害')}% and you return {上色(数值[3], '伤害')}% of the damage you take (reduced by its defense). Costs {上色(坦克_技能2消耗能量, '能量')} energy (if you take no damage that turn, it's canceled)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 999,
+  "zh": "消耗所有护盾造成{护盾公式(数值[4])}点伤害(没打中护盾还在),消耗{上色(能量上限, '能量')}点能量",
+  "es": "Gasta todo tu escudo y hace {护盾公式(数值[4])} de daño (si fallas, el escudo se queda). Gasta {上色(能量上限, '能量')} de energía",
+  "en": "Spends all your shield and deals {护盾公式(数值[4])} damage (if you miss, you keep the shield). Costs {上色(能量上限, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1002,
+  "zh": "普攻额外造成{上色(数值[5], '伤害')}%防御力的伤害{被动1现在}",
+  "es": "El ataque básico hace un {上色(数值[5], '伤害')}% de tu defensa como daño extra{被动1现在}",
+  "en": "Your basic attack deals {上色(数值[5], '伤害')}% of your defense as extra damage{被动1现在}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1005,
+  "zh": "每次受到伤害,把受到的伤害的{上色(数值[6], '伤害')}%回敬给敌人(会被敌人的防御力减少)。【{技能名(2)}】生效的那一下不算",
+  "es": "Cada vez que recibes daño, le devuelves al enemigo el {上色(数值[6], '伤害')}% (lo reduce su defensa). El golpe que para【{技能名(2)}】no cuenta",
+  "en": "Every time you take damage, you return {上色(数值[6], '伤害')}% of it to the enemy (reduced by its defense). The hit blocked by【{技能名(2)}】doesn't count"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1008,
+  "zh": "基础防御力提升{上色(准进阶被动_防御力提升, '防御')}%。可转职：【荆棘盾兵】【前线装甲】（怎么转职要靠自己发现）",
+  "es": "Defensa base +{上色(准进阶被动_防御力提升, '防御')}%. Puedes cambiar de clase:【{名('荆棘盾兵')}】【{名('前线装甲')}】(cómo se hace lo tienes que descubrir tú)",
+  "en": "Base defense +{上色(准进阶被动_防御力提升, '防御')}%. You can change class:【{名('荆棘盾兵')}】【{名('前线装甲')}】(you have to find out how by yourself)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1015,
+  "zh": "造成{伤害数字(数值[0])}点伤害并获得{上色(普攻获得能量, '能量')}点能量。该伤害可暴击",
+  "es": "Hace {伤害数字(数值[0])} de daño y te da {上色(普攻获得能量, '能量')} de energía. Este daño puede ser crítico",
+  "en": "Deals {伤害数字(数值[0])} damage and gives you {上色(普攻获得能量, '能量')} energy. This damage can crit"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1018,
+  "zh": "造成{伤害数字(数值[1])}点伤害并消耗{上色(刺客_技能1消耗能量, '能量')}点能量(打中才扣)。该伤害可暴击",
+  "es": "Hace {伤害数字(数值[1])} de daño y gasta {上色(刺客_技能1消耗能量, '能量')} de energía (solo si aciertas). Este daño puede ser crítico",
+  "en": "Deals {伤害数字(数值[1])} damage and costs {上色(刺客_技能1消耗能量, '能量')} energy (only if you hit). This damage can crit"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1021,
+  "zh": "提升{上色(数值[2], '暴击伤害')}点暴击伤害,暴击后移除提升(还没用掉的时候不能再用),消耗{上色(刺客_技能2消耗能量, '能量')}点能量",
+  "es": "Sube {上色(数值[2], '暴击伤害')} el daño crítico. La subida se quita después de hacer un crítico (mientras no la gastes no la puedes volver a usar). Gasta {上色(刺客_技能2消耗能量, '能量')} de energía",
+  "en": "Raises crit damage by {上色(数值[2], '暴击伤害')}. The boost goes away after you crit (you can't use it again until it's spent). Costs {上色(刺客_技能2消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1024,
+  "zh": "造成{伤害数字(数值[3])}点伤害并消耗{上色(刺客_大招消耗能量, '能量')}点能量(能量到{上色(刺客_大招消耗能量, '能量')}就能放,打中才扣)。该伤害可暴击",
+  "es": "Hace {伤害数字(数值[3])} de daño y gasta {上色(刺客_大招消耗能量, '能量')} de energía (se puede usar con {上色(刺客_大招消耗能量, '能量')} de energía, solo la gasta si aciertas). Este daño puede ser crítico",
+  "en": "Deals {伤害数字(数值[3])} damage and costs {上色(刺客_大招消耗能量, '能量')} energy (usable with {上色(刺客_大招消耗能量, '能量')} energy, only spent if you hit). This damage can crit"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1027,
+  "zh": "若攻击没触发暴击,则提升{上色(数值文字(数值[4]), '暴击率')}点暴击率,最多提升{刺客_被动1最多层数}次{被动1现在}。暴击后移除提升",
+  "es": "Si un ataque no es crítico, sube {上色(数值文字(数值[4]), '暴击率')} la prob. de crítico (hasta {刺客_被动1最多层数} veces{被动1现在}). La subida se quita después de hacer un crítico",
+  "en": "If an attack doesn't crit, crit rate goes up by {上色(数值文字(数值[4]), '暴击率')} (up to {刺客_被动1最多层数} times{被动1现在}). The boost goes away after you crit"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1030,
+  "zh": "触发暴击时,敌人下一回合造成的伤害-{上色(数值文字(数值[5]), '伤害')}%(不叠加,再暴击就重新算)",
+  "es": "Cuando haces un crítico, el enemigo hace un -{上色(数值文字(数值[5]), '伤害')}% de daño en su próximo turno (no se acumula; otro crítico lo vuelve a empezar)",
+  "en": "When you crit, the enemy deals -{上色(数值文字(数值[5]), '伤害')}% damage on its next turn (doesn't stack; another crit restarts it)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1033,
+  "zh": "暴击率+{上色(准进阶被动_暴击率提升, '暴击率')}。可转职：【{名('虎杖悠仁')}】【拳脚武师】（怎么转职要靠自己发现）",
+  "es": "Prob. de crítico +{上色(准进阶被动_暴击率提升, '暴击率')}. Puedes cambiar de clase:【{名('虎杖悠仁')}】【{名('拳脚武师')}】(cómo se hace lo tienes que descubrir tú)",
+  "en": "Crit rate +{上色(准进阶被动_暴击率提升, '暴击率')}. You can change class:【{名('虎杖悠仁')}】【{名('拳脚武师')}】(you have to find out how by yourself)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1039,
+  "zh": "造成{伤害数字(数值[0])}点伤害并获得{上色(普攻获得能量, '能量')}点能量。暴击率{上色(数值文字(round(战斗暴击率(), 2)), '暴击率')}%(只有进阶被动能提升)",
+  "es": "Hace {伤害数字(数值[0])} de daño y te da {上色(普攻获得能量, '能量')} de energía. Prob. de crítico {上色(数值文字(round(战斗暴击率(), 2)), '暴击率')}% (solo la sube la pasiva avanzada)",
+  "en": "Deals {伤害数字(数值[0])} damage and gives you {上色(普攻获得能量, '能量')} energy. Crit rate {上色(数值文字(round(战斗暴击率(), 2)), '暴击率')}% (only the advanced passive raises it)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1042,
+  "zh": "敌人下一回合打中你的时候,有{数值[1]}%的概率闪避(完全不受伤害);闪避了的话,下次【{技能名(0)}】暴击率×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')}(不超过{上色(虎杖悠仁_暴击率上限, '暴击率')},你下一个回合没用【{技能名(0)}】就没了)。不耗能量",
+  "es": "Cuando el enemigo te vaya a dar en su próximo turno, tienes un {数值[1]}% de esquivarlo (no te hace nada); si lo esquivas, tu próximo【{技能名(0)}】tiene la prob. de crítico ×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')} (máximo {上色(虎杖悠仁_暴击率上限, '暴击率')}; si en tu siguiente turno no usas【{技能名(0)}】, se pierde). No gasta energía",
+  "en": "When the enemy is about to hit you on its next turn, you have a {数值[1]}% chance to dodge it (it does nothing to you); if you dodge, your next【{技能名(0)}】gets crit rate ×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')} (max {上色(虎杖悠仁_暴击率上限, '暴击率')}; if you don't use【{技能名(0)}】on your next turn, it's lost). Costs no energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1045,
+  "zh": "获得{上色(数值[2], '能量')}点能量,结束回合",
+  "es": "Ganas {上色(数值[2], '能量')} de energía y se acaba tu turno",
+  "en": "Gain {上色(数值[2], '能量')} energy and your turn ends"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1048,
+  "zh": "不结束回合:下次【{技能名(0)}】一定打中、一定暴击(也会触发进阶被动);那次【{技能名(0)}】以后有{数值[3]}%的概率让敌人下一回合的攻击一定闪避(没触发就没了)。消耗{上色(能量上限, '能量')}点能量",
+  "es": "No acaba tu turno: tu próximo【{技能名(0)}】acierta y es crítico seguro (también activa la pasiva avanzada); después de ese ataque, hay un {数值[3]}% de que esquives seguro el próximo ataque del enemigo (si no sale, se pierde). Gasta {上色(能量上限, '能量')} de energía",
+  "en": "Doesn't end your turn: your next【{技能名(0)}】hits and crits for sure (it also triggers the advanced passive); after that attack, there's a {数值[3]}% chance you'll surely dodge the enemy's next attack (if it doesn't happen, it's lost). Costs {上色(能量上限, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1051,
+  "zh": "每次攻击有{数值[4]}%的概率变成真实伤害(无视敌人的防御力)",
+  "es": "Cada ataque tiene un {数值[4]}% de convertirse en daño verdadero (ignora la defensa del enemigo)",
+  "en": "Each attack has a {数值[4]}% chance to become true damage (ignores the enemy's defense)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1054,
+  "zh": "敌人的回合没打到你的话,那个回合结束的时候恢复{上色(数值文字(数值[5]), '生命')}%最大生命值{被动2现在}",
+  "es": "Si en el turno del enemigo no te ha dado, al acabar ese turno recuperas un {上色(数值文字(数值[5]), '生命')}% de tu vida máx.{被动2现在}",
+  "en": "If the enemy didn't hit you on its turn, at the end of that turn you recover {上色(数值文字(数值[5]), '生命')}% of your max HP{被动2现在}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1057,
+  "zh": "【{技能名(0)}】的暴击率从{上色(虎杖悠仁_基础暴击率, '暴击率')}开始,药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击:恢复{上色(虎杖悠仁_暴击恢复, '生命')}%已损失生命值,暴击率×{上色(虎杖悠仁_暴击率倍率, '暴击率')}(最多{上色(虎杖悠仁_暴击率上限, '暴击率')}),暴击伤害+{上色(虎杖悠仁_暴击伤害增加, '暴击伤害')}(最多{上色(虎杖悠仁_暴击伤害上限, '暴击伤害')}),额外+{上色(虎杖悠仁_暴击能量, '能量')}能量",
+  "es": "La prob. de crítico de【{技能名(0)}】empieza en {上色(虎杖悠仁_基础暴击率, '暴击率')} y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el {上色(虎杖悠仁_暴击恢复, '生命')}% de la vida que te falta, prob. de crítico ×{上色(虎杖悠仁_暴击率倍率, '暴击率')} (máx. {上色(虎杖悠仁_暴击率上限, '暴击率')}), daño crítico +{上色(虎杖悠仁_暴击伤害增加, '暴击伤害')} (máx. {上色(虎杖悠仁_暴击伤害上限, '暴击伤害')}) y +{上色(虎杖悠仁_暴击能量, '能量')} de energía extra",
+  "en": "【{技能名(0)}】crit rate starts at {上色(虎杖悠仁_基础暴击率, '暴击率')}, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal {上色(虎杖悠仁_暴击恢复, '生命')}% of your missing HP, crit rate ×{上色(虎杖悠仁_暴击率倍率, '暴击率')} (max {上色(虎杖悠仁_暴击率上限, '暴击率')}), crit damage +{上色(虎杖悠仁_暴击伤害增加, '暴击伤害')} (max {上色(虎杖悠仁_暴击伤害上限, '暴击伤害')}) and +{上色(虎杖悠仁_暴击能量, '能量')} extra energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1060,
+  "zh": "。这些提升一直留到这一局结束;每进入一场新的战斗:暴击率×{上色(虎杖悠仁_新战斗暴击率倍率, '暴击率')}(最低{上色(虎杖悠仁_基础暴击率, '暴击率')}),暴击伤害-{上色(虎杖悠仁_新战斗暴击伤害减少, '暴击伤害')}(最低{上色(虎杖悠仁_基础暴击伤害, '暴击伤害')})。现在:暴击率{上色(数值文字(round(基础暴击率, 2)), '暴击率')},暴击伤害{上色(数值文字(round(基础暴击伤害, 2)), '暴击伤害')}",
+  "es": ". Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×{上色(虎杖悠仁_新战斗暴击率倍率, '暴击率')} (mín. {上色(虎杖悠仁_基础暴击率, '暴击率')}) y daño crítico -{上色(虎杖悠仁_新战斗暴击伤害减少, '暴击伤害')} (mín. {上色(虎杖悠仁_基础暴击伤害, '暴击伤害')}). Ahora: prob. de crítico {上色(数值文字(round(基础暴击率, 2)), '暴击率')}, daño crítico {上色(数值文字(round(基础暴击伤害, 2)), '暴击伤害')}",
+  "en": ". These boosts last until the run ends; at the start of each new fight: crit rate ×{上色(虎杖悠仁_新战斗暴击率倍率, '暴击率')} (min {上色(虎杖悠仁_基础暴击率, '暴击率')}) and crit damage -{上色(虎杖悠仁_新战斗暴击伤害减少, '暴击伤害')} (min {上色(虎杖悠仁_基础暴击伤害, '暴击伤害')}). Now: crit rate {上色(数值文字(round(基础暴击率, 2)), '暴击率')}, crit damage {上色(数值文字(round(基础暴击伤害, 2)), '暴击伤害')}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1066,
+  "zh": "×【连招】层数",
+  "es": " ×【Combo】",
+  "en": " ×【Combo】"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1082,
+  "zh": "造成{伤害数字(数值[0])}点伤害,不能暴击,不加能量。结束回合",
+  "es": "Hace {伤害数字(数值[0])} de daño, no puede ser crítico y no da energía. Se acaba tu turno",
+  "en": "Deals {伤害数字(数值[0])} damage, can't crit and gives no energy. Your turn ends"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1085,
+  "zh": "【拳】造成{拳打伤害}点伤害,可以暴击,不耗能量。暴击了:不结束回合,【连招】+1,换成【脚】;没暴击:结束回合",
+  "es": "【Puño】Hace {拳打伤害} de daño, puede ser crítico y no gasta energía. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a【Pie】; si no: se acaba tu turno",
+  "en": "【Fist】Deals {拳打伤害} damage, can crit and costs no energy. If it crits: your turn continues, 【Combo】+1 and you switch to【Foot】; if not: your turn ends"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1088,
+  "zh": "【脚】造成{脚踢伤害}点伤害,可以暴击,不耗能量。暴击了:不结束回合,【连招】+1,换成【拳】;没暴击:结束回合",
+  "es": "【Pie】Hace {脚踢伤害} de daño, puede ser crítico y no gasta energía. Si es crítico: tu turno sigue, 【Combo】+1 y pasas a【Puño】; si no: se acaba tu turno",
+  "en": "【Foot】Deals {脚踢伤害} damage, can crit and costs no energy. If it crits: your turn continues, 【Combo】+1 and you switch to【Fist】; if not: your turn ends"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1091,
+  "zh": "造成{大招伤害}点伤害{大招说明},可以暴击,不耗能量。【连招】归0,结束回合",
+  "es": "Hace {大招伤害} de daño{大招说明}, puede ser crítico y no gasta energía. 【Combo】vuelve a 0 y se acaba tu turno",
+  "en": "Deals {大招伤害} damage{大招说明}, can crit and costs no energy. 【Combo】goes back to 0 and your turn ends"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1094,
+  "zh": "【{技能名(1)}】、【{技能名(2)}】的伤害 + 攻击力的{上色(数值文字(数值[4]), '伤害')}%×【连招】层数{被动1现在}",
+  "es": "【{技能名(1)}】y【{技能名(2)}】hacen + {上色(数值文字(数值[4]), '伤害')}% del ataque ×【Combo】{被动1现在}",
+  "en": "【{技能名(1)}】and【{技能名(2)}】deal + {上色(数值文字(数值[4]), '伤害')}% of attack ×【Combo】{被动1现在}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1097,
+  "zh": "【{技能名(3)}】的伤害 + 敌人已损失生命值的{上色(数值[5], '伤害')}%{被动2现在}",
+  "es": "【{技能名(3)}】hace + {上色(数值[5], '伤害')}% de la vida que le falta al enemigo{被动2现在}",
+  "en": "【{技能名(3)}】deals + {上色(数值[5], '伤害')}% of the enemy's missing HP{被动2现在}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1100,
+  "zh": "每场战斗从【拳】开始(只能用【{技能名(1)}】)。【{技能名(1)}】/【{技能名(2)}】暴击了 → 不结束回合,【连招】+1,解锁【{技能名(3)}】,换姿势;没暴击或者用了【{技能名(3)}】 → 结束回合,【连招】归0。【连招】最多{拳脚武师_最多连招}层({拳脚武师_最多连招}层以后只能放【{技能名(3)}】)",
+  "es": "Cada combate empieza en【Puño】(solo【{技能名(1)}】). Si【{技能名(1)}】/【{技能名(2)}】es crítico → tu turno sigue,【Combo】+1, se desbloquea【{技能名(3)}】y cambias de postura; si no es crítico o usas【{技能名(3)}】 → se acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo {拳脚武师_最多连招} (con {拳脚武师_最多连招} solo puedes rematar con【{技能名(3)}】)",
+  "en": "Every fight starts in【Fist】(【{技能名(1)}】only). If【{技能名(1)}】/【{技能名(2)}】crits → your turn continues,【Combo】+1,【{技能名(3)}】unlocks and you switch stance; if it doesn't crit or you use【{技能名(3)}】 → your turn ends and【Combo】goes back to 0. 【Combo】max {拳脚武师_最多连招} (at {拳脚武师_最多连招} you can only finish with【{技能名(3)}】)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1111,
+  "zh": "造成{伤害数字(数值[0])}点伤害并获得{上色(普攻获得能量, '能量')}点能量",
+  "es": "Hace {伤害数字(数值[0])} de daño y te da {上色(普攻获得能量, '能量')} de energía",
+  "en": "Deals {伤害数字(数值[0])} damage and gives you {上色(普攻获得能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1114,
+  "zh": "消耗{上色(商人_技能消耗金币, '金币')}%金币({花多少}先用临时金币)并造成{技能1伤害}点真实伤害(无视敌人的防御力;打中才扣钱)",
+  "es": "Gasta el {上色(商人_技能消耗金币, '金币')}% de tus monedas ({花多少}primero las temporales) y hace {技能1伤害} de daño verdadero (ignora la defensa del enemigo; solo pagas si aciertas)",
+  "en": "Spends {上色(商人_技能消耗金币, '金币')}% of your coins ({花多少}temporary ones first) and deals {技能1伤害} true damage (ignores the enemy's defense; you only pay if you hit)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1117,
+  "zh": "消耗{上色(商人_技能消耗金币, '金币')}%金币({花多少}先用临时金币)并获得{技能2护盾}点护盾(无法叠加:再用一次会把原来的护盾覆盖掉)",
+  "es": "Gasta el {上色(商人_技能消耗金币, '金币')}% de tus monedas ({花多少}primero las temporales) y te da {技能2护盾} de escudo (no se acumula: si la vuelves a usar, sustituye al escudo que tenías)",
+  "en": "Spends {上色(商人_技能消耗金币, '金币')}% of your coins ({花多少}temporary ones first) and gives you {技能2护盾} shield (doesn't stack: using it again replaces your old shield)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1120,
+  "zh": "获得{上色(数值[4], '金币')}枚临时金币(最多{上色(数值[4], '金币')}枚{临时金币现在})。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗{上色(能量上限, '能量')}点能量",
+  "es": "Ganas {上色(数值[4], '金币')} monedas temporales (máximo {上色(数值[4], '金币')}{临时金币现在}). Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta {上色(能量上限, '能量')} de energía",
+  "en": "Gain {上色(数值[4], '金币')} temporary coins (max {上色(数值[4], '金币')}{临时金币现在}). Skills spend temporary coins first. They all disappear when the fight ends. Costs {上色(能量上限, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1123,
+  "zh": "商店多{数值[5]}瓶药水、{数值[5]}个护符可以买",
+  "es": "La tienda tiene {数值[5]} pociones y {数值[5]} amuletos más",
+  "en": "The shop has {数值[5]} more potions and {数值[5]} more amulets"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1126,
+  "zh": "花掉的金币返还{上色(数值[6], '金币')}%(锻炼、商店、流浪商人、锻造店、技能都算;赌场下注、被骗走的、慷慨分掉的不算)",
+  "es": "Te devuelve el {上色(数值[6], '金币')}% de las monedas que gastas (entrenar, tienda, mercaderes, herrería y habilidades; no cuentan las apuestas, los timos ni lo que repartes por Generosidad)",
+  "en": "Gives back {上色(数值[6], '金币')}% of the coins you spend (training, shop, merchants, forge and skills; bets, scams and what you give away with Generosity don't count)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1141,
+  "zh": "造成{伤害数字(数值[0])}点伤害并获得{上色(普攻获得能量, '能量')}点能量",
+  "es": "Hace {伤害数字(数值[0])} de daño y te da {上色(普攻获得能量, '能量')} de energía",
+  "en": "Deals {伤害数字(数值[0])} damage and gives you {上色(普攻获得能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1144,
+  "zh": "消耗当前{上色(狂战士_技能1消耗生命值, '生命')}%的生命值{技能1消耗},攻击力+{技能1攻击力},持续{狂战士_技能1持续回合}回合(使用【{技能名(1)}】算第1回合,实际只加成接下来的{狂战士_技能1持续回合 - 1}次攻击)",
+  "es": "Gasta el {上色(狂战士_技能1消耗生命值, '生命')}% de tu vida actual{技能1消耗} y te da +{技能1攻击力} de ataque durante {狂战士_技能1持续回合} turnos (el turno en que la usas cuenta como el 1.º, así que solo afecta a los {狂战士_技能1持续回合 - 1} ataques siguientes)",
+  "en": "Spends {上色(狂战士_技能1消耗生命值, '生命')}% of your current HP{技能1消耗} and gives you +{技能1攻击力} attack for {狂战士_技能1持续回合} turns (the turn you use it counts as the 1st, so it only affects the next {狂战士_技能1持续回合 - 1} attacks)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1147,
+  "zh": "造成{技能2伤害}点伤害(缺的生命值越多伤害越高)并消耗{上色(狂战士_技能2消耗能量, '能量')}点能量",
+  "es": "Hace {技能2伤害} de daño (cuanta más vida te falte, más daño) y gasta {上色(狂战士_技能2消耗能量, '能量')} de energía",
+  "en": "Deals {技能2伤害} damage (the more HP you're missing, the more damage) and costs {上色(狂战士_技能2消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1150,
+  "zh": "造成{大招伤害}点伤害(缺的生命值越多伤害越高),并吸血{上色(数值[6], '生命')}%造成的最终伤害,消耗{上色(能量上限, '能量')}点能量",
+  "es": "Hace {大招伤害} de daño (cuanta más vida te falte, más daño) y te curas el {上色(数值[6], '生命')}% del daño final (robo de vida). Gasta {上色(能量上限, '能量')} de energía",
+  "en": "Deals {大招伤害} damage (the more HP you're missing, the more damage) and heals you for {上色(数值[6], '生命')}% of the final damage (lifesteal). Costs {上色(能量上限, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1153,
+  "zh": "当自身生命值低于{上色(狂战士_被动分界线, '生命')}%时,造成的伤害加成+{上色(数值[7], '伤害')}%",
+  "es": "Cuando tu vida está por debajo del {上色(狂战士_被动分界线, '生命')}%, haces un +{上色(数值[7], '伤害')}% de daño",
+  "en": "When your HP is below {上色(狂战士_被动分界线, '生命')}%, you deal +{上色(数值[7], '伤害')}% damage"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1156,
+  "zh": "恢复生命值的效果+{上色(数值[8], '生命')}%(吸血、休息、温泉、药水都算)",
+  "es": "Las curaciones te curan un +{上色(数值[8], '生命')}% (también el robo de vida, descansar, las aguas termales y las pociones)",
+  "en": "Healing heals you +{上色(数值[8], '生命')}% (also lifesteal, resting, hot springs and potions)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1159,
+  "zh": "每缺少{上色(狂战士_进阶每缺少生命值, '生命')}点生命值增加{上色(狂战士_进阶增加攻击力, '伤害')}点攻击力",
+  "es": "Por cada {上色(狂战士_进阶每缺少生命值, '生命')} de vida que te falte, ganas {上色(狂战士_进阶增加攻击力, '伤害')} de ataque",
+  "en": "For every {上色(狂战士_进阶每缺少生命值, '生命')} HP you're missing, gain {上色(狂战士_进阶增加攻击力, '伤害')} attack"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1169,
+  "zh": "【防御形态】获得{护盾}点护盾,最多叠加至{护盾上限}点护盾(切换形态保留护盾),消耗{上色(重装骑士_技能1消耗能量, '能量')}点能量",
+  "es": "【Modo Defensa】Ganas {护盾} de escudo, hasta {护盾上限} (el escudo se queda al cambiar de modo). Gasta {上色(重装骑士_技能1消耗能量, '能量')} de energía",
+  "en": "【Defense Mode】Gain {护盾} shield, up to {护盾上限} (the shield stays when you switch modes). Costs {上色(重装骑士_技能1消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1172,
+  "zh": "【防御形态】敌人下一回合对你造成的伤害减少{上色(数值[3], '伤害')}%,受到伤害后切换成攻击形态(那回合没受到伤害就取消)",
+  "es": "【Modo Defensa】El daño que te haga el enemigo en su próximo turno baja un {上色(数值[3], '伤害')}%. Si recibes daño pasas a Modo Ataque (si ese turno no recibes daño, se cancela)",
+  "en": "【Defense Mode】The damage the enemy deals to you on its next turn drops by {上色(数值[3], '伤害')}%. If you take damage you switch to Attack Mode (if you take no damage that turn, it's canceled)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1175,
+  "zh": "【防御形态】受到的伤害减少{上色(数值[4], '伤害')}%,持续{重装骑士_大招持续回合}回合,切换形态提前结束,消耗{上色(能量上限, '能量')}点能量",
+  "es": "【Modo Defensa】Recibes un {上色(数值[4], '伤害')}% menos de daño durante {重装骑士_大招持续回合} turnos (se acaba antes si cambias de modo). Gasta {上色(能量上限, '能量')} de energía",
+  "en": "【Defense Mode】Take {上色(数值[4], '伤害')}% less damage for {重装骑士_大招持续回合} turns (ends early if you switch modes). Costs {上色(能量上限, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1179,
+  "zh": "【攻击形态】造成{伤害数字(数值[5])}点伤害,消耗{上色(重装骑士_技能1消耗能量, '能量')}点能量",
+  "es": "【Modo Ataque】Hace {伤害数字(数值[5])} de daño. Gasta {上色(重装骑士_技能1消耗能量, '能量')} de energía",
+  "en": "【Attack Mode】Deals {伤害数字(数值[5])} damage. Costs {上色(重装骑士_技能1消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1182,
+  "zh": "【攻击形态】造成{伤害数字(数值[6])}点伤害,切换成防御形态",
+  "es": "【Modo Ataque】Hace {伤害数字(数值[6])} de daño y pasas a Modo Defensa",
+  "en": "【Attack Mode】Deals {伤害数字(数值[6])} damage and you switch to Defense Mode"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1185,
+  "zh": "【攻击形态】造成{伤害数字(数值[7])}点伤害,消耗{上色(能量上限, '能量')}点能量",
+  "es": "【Modo Ataque】Hace {伤害数字(数值[7])} de daño. Gasta {上色(能量上限, '能量')} de energía",
+  "en": "【Attack Mode】Deals {伤害数字(数值[7])} damage. Costs {上色(能量上限, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1188,
+  "zh": "造成{伤害数字(数值[0])}点伤害并获得{上色(普攻获得能量, '能量')}点能量",
+  "es": "Hace {伤害数字(数值[0])} de daño y te da {上色(普攻获得能量, '能量')} de energía",
+  "en": "Deals {伤害数字(数值[0])} damage and gives you {上色(普攻获得能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1194,
+  "zh": "切换形态后的下一个回合,增加{数值[8]}%防御力(切换成防御形态)/攻击力(切换成攻击形态)",
+  "es": "El turno después de cambiar de modo, ganas un {数值[8]}% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque)",
+  "en": "The turn after switching modes, gain {数值[8]}% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1197,
+  "zh": "普攻额外获得{上色(数值[9], '能量')}点能量",
+  "es": "El ataque básico te da {上色(数值[9], '能量')} de energía extra",
+  "en": "Basic attack gives you {上色(数值[9], '能量')} extra energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1198,
+  "zh": "有两种形态。防御形态:攻击力{上色(带正负号(重装骑士_防御形态_攻击力), '伤害')}%,防御力{上色(带正负号(重装骑士_防御形态_防御力), '防御')}%",
+  "es": "Tiene dos modos. Modo Defensa: ataque {上色(带正负号(重装骑士_防御形态_攻击力), '伤害')}%, defensa {上色(带正负号(重装骑士_防御形态_防御力), '防御')}%",
+  "en": "Has two modes. Defense Mode: attack {上色(带正负号(重装骑士_防御形态_攻击力), '伤害')}%, defense {上色(带正负号(重装骑士_防御形态_防御力), '防御')}%"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1201,
+  "zh": " | 攻击形态:攻击力{上色(带正负号(重装骑士_攻击形态_攻击力), '伤害')}%,防御力{上色(带正负号(重装骑士_攻击形态_防御力), '防御')}%。现在是【{重装骑士形态}】",
+  "es": " | Modo Ataque: ataque {上色(带正负号(重装骑士_攻击形态_攻击力), '伤害')}%, defensa {上色(带正负号(重装骑士_攻击形态_防御力), '防御')}%. Ahora estás en【{名(重装骑士形态)}】",
+  "en": " | Attack Mode: attack {上色(带正负号(重装骑士_攻击形态_攻击力), '伤害')}%, defense {上色(带正负号(重装骑士_攻击形态_防御力), '防御')}%. You're now in【{名(重装骑士形态)}】"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1216,
+  "zh": "造成{伤害数字(数值[0])}点伤害并获得{上色(普攻获得能量, '能量')}点能量",
+  "es": "Hace {伤害数字(数值[0])} de daño y te da {上色(普攻获得能量, '能量')} de energía",
+  "en": "Deals {伤害数字(数值[0])} damage and gives you {上色(普攻获得能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1219,
+  "zh": "获得{护盾}点护盾,最多叠加至{护盾上限}点护盾。护盾被打没的时候,对敌人造成{破盾伤害}点伤害,消耗{上色(荆棘盾兵_技能1消耗能量, '能量')}点能量",
+  "es": "Ganas {护盾} de escudo, hasta {护盾上限}. Cuando te rompen el escudo, le haces {破盾伤害} de daño al enemigo. Gasta {上色(荆棘盾兵_技能1消耗能量, '能量')} de energía",
+  "en": "Gain {护盾} shield, up to {护盾上限}. When your shield breaks, you deal {破盾伤害} damage to the enemy. Costs {上色(荆棘盾兵_技能1消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1222,
+  "zh": "防御力+{上色(数值[4], '防御')}%,最多叠加{荆棘盾兵_技能2最多层数}层{技能2现在},持续3回合(用【{技能名(2)}】算第1回合,实际挡接下来敌人的{荆棘盾兵_技能2持续}个回合;再用一次回合数重新算),不耗能量",
+  "es": "Defensa +{上色(数值[4], '防御')}%, hasta {荆棘盾兵_技能2最多层数} capas{技能2现在}, dura 3 turnos (el turno en que la usas cuenta como el 1.º, así que cubre los {荆棘盾兵_技能2持续} turnos siguientes del enemigo; si la vuelves a usar, la cuenta empieza de nuevo). No gasta energía",
+  "en": "Defense +{上色(数值[4], '防御')}%, up to {荆棘盾兵_技能2最多层数} stacks{技能2现在}, lasts 3 turns (the turn you use it counts as the 1st, so it covers the enemy's next {荆棘盾兵_技能2持续} turns; using it again restarts the count). Costs no energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1225,
+  "zh": "消耗所有护盾造成{大招公式}点伤害。有护盾的话,也会触发 护盾被打没 的效果,消耗{上色(能量上限, '能量')}点能量",
+  "es": "Gasta todo tu escudo y hace {大招公式} de daño. Si tenías escudo, también salta el efecto de escudo roto. Gasta {上色(能量上限, '能量')} de energía",
+  "en": "Spends all your shield and deals {大招公式} damage. If you had a shield, the broken-shield effect also triggers. Costs {上色(能量上限, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1228,
+  "zh": "一下受到的伤害超过当前生命值的{上色(荆棘盾兵_被动1触发线, '生命')}%时,获得{被动1护盾}点护盾(【{技能名(1)}】护盾量的{上色(数值[7], '护盾')}%,不超过【{技能名(1)}】的上限)。冷却3回合(触发的回合算第1回合,实际接下来敌人的{荆棘盾兵_被动1冷却回合 - 1}个回合不会再触发)",
+  "es": "Si un golpe te quita más del {上色(荆棘盾兵_被动1触发线, '生命')}% de tu vida actual, ganas {被动1护盾} de escudo (el {上色(数值[7], '护盾')}% del escudo de【{技能名(1)}】, sin pasar de su máximo). Enfriamiento de 3 turnos (el turno en que salta cuenta como el 1.º, así que no vuelve a saltar en los {荆棘盾兵_被动1冷却回合 - 1} turnos siguientes del enemigo)",
+  "en": "If a hit takes more than {上色(荆棘盾兵_被动1触发线, '生命')}% of your current HP, gain {被动1护盾} shield ({上色(数值[7], '护盾')}% of the shield from【{技能名(1)}】, without going over its max). 3-turn cooldown (the turn it triggers counts as the 1st, so it won't trigger again during the enemy's next {荆棘盾兵_被动1冷却回合 - 1} turns)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1231,
+  "zh": "每次受到伤害,把受到的伤害的{上色(数值[8], '伤害')}%回敬给敌人(真实伤害,不会被防御力减少)",
+  "es": "Cada vez que recibes daño, le devuelves al enemigo el {上色(数值[8], '伤害')}% (daño verdadero, no lo reduce su defensa)",
+  "en": "Every time you take damage, you return {上色(数值[8], '伤害')}% of it to the enemy (true damage, not reduced by its defense)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1235,
+  "zh": "。一下受到的伤害超过当前生命值的{上色(荆棘盾兵_进阶触发线, '生命')}%时,反击:造成【{技能名(1)}】(护盾碎了){上色(荆棘盾兵_进阶伤害比例, '伤害')}%的伤害{进阶现在}",
+  "es": ". Si un golpe te quita más del {上色(荆棘盾兵_进阶触发线, '生命')}% de tu vida actual, contraatacas con el {上色(荆棘盾兵_进阶伤害比例, '伤害')}% del daño de【{技能名(1)}】(escudo roto){进阶现在}",
+  "en": ". If a hit takes more than {上色(荆棘盾兵_进阶触发线, '生命')}% of your current HP, you counterattack with {上色(荆棘盾兵_进阶伤害比例, '伤害')}% of the damage of【{技能名(1)}】(broken shield){进阶现在}"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1252,
+  "zh": "【蓄力中】把蓄的力放出去:造成{上色(round(前线装甲放蓄力伤害()), '伤害')}点伤害(防御力的{上色(数值[2], '伤害')}% + 每次蓄力 x {上色(前线装甲_每次蓄力伤害, '伤害')}%防御力,现在蓄了{前线装甲_蓄力次数}次),不耗能量",
+  "es": "【Cargando】Suelta lo que has cargado: hace {上色(round(前线装甲放蓄力伤害()), '伤害')} de daño ({上色(数值[2], '伤害')}% de la defensa + {上色(前线装甲_每次蓄力伤害, '伤害')}% de la defensa por carga; llevas {前线装甲_蓄力次数}). No gasta energía",
+  "en": "【Charging】Release what you've charged: deals {上色(round(前线装甲放蓄力伤害()), '伤害')} damage ({上色(数值[2], '伤害')}% of defense + {上色(前线装甲_每次蓄力伤害, '伤害')}% of defense per charge; you have {前线装甲_蓄力次数}). Costs no energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1255,
+  "zh": "【蓄力中】继续蓄力(蓄力{前线装甲_蓄力次数}次 → {前线装甲_蓄力次数 + 1}次),不耗能量",
+  "es": "【Cargando】Sigues cargando ({前线装甲_蓄力次数} → {前线装甲_蓄力次数 + 1} cargas). No gasta energía",
+  "en": "【Charging】Keep charging ({前线装甲_蓄力次数} → {前线装甲_蓄力次数 + 1} charges). Costs no energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1259,
+  "zh": "【{大招名字}】获得{护盾}点护盾,不用蓄力,马上造成{技能1公式}点伤害(每1点护盾伤害+{上色(前线装甲_每点护盾提升, '伤害')}%;不耗能量)",
+  "es": "【{大招名字}】Ganas {护盾} de escudo y, sin cargar, haces {技能1公式} de daño al momento (+{上色(前线装甲_每点护盾提升, '伤害')}% de daño por cada punto de escudo; no gasta energía)",
+  "en": "【{大招名字}】Gain {护盾} shield and, without charging, deal {技能1公式} damage right away (+{上色(前线装甲_每点护盾提升, '伤害')}% damage per shield point; costs no energy)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1262,
+  "zh": "【{大招名字}】一次蓄{前线装甲_大招蓄力次数}次力(不耗能量)。下个回合只能用【{技能1名字}】或【{技能2名字}】",
+  "es": "【{大招名字}】Cargas {前线装甲_大招蓄力次数} veces de golpe (no gasta energía). El turno siguiente solo puedes usar【{技能1名字}】o【{技能2名字}】",
+  "en": "【{大招名字}】Charge {前线装甲_大招蓄力次数} times at once (costs no energy). Next turn you can only use【{技能1名字}】or【{技能2名字}】"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1266,
+  "zh": "获得{护盾}点护盾并蓄力,下个回合自动造成{技能1公式}点伤害(到时候护盾还在的话,每1点护盾伤害+{上色(前线装甲_每点护盾提升, '伤害')}%),消耗{上色(前线装甲_技能1消耗能量, '能量')}点能量",
+  "es": "Ganas {护盾} de escudo y cargas: el turno siguiente haces {技能1公式} de daño (si para entonces te queda escudo, +{上色(前线装甲_每点护盾提升, '伤害')}% de daño por cada punto de escudo). Gasta {上色(前线装甲_技能1消耗能量, '能量')} de energía",
+  "en": "Gain {护盾} shield and charge: next turn you automatically deal {技能1公式} damage (if you still have shield by then, +{上色(前线装甲_每点护盾提升, '伤害')}% damage per shield point). Costs {上色(前线装甲_技能1消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1269,
+  "zh": "蓄力(不耗能量)。下个回合只能用【{技能1名字}】(把力放出去:防御力的{上色(数值[2], '伤害')}% + 每次蓄力{上色(前线装甲_每次蓄力伤害, '伤害')}%防御力)或者【{技能2名字}】(继续蓄力),不能普攻、喝药水",
+  "es": "Cargas (no gasta energía). El turno siguiente solo puedes usar【{技能1名字}】(soltarlo: {上色(数值[2], '伤害')}% de la defensa + {上色(前线装甲_每次蓄力伤害, '伤害')}% de la defensa por carga) o【{技能2名字}】(seguir cargando). No puedes atacar normal ni beber pociones",
+  "en": "Charge (costs no energy). Next turn you can only use【{技能1名字}】(release it: {上色(数值[2], '伤害')}% of defense + {上色(前线装甲_每次蓄力伤害, '伤害')}% of defense per charge) or【{技能2名字}】(keep charging). You can't use basic attacks or drink potions"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1272,
+  "zh": "造成{伤害数字(数值[0])}点伤害并获得{上色(普攻获得能量, '能量')}点能量",
+  "es": "Hace {伤害数字(数值[0])} de daño y te da {上色(普攻获得能量, '能量')} de energía",
+  "en": "Deals {伤害数字(数值[0])} damage and gives you {上色(普攻获得能量, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1277,
+  "zh": "获得{防御数字(数值[3], '护盾')}点护盾。下个回合:用【{技能1名字}】不用蓄力直接出手(不耗能量),用【{技能2名字}】一次蓄{前线装甲_大招蓄力次数}次力,消耗{上色(能量上限, '能量')}点能量",
+  "es": "Ganas {防御数字(数值[3], '护盾')} de escudo. El turno siguiente:【{技能1名字}】golpea al momento sin cargar (no gasta energía) y【{技能2名字}】carga {前线装甲_大招蓄力次数} veces de golpe. Gasta {上色(能量上限, '能量')} de energía",
+  "en": "Gain {防御数字(数值[3], '护盾')} shield. Next turn:【{技能1名字}】strikes right away without charging (costs no energy) and【{技能2名字}】charges {前线装甲_大招蓄力次数} times at once. Costs {上色(能量上限, '能量')} energy"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1280,
+  "zh": "每次受到伤害,防御力+{上色(数值[4], '防御')}%,最多叠加{前线装甲_被动1最多层数}层({被动1现在}这场战斗一直有效)",
+  "es": "Cada vez que recibes daño, defensa +{上色(数值[4], '防御')}%, hasta {前线装甲_被动1最多层数} capas ({被动1现在}dura todo el combate)",
+  "en": "Every time you take damage, defense +{上色(数值[4], '防御')}%, up to {前线装甲_被动1最多层数} stacks ({被动1现在}lasts the whole fight)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1283,
+  "zh": "蓄力的时候(【{技能1名字}】、【{技能2名字}】的蓄力都算),每次受到的伤害少{上色(数值文字(数值[5]), '伤害')}点(格挡)",
+  "es": "Mientras cargas (vale la carga de【{技能1名字}】y la de【{技能2名字}】), cada golpe que recibes baja {上色(数值文字(数值[5]), '伤害')} (bloqueo)",
+  "en": "While charging (the charge of both【{技能1名字}】and【{技能2名字}】counts), each hit you take is reduced by {上色(数值文字(数值[5]), '伤害')} (block)"
+ },
+ {
+  "funcion": "更新行动详情",
+  "linea": 1287,
+  "zh": "。防御力超过{上色(前线装甲_进阶防御力起点, '防御')}的部分,每{上色(前线装甲_进阶每多少防御力, '防御')}点造成的伤害+{上色(前线装甲_进阶每次加成, '伤害')}%{进阶现在}",
+  "es": ". Por cada {上色(前线装甲_进阶每多少防御力, '防御')} de defensa por encima de {上色(前线装甲_进阶防御力起点, '防御')}, haces un +{上色(前线装甲_进阶每次加成, '伤害')}% de daño{进阶现在}",
+  "en": ". For every {上色(前线装甲_进阶每多少防御力, '防御')} defense above {上色(前线装甲_进阶防御力起点, '防御')}, you deal +{上色(前线装甲_进阶每次加成, '伤害')}% damage{进阶现在}"
+ },
+ {
+  "funcion": "商人进阶说明",
+  "linea": 1294,
+  "zh": "获得的金币+{上色(商人_准进阶金币加成 + 商人_进阶金币加成, '金币')}%(准进阶{上色(商人_准进阶金币加成, '金币')}% + 进阶{上色(商人_进阶金币加成, '金币')}%),幸运+{上色(商人_进阶幸运, '幸运')},抽护符的时候{名单(商人_进阶护符品质)}的概率÷{商人_进阶低品质除以},抽药水的时候{名单(商人_进阶药水品质)}的概率÷{商人_进阶低品质除以}",
+  "es": "Monedas que ganas +{上色(商人_准进阶金币加成 + 商人_进阶金币加成, '金币')}% (pre-avanzada {上色(商人_准进阶金币加成, '金币')}% + avanzada {上色(商人_进阶金币加成, '金币')}%), suerte +{上色(商人_进阶幸运, '幸运')}; al sacar amuletos, los de calidad ({名单(商人_进阶护符品质).lower()}) salen ÷{商人_进阶低品质除以}; al sacar pociones, las de calidad ({名单(商人_进阶药水品质).lower()}) salen ÷{商人_进阶低品质除以}",
+  "en": "Coins you earn +{上色(商人_准进阶金币加成 + 商人_进阶金币加成, '金币')}% (pre-advanced {上色(商人_准进阶金币加成, '金币')}% + advanced {上色(商人_进阶金币加成, '金币')}%), luck +{上色(商人_进阶幸运, '幸运')}; when drawing amulets, those of quality ({名单(商人_进阶护符品质).lower()}) appear ÷{商人_进阶低品质除以}; when drawing potions, those of quality ({名单(商人_进阶药水品质).lower()}) appear ÷{商人_进阶低品质除以}"
+ },
+ {
+  "funcion": "商人进阶说明",
+  "linea": 1299,
+  "zh": "获得的金币+{上色(商人_准进阶金币加成, '金币')}%。没有转职:解锁以后,在锻炼里按[7]再花{上色(商人_进阶花费, '金币')}G 可以解锁进阶被动",
+  "es": "Monedas que ganas +{上色(商人_准进阶金币加成, '金币')}%. No cambias de clase: una vez desbloqueada, en Entrenar puedes pulsar [7] y pagar {上色(商人_进阶花费, '金币')}G más para desbloquear la pasiva avanzada",
+  "en": "Coins you earn +{上色(商人_准进阶金币加成, '金币')}%. No class change: once it's unlocked, you can press [7] in Training and pay {上色(商人_进阶花费, '金币')}G more to unlock the advanced passive"
+ },
+ {
+  "funcion": "回敬规则说明",
+  "linea": 1305,
+  "zh": "(被护盾挡住的伤害算{上色(护盾挡住算几成, '伤害')}%;回敬一定打中,不能暴击,不吃造成的伤害加成和吸血)",
+  "es": " (el daño que para el escudo cuenta al {上色(护盾挡住算几成, '伤害')}%; lo que devuelves siempre acierta, no hace crítico y no suma bonus de daño ni robo de vida)",
+  "en": " (damage blocked by the shield counts at {上色(护盾挡住算几成, '伤害')}%; what you return always hits, can't crit and gets no damage bonuses or lifesteal)"
+ },
+ {
+  "funcion": "进阶数值说明",
+  "linea": 1312,
+  "zh": "转职的时候:防御力{上色(带正负号(防御力改动), '防御')}%,最大生命值{上色(带正负号(生命值改动), '生命')}%,攻击力{上色(带正负号(攻击力改动), '伤害')}%(已经算进你的数值里了)",
+  "es": "Al cambiar de clase: defensa {上色(带正负号(防御力改动), '防御')}%, vida máx. {上色(带正负号(生命值改动), '生命')}%, ataque {上色(带正负号(攻击力改动), '伤害')}% (ya está sumado a tus stats)",
+  "en": "On class change: defense {上色(带正负号(防御力改动), '防御')}%, max HP {上色(带正负号(生命值改动), '生命')}%, attack {上色(带正负号(攻击力改动), '伤害')}% (already added to your stats)"
+ },
+ {
+  "funcion": "满级提示",
+  "linea": 1586,
+  "zh": ">> 准进阶被动已满级!",
+  "es": ">> ¡La pasiva pre-avanzada ya está al máximo!",
+  "en": ">> The pre-advanced passive is already maxed!"
+ },
+ {
+  "funcion": "满级提示",
+  "linea": 1590,
+  "zh": ">> {槽}已升满!",
+  "es": ">> ¡La {槽} ya está al máximo!",
+  "en": ">> {槽} is already maxed!"
+ },
+ {
+  "funcion": "转职",
+  "linea": 1645,
+  "zh": "\n★ 突破成功！你转职成了【{名(新职业)}】！ ★",
+  "es": "\n★ ¡Evolución completada! ¡Ahora eres【{名(新职业)}】! ★",
+  "en": "\n★ Evolution complete! You're now【{名(新职业)}】! ★"
+ },
+ {
+  "funcion": "转职",
+  "linea": 1648,
+  "zh": ">> 生命值:【{上色(生命值文字(旧生命值), '生命')}/{上色(round(旧生命值上限), '生命')} >>> {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】",
+  "es": ">> Vida:【{上色(生命值文字(旧生命值), '生命')}/{上色(round(旧生命值上限), '生命')} >>> {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】",
+  "en": ">> HP:【{上色(生命值文字(旧生命值), '生命')}/{上色(round(旧生命值上限), '生命')} >>> {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】"
+ },
+ {
+  "funcion": "转职",
+  "linea": 1651,
+  "zh": "|攻击力:【{上色(round(旧攻击力), '伤害')} >>> {上色(round(当前攻击力), '伤害')}】|防御力:【{上色(round(旧防御力), '防御')} >>> {上色(round(当前防御力), '防御')}】",
+  "es": "|Ataque:【{上色(round(旧攻击力), '伤害')} >>> {上色(round(当前攻击力), '伤害')}】|Defensa:【{上色(round(旧防御力), '防御')} >>> {上色(round(当前防御力), '防御')}】",
+  "en": "|Attack:【{上色(round(旧攻击力), '伤害')} >>> {上色(round(当前攻击力), '伤害')}】|Defense:【{上色(round(旧防御力), '防御')} >>> {上色(round(当前防御力), '防御')}】"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1669,
+  "zh": "你感觉你的力量似乎到达瓶颈了……",
+  "es": "Sientes que tu poder ha llegado a un tope...",
+  "en": "You feel like your power has hit a wall..."
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1672,
+  "zh": "当前持有金币: [{上色(当前持有金币, '金币')}G]",
+  "es": "Monedas: [{上色(当前持有金币, '金币')}G]",
+  "en": "Coins: [{上色(当前持有金币, '金币')}G]"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1676,
+  "zh": "可升级以下技能:",
+  "es": "Puedes mejorar estas habilidades:",
+  "en": "You can upgrade these skills:"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1680,
+  "zh": "[1] {技能槽文字(0)} (lv {普攻等级} >>> lv {普攻等级 + 1}) 花费[{上色(5 + 普攻等级 * 5, '金币')}G]",
+  "es": "[1] {技能槽文字(0)} (lv {普攻等级} >>> lv {普攻等级 + 1}) cuesta [{上色(5 + 普攻等级 * 5, '金币')}G]",
+  "en": "[1] {技能槽文字(0)} (lv {普攻等级} >>> lv {普攻等级 + 1}) costs [{上色(5 + 普攻等级 * 5, '金币')}G]"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1684,
+  "zh": "[/] {技能槽文字(0)} (满级)",
+  "es": "[/] {技能槽文字(0)} (al máximo)",
+  "en": "[/] {技能槽文字(0)} (maxed)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1689,
+  "zh": "[2] {技能槽文字(1)} (lv {技能1等级} >>> lv {技能1等级 + 1} 花费[{上色(5 + 技能1等级 * 5, '金币')}G])",
+  "es": "[2] {技能槽文字(1)} (lv {技能1等级} >>> lv {技能1等级 + 1} cuesta [{上色(5 + 技能1等级 * 5, '金币')}G])",
+  "en": "[2] {技能槽文字(1)} (lv {技能1等级} >>> lv {技能1等级 + 1} costs [{上色(5 + 技能1等级 * 5, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1693,
+  "zh": "[/] {技能槽文字(1)} (满级)",
+  "es": "[/] {技能槽文字(1)} (al máximo)",
+  "en": "[/] {技能槽文字(1)} (maxed)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1698,
+  "zh": "[3] {技能槽文字(2)} (lv {技能2等级} >>> lv {技能2等级 + 1} 花费[{上色(5 + 技能2等级 * 5, '金币')}G])",
+  "es": "[3] {技能槽文字(2)} (lv {技能2等级} >>> lv {技能2等级 + 1} cuesta [{上色(5 + 技能2等级 * 5, '金币')}G])",
+  "en": "[3] {技能槽文字(2)} (lv {技能2等级} >>> lv {技能2等级 + 1} costs [{上色(5 + 技能2等级 * 5, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1702,
+  "zh": "[/] {技能槽文字(2)} (满级)",
+  "es": "[/] {技能槽文字(2)} (al máximo)",
+  "en": "[/] {技能槽文字(2)} (maxed)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1707,
+  "zh": "[4] {技能槽文字(3)} (lv {大招等级} >>> lv {大招等级 + 1} 花费[{上色(5 + 大招等级 * 5, '金币')}G])",
+  "es": "[4] {技能槽文字(3)} (lv {大招等级} >>> lv {大招等级 + 1} cuesta [{上色(5 + 大招等级 * 5, '金币')}G])",
+  "en": "[4] {技能槽文字(3)} (lv {大招等级} >>> lv {大招等级 + 1} costs [{上色(5 + 大招等级 * 5, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1711,
+  "zh": "[/] {技能槽文字(3)} (满级)",
+  "es": "[/] {技能槽文字(3)} (al máximo)",
+  "en": "[/] {技能槽文字(3)} (maxed)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1716,
+  "zh": "[5] {技能槽文字(4)} (未解锁 >>> lv 1 花费[{上色(10, '金币')}G])",
+  "es": "[5] {技能槽文字(4)} (bloqueada >>> lv 1 cuesta [{上色(10, '金币')}G])",
+  "en": "[5] {技能槽文字(4)} (locked >>> lv 1 costs [{上色(10, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1718,
+  "zh": "[5] {技能槽文字(4)} (lv {被动1等级} >>> lv {被动1等级 + 1} 花费[{上色(10 + 被动1等级 * 7, '金币')}G])",
+  "es": "[5] {技能槽文字(4)} (lv {被动1等级} >>> lv {被动1等级 + 1} cuesta [{上色(10 + 被动1等级 * 7, '金币')}G])",
+  "en": "[5] {技能槽文字(4)} (lv {被动1等级} >>> lv {被动1等级 + 1} costs [{上色(10 + 被动1等级 * 7, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1722,
+  "zh": "[/] {技能槽文字(4)} (满级)",
+  "es": "[/] {技能槽文字(4)} (al máximo)",
+  "en": "[/] {技能槽文字(4)} (maxed)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1727,
+  "zh": "[6] {技能槽文字(5)} (未解锁 >>> lv 1 花费[{上色(20, '金币')}G])",
+  "es": "[6] {技能槽文字(5)} (bloqueada >>> lv 1 cuesta [{上色(20, '金币')}G])",
+  "en": "[6] {技能槽文字(5)} (locked >>> lv 1 costs [{上色(20, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1729,
+  "zh": "[6] {技能槽文字(5)} (lv {被动2等级} >>> lv {被动2等级 + 1} 花费[{上色(10 + 被动2等级 * 7, '金币')}G])",
+  "es": "[6] {技能槽文字(5)} (lv {被动2等级} >>> lv {被动2等级 + 1} cuesta [{上色(10 + 被动2等级 * 7, '金币')}G])",
+  "en": "[6] {技能槽文字(5)} (lv {被动2等级} >>> lv {被动2等级 + 1} costs [{上色(10 + 被动2等级 * 7, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1733,
+  "zh": "[/] {技能槽文字(5)} (满级)",
+  "es": "[/] {技能槽文字(5)} (al máximo)",
+  "en": "[/] {技能槽文字(5)} (maxed)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1739,
+  "zh": "[/] 准进阶被动 (敬请期待)",
+  "es": "[/] Pasiva pre-avanzada (próximamente)",
+  "en": "[/] Pre-Advanced Passive (coming soon)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1741,
+  "zh": "[/] 进阶被动 (已转职成【{名(行动详情_角色)}】)",
+  "es": "[/] Pasiva avanzada (ya eres【{名(行动详情_角色)}】)",
+  "en": "[/] Advanced Passive (you're already【{名(行动详情_角色)}】)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1745,
+  "zh": "[7] 准进阶被动 (未解锁 >>> 满级 花费[{上色(准进阶被动解锁花费, '金币')}G])",
+  "es": "[7] Pasiva pre-avanzada (bloqueada >>> al máximo cuesta [{上色(准进阶被动解锁花费, '金币')}G])",
+  "en": "[7] Pre-Advanced Passive (locked >>> maxed costs [{上色(准进阶被动解锁花费, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1749,
+  "zh": "[7] 进阶被动 (未解锁 >>> 解锁 花费[{上色(商人_进阶花费, '金币')}G])",
+  "es": "[7] Pasiva avanzada (bloqueada >>> desbloquear cuesta [{上色(商人_进阶花费, '金币')}G])",
+  "en": "[7] Advanced Passive (locked >>> unlock costs [{上色(商人_进阶花费, '金币')}G])"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1753,
+  "zh": "[/] 进阶被动 (已解锁)",
+  "es": "[/] Pasiva avanzada (desbloqueada)",
+  "en": "[/] Advanced Passive (unlocked)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1755,
+  "zh": "[/] 准进阶被动 (满级)",
+  "es": "[/] Pasiva pre-avanzada (al máximo)",
+  "en": "[/] Pre-Advanced Passive (maxed)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1762,
+  "zh": "[9] 显示详情: 开（再按一次关掉）",
+  "es": "[9] Ver detalles: ON (pulsa otra vez para quitarlos)",
+  "en": "[9] Show details: ON (press again to hide them)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1764,
+  "zh": "[9] 显示详情: 关（按一下看每个技能是做什么的）",
+  "es": "[9] Ver detalles: OFF (pulsa para ver qué hace cada habilidad)",
+  "en": "[9] Show details: OFF (press to see what each skill does)"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1765,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1767,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1791,
+  "zh": "【显示详情: 开】",
+  "es": "【Ver detalles: ON】",
+  "en": "【Show details: ON】"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1793,
+  "zh": "【显示详情: 关】",
+  "es": "【Ver detalles: OFF】",
+  "en": "【Show details: OFF】"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1798,
+  "zh": ">> {技能槽文字(0)}已升满!",
+  "es": ">> ¡El {技能槽文字(0)} ya está al máximo!",
+  "en": ">> {技能槽文字(0)} is already maxed!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1800,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1804,
+  "zh": ">> {技能槽文字(0)}成功升级到 lv {普攻等级}!",
+  "es": ">> ¡{技能槽文字(0)} mejorado a lv {普攻等级}!",
+  "en": ">> {技能槽文字(0)} upgraded to lv {普攻等级}!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1813,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1817,
+  "zh": ">> {技能槽文字(1)}成功升级到 lv {技能1等级}!",
+  "es": ">> ¡{技能槽文字(1)} mejorada a lv {技能1等级}!",
+  "en": ">> {技能槽文字(1)} upgraded to lv {技能1等级}!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1826,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1830,
+  "zh": ">> {技能槽文字(2)}成功升级到 lv {技能2等级}!",
+  "es": ">> ¡{技能槽文字(2)} mejorada a lv {技能2等级}!",
+  "en": ">> {技能槽文字(2)} upgraded to lv {技能2等级}!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1837,
+  "zh": ">> {技能槽文字(3)}已升满!",
+  "es": ">> ¡La {技能槽文字(3)} ya está al máximo!",
+  "en": ">> {技能槽文字(3)} is already maxed!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1839,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1843,
+  "zh": ">> {技能槽文字(3)}成功升级到 lv {大招等级}!",
+  "es": ">> ¡{技能槽文字(3)} mejorada a lv {大招等级}!",
+  "en": ">> {技能槽文字(3)} upgraded to lv {大招等级}!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1850,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1855,
+  "zh": ">> {技能槽文字(4)}已成功解锁!",
+  "es": ">> ¡{技能槽文字(4)} desbloqueada!",
+  "en": ">> {技能槽文字(4)} unlocked!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1861,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1865,
+  "zh": ">> {技能槽文字(4)}成功升级到 lv {被动1等级}!",
+  "es": ">> ¡{技能槽文字(4)} mejorada a lv {被动1等级}!",
+  "en": ">> {技能槽文字(4)} upgraded to lv {被动1等级}!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1874,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1879,
+  "zh": ">> {技能槽文字(5)}已成功解锁!",
+  "es": ">> ¡{技能槽文字(5)} desbloqueada!",
+  "en": ">> {技能槽文字(5)} unlocked!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1885,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1889,
+  "zh": ">> {技能槽文字(5)}成功升级到 lv {被动2等级}!",
+  "es": ">> ¡{技能槽文字(5)} mejorada a lv {被动2等级}!",
+  "en": ">> {技能槽文字(5)} upgraded to lv {被动2等级}!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1898,
+  "zh": ">> 准进阶被动还没做好捏~(￣▽￣)~*",
+  "es": ">> La pasiva pre-avanzada todavía no está hecha, jeje~(￣▽￣)~*",
+  "en": ">> The pre-advanced passive isn't done yet, hehe~(￣▽￣)~*"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1902,
+  "zh": ">> 已经转职了，进阶被动不用再升级!",
+  "es": ">> ¡Ya has evolucionado, la pasiva avanzada no se mejora más!",
+  "en": ">> You've already evolved, the advanced passive can't be upgraded anymore!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1908,
+  "zh": ">> 进阶被动已经解锁了!",
+  "es": ">> ¡La pasiva avanzada ya está desbloqueada!",
+  "en": ">> The advanced passive is already unlocked!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1910,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1913,
+  "zh": ">> 进阶被动已成功解锁!",
+  "es": ">> ¡Pasiva avanzada desbloqueada!",
+  "en": ">> Advanced passive unlocked!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1921,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻炼",
+  "linea": 1924,
+  "zh": ">> 准进阶被动已成功解锁!",
+  "es": ">> ¡Pasiva pre-avanzada desbloqueada!",
+  "en": ">> Pre-advanced passive unlocked!"
+ },
+ {
+  "funcion": "锻炼数值",
+  "linea": 1937,
+  "zh": "生命值:【{上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】|攻击力:【{上色(round(战斗攻击力()), '伤害')}】|防御力:【{上色(round(战斗防御力()), '防御')}】|命中率:【{上色(round(当前命中率), '命中')}】|暴击率:【{上色(数值文字(round(战斗暴击率(), 1)), '暴击率')}】|暴击伤害:【{上色(round(战斗暴击伤害()), '暴击伤害')}】",
+  "es": "Vida:【{上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】|Ataque:【{上色(round(战斗攻击力()), '伤害')}】|Defensa:【{上色(round(战斗防御力()), '防御')}】|Precisión:【{上色(round(当前命中率), '命中')}】|Prob. crítico:【{上色(数值文字(round(战斗暴击率(), 1)), '暴击率')}】|Daño crítico:【{上色(round(战斗暴击伤害()), '暴击伤害')}】",
+  "en": "HP:【{上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】|Attack:【{上色(round(战斗攻击力()), '伤害')}】|Defense:【{上色(round(战斗防御力()), '防御')}】|Accuracy:【{上色(round(当前命中率), '命中')}】|Crit rate:【{上色(数值文字(round(战斗暴击率(), 1)), '暴击率')}】|Crit damage:【{上色(round(战斗暴击伤害()), '暴击伤害')}】"
+ },
+ {
+  "funcion": "锻炼详情",
+  "linea": 1951,
+  "zh": "      解锁后: {解锁后}",
+  "es": "      Al desbloquear: {解锁后}",
+  "en": "      When unlocked: {解锁后}"
+ },
+ {
+  "funcion": "锻炼详情",
+  "linea": 1955,
+  "zh": "      现在: {现在}",
+  "es": "      Ahora: {现在}",
+  "en": "      Now: {现在}"
+ },
+ {
+  "funcion": "锻炼详情",
+  "linea": 1956,
+  "zh": "      升级后: {升级后}",
+  "es": "      Al mejorar: {升级后}",
+  "en": "      After upgrade: {升级后}"
+ },
+ {
+  "funcion": "锻炼准进阶详情",
+  "linea": 1976,
+  "zh": "      现在: {行动详情[6]}",
+  "es": "      Ahora: {行动详情[6]}",
+  "en": "      Now: {行动详情[6]}"
+ },
+ {
+  "funcion": "锻炼准进阶详情",
+  "linea": 1977,
+  "zh": "      解锁后: {解锁后}",
+  "es": "      Al desbloquear: {解锁后}",
+  "en": "      When unlocked: {解锁后}"
+ },
+ {
+  "funcion": "锻炼准进阶详情",
+  "linea": 1979,
+  "zh": "      解锁后: {行动详情[6]}",
+  "es": "      Al desbloquear: {行动详情[6]}",
+  "en": "      When unlocked: {行动详情[6]}"
+ },
+ {
+  "funcion": "买护符",
+  "linea": 1996,
+  "zh": "\n当前持有金币: [{上色(当前持有金币, '金币')}G]  护符【{当前持有护符的数量}/{护符槽数量()}】",
+  "es": "\nMonedas: [{上色(当前持有金币, '金币')}G]  Amuletos【{当前持有护符的数量}/{护符槽数量()}】",
+  "en": "\nCoins: [{上色(当前持有金币, '金币')}G]  Amulets【{当前持有护符的数量}/{护符槽数量()}】"
+ },
+ {
+  "funcion": "买护符",
+  "linea": 2000,
+  "zh": "护符都卖光了~",
+  "es": "¡Ya no quedan amuletos~!",
+  "en": "No amulets left~!"
+ },
+ {
+  "funcion": "买护符",
+  "linea": 2002,
+  "zh": "[{编号 + 1}] {护符说明(商店的护符[编号])} 花费[{上色(护符价格(商店的护符[编号]), '金币')}G]",
+  "es": "[{编号 + 1}] {护符说明(商店的护符[编号])} cuesta [{上色(护符价格(商店的护符[编号]), '金币')}G]",
+  "en": "[{编号 + 1}] {护符说明(商店的护符[编号])} costs [{上色(护符价格(商店的护符[编号]), '金币')}G]"
+ },
+ {
+  "funcion": "买护符",
+  "linea": 2005,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "买护符",
+  "linea": 2006,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "买护符",
+  "linea": 2012,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "买护符",
+  "linea": 2016,
+  "zh": ">> 买下了【{护符说明(护符)}】！（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> ¡Has comprado【{护符说明(护符)}】! (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> You bought【{护符说明(护符)}】! (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "买物品",
+  "linea": 2025,
+  "zh": "\n当前持有金币: [{上色(当前持有金币, '金币')}G]  身上的消耗品【{len(当前持有消耗品的列表)}】",
+  "es": "\nMonedas: [{上色(当前持有金币, '金币')}G]  Consumibles que llevas【{len(当前持有消耗品的列表)}】",
+  "en": "\nCoins: [{上色(当前持有金币, '金币')}G]  Consumables you carry【{len(当前持有消耗品的列表)}】"
+ },
+ {
+  "funcion": "买物品",
+  "linea": 2029,
+  "zh": "药水都卖光了~",
+  "es": "¡Ya no quedan pociones~!",
+  "en": "No potions left~!"
+ },
+ {
+  "funcion": "买物品",
+  "linea": 2031,
+  "zh": "[{编号 + 1}] {药水说明(商店的消耗品[编号])} 花费[{上色(药水价格(商店的消耗品[编号]), '金币')}G]",
+  "es": "[{编号 + 1}] {药水说明(商店的消耗品[编号])} cuesta [{上色(药水价格(商店的消耗品[编号]), '金币')}G]",
+  "en": "[{编号 + 1}] {药水说明(商店的消耗品[编号])} costs [{上色(药水价格(商店的消耗品[编号]), '金币')}G]"
+ },
+ {
+  "funcion": "买物品",
+  "linea": 2034,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "买物品",
+  "linea": 2035,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "买物品",
+  "linea": 2041,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "买物品",
+  "linea": 2045,
+  "zh": ">> 买下了【{药水说明(药水)}】！（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> ¡Has comprado【{药水说明(药水)}】! (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> You bought【{药水说明(药水)}】! (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "商店",
+  "linea": 2063,
+  "zh": "\n当前持有金币: [{上色(当前持有金币, '金币')}G]",
+  "es": "\nMonedas: [{上色(当前持有金币, '金币')}G]",
+  "en": "\nCoins: [{上色(当前持有金币, '金币')}G]"
+ },
+ {
+  "funcion": "商店",
+  "linea": 2064,
+  "zh": "[1] 购买物品",
+  "es": "[1] Comprar objetos",
+  "en": "[1] Buy items"
+ },
+ {
+  "funcion": "商店",
+  "linea": 2065,
+  "zh": "[2] 购买护符",
+  "es": "[2] Comprar amuletos",
+  "en": "[2] Buy amulets"
+ },
+ {
+  "funcion": "商店",
+  "linea": 2066,
+  "zh": "[3] 锻炼自身",
+  "es": "[3] Entrenar",
+  "en": "[3] Train"
+ },
+ {
+  "funcion": "商店",
+  "linea": 2067,
+  "zh": "[0] 退出",
+  "es": "[0] Salir",
+  "en": "[0] Leave"
+ },
+ {
+  "funcion": "商店",
+  "linea": 2069,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "商店",
+  "linea": 2079,
+  "zh": "已退出商店。",
+  "es": "Sales de la tienda.",
+  "en": "You leave the shop."
+ },
+ {
+  "funcion": "商店卖光了",
+  "linea": 2093,
+  "zh": "★ 你把商店买空了！新职业解锁：商人！以后开新游戏可以选了 ★",
+  "es": "★ ¡Has dejado la tienda vacía! ¡Nueva clase desbloqueada: Mercader! Ya puedes elegirla al empezar una partida nueva ★",
+  "en": "★ You've emptied the shop! New class unlocked: Merchant! You can now pick it when starting a new run ★"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2220,
+  "zh": "|能量:【{上色(round(当前能量), '能量')}】",
+  "es": "|Energía:【{上色(round(当前能量), '能量')}】",
+  "en": "|Energy:【{上色(round(当前能量), '能量')}】"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2221,
+  "zh": "\n[玩家]\n    生命值:【{生命值护盾文字(当前生命值, 当前护盾, 生命值上限())}】{能量文字}|攻击力:【{上色(round(战斗攻击力()), '伤害')}】|防御力:【{上色(round(战斗防御力()), '防御')}】\n    命中率:【{上色(round(当前命中率), '命中')}】|暴击率:【{上色(数值文字(round(战斗暴击率(), 1)), '暴击率')}】|暴击伤害:【{上色(round(战斗暴击伤害()), '暴击伤害')}】|金币数量:【{上色(round(当前持有金币), '金币')}】",
+  "es": "\n[Jugador]\n    Vida:【{生命值护盾文字(当前生命值, 当前护盾, 生命值上限())}】{能量文字}|Ataque:【{上色(round(战斗攻击力()), '伤害')}】|Defensa:【{上色(round(战斗防御力()), '防御')}】\n    Precisión:【{上色(round(当前命中率), '命中')}】|Prob. crítico:【{上色(数值文字(round(战斗暴击率(), 1)), '暴击率')}】|Daño crítico:【{上色(round(战斗暴击伤害()), '暴击伤害')}】|Monedas:【{上色(round(当前持有金币), '金币')}】",
+  "en": "\n[Player]\n    HP:【{生命值护盾文字(当前生命值, 当前护盾, 生命值上限())}】{能量文字}|Attack:【{上色(round(战斗攻击力()), '伤害')}】|Defense:【{上色(round(战斗防御力()), '防御')}】\n    Accuracy:【{上色(round(当前命中率), '命中')}】|Crit rate:【{上色(数值文字(round(战斗暴击率(), 1)), '暴击率')}】|Crit damage:【{上色(round(战斗暴击伤害()), '暴击伤害')}】|Coins:【{上色(round(当前持有金币), '金币')}】"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2234,
+  "zh": "\n    状态: {战斗状态文字()}",
+  "es": "\n    Estado: {战斗状态文字()}",
+  "en": "\n    Status: {战斗状态文字()}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2248,
+  "zh": "\n    进阶被动: {行动详情[6]}",
+  "es": "\n    Pasiva avanzada: {行动详情[6]}",
+  "en": "\n    Advanced Passive: {行动详情[6]}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2250,
+  "zh": "\n    准进阶被动: {行动详情[6]}",
+  "es": "\n    Pasiva pre-avanzada: {行动详情[6]}",
+  "en": "\n    Pre-Advanced Passive: {行动详情[6]}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2252,
+  "zh": "\n    天赋: {'、'.join(当前持有天赋的列表)}",
+  "es": "\n    Talentos: {名单(当前持有天赋的列表)}",
+  "en": "\n    Talents: {名单(当前持有天赋的列表)}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2257,
+  "zh": "\n    [6] 背包: {背包详情}",
+  "es": "\n    [6] Mochila: {背包详情_西班牙语}",
+  "en": "\n    [6] Backpack: {背包详情_英语}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2258,
+  "zh": "\n    [0] 设置: {设置详情}",
+  "es": "\n    [0] Ajustes: {设置详情_西班牙语}",
+  "en": "\n    [0] Settings: {设置详情_英语}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2264,
+  "zh": "\n[{敌人名字}]\n    生命值:【{生命值护盾文字(敌人_当前生命值, 敌人_当前护盾, 敌人_最大生命值)}】|能量:【{上色(round(敌人_当前能量), '能量')}】|攻击力:【{上色(round(敌人战斗攻击力()), '伤害')}】|防御力:【{上色(round(敌人_当前防御力), '防御')}】\n    命中率:【{上色(round(min(max(敌人_当前命中率, 0), 100)), '命中')}】|暴击率:【{上色(round(敌人_当前暴击率), '暴击率')}】|暴击伤害:【{上色(round(敌人_当前暴击伤害), '暴击伤害')}】|智能等级:【{敌人_智能等级}】",
+  "es": "\n[{敌人名字文字()}]\n    Vida:【{生命值护盾文字(敌人_当前生命值, 敌人_当前护盾, 敌人_最大生命值)}】|Energía:【{上色(round(敌人_当前能量), '能量')}】|Ataque:【{上色(round(敌人战斗攻击力()), '伤害')}】|Defensa:【{上色(round(敌人_当前防御力), '防御')}】\n    Precisión:【{上色(round(min(max(敌人_当前命中率, 0), 100)), '命中')}】|Prob. crítico:【{上色(round(敌人_当前暴击率), '暴击率')}】|Daño crítico:【{上色(round(敌人_当前暴击伤害), '暴击伤害')}】|Nivel de IA:【{敌人_智能等级}】",
+  "en": "\n[{敌人名字文字()}]\n    HP:【{生命值护盾文字(敌人_当前生命值, 敌人_当前护盾, 敌人_最大生命值)}】|Energy:【{上色(round(敌人_当前能量), '能量')}】|Attack:【{上色(round(敌人战斗攻击力()), '伤害')}】|Defense:【{上色(round(敌人_当前防御力), '防御')}】\n    Accuracy:【{上色(round(min(max(敌人_当前命中率, 0), 100)), '命中')}】|Crit rate:【{上色(round(敌人_当前暴击率), '暴击率')}】|Crit damage:【{上色(round(敌人_当前暴击伤害), '暴击伤害')}】|AI level:【{敌人_智能等级}】"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2277,
+  "zh": "\n    状态: {敌人状态文字()}",
+  "es": "\n    Estado: {敌人状态文字()}",
+  "en": "\n    Status: {敌人状态文字()}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2279,
+  "zh": "\n    {技能}: {敌人技能说明(技能)}",
+  "es": "\n    {名(技能)}: {敌人技能说明(技能)}",
+  "en": "\n    {名(技能)}: {敌人技能说明(技能)}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2290,
+  "zh": "[玩家]: HP【{生命值护盾文字(当前生命值, 当前护盾, 生命值上限())}】{能量条文字}",
+  "es": "[Jugador]: HP【{生命值护盾文字(当前生命值, 当前护盾, 生命值上限())}】{能量条文字}",
+  "en": "[Player]: HP【{生命值护盾文字(当前生命值, 当前护盾, 生命值上限())}】{能量条文字}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2294,
+  "zh": "        状态: {战斗状态文字()}",
+  "es": "        Estado: {战斗状态文字()}",
+  "en": "        Status: {战斗状态文字()}"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2295,
+  "zh": "[{敌人名字}]: HP【{生命值护盾文字(敌人_当前生命值, 敌人_当前护盾, 敌人_最大生命值)}】 SP【{''.join(敌人_能量条_2)}】",
+  "es": "[{敌人名字文字()}]: HP【{生命值护盾文字(敌人_当前生命值, 敌人_当前护盾, 敌人_最大生命值)}】 SP【{''.join(敌人_能量条_2)}】",
+  "en": "[{敌人名字文字()}]: HP【{生命值护盾文字(敌人_当前生命值, 敌人_当前护盾, 敌人_最大生命值)}】 SP【{''.join(敌人_能量条_2)}】"
+ },
+ {
+  "funcion": "状态栏",
+  "linea": 2299,
+  "zh": "        状态: {敌人状态文字()}",
+  "es": "        Estado: {敌人状态文字()}",
+  "en": "        Status: {敌人状态文字()}"
+ },
+ {
+  "funcion": "有没有暴击",
+  "linea": 2311,
+  "zh": "暴击！",
+  "es": "¡Crítico!",
+  "en": "Critical hit!"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2503,
+  "zh": "造成{上色(伤害, '伤害')}点伤害(可以暴击),打中获得{上色(敌人技能获得能量(技能), '能量')}点能量",
+  "es": "Te hace {上色(伤害, '伤害')} de daño (puede ser crítico); si acierta gana {上色(敌人技能获得能量(技能), '能量')} de energía",
+  "en": "Deals {上色(伤害, '伤害')} damage to you (can crit); if it hits, it gains {上色(敌人技能获得能量(技能), '能量')} energy"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2507,
+  "zh": "造成{上色(伤害, '伤害')}点伤害,打中消耗{上色(敌人技能消耗能量(技能), '能量')}点能量",
+  "es": "Te hace {上色(伤害, '伤害')} de daño; si acierta gasta {上色(敌人技能消耗能量(技能), '能量')} de energía",
+  "en": "Deals {上色(伤害, '伤害')} damage to you; if it hits, it spends {上色(敌人技能消耗能量(技能), '能量')} energy"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2511,
+  "zh": "要满能量,造成{上色(伤害, '伤害')}点伤害,打中能量清零",
+  "es": "Necesita la energía llena. Te hace {上色(伤害, '伤害')} de daño y, si acierta, se queda sin energía",
+  "en": "Needs full energy. Deals {上色(伤害, '伤害')} damage to you and, if it hits, runs out of energy"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2516,
+  "zh": "恢复{上色(round(敌人_最大生命值 * 最少 / 100), '生命')}~{上色(round(敌人_最大生命值 * 最多 / 100), '生命')}点生命值,消耗{上色(敌人技能消耗能量(技能), '能量')}点能量",
+  "es": "Recupera entre {上色(round(敌人_最大生命值 * 最少 / 100), '生命')} y {上色(round(敌人_最大生命值 * 最多 / 100), '生命')} de vida y gasta {上色(敌人技能消耗能量(技能), '能量')} de energía",
+  "en": "Recovers between {上色(round(敌人_最大生命值 * 最少 / 100), '生命')} and {上色(round(敌人_最大生命值 * 最多 / 100), '生命')} HP and spends {上色(敌人技能消耗能量(技能), '能量')} energy"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2524,
+  "zh": "获得{上色(round(敌人_当前防御力 * 敌人_变硬 / 100), '护盾')}点护盾(最多叠到{上色(round(敌人护盾上限()), '护盾')}点),消耗{上色(敌人_变硬消耗能量, '能量')}点能量,冷却{敌人_变硬冷却回合}回合(用的那回合算第1回合){冷却说明[0]}",
+  "es": "Gana {上色(round(敌人_当前防御力 * 敌人_变硬 / 100), '护盾')} de escudo (como mucho {上色(round(敌人护盾上限()), '护盾')}); gasta {上色(敌人_变硬消耗能量, '能量')} de energía; enfriamiento de {敌人_变硬冷却回合} turnos (el turno en que la usa cuenta como el 1.º){冷却说明[1]}",
+  "en": "Gains {上色(round(敌人_当前防御力 * 敌人_变硬 / 100), '护盾')} shield (at most {上色(round(敌人护盾上限()), '护盾')}); spends {上色(敌人_变硬消耗能量, '能量')} energy; {敌人_变硬冷却回合}-turn cooldown (the turn it uses it counts as the 1st){冷却说明[2]}"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2528,
+  "zh": "攻击力+{上色(round(敌人_当前攻击力 * 敌人_嗜血攻击力增加 / 100), '伤害')},持续{敌人_嗜血持续回合}回合(用的那回合算第1回合),消耗{上色(敌人_嗜血消耗能量, '能量')}点能量",
+  "es": "Ataque +{上色(round(敌人_当前攻击力 * 敌人_嗜血攻击力增加 / 100), '伤害')} durante {敌人_嗜血持续回合} turnos (el turno en que la usa cuenta como el 1.º); gasta {上色(敌人_嗜血消耗能量, '能量')} de energía",
+  "en": "Attack +{上色(round(敌人_当前攻击力 * 敌人_嗜血攻击力增加 / 100), '伤害')} for {敌人_嗜血持续回合} turns (the turn it uses it counts as the 1st); spends {上色(敌人_嗜血消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2532,
+  "zh": "造成{上色(伤害, '伤害')}点伤害,回打出来的伤害的{上色(敌人_汲取恢复, '生命')}%生命值,打中消耗{上色(敌人_汲取消耗能量, '能量')}点能量",
+  "es": "Te hace {上色(伤害, '伤害')} de daño y se cura el {上色(敌人_汲取恢复, '生命')}% de lo que te haga; si acierta gasta {上色(敌人_汲取消耗能量, '能量')} de energía",
+  "en": "Deals {上色(伤害, '伤害')} damage to you and heals for {上色(敌人_汲取恢复, '生命')}% of what it deals; if it hits, it spends {上色(敌人_汲取消耗能量, '能量')} energy"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2537,
+  "zh": "要满能量,一定打中,造成{上色(自爆伤害, '伤害')}点伤害(它的生命值越多越痛),然后它自己也炸没了",
+  "es": "Necesita la energía llena. Nunca falla: te hace {上色(自爆伤害, '伤害')} de daño (cuanta más vida le quede, más duele) y luego revienta él también",
+  "en": "Needs full energy. Never misses: deals {上色(自爆伤害, '伤害')} damage to you (the more HP it has left, the more it hurts) and then blows itself up too"
+ },
+ {
+  "funcion": "敌人技能说明",
+  "linea": 2542,
+  "zh": "要满能量,烧掉自己{上色(round(消耗), '生命')}点生命值,一定打中,造成{上色(round(消耗 * 敌人_俱焚倍率 / 100), '伤害')}点伤害",
+  "es": "Necesita la energía llena. Quema {上色(round(消耗), '生命')} de su vida y te hace {上色(round(消耗 * 敌人_俱焚倍率 / 100), '伤害')} de daño; nunca falla",
+  "en": "Needs full energy. Burns {上色(round(消耗), '生命')} of its own HP and deals {上色(round(消耗 * 敌人_俱焚倍率 / 100), '伤害')} damage to you; never misses"
+ },
+ {
+  "funcion": "敌人状态文字",
+  "linea": 2554,
+  "zh": "嗜血:攻击力+{上色(加了, '伤害')}(还剩{敌人_嗜血剩余回合}回合)",
+  "es": "Sed de Sangre: ataque +{上色(加了, '伤害')} (quedan {敌人_嗜血剩余回合} turnos)",
+  "en": "Bloodlust: attack +{上色(加了, '伤害')} ({敌人_嗜血剩余回合} turns left)"
+ },
+ {
+  "funcion": "敌人状态文字",
+  "linea": 2558,
+  "zh": "变硬冷却中(还要等{敌人_变硬冷却}回合)",
+  "es": "Endurecerse en enfriamiento (faltan {敌人_变硬冷却} turnos)",
+  "en": "Harden on cooldown ({敌人_变硬冷却} turns left)"
+ },
+ {
+  "funcion": "看穿了",
+  "linea": 3045,
+  "zh": "{中文}",
+  "es": "{西班牙语}",
+  "en": "{英语}"
+ },
+ {
+  "funcion": "放剧情杀",
+  "linea": 3353,
+  "zh": "{敌人名字}使用了【{剧情杀招式名字}】！",
+  "es": "¡{敌人名字文字()} usa【{名(剧情杀招式名字)}】!",
+  "en": "{敌人名字文字()} uses【{名(剧情杀招式名字)}】!"
+ },
+ {
+  "funcion": "放剧情杀",
+  "linea": 3358,
+  "zh": "你受到了{上色(round(伤害), '伤害')}点伤害！",
+  "es": "¡Recibes {上色(round(伤害), '伤害')} de daño!",
+  "en": "You take {上色(round(伤害), '伤害')} damage!"
+ },
+ {
+  "funcion": "敌人对玩家造成伤害",
+  "linea": 3372,
+  "zh": "格挡了{上色(round(挡住), '伤害')}点伤害！",
+  "es": "¡Bloqueas {上色(round(挡住), '伤害')} de daño!",
+  "en": "You block {上色(round(挡住), '伤害')} damage!"
+ },
+ {
+  "funcion": "敌人对玩家造成伤害",
+  "linea": 3384,
+  "zh": "护盾抵消了{上色(round(护盾抵消), '护盾')}点伤害！",
+  "es": "¡Tu escudo bloquea {上色(round(护盾抵消), '护盾')} de daño!",
+  "en": "Your shield blocks {上色(round(护盾抵消), '护盾')} damage!"
+ },
+ {
+  "funcion": "敌人对玩家造成伤害",
+  "linea": 3386,
+  "zh": "你受到了{上色(round(造成的伤害), '伤害')}点伤害！",
+  "es": "¡Recibes {上色(round(造成的伤害), '伤害')} de daño!",
+  "en": "You take {上色(round(造成的伤害), '伤害')} damage!"
+ },
+ {
+  "funcion": "敌人攻击玩家",
+  "linea": 3413,
+  "zh": "……但是落空了！",
+  "es": "...¡pero falla!",
+  "en": "...but it misses!"
+ },
+ {
+  "funcion": "敌人用技能",
+  "linea": 3423,
+  "zh": "{敌人名字}使用了【{技能}】！",
+  "es": "¡{敌人名字文字()} usa【{名(技能)}】!",
+  "en": "{敌人名字文字()} uses【{名(技能)}】!"
+ },
+ {
+  "funcion": "敌人用技能",
+  "linea": 3443,
+  "zh": ">> {敌人名字}恢复了{上色(round(恢复量), '生命')}点生命值！",
+  "es": ">> ¡{敌人名字文字()} recupera {上色(round(恢复量), '生命')} de vida!",
+  "en": ">> {敌人名字文字()} recovers {上色(round(恢复量), '生命')} HP!"
+ },
+ {
+  "funcion": "敌人用技能",
+  "linea": 3452,
+  "zh": ">> {敌人名字}全身变硬了，获得了{上色(round(获得), '护盾')}点护盾！（护盾: {上色(round(敌人_当前护盾), '护盾')}/{上色(round(敌人护盾上限()), '护盾')}）",
+  "es": ">> ¡{敌人名字文字()} se pone duro como una piedra y gana {上色(round(获得), '护盾')} de escudo! (Escudo: {上色(round(敌人_当前护盾), '护盾')}/{上色(round(敌人护盾上限()), '护盾')})",
+  "en": ">> {敌人名字文字()} turns hard as a rock and gains {上色(round(获得), '护盾')} shield! (Shield: {上色(round(敌人_当前护盾), '护盾')}/{上色(round(敌人护盾上限()), '护盾')})"
+ },
+ {
+  "funcion": "敌人用技能",
+  "linea": 3459,
+  "zh": ">> {敌人名字}的眼睛红了！攻击力+{上色(敌人_嗜血攻击力增加, '伤害')}%（接下来{敌人_嗜血持续回合 - 1}回合）",
+  "es": ">> ¡A {敌人名字文字()} se le ponen los ojos rojos! Ataque +{上色(敌人_嗜血攻击力增加, '伤害')}% (los próximos {敌人_嗜血持续回合 - 1} turnos)",
+  "en": ">> {敌人名字文字()}'s eyes turn red! Attack +{上色(敌人_嗜血攻击力增加, '伤害')}% (next {敌人_嗜血持续回合 - 1} turns)"
+ },
+ {
+  "funcion": "敌人用技能",
+  "linea": 3469,
+  "zh": ">> {敌人名字}吸走了你的生命，恢复了{上色(round(恢复量), '生命')}点生命值！",
+  "es": ">> ¡{敌人名字文字()} te chupa la vida y recupera {上色(round(恢复量), '生命')}!",
+  "en": ">> {敌人名字文字()} sucks your life away and recovers {上色(round(恢复量), '生命')}!"
+ },
+ {
+  "funcion": "敌人用技能",
+  "linea": 3476,
+  "zh": ">> {敌人名字}把自己炸没了……",
+  "es": ">> {敌人名字文字()} ha reventado...",
+  "en": ">> {敌人名字文字()} blew itself up..."
+ },
+ {
+  "funcion": "敌人用技能",
+  "linea": 3482,
+  "zh": ">> {敌人名字}烧掉了自己{上色(round(消耗), '生命')}点生命值！",
+  "es": ">> ¡{敌人名字文字()} quema {上色(round(消耗), '生命')} de su propia vida!",
+  "en": ">> {敌人名字文字()} burns {上色(round(消耗), '生命')} of its own HP!"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3750,
+  "zh": "【{重装骑士形态}】",
+  "es": "【{名(重装骑士形态)}】",
+  "en": "【{名(重装骑士形态)}】"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3754,
+  "zh": "【增益】×{增益层数}(每层攻击力+{上色(round(每层增益攻击力(), 1), '伤害')},防御力+{上色(round(每层增益防御力(), 1), '防御')})",
+  "es": "【Mejora】×{增益层数} (cada capa: ataque +{上色(round(每层增益攻击力(), 1), '伤害')}, defensa +{上色(round(每层增益防御力(), 1), '防御')})",
+  "en": "【Buff】×{增益层数} (each stack: attack +{上色(round(每层增益攻击力(), 1), '伤害')}, defense +{上色(round(每层增益防御力(), 1), '防御')})"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3758,
+  "zh": "{技能名(3)}:每层【增益】+{上色(增益大招加成, '伤害')}点",
+  "es": "{技能名(3)}: cada capa de【Mejora】+{上色(增益大招加成, '伤害')}",
+  "en": "{技能名(3)}: each【Buff】stack +{上色(增益大招加成, '伤害')}"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3763,
+  "zh": "{技能名(1)}:攻击力+{上色(round(狂战士_技能1攻击力), '伤害')}(还剩{狂战士_技能1剩余攻击}次攻击)",
+  "es": "{技能名(1)}: ataque +{上色(round(狂战士_技能1攻击力), '伤害')} (quedan {狂战士_技能1剩余攻击} ataques)",
+  "en": "{技能名(1)}: attack +{上色(round(狂战士_技能1攻击力), '伤害')} ({狂战士_技能1剩余攻击} attacks left)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3767,
+  "zh": "进阶被动:攻击力+{上色(狂战士进阶攻击力(), '伤害')}",
+  "es": "Pasiva avanzada: ataque +{上色(狂战士进阶攻击力(), '伤害')}",
+  "en": "Advanced passive: attack +{上色(狂战士进阶攻击力(), '伤害')}"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3771,
+  "zh": "{技能名(4)}:造成的伤害+{上色(当前技能等级[7], '伤害')}%",
+  "es": "{技能名(4)}: daño que haces +{上色(当前技能等级[7], '伤害')}%",
+  "en": "{技能名(4)}: damage dealt +{上色(当前技能等级[7], '伤害')}%"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3777,
+  "zh": "{技能名(2, 形态='防御形态')}:下次受到的伤害-{上色(重装骑士_下次受伤减免, '伤害')}%",
+  "es": "{技能名(2, 形态='防御形态')}: próximo daño que recibes -{上色(重装骑士_下次受伤减免, '伤害')}%",
+  "en": "{技能名(2, 形态='防御形态')}: next damage taken -{上色(重装骑士_下次受伤减免, '伤害')}%"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3781,
+  "zh": "{技能名(3, 形态='防御形态')}:受到的伤害-{上色(重装骑士_大招减免, '伤害')}%(还剩{重装骑士_大招剩余回合}回合)",
+  "es": "{技能名(3, 形态='防御形态')}: daño que recibes -{上色(重装骑士_大招减免, '伤害')}% (quedan {重装骑士_大招剩余回合} turnos)",
+  "en": "{技能名(3, 形态='防御形态')}: damage taken -{上色(重装骑士_大招减免, '伤害')}% ({重装骑士_大招剩余回合} turns left)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3786,
+  "zh": "{技能名(4)}:防御力+{上色(当前技能等级[8], '防御')}%",
+  "es": "{技能名(4)}: defensa +{上色(当前技能等级[8], '防御')}%",
+  "en": "{技能名(4)}: defense +{上色(当前技能等级[8], '防御')}%"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3788,
+  "zh": "{技能名(4)}:攻击力+{上色(当前技能等级[8], '伤害')}%",
+  "es": "{技能名(4)}: ataque +{上色(当前技能等级[8], '伤害')}%",
+  "en": "{技能名(4)}: attack +{上色(当前技能等级[8], '伤害')}%"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3791,
+  "zh": "{技能名(2)}:下次受到的伤害-{上色(坦克_下次受伤减免, '伤害')}%,回敬{上色(当前技能等级[3], '伤害')}%",
+  "es": "{技能名(2)}: próximo daño que recibes -{上色(坦克_下次受伤减免, '伤害')}%, devuelves el {上色(当前技能等级[3], '伤害')}%",
+  "en": "{技能名(2)}: next damage taken -{上色(坦克_下次受伤减免, '伤害')}%, you return {上色(当前技能等级[3], '伤害')}%"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3796,
+  "zh": "{技能名(2)}:防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%({荆棘盾兵_技能2层数}层,还剩{荆棘盾兵_技能2剩余回合}回合)",
+  "es": "{技能名(2)}: defensa +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数} capas, quedan {荆棘盾兵_技能2剩余回合} turnos)",
+  "en": "{技能名(2)}: defense +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数} stacks, {荆棘盾兵_技能2剩余回合} turns left)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3800,
+  "zh": "【{技能名(4)}】冷却中(还剩{荆棘盾兵_被动1冷却}回合)",
+  "es": "【{技能名(4)}】en enfriamiento (quedan {荆棘盾兵_被动1冷却} turnos)",
+  "en": "【{技能名(4)}】on cooldown ({荆棘盾兵_被动1冷却} turns left)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3805,
+  "zh": "【{技能名(1)}】蓄力中(下个回合自动出手)",
+  "es": "【{技能名(1)}】cargando (el turno siguiente golpea solo)",
+  "en": "【{技能名(1)}】charging (it strikes by itself next turn)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3807,
+  "zh": "蓄力×{前线装甲_蓄力次数}(只能用【{技能名(1)}】放出去、【{技能名(2)}】继续蓄力)",
+  "es": "Carga ×{前线装甲_蓄力次数} (solo puedes soltarla con【{技能名(1)}】o seguir cargando con【{技能名(2)}】)",
+  "en": "Charge ×{前线装甲_蓄力次数} (you can only release it with【{技能名(1)}】or keep charging with【{技能名(2)}】)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3811,
+  "zh": "{技能名(5)}:格挡{上色(数值文字(前线装甲格挡()), '伤害')}点",
+  "es": "{技能名(5)}: bloqueas {上色(数值文字(前线装甲格挡()), '伤害')}",
+  "en": "{技能名(5)}: you block {上色(数值文字(前线装甲格挡()), '伤害')}"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3813,
+  "zh": "{技能名(3)}:这个回合【{技能名(1)}】直接出手、【{技能名(2)}】蓄{前线装甲_大招蓄力次数}次",
+  "es": "{技能名(3)}: este turno【{技能名(1)}】golpea al momento y【{技能名(2)}】carga {前线装甲_大招蓄力次数} veces",
+  "en": "{技能名(3)}: this turn【{技能名(1)}】strikes right away and【{技能名(2)}】charges {前线装甲_大招蓄力次数} times"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3817,
+  "zh": "{技能名(4)}:防御力+{上色(数值文字(前线装甲_被动1层数 * 当前技能等级[4]), '防御')}%({前线装甲_被动1层数}/{前线装甲_被动1最多层数}层)",
+  "es": "{技能名(4)}: defensa +{上色(数值文字(前线装甲_被动1层数 * 当前技能等级[4]), '防御')}% ({前线装甲_被动1层数}/{前线装甲_被动1最多层数} capas)",
+  "en": "{技能名(4)}: defense +{上色(数值文字(前线装甲_被动1层数 * 当前技能等级[4]), '防御')}% ({前线装甲_被动1层数}/{前线装甲_被动1最多层数} stacks)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3821,
+  "zh": "进阶被动:造成的伤害+{上色(前线装甲进阶伤害加成(), '伤害')}%",
+  "es": "Pasiva avanzada: daño que haces +{上色(前线装甲进阶伤害加成(), '伤害')}%",
+  "en": "Advanced passive: damage dealt +{上色(前线装甲进阶伤害加成(), '伤害')}%"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3827,
+  "zh": "{技能名(4)}:暴击率+{上色(数值文字(刺客_被动1层数 * 当前技能等级[4]), '暴击率')}({刺客_被动1层数}/{刺客_被动1最多层数}层)",
+  "es": "{技能名(4)}: prob. de crítico +{上色(数值文字(刺客_被动1层数 * 当前技能等级[4]), '暴击率')} ({刺客_被动1层数}/{刺客_被动1最多层数} capas)",
+  "en": "{技能名(4)}: crit rate +{上色(数值文字(刺客_被动1层数 * 当前技能等级[4]), '暴击率')} ({刺客_被动1层数}/{刺客_被动1最多层数} stacks)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3831,
+  "zh": "{技能名(2)}:暴击伤害+{上色(刺客_技能2暴击伤害, '暴击伤害')}(下次暴击用掉)",
+  "es": "{技能名(2)}: daño crítico +{上色(刺客_技能2暴击伤害, '暴击伤害')} (se gasta en el próximo crítico)",
+  "en": "{技能名(2)}: crit damage +{上色(刺客_技能2暴击伤害, '暴击伤害')} (spent on your next crit)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3835,
+  "zh": "{技能名(5)}:敌人下一回合造成的伤害-{上色(数值文字(刺客_被动2减伤), '伤害')}%",
+  "es": "{技能名(5)}: el enemigo hace un -{上色(数值文字(刺客_被动2减伤), '伤害')}% de daño en su próximo turno",
+  "en": "{技能名(5)}: the enemy deals -{上色(数值文字(刺客_被动2减伤), '伤害')}% damage on its next turn"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3840,
+  "zh": "{技能名(3)}:下次【{技能名(0)}】一定暴击",
+  "es": "{技能名(3)}: tu próximo【{技能名(0)}】es crítico seguro",
+  "en": "{技能名(3)}: your next【{技能名(0)}】is a sure crit"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3842,
+  "zh": "敌人下一回合的攻击一定闪避",
+  "es": "Esquivarás seguro el próximo ataque del enemigo",
+  "en": "You'll surely dodge the enemy's next attack"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3844,
+  "zh": "{技能名(1)}:敌人下一回合的攻击{虎杖悠仁_闪避概率}%闪避",
+  "es": "{技能名(1)}: {虎杖悠仁_闪避概率}% de esquivar el próximo ataque del enemigo",
+  "en": "{技能名(1)}: {虎杖悠仁_闪避概率}% chance to dodge the enemy's next attack"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3848,
+  "zh": "闪避成功:这个回合【{技能名(0)}】暴击率×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')}",
+  "es": "Esquiva: este turno tu【{技能名(0)}】tiene la prob. de crítico ×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')}",
+  "en": "Dodge: this turn your【{技能名(0)}】gets crit rate ×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')}"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3853,
+  "zh": "【拳】(只能用【{技能名(1)}】)",
+  "es": "【Puño】(solo【{技能名(1)}】)",
+  "en": "【Fist】(only【{技能名(1)}】)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3855,
+  "zh": "【脚】(只能用【{技能名(2)}】)",
+  "es": "【Pie】(solo【{技能名(2)}】)",
+  "en": "【Foot】(only【{技能名(2)}】)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3857,
+  "zh": "【连招】{拳脚武师_连招}/{拳脚武师_最多连招}",
+  "es": "【Combo】{拳脚武师_连招}/{拳脚武师_最多连招}",
+  "en": "【Combo】{拳脚武师_连招}/{拳脚武师_最多连招}"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3860,
+  "zh": "临时金币{上色(商人_临时金币, '金币')}G(技能先用它,打完这一场就没了)",
+  "es": "Monedas temporales {上色(商人_临时金币, '金币')}G (las habilidades las gastan primero; desaparecen al acabar el combate)",
+  "en": "Temporary coins {上色(商人_临时金币, '金币')}G (skills spend them first; they disappear when the fight ends)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3865,
+  "zh": "药水:{药水效果_属性[位置]}+{上色(数值文字(药水效果_数值[位置]), 药水效果_属性[位置])}(还剩{药水效果_剩余回合[位置]}回合)",
+  "es": "Poción: {名(药水效果_属性[位置])} +{上色(数值文字(药水效果_数值[位置]), 药水效果_属性[位置])} (quedan {药水效果_剩余回合[位置]} turnos)",
+  "en": "Potion: {名(药水效果_属性[位置])} +{上色(数值文字(药水效果_数值[位置]), 药水效果_属性[位置])} ({药水效果_剩余回合[位置]} turns left)"
+ },
+ {
+  "funcion": "战斗状态文字",
+  "linea": 3870,
+  "zh": "受到的伤害减免已到上限:-{上色(伤害减免上限, '伤害')}%",
+  "es": "Reducción de daño al máximo: -{上色(伤害减免上限, '伤害')}%",
+  "en": "Damage reduction at max: -{上色(伤害减免上限, '伤害')}%"
+ },
+ {
+  "funcion": "回合结束",
+  "linea": 3890,
+  "zh": ">> 回合结束，【连招】归0。",
+  "es": ">> Se acaba tu turno y el【Combo】vuelve a 0.",
+  "en": ">> Your turn ends and【Combo】goes back to 0."
+ },
+ {
+  "funcion": "回合结束",
+  "linea": 3893,
+  "zh": ">> 这个回合没有用【{技能名(0)}】，闪避给的暴击率×2没了。",
+  "es": ">> Este turno no has usado【{技能名(0)}】, así que se pierde el ×2 de prob. de crítico de la esquiva.",
+  "en": ">> You didn't use【{技能名(0)}】this turn, so the dodge's ×2 crit rate is lost."
+ },
+ {
+  "funcion": "回合结束",
+  "linea": 3899,
+  "zh": ">> 敌人这回合没打中你，闪避没用上。",
+  "es": ">> El enemigo no te ha dado este turno, así que la esquiva no se ha usado.",
+  "en": ">> The enemy didn't hit you this turn, so the dodge wasn't used."
+ },
+ {
+  "funcion": "回合结束",
+  "linea": 3908,
+  "zh": ">> 这回合没有受到伤害，【{技能名(2)}】的效果取消了。",
+  "es": ">> Este turno no has recibido daño, así que se cancela【{技能名(2)}】.",
+  "en": ">> You took no damage this turn, so【{技能名(2)}】is canceled."
+ },
+ {
+  "funcion": "回合结束",
+  "linea": 3916,
+  "zh": ">> 【{技能名(2)}】的防御力加成结束了。",
+  "es": ">> Se acaba la defensa extra de【{技能名(2)}】.",
+  "en": ">> The extra defense from【{技能名(2)}】wears off."
+ },
+ {
+  "funcion": "回合结束",
+  "linea": 3926,
+  "zh": ">> {敌人名字}冷静下来了（嗜血结束了）。",
+  "es": ">> {敌人名字文字()} se calma (se acaba la Sed de Sangre).",
+  "en": ">> {敌人名字文字()} calms down (Bloodlust wears off)."
+ },
+ {
+  "funcion": "回合结束",
+  "linea": 3930,
+  "zh": ">> 【{技能名(3, 形态='防御形态')}】的减伤结束了。",
+  "es": ">> Se acaba la reducción de daño de【{技能名(3, 形态='防御形态')}】.",
+  "en": ">> The damage reduction from【{技能名(3, 形态='防御形态')}】wears off."
+ },
+ {
+  "funcion": "回合结束",
+  "linea": 3937,
+  "zh": ">> 这回合没有受到伤害，【{技能名(2, 形态='防御形态')}】的效果取消了（没有切换形态）。",
+  "es": ">> Este turno no has recibido daño, así que se cancela【{技能名(2, 形态='防御形态')}】(no cambias de modo).",
+  "en": ">> You took no damage this turn, so【{技能名(2, 形态='防御形态')}】is canceled (you don't switch modes)."
+ },
+ {
+  "funcion": "打赢以后",
+  "linea": 3951,
+  "zh": ">> 慷慨：你把{上色(失去, '金币')}枚金币分给了需要的人。（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> Generosidad: repartes {上色(失去, '金币')} monedas entre la gente que lo necesita. (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> Generosity: you share {上色(失去, '金币')} coins with people in need. (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "每回合恢复",
+  "linea": 3964,
+  "zh": ">> 宽容：{敌人名字}也恢复了{上色(round(恢复量), '生命')}点生命值。",
+  "es": ">> Tolerancia: {敌人名字文字()} también recupera {上色(round(恢复量), '生命')} de vida.",
+  "en": ">> Tolerance: {敌人名字文字()} also recovers {上色(round(恢复量), '生命')} HP."
+ },
+ {
+  "funcion": "玩家攻击",
+  "linea": 3995,
+  "zh": "……但是落空了！",
+  "es": "...¡pero falla!",
+  "en": "...but it misses!"
+ },
+ {
+  "funcion": "玩家攻击",
+  "linea": 3998,
+  "zh": "{技能名(4)}：这一下变成了真实伤害！（无视敌人的防御力）",
+  "es": "{技能名(4)}: ¡este golpe es daño verdadero! (ignora la defensa del enemigo)",
+  "en": "{技能名(4)}: this hit is true damage! (ignores the enemy's defense)"
+ },
+ {
+  "funcion": "玩家攻击",
+  "linea": 4005,
+  "zh": "{敌人名字}的护盾挡住了{上色(round(护盾抵消), '护盾')}点伤害！",
+  "es": "¡El escudo de {敌人名字文字()} para {上色(round(护盾抵消), '护盾')} de daño!",
+  "en": "{敌人名字文字()}'s shield blocks {上色(round(护盾抵消), '护盾')} damage!"
+ },
+ {
+  "funcion": "玩家攻击",
+  "linea": 4009,
+  "zh": "对{敌人名字}造成了{上色(round(扣生命值), '伤害')}点伤害！",
+  "es": "¡Le haces {上色(round(扣生命值), '伤害')} de daño a {敌人名字文字()}!",
+  "en": "You deal {上色(round(扣生命值), '伤害')} damage to {敌人名字文字()}!"
+ },
+ {
+  "funcion": "狂战士攻击了一次",
+  "linea": 4039,
+  "zh": ">> 【{技能名(1)}】的攻击力加成结束了。",
+  "es": ">> Se acaba el ataque extra de【{技能名(1)}】.",
+  "en": ">> The extra attack from【{技能名(1)}】wears off."
+ },
+ {
+  "funcion": "玩家普攻",
+  "linea": 4045,
+  "zh": "你使用了【{技能名(0)}】！",
+  "es": "¡Usas【{技能名(0)}】!",
+  "en": "You use【{技能名(0)}】!"
+ },
+ {
+  "funcion": "玩家用技能",
+  "linea": 4064,
+  "zh": ">> 【{技能名(3)}】锁着：先用【{技能名(1)}】、【{技能名(2)}】暴击一次（【连招】≥1）才能放!",
+  "es": ">> ¡Todavía no puedes usar【{技能名(3)}】: primero haz un crítico con【{技能名(1)}】o【{技能名(2)}】(【Combo】≥1)!",
+  "en": ">> 【{技能名(3)}】is locked: first crit with【{技能名(1)}】or【{技能名(2)}】(【Combo】≥1)!"
+ },
+ {
+  "funcion": "玩家用技能",
+  "linea": 4068,
+  "zh": ">> 能量不够，不能放【{技能名(3)}】!（需要{上色(大招要多少能量(), '能量')}点）",
+  "es": ">> ¡No tienes suficiente energía para【{技能名(3)}】! (necesitas {上色(大招要多少能量(), '能量')})",
+  "en": ">> Not enough energy for【{技能名(3)}】! (you need {上色(大招要多少能量(), '能量')})"
+ },
+ {
+  "funcion": "玩家用技能",
+  "linea": 4130,
+  "zh": "\n还没做好捏~(￣▽￣)~*",
+  "es": "\nEsto todavía no está hecho, jeje~(￣▽￣)~*",
+  "en": "\nThis isn't done yet, hehe~(￣▽￣)~*"
+ },
+ {
+  "funcion": "战士技能1",
+  "linea": 4167,
+  "zh": ">> 【增益】已经叠满{战士_增益最多层数}层了!",
+  "es": ">> ¡Ya tienes las {战士_增益最多层数} capas de【Mejora】!",
+  "en": ">> You already have all {战士_增益最多层数}【Buff】stacks!"
+ },
+ {
+  "funcion": "战士技能1",
+  "linea": 4172,
+  "zh": "你使用了【{技能名(1)}】！获得一层【增益】（{增益层数}/{战士_增益最多层数}层，每层攻击力+{上色(round(每层增益攻击力(), 1), '伤害')}，防御力+{上色(round(每层增益防御力(), 1), '防御')}）",
+  "es": "¡Usas【{技能名(1)}】! Ganas una capa de【Mejora】({增益层数}/{战士_增益最多层数} capas, cada capa: ataque +{上色(round(每层增益攻击力(), 1), '伤害')}, defensa +{上色(round(每层增益防御力(), 1), '防御')})",
+  "en": "You use【{技能名(1)}】! Gain one【Buff】stack ({增益层数}/{战士_增益最多层数} stacks, each stack: attack +{上色(round(每层增益攻击力(), 1), '伤害')}, defense +{上色(round(每层增益防御力(), 1), '防御')})"
+ },
+ {
+  "funcion": "战士技能2",
+  "linea": 4182,
+  "zh": "你使用了【{技能名(2)}】！",
+  "es": "¡Usas【{技能名(2)}】!",
+  "en": "You use【{技能名(2)}】!"
+ },
+ {
+  "funcion": "战士技能2",
+  "linea": 4187,
+  "zh": ">> 消耗了{层数}层【增益】。",
+  "es": ">> Gastas {层数} capas de【Mejora】.",
+  "en": ">> You spend {层数}【Buff】stacks."
+ },
+ {
+  "funcion": "战士技能2",
+  "linea": 4189,
+  "zh": ">> 没打中，【增益】还在。",
+  "es": ">> Has fallado, la【Mejora】se queda.",
+  "en": ">> You missed, the【Buff】stays."
+ },
+ {
+  "funcion": "战士大招",
+  "linea": 4197,
+  "zh": "你使用了【{技能名(3)}】！每层【增益】提升的攻击力+{上色(当前技能等级[4], '伤害')}点（这场战斗一共+{上色(增益大招加成, '伤害')}点）",
+  "es": "¡Usas【{技能名(3)}】! Cada capa de【Mejora】da +{上色(当前技能等级[4], '伤害')} de ataque (en este combate llevas +{上色(增益大招加成, '伤害')} en total)",
+  "en": "You use【{技能名(3)}】! Each【Buff】stack gives +{上色(当前技能等级[4], '伤害')} attack (+{上色(增益大招加成, '伤害')} in total this fight)"
+ },
+ {
+  "funcion": "狂战士技能1",
+  "linea": 4212,
+  "zh": "你使用了【{技能名(1)}】！消耗了{上色(round(消耗), '生命')}点生命值，攻击力+{上色(round(狂战士_技能1攻击力), '伤害')}（接下来{狂战士_技能1剩余攻击}次攻击有效）",
+  "es": "¡Usas【{技能名(1)}】! Gastas {上色(round(消耗), '生命')} de vida, ataque +{上色(round(狂战士_技能1攻击力), '伤害')} (para tus próximos {狂战士_技能1剩余攻击} ataques)",
+  "en": "You use【{技能名(1)}】! You spend {上色(round(消耗), '生命')} HP, attack +{上色(round(狂战士_技能1攻击力), '伤害')} (for your next {狂战士_技能1剩余攻击} attacks)"
+ },
+ {
+  "funcion": "狂战士技能2",
+  "linea": 4221,
+  "zh": ">> 能量不足!（需要{上色(狂战士_技能2消耗能量, '能量')}点）",
+  "es": ">> ¡No tienes suficiente energía! (necesitas {上色(狂战士_技能2消耗能量, '能量')})",
+  "en": ">> Not enough energy! (you need {上色(狂战士_技能2消耗能量, '能量')})"
+ },
+ {
+  "funcion": "狂战士技能2",
+  "linea": 4225,
+  "zh": "你使用了【{技能名(2)}】！",
+  "es": "¡Usas【{技能名(2)}】!",
+  "en": "You use【{技能名(2)}】!"
+ },
+ {
+  "funcion": "狂战士大招",
+  "linea": 4236,
+  "zh": "你使用了【{技能名(3)}】！",
+  "es": "¡Usas【{技能名(3)}】!",
+  "en": "You use【{技能名(3)}】!"
+ },
+ {
+  "funcion": "狂战士大招",
+  "linea": 4244,
+  "zh": ">> 吸血恢复了{上色(round(恢复量), '生命')}点生命值！",
+  "es": ">> ¡Con el robo de vida recuperas {上色(round(恢复量), '生命')} de vida!",
+  "en": ">> Lifesteal heals you for {上色(round(恢复量), '生命')} HP!"
+ },
+ {
+  "funcion": "切换形态",
+  "linea": 4255,
+  "zh": ">> 切换成了【{新形态}】！",
+  "es": ">> ¡Cambias a【{名(新形态)}】!",
+  "en": ">> You switch to【{名(新形态)}】!"
+ },
+ {
+  "funcion": "切换形态",
+  "linea": 4259,
+  "zh": ">> 切换了形态，【{大招名字}】的减伤提前结束了。",
+  "es": ">> Has cambiado de modo, así que la reducción de daño de【{大招名字}】se acaba antes.",
+  "en": ">> You switched modes, so the damage reduction from【{大招名字}】ends early."
+ },
+ {
+  "funcion": "切换形态",
+  "linea": 4265,
+  "zh": ">> {技能名(4)}：下一个回合防御力+{上色(当前技能等级[8], '防御')}%",
+  "es": ">> {技能名(4)}: el próximo turno, defensa +{上色(当前技能等级[8], '防御')}%",
+  "en": ">> {技能名(4)}: next turn, defense +{上色(当前技能等级[8], '防御')}%"
+ },
+ {
+  "funcion": "切换形态",
+  "linea": 4269,
+  "zh": ">> {技能名(4)}：下一个回合攻击力+{上色(当前技能等级[8], '伤害')}%",
+  "es": ">> {技能名(4)}: el próximo turno, ataque +{上色(当前技能等级[8], '伤害')}%",
+  "en": ">> {技能名(4)}: next turn, attack +{上色(当前技能等级[8], '伤害')}%"
+ },
+ {
+  "funcion": "重装骑士技能1",
+  "linea": 4277,
+  "zh": ">> 能量不足!（需要{上色(重装骑士_技能1消耗能量, '能量')}点）",
+  "es": ">> ¡No tienes suficiente energía! (necesitas {上色(重装骑士_技能1消耗能量, '能量')})",
+  "en": ">> Not enough energy! (you need {上色(重装骑士_技能1消耗能量, '能量')})"
+ },
+ {
+  "funcion": "重装骑士技能1",
+  "linea": 4285,
+  "zh": ">> 护盾已经满了!（上限{上色(round(护盾上限), '护盾')}点）",
+  "es": ">> ¡Tu escudo ya está lleno! (máximo {上色(round(护盾上限), '护盾')})",
+  "en": ">> Your shield is already full! (max {上色(round(护盾上限), '护盾')})"
+ },
+ {
+  "funcion": "重装骑士技能1",
+  "linea": 4292,
+  "zh": "你使用了【{技能名(1)}】！获得了{上色(round(获得), '护盾')}点护盾（{上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）",
+  "es": "¡Usas【{技能名(1)}】! Ganas {上色(round(获得), '护盾')} de escudo ({上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')})",
+  "en": "You use【{技能名(1)}】! Gain {上色(round(获得), '护盾')} shield ({上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')})"
+ },
+ {
+  "funcion": "重装骑士技能1",
+  "linea": 4296,
+  "zh": "你使用了【{技能名(1)}】！",
+  "es": "¡Usas【{技能名(1)}】!",
+  "en": "You use【{技能名(1)}】!"
+ },
+ {
+  "funcion": "重装骑士技能2",
+  "linea": 4307,
+  "zh": ">> 已经准备好了，下次受到的伤害会减少!",
+  "es": ">> ¡Ya lo tienes preparado, el próximo daño que recibas será menor!",
+  "en": ">> It's already set up, the next damage you take will be lower!"
+ },
+ {
+  "funcion": "重装骑士技能2",
+  "linea": 4312,
+  "zh": "你使用了【{技能名(2)}】！敌人下一回合的伤害减少{上色(重装骑士_下次受伤减免, '伤害')}%，受到伤害后切换成攻击形态（没受到伤害就取消）",
+  "es": "¡Usas【{技能名(2)}】! El daño del enemigo en su próximo turno baja un {上色(重装骑士_下次受伤减免, '伤害')}%. Si recibes daño pasas a Modo Ataque (si no, se cancela)",
+  "en": "You use【{技能名(2)}】! The enemy's damage on its next turn drops by {上色(重装骑士_下次受伤减免, '伤害')}%. If you take damage you switch to Attack Mode (if not, it's canceled)"
+ },
+ {
+  "funcion": "重装骑士技能2",
+  "linea": 4317,
+  "zh": "你使用了【{技能名(2)}】！",
+  "es": "¡Usas【{技能名(2)}】!",
+  "en": "You use【{技能名(2)}】!"
+ },
+ {
+  "funcion": "重装骑士技能2",
+  "linea": 4322,
+  "zh": ">> 没打中，没有切换形态。",
+  "es": ">> Has fallado, no cambias de modo.",
+  "en": ">> You missed, you don't switch modes."
+ },
+ {
+  "funcion": "重装骑士大招",
+  "linea": 4332,
+  "zh": "你使用了【{技能名(3)}】！受到的伤害减少{上色(重装骑士_大招减免, '伤害')}%，持续{重装骑士_大招剩余回合}回合（切换形态会提前结束）",
+  "es": "¡Usas【{技能名(3)}】! Recibes un {上色(重装骑士_大招减免, '伤害')}% menos de daño durante {重装骑士_大招剩余回合} turnos (se acaba antes si cambias de modo)",
+  "en": "You use【{技能名(3)}】! You take {上色(重装骑士_大招减免, '伤害')}% less damage for {重装骑士_大招剩余回合} turns (ends early if you switch modes)"
+ },
+ {
+  "funcion": "重装骑士大招",
+  "linea": 4336,
+  "zh": "你使用了【{技能名(3)}】！",
+  "es": "¡Usas【{技能名(3)}】!",
+  "en": "You use【{技能名(3)}】!"
+ },
+ {
+  "funcion": "玩家额外伤害",
+  "linea": 4399,
+  "zh": "{敌人名字}的护盾挡住了{上色(round(护盾抵消), '护盾')}点伤害！",
+  "es": "¡El escudo de {敌人名字文字()} para {上色(round(护盾抵消), '护盾')} de daño!",
+  "en": "{敌人名字文字()}'s shield blocks {上色(round(护盾抵消), '护盾')} damage!"
+ },
+ {
+  "funcion": "玩家额外伤害",
+  "linea": 4405,
+  "zh": "（真实伤害）",
+  "es": " (daño verdadero)",
+  "en": " (true damage)"
+ },
+ {
+  "funcion": "玩家额外伤害",
+  "linea": 4409,
+  "zh": ">> {来源}：对{敌人名字}造成了{上色(显示, '伤害')}点伤害！{真实说明}",
+  "es": ">> {来源}: ¡le haces {上色(显示, '伤害')} de daño a {敌人名字文字()}!{真实说明}",
+  "en": ">> {来源}: you deal {上色(显示, '伤害')} damage to {敌人名字文字()}!{真实说明}"
+ },
+ {
+  "funcion": "坦克系受伤以后",
+  "linea": 4421,
+  "zh": "{技能名(2)}·回敬",
+  "es": "{技能名(2)} · devolver",
+  "en": "{技能名(2)} · return"
+ },
+ {
+  "funcion": "坦克系受伤以后",
+  "linea": 4423,
+  "zh": "{技能名(5)}·回敬",
+  "es": "{技能名(5)} · devolver",
+  "en": "{技能名(5)} · return"
+ },
+ {
+  "funcion": "坦克系受伤以后",
+  "linea": 4428,
+  "zh": "{技能名(5)}·回敬",
+  "es": "{技能名(5)} · devolver",
+  "en": "{技能名(5)} · return"
+ },
+ {
+  "funcion": "坦克系受伤以后",
+  "linea": 4436,
+  "zh": ">> {技能名(4)}：这一下太痛了！获得了{上色(round(获得), '护盾')}点护盾（护盾: {上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）",
+  "es": ">> {技能名(4)}: ¡ese golpe ha dolido! Ganas {上色(round(获得), '护盾')} de escudo (Escudo: {上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')})",
+  "en": ">> {技能名(4)}: that hit hurt! Gain {上色(round(获得), '护盾')} shield (Shield: {上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')})"
+ },
+ {
+  "funcion": "坦克系受伤以后",
+  "linea": 4442,
+  "zh": "进阶被动·反击",
+  "es": "Pasiva avanzada · contraataque",
+  "en": "Advanced passive · counterattack"
+ },
+ {
+  "funcion": "坦克系受伤以后",
+  "linea": 4446,
+  "zh": ">> {技能名(4)}：防御力+{上色(数值文字(当前技能等级[4]), '防御')}%（{前线装甲_被动1层数}/{前线装甲_被动1最多层数}层）",
+  "es": ">> {技能名(4)}: defensa +{上色(数值文字(当前技能等级[4]), '防御')}% ({前线装甲_被动1层数}/{前线装甲_被动1最多层数} capas)",
+  "en": ">> {技能名(4)}: defense +{上色(数值文字(当前技能等级[4]), '防御')}% ({前线装甲_被动1层数}/{前线装甲_被动1最多层数} stacks)"
+ },
+ {
+  "funcion": "荆棘盾兵护盾被打没",
+  "linea": 4452,
+  "zh": ">> 护盾碎了！碎片扎向了敌人！",
+  "es": ">> ¡Se rompe el escudo! ¡Los trozos salen disparados contra el enemigo!",
+  "en": ">> The shield breaks! The shards fly at the enemy!"
+ },
+ {
+  "funcion": "荆棘盾兵护盾被打没",
+  "linea": 4453,
+  "zh": "{技能名(1)}·护盾碎了",
+  "es": "{技能名(1)} · escudo roto",
+  "en": "{技能名(1)} · broken shield"
+ },
+ {
+  "funcion": "坦克系加护盾",
+  "linea": 4459,
+  "zh": ">> 能量不足!（需要{上色(消耗能量, '能量')}点）",
+  "es": ">> ¡No tienes suficiente energía! (necesitas {上色(消耗能量, '能量')})",
+  "en": ">> Not enough energy! (you need {上色(消耗能量, '能量')})"
+ },
+ {
+  "funcion": "坦克系加护盾",
+  "linea": 4463,
+  "zh": ">> 护盾已经满了!（上限{上色(round(护盾上限), '护盾')}点）",
+  "es": ">> ¡Tu escudo ya está lleno! (máximo {上色(round(护盾上限), '护盾')})",
+  "en": ">> Your shield is already full! (max {上色(round(护盾上限), '护盾')})"
+ },
+ {
+  "funcion": "坦克系加护盾",
+  "linea": 4468,
+  "zh": "你使用了【{技能名(1)}】！获得了{上色(round(获得), '护盾')}点护盾（{上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）",
+  "es": "¡Usas【{技能名(1)}】! Ganas {上色(round(获得), '护盾')} de escudo ({上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')})",
+  "en": "You use【{技能名(1)}】! Gain {上色(round(获得), '护盾')} shield ({上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')})"
+ },
+ {
+  "funcion": "坦克技能2",
+  "linea": 4480,
+  "zh": ">> 已经准备好了，下次受到的伤害会减少!",
+  "es": ">> ¡Ya lo tienes preparado, el próximo daño que recibas será menor!",
+  "en": ">> It's already set up, the next damage you take will be lower!"
+ },
+ {
+  "funcion": "坦克技能2",
+  "linea": 4483,
+  "zh": ">> 能量不足!（需要{上色(坦克_技能2消耗能量, '能量')}点）",
+  "es": ">> ¡No tienes suficiente energía! (necesitas {上色(坦克_技能2消耗能量, '能量')})",
+  "en": ">> Not enough energy! (you need {上色(坦克_技能2消耗能量, '能量')})"
+ },
+ {
+  "funcion": "坦克技能2",
+  "linea": 4487,
+  "zh": "你使用了【{技能名(2)}】！敌人下一回合的伤害减少{上色(坦克_下次受伤减免, '伤害')}%，受到伤害以后把{上色(当前技能等级[3], '伤害')}%回敬给它（没受到伤害就取消）",
+  "es": "¡Usas【{技能名(2)}】! El daño del enemigo en su próximo turno baja un {上色(坦克_下次受伤减免, '伤害')}% y, si te da, le devuelves el {上色(当前技能等级[3], '伤害')}% (si no te da, se cancela)",
+  "en": "You use【{技能名(2)}】! The enemy's damage on its next turn drops by {上色(坦克_下次受伤减免, '伤害')}% and, if it hits you, you return {上色(当前技能等级[3], '伤害')}% (if it doesn't hit you, it's canceled)"
+ },
+ {
+  "funcion": "坦克大招",
+  "linea": 4496,
+  "zh": ">> 没有护盾，放【{技能名(3)}】也没有伤害!（先用【{技能名(1)}】攒点护盾）",
+  "es": ">> No tienes escudo, ¡【{技能名(3)}】no haría daño! (primero junta escudo con【{技能名(1)}】)",
+  "en": ">> You have no shield,【{技能名(3)}】wouldn't deal any damage! (build up shield with【{技能名(1)}】first)"
+ },
+ {
+  "funcion": "坦克大招",
+  "linea": 4500,
+  "zh": "你使用了【{技能名(3)}】！",
+  "es": "¡Usas【{技能名(3)}】!",
+  "en": "You use【{技能名(3)}】!"
+ },
+ {
+  "funcion": "坦克大招",
+  "linea": 4506,
+  "zh": ">> 用掉了{上色(round(护盾), '护盾')}点护盾。",
+  "es": ">> Gastas {上色(round(护盾), '护盾')} de escudo.",
+  "en": ">> You spend {上色(round(护盾), '护盾')} shield."
+ },
+ {
+  "funcion": "坦克大招",
+  "linea": 4508,
+  "zh": ">> 没打中，护盾还在。",
+  "es": ">> Has fallado, el escudo se queda.",
+  "en": ">> You missed, the shield stays."
+ },
+ {
+  "funcion": "荆棘盾兵技能2",
+  "linea": 4521,
+  "zh": "你使用了【{技能名(2)}】！防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%（{荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数}层，接下来敌人的{荆棘盾兵_技能2持续}个回合有效）",
+  "es": "¡Usas【{技能名(2)}】! Defensa +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数} capas, durante los {荆棘盾兵_技能2持续} turnos siguientes del enemigo)",
+  "en": "You use【{技能名(2)}】! Defense +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数} stacks, during the enemy's next {荆棘盾兵_技能2持续} turns)"
+ },
+ {
+  "funcion": "荆棘盾兵大招",
+  "linea": 4530,
+  "zh": "你使用了【{技能名(3)}】！",
+  "es": "¡Usas【{技能名(3)}】!",
+  "en": "You use【{技能名(3)}】!"
+ },
+ {
+  "funcion": "荆棘盾兵大招",
+  "linea": 4537,
+  "zh": ">> 用掉了{上色(round(护盾), '护盾')}点护盾。",
+  "es": ">> Gastas {上色(round(护盾), '护盾')} de escudo.",
+  "en": ">> You spend {上色(round(护盾), '护盾')} shield."
+ },
+ {
+  "funcion": "荆棘盾兵大招",
+  "linea": 4540,
+  "zh": ">> 没打中，护盾、能量都还在。",
+  "es": ">> Has fallado, el escudo y la energía se quedan.",
+  "en": ">> You missed, the shield and energy stay."
+ },
+ {
+  "funcion": "前线装甲技能1",
+  "linea": 4552,
+  "zh": ">> 能量不足!（需要{上色(前线装甲_技能1消耗能量, '能量')}点）",
+  "es": ">> ¡No tienes suficiente energía! (necesitas {上色(前线装甲_技能1消耗能量, '能量')})",
+  "en": ">> Not enough energy! (you need {上色(前线装甲_技能1消耗能量, '能量')})"
+ },
+ {
+  "funcion": "前线装甲技能1",
+  "linea": 4558,
+  "zh": "你使用了【{技能名(1)}】！获得了{上色(round(获得), '护盾')}点护盾。{技能名(3)}：不用蓄力，直接出手！",
+  "es": "¡Usas【{技能名(1)}】! Ganas {上色(round(获得), '护盾')} de escudo. {技能名(3)}: ¡sin cargar, golpeas al momento!",
+  "en": "You use【{技能名(1)}】! Gain {上色(round(获得), '护盾')} shield. {技能名(3)}: no charging, you strike right away!"
+ },
+ {
+  "funcion": "前线装甲技能1",
+  "linea": 4565,
+  "zh": "你使用了【{技能名(1)}】！获得了{上色(round(获得), '护盾')}点护盾，开始蓄力（下个回合自动出手）",
+  "es": "¡Usas【{技能名(1)}】! Ganas {上色(round(获得), '护盾')} de escudo y empiezas a cargar (el turno siguiente golpea solo)",
+  "en": "You use【{技能名(1)}】! Gain {上色(round(获得), '护盾')} shield and start charging (next turn it strikes by itself)"
+ },
+ {
+  "funcion": "前线装甲技能1出手",
+  "linea": 4576,
+  "zh": "（护盾还有{上色(round(当前护盾), '护盾')}点，伤害+{上色(数值文字(round(当前护盾 * 前线装甲_每点护盾提升, 1)), '伤害')}%）",
+  "es": " (te quedan {上色(round(当前护盾), '护盾')} de escudo: daño +{上色(数值文字(round(当前护盾 * 前线装甲_每点护盾提升, 1)), '伤害')}%)",
+  "en": " (you have {上色(round(当前护盾), '护盾')} shield left: damage +{上色(数值文字(round(当前护盾 * 前线装甲_每点护盾提升, 1)), '伤害')}%)"
+ },
+ {
+  "funcion": "前线装甲技能1出手",
+  "linea": 4579,
+  "zh": "【{技能名(1)}】出手！{护盾说明}",
+  "es": "¡【{技能名(1)}】golpea!{护盾说明}",
+  "en": "【{技能名(1)}】strikes!{护盾说明}"
+ },
+ {
+  "funcion": "前线装甲技能2",
+  "linea": 4591,
+  "zh": "你使用了【{技能名(2)}】！{技能名(3)}：一次蓄了{次数}次力（现在蓄了{前线装甲_蓄力次数}次）",
+  "es": "¡Usas【{技能名(2)}】! {技能名(3)}: cargas {次数} veces de golpe (llevas {前线装甲_蓄力次数})",
+  "en": "You use【{技能名(2)}】! {技能名(3)}: you charge {次数} times at once (you have {前线装甲_蓄力次数})"
+ },
+ {
+  "funcion": "前线装甲技能2",
+  "linea": 4595,
+  "zh": "你使用了【{技能名(2)}】！蓄力（现在蓄了{前线装甲_蓄力次数}次）。下个回合只能用【{技能名(1)}】（放出去）或者【{技能名(2)}】（继续蓄力）",
+  "es": "¡Usas【{技能名(2)}】! Cargas (llevas {前线装甲_蓄力次数}). El turno siguiente solo puedes usar【{技能名(1)}】(soltarlo) o【{技能名(2)}】(seguir cargando)",
+  "en": "You use【{技能名(2)}】! You charge (you have {前线装甲_蓄力次数}). Next turn you can only use【{技能名(1)}】(release it) or【{技能名(2)}】(keep charging)"
+ },
+ {
+  "funcion": "前线装甲放蓄力",
+  "linea": 4604,
+  "zh": "你使用了【{技能名(1)}】！把蓄了{前线装甲_蓄力次数}次的力放出去！",
+  "es": "¡Usas【{技能名(1)}】! ¡Sueltas las {前线装甲_蓄力次数} cargas!",
+  "en": "You use【{技能名(1)}】! You release the {前线装甲_蓄力次数} charges!"
+ },
+ {
+  "funcion": "前线装甲放蓄力",
+  "linea": 4611,
+  "zh": ">> 没打中，蓄的力还在（下个回合还是只能用【{技能名(1)}】、【{技能名(2)}】）。",
+  "es": ">> Has fallado, la carga se queda (el turno siguiente sigues pudiendo usar solo【{技能名(1)}】o【{技能名(2)}】).",
+  "en": ">> You missed, the charge stays (next turn you can still only use【{技能名(1)}】or【{技能名(2)}】)."
+ },
+ {
+  "funcion": "前线装甲大招",
+  "linea": 4624,
+  "zh": "你使用了【{技能名(3)}】！获得了{上色(round(获得), '护盾')}点护盾。下个回合：【{技能名(1)}】不用蓄力直接出手（不耗能量），【{技能名(2)}】一次蓄{前线装甲_大招蓄力次数}次力",
+  "es": "¡Usas【{技能名(3)}】! Ganas {上色(round(获得), '护盾')} de escudo. El turno siguiente:【{技能名(1)}】golpea al momento sin cargar (no gasta energía) y【{技能名(2)}】carga {前线装甲_大招蓄力次数} veces de golpe",
+  "en": "You use【{技能名(3)}】! Gain {上色(round(获得), '护盾')} shield. Next turn:【{技能名(1)}】strikes right away without charging (costs no energy) and【{技能名(2)}】charges {前线装甲_大招蓄力次数} times at once"
+ },
+ {
+  "funcion": "刺客技能1",
+  "linea": 4636,
+  "zh": ">> 能量不足!（需要{上色(刺客_技能1消耗能量, '能量')}点）",
+  "es": ">> ¡No tienes suficiente energía! (necesitas {上色(刺客_技能1消耗能量, '能量')})",
+  "en": ">> Not enough energy! (you need {上色(刺客_技能1消耗能量, '能量')})"
+ },
+ {
+  "funcion": "刺客技能1",
+  "linea": 4638,
+  "zh": "你使用了【{技能名(1)}】！",
+  "es": "¡Usas【{技能名(1)}】!",
+  "en": "You use【{技能名(1)}】!"
+ },
+ {
+  "funcion": "刺客技能2",
+  "linea": 4648,
+  "zh": ">> 暴击伤害已经提升了（+{上色(刺客_技能2暴击伤害, '暴击伤害')}），先暴击一次才能再用!",
+  "es": ">> Ya tienes el daño crítico subido (+{上色(刺客_技能2暴击伤害, '暴击伤害')}), ¡haz un crítico antes de volver a usarla!",
+  "en": ">> Your crit damage is already raised (+{上色(刺客_技能2暴击伤害, '暴击伤害')}), crit before using it again!"
+ },
+ {
+  "funcion": "刺客技能2",
+  "linea": 4653,
+  "zh": ">> 能量不足!（需要{上色(刺客_技能2消耗能量, '能量')}点）",
+  "es": ">> ¡No tienes suficiente energía! (necesitas {上色(刺客_技能2消耗能量, '能量')})",
+  "en": ">> Not enough energy! (you need {上色(刺客_技能2消耗能量, '能量')})"
+ },
+ {
+  "funcion": "刺客技能2",
+  "linea": 4657,
+  "zh": "你使用了【{技能名(2)}】！暴击伤害+{上色(刺客_技能2暴击伤害, '暴击伤害')}（现在{上色(数值文字(战斗暴击伤害()), '暴击伤害')}），下一次暴击的时候用掉",
+  "es": "¡Usas【{技能名(2)}】! Daño crítico +{上色(刺客_技能2暴击伤害, '暴击伤害')} (ahora {上色(数值文字(战斗暴击伤害()), '暴击伤害')}), se gasta en tu próximo crítico",
+  "en": "You use【{技能名(2)}】! Crit damage +{上色(刺客_技能2暴击伤害, '暴击伤害')} (now {上色(数值文字(战斗暴击伤害()), '暴击伤害')}), spent on your next crit"
+ },
+ {
+  "funcion": "刺客大招",
+  "linea": 4665,
+  "zh": "你使用了【{技能名(3)}】！",
+  "es": "¡Usas【{技能名(3)}】!",
+  "en": "You use【{技能名(3)}】!"
+ },
+ {
+  "funcion": "刺客攻击以后",
+  "linea": 4681,
+  "zh": ">> 【{技能名(2)}】的暴击伤害提升用掉了。",
+  "es": ">> Se gasta la subida de daño crítico de【{技能名(2)}】.",
+  "en": ">> The crit damage boost from【{技能名(2)}】is spent."
+ },
+ {
+  "funcion": "刺客攻击以后",
+  "linea": 4684,
+  "zh": ">> 【{技能名(4)}】的暴击率提升清掉了。",
+  "es": ">> Se quita la subida de prob. de crítico de【{技能名(4)}】.",
+  "en": ">> The crit rate boost from【{技能名(4)}】is removed."
+ },
+ {
+  "funcion": "刺客攻击以后",
+  "linea": 4687,
+  "zh": ">> {技能名(5)}：这一下打乱了敌人的节奏！敌人下一回合造成的伤害-{上色(数值文字(刺客_被动2减伤), '伤害')}%",
+  "es": ">> {技能名(5)}: ¡este golpe le rompe el ritmo al enemigo! En su próximo turno hace un -{上色(数值文字(刺客_被动2减伤), '伤害')}% de daño",
+  "en": ">> {技能名(5)}: this hit breaks the enemy's rhythm! It deals -{上色(数值文字(刺客_被动2减伤), '伤害')}% damage on its next turn"
+ },
+ {
+  "funcion": "刺客攻击以后",
+  "linea": 4694,
+  "zh": ">> {技能名(4)}：没暴击，暴击率+{上色(数值文字(当前技能等级[4]), '暴击率')}（{刺客_被动1层数}/{刺客_被动1最多层数}层，现在{上色(数值文字(战斗暴击率()), '暴击率')}）",
+  "es": ">> {技能名(4)}: no ha sido crítico, prob. de crítico +{上色(数值文字(当前技能等级[4]), '暴击率')} ({刺客_被动1层数}/{刺客_被动1最多层数} capas, ahora {上色(数值文字(战斗暴击率()), '暴击率')})",
+  "en": ">> {技能名(4)}: not a crit, crit rate +{上色(数值文字(当前技能等级[4]), '暴击率')} ({刺客_被动1层数}/{刺客_被动1最多层数} stacks, now {上色(数值文字(战斗暴击率()), '暴击率')})"
+ },
+ {
+  "funcion": "虎杖悠仁技能1",
+  "linea": 4719,
+  "zh": ">> 已经准备好闪避了!",
+  "es": ">> ¡Ya estás preparado para esquivar!",
+  "en": ">> You're already ready to dodge!"
+ },
+ {
+  "funcion": "虎杖悠仁技能1",
+  "linea": 4722,
+  "zh": "你使用了【{技能名(1)}】！敌人下一回合打中你的时候，有{虎杖悠仁_闪避概率}%的概率闪避（闪避了 → 下次【{技能名(0)}】暴击率×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')}）",
+  "es": "¡Usas【{技能名(1)}】! Cuando el enemigo te vaya a dar en su próximo turno, tienes un {虎杖悠仁_闪避概率}% de esquivarlo (si lo esquivas → tu próximo【{技能名(0)}】tiene la prob. de crítico ×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')})",
+  "en": "You use【{技能名(1)}】! When the enemy is about to hit you on its next turn, you have a {虎杖悠仁_闪避概率}% chance to dodge (if you dodge → your next【{技能名(0)}】gets crit rate ×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')})"
+ },
+ {
+  "funcion": "虎杖悠仁技能2",
+  "linea": 4731,
+  "zh": ">> 能量已经满了!",
+  "es": ">> ¡Tu energía ya está llena!",
+  "en": ">> Your energy is already full!"
+ },
+ {
+  "funcion": "虎杖悠仁技能2",
+  "linea": 4735,
+  "zh": "你使用了【{技能名(2)}】！获得了{上色(数值文字(获得), '能量')}点能量（能量: {上色(round(当前能量), '能量')}/{上色(能量上限, '能量')}）",
+  "es": "¡Usas【{技能名(2)}】! Ganas {上色(数值文字(获得), '能量')} de energía (Energía: {上色(round(当前能量), '能量')}/{上色(能量上限, '能量')})",
+  "en": "You use【{技能名(2)}】! Gain {上色(数值文字(获得), '能量')} energy (Energy: {上色(round(当前能量), '能量')}/{上色(能量上限, '能量')})"
+ },
+ {
+  "funcion": "虎杖悠仁大招",
+  "linea": 4744,
+  "zh": ">> 【{技能名(3)}】的效果还在（下次【{技能名(0)}】一定暴击），先用【{技能名(0)}】!",
+  "es": ">> ¡El efecto de【{技能名(3)}】sigue activo (tu próximo【{技能名(0)}】será crítico seguro), usa primero【{技能名(0)}】!",
+  "en": ">> 【{技能名(3)}】is still active (your next【{技能名(0)}】will be a sure crit), use【{技能名(0)}】first!"
+ },
+ {
+  "funcion": "虎杖悠仁大招",
+  "linea": 4751,
+  "zh": "你使用了【{技能名(3)}】！下次【{技能名(0)}】一定打中、一定暴击！（这个回合还没结束，接着选）",
+  "es": "¡Usas【{技能名(3)}】! ¡Tu próximo【{技能名(0)}】acertará y será crítico seguro! (tu turno no se acaba, sigue eligiendo)",
+  "en": "You use【{技能名(3)}】! Your next【{技能名(0)}】will hit and be a sure crit! (your turn doesn't end, keep choosing)"
+ },
+ {
+  "funcion": "虎杖悠仁普攻以后",
+  "linea": 4766,
+  "zh": ">> {技能名(3)}：触发了闪避！敌人下一回合的攻击你一定能闪开。",
+  "es": ">> {技能名(3)}: ¡esquiva activada! El próximo ataque del enemigo lo esquivarás seguro.",
+  "en": ">> {技能名(3)}: dodge activated! You'll surely dodge the enemy's next attack."
+ },
+ {
+  "funcion": "虎杖悠仁普攻以后",
+  "linea": 4768,
+  "zh": ">> {技能名(3)}：这次没有触发闪避。",
+  "es": ">> {技能名(3)}: esta vez no se activa la esquiva.",
+  "en": ">> {技能名(3)}: the dodge doesn't activate this time."
+ },
+ {
+  "funcion": "虎杖悠仁暴击了",
+  "linea": 4785,
+  "zh": ">> 进阶被动：暴击率 {上色(数值文字(round(旧暴击率, 2)), '暴击率')} → {上色(数值文字(round(基础暴击率, 2)), '暴击率')}，暴击伤害 {上色(数值文字(旧暴击伤害), '暴击伤害')} → {上色(数值文字(基础暴击伤害), '暴击伤害')}，能量+{上色(虎杖悠仁_暴击能量, '能量')}",
+  "es": ">> Pasiva avanzada: prob. de crítico {上色(数值文字(round(旧暴击率, 2)), '暴击率')} → {上色(数值文字(round(基础暴击率, 2)), '暴击率')}, daño crítico {上色(数值文字(旧暴击伤害), '暴击伤害')} → {上色(数值文字(基础暴击伤害), '暴击伤害')}, energía +{上色(虎杖悠仁_暴击能量, '能量')}",
+  "en": ">> Advanced passive: crit rate {上色(数值文字(round(旧暴击率, 2)), '暴击率')} → {上色(数值文字(round(基础暴击率, 2)), '暴击率')}, crit damage {上色(数值文字(旧暴击伤害), '暴击伤害')} → {上色(数值文字(基础暴击伤害), '暴击伤害')}, energy +{上色(虎杖悠仁_暴击能量, '能量')}"
+ },
+ {
+  "funcion": "虎杖悠仁新的战斗",
+  "linea": 4799,
+  "zh": ">> 进阶被动：新的战斗，暴击率 {上色(数值文字(round(旧暴击率, 2)), '暴击率')} → {上色(数值文字(round(基础暴击率, 2)), '暴击率')}，暴击伤害 {上色(数值文字(旧暴击伤害), '暴击伤害')} → {上色(数值文字(基础暴击伤害), '暴击伤害')}",
+  "es": ">> Pasiva avanzada: combate nuevo, prob. de crítico {上色(数值文字(round(旧暴击率, 2)), '暴击率')} → {上色(数值文字(round(基础暴击率, 2)), '暴击率')}, daño crítico {上色(数值文字(旧暴击伤害), '暴击伤害')} → {上色(数值文字(基础暴击伤害), '暴击伤害')}",
+  "en": ">> Advanced passive: new fight, crit rate {上色(数值文字(round(旧暴击率, 2)), '暴击率')} → {上色(数值文字(round(基础暴击率, 2)), '暴击率')}, crit damage {上色(数值文字(旧暴击伤害), '暴击伤害')} → {上色(数值文字(基础暴击伤害), '暴击伤害')}"
+ },
+ {
+  "funcion": "虎杖悠仁闪避了",
+  "linea": 4814,
+  "zh": "……你闪开了这一下！（完全没受伤）下次【{技能名(0)}】暴击率×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')}",
+  "es": "...¡Lo esquivas! (no te hace nada) Tu próximo【{技能名(0)}】tiene la prob. de crítico ×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')}",
+  "en": "...You dodge it! (it does nothing to you) Your next【{技能名(0)}】gets crit rate ×{上色(虎杖悠仁_闪避暴击率倍率, '暴击率')}"
+ },
+ {
+  "funcion": "虎杖悠仁闪避了",
+  "linea": 4818,
+  "zh": ">> 你想闪开，可是没闪开……",
+  "es": ">> Intentas esquivarlo, pero no lo consigues...",
+  "en": ">> You try to dodge it, but you can't..."
+ },
+ {
+  "funcion": "拳脚武师出招",
+  "linea": 4830,
+  "zh": ">> 这个技能现在锁着!",
+  "es": ">> ¡Esta habilidad ahora está bloqueada!",
+  "en": ">> This skill is locked right now!"
+ },
+ {
+  "funcion": "拳脚武师出招",
+  "linea": 4833,
+  "zh": "你使用了【{技能名(1)}】！",
+  "es": "¡Usas【{技能名(1)}】!",
+  "en": "You use【{技能名(1)}】!"
+ },
+ {
+  "funcion": "拳脚武师出招",
+  "linea": 4837,
+  "zh": "你使用了【{技能名(2)}】！",
+  "es": "¡Usas【{技能名(2)}】!",
+  "en": "You use【{技能名(2)}】!"
+ },
+ {
+  "funcion": "拳脚武师出招",
+  "linea": 4842,
+  "zh": ">> 没暴击，这个回合结束了。",
+  "es": ">> No ha sido crítico, se acaba tu turno.",
+  "en": ">> Not a crit, your turn ends."
+ },
+ {
+  "funcion": "拳脚武师出招",
+  "linea": 4847,
+  "zh": "拳",
+  "es": "Puño",
+  "en": "Fist"
+ },
+ {
+  "funcion": "拳脚武师出招",
+  "linea": 4849,
+  "zh": "脚",
+  "es": "Pie",
+  "en": "Foot"
+ },
+ {
+  "funcion": "拳脚武师出招",
+  "linea": 4851,
+  "zh": ">> 连招！【连招】{拳脚武师_连招}/{拳脚武师_最多连招}（满了，用【{技能名(3)}】收尾吧!）",
+  "es": ">> ¡Combo!【Combo】{拳脚武师_连招}/{拳脚武师_最多连招} (al máximo, ¡remata con【{技能名(3)}】!)",
+  "en": ">> Combo!【Combo】{拳脚武师_连招}/{拳脚武师_最多连招} (maxed, finish with【{技能名(3)}】!)"
+ },
+ {
+  "funcion": "拳脚武师出招",
+  "linea": 4855,
+  "zh": ">> 连招！【连招】{拳脚武师_连招}/{拳脚武师_最多连招}，换成【{姿势文字}】（这个回合还没结束，接着选）",
+  "es": ">> ¡Combo!【Combo】{拳脚武师_连招}/{拳脚武师_最多连招}, pasas a【{姿势文字}】(tu turno no se acaba, sigue eligiendo)",
+  "en": ">> Combo!【Combo】{拳脚武师_连招}/{拳脚武师_最多连招}, you switch to【{姿势文字}】(your turn doesn't end, keep choosing)"
+ },
+ {
+  "funcion": "拳脚武师大招",
+  "linea": 4865,
+  "zh": "你使用了【{技能名(3)}】！（【连招】{层数}层）",
+  "es": "¡Usas【{技能名(3)}】! (【Combo】{层数})",
+  "en": "You use【{技能名(3)}】! (【Combo】{层数})"
+ },
+ {
+  "funcion": "商人付钱",
+  "linea": 4888,
+  "zh": ">> 花了{上色(数量, '金币')}G（临时金币{上色(用临时, '金币')}G + 金币{上色(用真的, '金币')}G）。还剩：金币{上色(当前持有金币, '金币')}G，临时金币{上色(商人_临时金币, '金币')}G",
+  "es": ">> Gastas {上色(数量, '金币')}G ({上色(用临时, '金币')}G temporales + {上色(用真的, '金币')}G normales). Te quedan: {上色(当前持有金币, '金币')}G normales y {上色(商人_临时金币, '金币')}G temporales",
+  "en": ">> You spend {上色(数量, '金币')}G ({上色(用临时, '金币')}G temporary + {上色(用真的, '金币')}G normal). You have left: {上色(当前持有金币, '金币')}G normal and {上色(商人_临时金币, '金币')}G temporary"
+ },
+ {
+  "funcion": "商人付钱",
+  "linea": 4892,
+  "zh": ">> 花了{上色(数量, '金币')}G。（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> Gastas {上色(数量, '金币')}G. (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> You spend {上色(数量, '金币')}G. (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "商人技能1",
+  "linea": 4900,
+  "zh": ">> 一枚金币都没有，用不了!",
+  "es": ">> ¡No tienes ni una moneda, no la puedes usar!",
+  "en": ">> You don't have a single coin, you can't use it!"
+ },
+ {
+  "funcion": "商人技能1",
+  "linea": 4902,
+  "zh": "你使用了【{技能名(1)}】！",
+  "es": "¡Usas【{技能名(1)}】!",
+  "en": "You use【{技能名(1)}】!"
+ },
+ {
+  "funcion": "商人技能2",
+  "linea": 4915,
+  "zh": ">> 一枚金币都没有，用不了!",
+  "es": ">> ¡No tienes ni una moneda, no la puedes usar!",
+  "en": ">> You don't have a single coin, you can't use it!"
+ },
+ {
+  "funcion": "商人技能2",
+  "linea": 4920,
+  "zh": "你使用了【{技能名(2)}】！护盾 {上色(round(原来的护盾), '护盾')} → {上色(round(当前护盾), '护盾')}（原来的护盾被覆盖了）",
+  "es": "¡Usas【{技能名(2)}】! Escudo {上色(round(原来的护盾), '护盾')} → {上色(round(当前护盾), '护盾')} (el escudo anterior se sustituye)",
+  "en": "You use【{技能名(2)}】! Shield {上色(round(原来的护盾), '护盾')} → {上色(round(当前护盾), '护盾')} (the old shield is replaced)"
+ },
+ {
+  "funcion": "商人技能2",
+  "linea": 4924,
+  "zh": "你使用了【{技能名(2)}】！获得了{上色(round(当前护盾), '护盾')}点护盾",
+  "es": "¡Usas【{技能名(2)}】! Ganas {上色(round(当前护盾), '护盾')} de escudo",
+  "en": "You use【{技能名(2)}】! Gain {上色(round(当前护盾), '护盾')} shield"
+ },
+ {
+  "funcion": "商人大招",
+  "linea": 4936,
+  "zh": ">> 临时金币已经满了!（最多{上色(上限, '金币')}枚）",
+  "es": ">> ¡Ya tienes el máximo de monedas temporales! (máximo {上色(上限, '金币')})",
+  "en": ">> You already have the max temporary coins! (max {上色(上限, '金币')})"
+ },
+ {
+  "funcion": "商人大招",
+  "linea": 4941,
+  "zh": "你使用了【{技能名(3)}】！获得了{上色(获得, '金币')}枚临时金币（临时金币: {上色(商人_临时金币, '金币')}G，打完这一场就没了）",
+  "es": "¡Usas【{技能名(3)}】! Ganas {上色(获得, '金币')} monedas temporales (temporales: {上色(商人_临时金币, '金币')}G; desaparecen al acabar el combate)",
+  "en": "You use【{技能名(3)}】! Gain {上色(获得, '金币')} temporary coins (temporary: {上色(商人_临时金币, '金币')}G; they disappear when the fight ends)"
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5006,
+  "zh": "选择你接下来的行动 ",
+  "es": "¿Qué vas a hacer? ",
+  "en": "What will you do? "
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5014,
+  "zh": "输入错误。请输入给予的选项并输入其对应的数字",
+  "es": "Error. Escribe el número de una de las opciones que salen",
+  "en": "Error. Type the number of one of the options shown"
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5019,
+  "zh": "输入项目并非数字。请输入给予的选项并输入其对应的数字",
+  "es": "Eso no es un número. Escribe el número de una de las opciones que salen",
+  "en": "That's not a number. Type the number of one of the options shown"
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5042,
+  "zh": "【显示详情: 关】",
+  "es": "【Ver detalles: OFF】",
+  "en": "【Show details: OFF】"
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5045,
+  "zh": "【显示详情: 开】",
+  "es": "【Ver detalles: ON】",
+  "en": "【Show details: ON】"
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5052,
+  "zh": "\n还没做好捏~(￣▽￣)~*",
+  "es": "\nEsto todavía no está hecho, jeje~(￣▽￣)~*",
+  "en": "\nThis isn't done yet, hehe~(￣▽￣)~*"
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5061,
+  "zh": ">> {敌人名字}只剩{上色(1, '生命')}点生命值了，可是怎么打都打不倒……",
+  "es": ">> A {敌人名字文字()} solo le queda {上色(1, '生命')} de vida, pero no hay manera de tumbarlo...",
+  "en": ">> {敌人名字文字()} has only {上色(1, '生命')} HP left, but there's no way to knock it down..."
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5067,
+  "zh": "{敌人名字}倒下了！你赢下了这场战斗！",
+  "es": "¡{敌人名字文字()} cae! ¡Has ganado el combate!",
+  "en": "{敌人名字文字()} falls! You won the fight!"
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5085,
+  "zh": "你倒下了……",
+  "es": "Has caído...",
+  "en": "You've fallen..."
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5092,
+  "zh": "{敌人名字}倒下了！你赢下了这场战斗！",
+  "es": "¡{敌人名字文字()} cae! ¡Has ganado el combate!",
+  "en": "{敌人名字文字()} falls! You won the fight!"
+ },
+ {
+  "funcion": "战斗事件",
+  "linea": 5098,
+  "zh": ">> 战斗结束，{上色(商人_临时金币, '金币')}枚临时金币没了。",
+  "es": ">> Se acaba el combate y desaparecen {上色(商人_临时金币, '金币')} monedas temporales.",
+  "en": ">> The fight ends and {上色(商人_临时金币, '金币')} temporary coins disappear."
+ },
+ {
+  "funcion": "退出游戏",
+  "linea": 5146,
+  "zh": ">> 按回车键重新开始游戏……",
+  "es": ">> Pulsa Enter para volver a empezar...",
+  "en": ">> Press Enter to start again..."
+ },
+ {
+  "funcion": "输入数字",
+  "linea": 5196,
+  "zh": ">> 输入错误。请输入{最小}~{最大}之间的数字",
+  "es": ">> Error. Escribe un número del {最小} al {最大}",
+  "en": ">> Error. Type a number from {最小} to {最大}"
+ },
+ {
+  "funcion": "按回车继续",
+  "linea": 5204,
+  "zh": "按回车键继续……",
+  "es": "Pulsa Enter para seguir...",
+  "en": "Press Enter to continue..."
+ },
+ {
+  "funcion": "翻页菜单",
+  "linea": 5231,
+  "zh": "[>] 下一页",
+  "es": "[>] Página siguiente",
+  "en": "[>] Next page"
+ },
+ {
+  "funcion": "翻页菜单",
+  "linea": 5233,
+  "zh": "[<] 上一页",
+  "es": "[<] Página anterior",
+  "en": "[<] Previous page"
+ },
+ {
+  "funcion": "翻页菜单",
+  "linea": 5234,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "翻页菜单",
+  "linea": 5236,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "翻页菜单",
+  "linea": 5254,
+  "zh": ">> 这个还没解锁!",
+  "es": ">> ¡Esto todavía no está desbloqueado!",
+  "en": ">> This isn't unlocked yet!"
+ },
+ {
+  "funcion": "翻页菜单",
+  "linea": 5256,
+  "zh": ">> 输入错误。请输入给予的选项（翻页输入 > 或者 <）",
+  "es": ">> Error. Escribe una de las opciones que salen (para cambiar de página, > o <)",
+  "en": ">> Error. Type one of the options shown (to change page, > or <)"
+ },
+ {
+  "funcion": "按0返回",
+  "linea": 5264,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "按0返回",
+  "linea": 5266,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "按0返回",
+  "linea": 5270,
+  "zh": ">> 输入错误。请输入0",
+  "es": ">> Error. Escribe 0",
+  "en": ">> Error. Type 0"
+ },
+ {
+  "funcion": "获得金币",
+  "linea": 5309,
+  "zh": ">> 获得了{上色(数量, '金币')}枚金币！（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> ¡Ganas {上色(数量, '金币')} monedas! (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> You get {上色(数量, '金币')} coins! (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "商人被动2返还",
+  "linea": 5325,
+  "zh": ">> {技能名(5)}：返还了{上色(返还, '金币')}枚金币！（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> {技能名(5)}: ¡te devuelven {上色(返还, '金币')} monedas! (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> {技能名(5)}: you get {上色(返还, '金币')} coins back! (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "恢复生命值点数",
+  "linea": 5345,
+  "zh": "（恢复效果+{上色(数值文字(治疗加成()), '生命')}%）",
+  "es": " (curación +{上色(数值文字(治疗加成()), '生命')}%)",
+  "en": " (healing +{上色(数值文字(治疗加成()), '生命')}%)"
+ },
+ {
+  "funcion": "恢复生命值点数",
+  "linea": 5349,
+  "zh": ">> {来源}恢复了{上色(round(恢复量), '生命')}点生命值！{加成说明}（生命值: {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}）",
+  "es": ">> {来源说明}¡Recuperas {上色(round(恢复量), '生命')} de vida!{加成说明} (Vida: {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')})",
+  "en": ">> {来源说明}You recover {上色(round(恢复量), '生命')} HP!{加成说明} (HP: {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')})"
+ },
+ {
+  "funcion": "护符说明",
+  "linea": 5420,
+  "zh": "{护符名字(护符)}（获得的金币 +{上色(护符加成数值(护符), '金币')}%）",
+  "es": "{护符名字(护符)} (Monedas que ganas +{上色(护符加成数值(护符), '金币')}%)",
+  "en": "{护符名字(护符)} (Coins you earn +{上色(护符加成数值(护符), '金币')}%)"
+ },
+ {
+  "funcion": "护符说明",
+  "linea": 5423,
+  "zh": "{护符名字(护符)}（{护符加成属性[种类位置]} +{上色(护符加成数值(护符), 护符加成属性[种类位置])}）",
+  "es": "{护符名字(护符)} ({名(护符加成属性[种类位置])} +{上色(护符加成数值(护符), 护符加成属性[种类位置])})",
+  "en": "{护符名字(护符)} ({名(护符加成属性[种类位置])} +{上色(护符加成数值(护符), 护符加成属性[种类位置])})"
+ },
+ {
+  "funcion": "扔掉护符",
+  "linea": 5523,
+  "zh": ">> 扔掉了【{护符说明(护符)}】",
+  "es": ">> Tiras【{护符说明(护符)}】",
+  "en": ">> You throw away【{护符说明(护符)}】"
+ },
+ {
+  "funcion": "显示护符",
+  "linea": 5537,
+  "zh": "护符【{当前持有护符的数量}/{护符槽数量()}】",
+  "es": "Amuletos【{当前持有护符的数量}/{护符槽数量()}】",
+  "en": "Amulets【{当前持有护符的数量}/{护符槽数量()}】"
+ },
+ {
+  "funcion": "显示护符",
+  "linea": 5541,
+  "zh": "    （一个都没有）",
+  "es": "    (no tienes ninguno)",
+  "en": "    (you don't have any)"
+ },
+ {
+  "funcion": "收下护符",
+  "linea": 5583,
+  "zh": ">> 护符已经满了！",
+  "es": ">> ¡Ya llevas el máximo de amuletos!",
+  "en": ">> You're already carrying the max number of amulets!"
+ },
+ {
+  "funcion": "收下护符",
+  "linea": 5585,
+  "zh": "选一个扔掉[1~{当前持有护符的数量}]，或者[0]不要新的护符: ",
+  "es": "Elige uno para tirarlo [1~{当前持有护符的数量}] o [0] para no coger el nuevo: ",
+  "en": "Choose one to throw away [1~{当前持有护符的数量}] or [0] to not take the new one: "
+ },
+ {
+  "funcion": "收下护符",
+  "linea": 5589,
+  "zh": ">> 你没有拿【{护符说明(新护符)}】。",
+  "es": ">> No coges【{护符说明(新护符)}】.",
+  "en": ">> You don't take【{护符说明(新护符)}】."
+ },
+ {
+  "funcion": "获得护符",
+  "linea": 5607,
+  "zh": ">> 获得了护符【{护符说明(新护符)}】！",
+  "es": ">> ¡Consigues el amuleto【{护符说明(新护符)}】!",
+  "en": ">> You get the amulet【{护符说明(新护符)}】!"
+ },
+ {
+  "funcion": "药水说明",
+  "linea": 5731,
+  "zh": "马上恢复{上色(数值, '生命')}点生命值",
+  "es": "te cura {上色(数值, '生命')} de vida al momento",
+  "en": "heals you for {上色(数值, '生命')} HP right away"
+ },
+ {
+  "funcion": "药水说明",
+  "linea": 5733,
+  "zh": "{效果}+{上色(数值, 效果)}，永久",
+  "es": "{名(效果)} +{上色(数值, 效果)}, para siempre",
+  "en": "{名(效果)} +{上色(数值, 效果)}, forever"
+ },
+ {
+  "funcion": "药水说明",
+  "linea": 5735,
+  "zh": "{效果}+{上色(数值, 效果)}，持续{药水回合数(药水)}回合",
+  "es": "{名(效果)} +{上色(数值, 效果)}, dura {药水回合数(药水)} turnos",
+  "en": "{名(效果)} +{上色(数值, 效果)}, lasts {药水回合数(药水)} turns"
+ },
+ {
+  "funcion": "药水说明",
+  "linea": 5738,
+  "zh": "{药水名字(药水)}（{效果说明}）",
+  "es": "{药水名字(药水)} ({效果说明})",
+  "en": "{药水名字(药水)} ({效果说明})"
+ },
+ {
+  "funcion": "喝药水",
+  "linea": 5803,
+  "zh": "你喝下了【{药水说明(药水)}】！",
+  "es": "¡Te bebes【{药水说明(药水)}】!",
+  "en": "You drink【{药水说明(药水)}】!"
+ },
+ {
+  "funcion": "喝药水",
+  "linea": 5809,
+  "zh": ">> {效果}永久+{上色(数值文字(数值), 效果)}！",
+  "es": ">> ¡{名(效果)} +{上色(数值文字(数值), 效果)} para siempre!",
+  "en": ">> {名(效果)} +{上色(数值文字(数值), 效果)} forever!"
+ },
+ {
+  "funcion": "喝药水",
+  "linea": 5815,
+  "zh": ">> {效果}+{上色(数值文字(数值), 效果)}，持续{药水回合数(药水)}回合（这个回合算第1回合）",
+  "es": ">> {名(效果)} +{上色(数值文字(数值), 效果)} durante {药水回合数(药水)} turnos (este turno cuenta como el 1.º)",
+  "en": ">> {名(效果)} +{上色(数值文字(数值), 效果)} for {药水回合数(药水)} turns (this turn counts as the 1st)"
+ },
+ {
+  "funcion": "药水回合结束",
+  "linea": 5833,
+  "zh": ">> 药水的效果结束了（{药水效果_属性[位置]}-{上色(数值文字(药水效果_数值[位置]), 药水效果_属性[位置])}）",
+  "es": ">> Se acaba el efecto de una poción ({名(药水效果_属性[位置])} -{上色(数值文字(药水效果_数值[位置]), 药水效果_属性[位置])})",
+  "en": ">> A potion's effect wears off ({名(药水效果_属性[位置])} -{上色(数值文字(药水效果_数值[位置]), 药水效果_属性[位置])})"
+ },
+ {
+  "funcion": "背包",
+  "linea": 5848,
+  "zh": "\n========== 背包 ==========",
+  "es": "\n========== Mochila ==========",
+  "en": "\n========== Backpack =========="
+ },
+ {
+  "funcion": "背包",
+  "linea": 5849,
+  "zh": "[1] 护符【{当前持有护符的数量}/{护符槽数量()}】",
+  "es": "[1] Amuletos【{当前持有护符的数量}/{护符槽数量()}】",
+  "en": "[1] Amulets【{当前持有护符的数量}/{护符槽数量()}】"
+ },
+ {
+  "funcion": "背包",
+  "linea": 5852,
+  "zh": "[2] 消耗品【{len(当前持有消耗品的列表)}】",
+  "es": "[2] Consumibles【{len(当前持有消耗品的列表)}】",
+  "en": "[2] Consumables【{len(当前持有消耗品的列表)}】"
+ },
+ {
+  "funcion": "背包",
+  "linea": 5853,
+  "zh": "[3] 天赋【{len(当前持有天赋的列表)}】",
+  "es": "[3] Talentos【{len(当前持有天赋的列表)}】",
+  "en": "[3] Talents【{len(当前持有天赋的列表)}】"
+ },
+ {
+  "funcion": "背包",
+  "linea": 5854,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "背包",
+  "linea": 5855,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "消耗品菜单",
+  "linea": 5868,
+  "zh": "\n消耗品【{len(当前持有消耗品的列表)}】",
+  "es": "\nConsumibles【{len(当前持有消耗品的列表)}】",
+  "en": "\nConsumables【{len(当前持有消耗品的列表)}】"
+ },
+ {
+  "funcion": "消耗品菜单",
+  "linea": 5870,
+  "zh": "    （一瓶都没有，可以在商店买）",
+  "es": "    (no tienes ninguna, puedes comprarlas en la tienda)",
+  "en": "    (you don't have any, you can buy them at the shop)"
+ },
+ {
+  "funcion": "消耗品菜单",
+  "linea": 5875,
+  "zh": ">> 蓄力的时候不能喝药水（只能用【{技能名(1)}】、【{技能名(2)}】）。",
+  "es": ">> Mientras cargas no puedes beber pociones (solo【{技能名(1)}】o【{技能名(2)}】).",
+  "en": ">> You can't drink potions while charging (only【{技能名(1)}】or【{技能名(2)}】)."
+ },
+ {
+  "funcion": "消耗品菜单",
+  "linea": 5879,
+  "zh": "    [0] 返回",
+  "es": "    [0] Volver",
+  "en": "    [0] Back"
+ },
+ {
+  "funcion": "消耗品菜单",
+  "linea": 5880,
+  "zh": "选一瓶喝掉（喝药水算一个回合）: ",
+  "es": "Elige una para bebértela (beber cuenta como un turno): ",
+  "en": "Choose one to drink (drinking counts as a turn): "
+ },
+ {
+  "funcion": "天赋路线文字",
+  "linea": 5970,
+  "zh": "天使 ×{天赋数量('天使的馈赠')} | 恶魔 ×{天赋数量('恶魔的低语')} | 成神 ×{天赋数量('成神的道路')}",
+  "es": "Ángel ×{天赋数量('天使的馈赠')} | Demonio ×{天赋数量('恶魔的低语')} | Divinidad ×{天赋数量('成神的道路')}",
+  "en": "Angel ×{天赋数量('天使的馈赠')} | Demon ×{天赋数量('恶魔的低语')} | Divinity ×{天赋数量('成神的道路')}"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 5996,
+  "zh": "最大生命值{上色(文字, '生命')}%",
+  "es": "Vida máx. {上色(文字, '生命')}%",
+  "en": "Max HP {上色(文字, '生命')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 5998,
+  "zh": "攻击力{上色(文字, '伤害')}%",
+  "es": "Ataque {上色(文字, '伤害')}%",
+  "en": "Attack {上色(文字, '伤害')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6000,
+  "zh": "防御力{上色(文字, '防御')}%",
+  "es": "Defensa {上色(文字, '防御')}%",
+  "en": "Defense {上色(文字, '防御')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6002,
+  "zh": "获得的金币{上色(文字, '金币')}%",
+  "es": "Monedas que ganas {上色(文字, '金币')}%",
+  "en": "Coins you earn {上色(文字, '金币')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6004,
+  "zh": "吸血{上色(数值文字(数值), '生命')}%（打中敌人的时候，恢复造成伤害的{上色(数值文字(数值), '生命')}%）",
+  "es": "Robo de vida {上色(数值文字(数值), '生命')}% (cuando le das al enemigo, te curas el {上色(数值文字(数值), '生命')}% del daño)",
+  "en": "Lifesteal {上色(数值文字(数值), '生命')}% (when you hit the enemy, you heal {上色(数值文字(数值), '生命')}% of the damage)"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6008,
+  "zh": "每回合恢复自己{上色(数值文字(数值), '生命')}%最大生命值",
+  "es": "Cada turno recuperas un {上色(数值文字(数值), '生命')}% de tu vida máx.",
+  "en": "Every turn you recover {上色(数值文字(数值), '生命')}% of your max HP"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6012,
+  "zh": "敌人每回合也恢复{上色(数值文字(数值), '生命')}%最大生命值",
+  "es": "El enemigo también recupera un {上色(数值文字(数值), '生命')}% de su vida máx. cada turno",
+  "en": "The enemy also recovers {上色(数值文字(数值), '生命')}% of its max HP every turn"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6016,
+  "zh": "受到的伤害{上色(文字, '伤害')}%",
+  "es": "Daño que recibes {上色(文字, '伤害')}%",
+  "en": "Damage taken {上色(文字, '伤害')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6018,
+  "zh": "造成的伤害{上色(文字, '伤害')}%",
+  "es": "Daño que haces {上色(文字, '伤害')}%",
+  "en": "Damage dealt {上色(文字, '伤害')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6020,
+  "zh": "受到的伤害-{上色(数值文字(数值), '伤害')}%",
+  "es": "Daño que recibes -{上色(数值文字(数值), '伤害')}%",
+  "en": "Damage taken -{上色(数值文字(数值), '伤害')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6022,
+  "zh": "造成的伤害-{上色(数值文字(数值), '伤害')}%",
+  "es": "Daño que haces -{上色(数值文字(数值), '伤害')}%",
+  "en": "Damage dealt -{上色(数值文字(数值), '伤害')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6024,
+  "zh": "恢复生命值的效果{上色(文字, '生命')}%",
+  "es": "Curaciones {上色(文字, '生命')}%",
+  "en": "Healing {上色(文字, '生命')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6026,
+  "zh": "普攻获得的能量{上色(文字, '能量')}%",
+  "es": "Energía del ataque básico {上色(文字, '能量')}%",
+  "en": "Basic attack energy {上色(文字, '能量')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6028,
+  "zh": "商店、商人的价格{上色(文字, '金币')}%",
+  "es": "Precios de tiendas y mercaderes {上色(文字, '金币')}%",
+  "en": "Shop and merchant prices {上色(文字, '金币')}%"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6030,
+  "zh": "每打赢一场失去{上色(数值文字(数值), '金币')}%金币",
+  "es": "Pierdes el {上色(数值文字(数值), '金币')}% de tus monedas cada vez que ganas un combate",
+  "en": "You lose {上色(数值文字(数值), '金币')}% of your coins every time you win a fight"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6034,
+  "zh": "护符槽{文字}（能多带{数值文字(数值)}个护符）",
+  "es": "Huecos de amuleto {文字} (puedes llevar {数值文字(数值)} amuletos más)",
+  "en": "Amulet slots {文字} (you can carry {数值文字(数值)} more amulets)"
+ },
+ {
+  "funcion": "天赋效果文字",
+  "linea": 6037,
+  "zh": "{属性}{上色(文字, 属性)}",
+  "es": "{名(属性)} {上色(文字, 属性)}",
+  "en": "{名(属性)} {上色(文字, 属性)}"
+ },
+ {
+  "funcion": "天赋说明",
+  "linea": 6043,
+  "zh": "{天赋特别说明[位置]}",
+  "es": "{天赋特别说明_西班牙语[位置]}",
+  "en": "{天赋特别说明_英语[位置]}"
+ },
+ {
+  "funcion": "天赋说明",
+  "linea": 6047,
+  "zh": "，",
+  "es": ", ",
+  "en": ", "
+ },
+ {
+  "funcion": "显示天赋",
+  "linea": 6051,
+  "zh": "天赋【{len(当前持有天赋的列表)}】 {天赋路线文字()}",
+  "es": "Talentos【{len(当前持有天赋的列表)}】 {天赋路线文字()}",
+  "en": "Talents【{len(当前持有天赋的列表)}】 {天赋路线文字()}"
+ },
+ {
+  "funcion": "显示天赋",
+  "linea": 6055,
+  "zh": "    （一个都没有，每层第10关的祝福可以拿）",
+  "es": "    (no tienes ninguno, se consiguen en la bendición de la sala 10 de cada piso)",
+  "en": "    (you don't have any, you get them from the blessing in room 10 of each floor)"
+ },
+ {
+  "funcion": "显示天赋",
+  "linea": 6060,
+  "zh": "    [{编号 + 1}] 【{天赋种类(名字)}】{名字}：{天赋说明(名字)}",
+  "es": "    [{编号 + 1}] 【{名(天赋种类(名字))}】{名(名字)}: {天赋说明(名字)}",
+  "en": "    [{编号 + 1}] 【{名(天赋种类(名字))}】{名(名字)}: {天赋说明(名字)}"
+ },
+ {
+  "funcion": "解锁天赋",
+  "linea": 6076,
+  "zh": "★ 解锁了新天赋：{名字}（{天赋种类(名字)}）！以后的祝福里会出现 ★",
+  "es": "★ ¡Nuevo talento desbloqueado: {名(名字)} ({名(天赋种类(名字))})! A partir de ahora saldrá en las bendiciones ★",
+  "en": "★ New talent unlocked: {名(名字)} ({名(天赋种类(名字))})! From now on it will show up in blessings ★"
+ },
+ {
+  "funcion": "获得天赋",
+  "linea": 6100,
+  "zh": ">> 获得了天赋【{名字}】（{天赋种类(名字)}）：{天赋说明(名字)}",
+  "es": ">> ¡Consigues el talento【{名(名字)}】({名(天赋种类(名字))}): {天赋说明(名字)}",
+  "en": ">> You get the talent【{名(名字)}】({名(天赋种类(名字))}): {天赋说明(名字)}"
+ },
+ {
+  "funcion": "去掉天赋",
+  "linea": 6123,
+  "zh": ">> 去掉了天赋【{名字}】",
+  "es": ">> Te quitas el talento【{名(名字)}】",
+  "en": ">> You remove the talent【{名(名字)}】"
+ },
+ {
+  "funcion": "祝福选项文字",
+  "linea": 6181,
+  "zh": "【{天赋种类(选项)}】{选项}：{天赋说明(选项)}",
+  "es": "【{名(天赋种类(选项))}】{名(选项)}: {天赋说明(选项)}",
+  "en": "【{名(天赋种类(选项))}】{名(选项)}: {天赋说明(选项)}"
+ },
+ {
+  "funcion": "祝福选项文字",
+  "linea": 6184,
+  "zh": "【护符】{护符说明(选项)}",
+  "es": "【Amuleto】{护符说明(选项)}",
+  "en": "【Amulet】{护符说明(选项)}"
+ },
+ {
+  "funcion": "三选一",
+  "linea": 6191,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "三选一",
+  "linea": 6195,
+  "zh": ">> 获得了护符【{护符说明(选中)}】！",
+  "es": ">> ¡Consigues el amuleto【{护符说明(选中)}】!",
+  "en": ">> You get the amulet【{护符说明(选中)}】!"
+ },
+ {
+  "funcion": "祝福事件",
+  "linea": 6202,
+  "zh": "\n========== 祝福（这一局第{本局祝福次数}次）==========",
+  "es": "\n========== Bendición ({本局祝福次数}.ª de esta partida) ==========",
+  "en": "\n========== Blessing (#{本局祝福次数} of this run) =========="
+ },
+ {
+  "funcion": "祝福事件",
+  "linea": 6206,
+  "zh": "这一局已经拿了{每局最多祝福}次祝福，这次换成传奇护符，选一个：",
+  "es": "En esta partida ya llevas {每局最多祝福} bendiciones, así que esta vez te toca un amuleto legendario. Elige uno:",
+  "en": "You've already had {每局最多祝福} blessings this run, so this time you get a legendary amulet. Choose one:"
+ },
+ {
+  "funcion": "祝福事件",
+  "linea": 6210,
+  "zh": "选一个护符：",
+  "es": "Elige un amuleto:",
+  "en": "Choose an amulet:"
+ },
+ {
+  "funcion": "祝福事件",
+  "linea": 6212,
+  "zh": "选一个祝福：",
+  "es": "Elige una bendición:",
+  "en": "Choose a blessing:"
+ },
+ {
+  "funcion": "祝福事件",
+  "linea": 6213,
+  "zh": ">> 现在的天赋：{天赋路线文字()}",
+  "es": ">> Tus talentos ahora: {天赋路线文字()}",
+  "en": ">> Your talents now: {天赋路线文字()}"
+ },
+ {
+  "funcion": "头目奖励",
+  "linea": 6224,
+  "zh": "你还没有解锁【地魂】（第三章打赢魔神才会解锁），换成传奇护符，选一个：",
+  "es": "Todavía no has desbloqueado【Cuerpo】(se desbloquea ganando al Dios Demonio en el capítulo 3), así que te toca un amuleto legendario. Elige uno:",
+  "en": "You haven't unlocked【Body】yet (it unlocks by beating the Demon God in chapter 3), so you get a legendary amulet instead. Choose one:"
+ },
+ {
+  "funcion": "拿天赋奖励",
+  "linea": 6235,
+  "zh": "你已经有【{名字}】了，换成传奇护符，选一个：",
+  "es": "Ya tienes【{名(名字)}】, así que te toca un amuleto legendario. Elige uno:",
+  "en": "You already have【{名(名字)}】, so you get a legendary amulet instead. Choose one:"
+ },
+ {
+  "funcion": "路线文字",
+  "linea": 6365,
+  "zh": "【哪条路线都没走成】",
+  "es": "【No sigues ninguna ruta】",
+  "en": "【You're not following any route】"
+ },
+ {
+  "funcion": "路线文字",
+  "linea": 6366,
+  "zh": "【{路线}路线】",
+  "es": "【Ruta: {名(路线)}】",
+  "en": "【Route: {名(路线)}】"
+ },
+ {
+  "funcion": "一定输提示",
+  "linea": 6388,
+  "zh": ">> 提示：七魄要全部都有才打得赢（现在 {七魄数量()}/{len(七魄)}）",
+  "es": ">> Pista: necesitas las 7 Emociones para poder ganar (ahora tienes {七魄数量()}/{len(七魄)})",
+  "en": ">> Hint: you need all 7 Emotions to be able to win (you have {七魄数量()}/{len(七魄)} now)"
+ },
+ {
+  "funcion": "一定输提示",
+  "linea": 6392,
+  "zh": ">> 提示：成神的道路要全部都有才打得赢（现在 {天赋数量('成神的道路')}/{成神的道路总数()}）",
+  "es": ">> Pista: necesitas todo el Camino a la Divinidad para poder ganar (ahora tienes {天赋数量('成神的道路')}/{成神的道路总数()})",
+  "en": ">> Hint: you need the whole Path to Divinity to be able to win (you have {天赋数量('成神的道路')}/{成神的道路总数()} now)"
+ },
+ {
+  "funcion": "看到结局",
+  "linea": 6418,
+  "zh": ">> ……这好像还不是全部。",
+  "es": ">> ...Parece que esto no es todo.",
+  "en": ">> ...It seems this isn't everything."
+ },
+ {
+  "funcion": "看到结局",
+  "linea": 6420,
+  "zh": ">> 第一次看到这个结局！（已经看过 {结局数量(已看过的结局)}/{len(结局名字列表) - 1} 个结局）",
+  "es": ">> ¡Primera vez que ves este final! (Llevas {结局数量(已看过的结局)}/{len(结局名字列表) - 1} finales vistos)",
+  "en": ">> First time seeing this ending! (You've seen {结局数量(已看过的结局)}/{len(结局名字列表) - 1} endings)"
+ },
+ {
+  "funcion": "放结局文字",
+  "linea": 6427,
+  "zh": "★ {结局}「{结局标题列表[位置]}」 ★",
+  "es": "★ {名(结局)} «{结局标题列表_西班牙语[位置]}» ★",
+  "en": "★ {名(结局)} “{结局标题列表_英语[位置]}” ★"
+ },
+ {
+  "funcion": "放结局文字",
+  "linea": 6428,
+  "zh": "{结局文字列表[位置]}",
+  "es": "{结局文字列表_西班牙语[位置]}",
+  "en": "{结局文字列表_英语[位置]}"
+ },
+ {
+  "funcion": "要不要去",
+  "linea": 6590,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "普通战斗",
+  "linea": 6597,
+  "zh": "前方出现了一只{敌人名字}！",
+  "es": "¡Aparece {敌人名字文字()} delante de ti!",
+  "en": "{敌人名字文字()} appears in front of you!"
+ },
+ {
+  "funcion": "临时战斗",
+  "linea": 6624,
+  "zh": "路上突然冲出一只{敌人名字}！",
+  "es": "¡De repente, {敌人名字文字()} te sale al paso en el camino!",
+  "en": "Suddenly, {敌人名字文字()} jumps out at you on the road!"
+ },
+ {
+  "funcion": "临时战斗",
+  "linea": 6625,
+  "zh": "迎战",
+  "es": "Pelear",
+  "en": "Fight"
+ },
+ {
+  "funcion": "临时战斗",
+  "linea": 6625,
+  "zh": "绕路避开",
+  "es": "Dar un rodeo para evitarlo",
+  "en": "Take a detour to avoid it"
+ },
+ {
+  "funcion": "临时战斗",
+  "linea": 6626,
+  "zh": "你绕了一段远路，躲开了它。",
+  "es": "Das un buen rodeo y lo esquivas.",
+  "en": "You take a long detour and avoid it."
+ },
+ {
+  "funcion": "临时战斗",
+  "linea": 6632,
+  "zh": "{敌人名字}身上什么都没找到……",
+  "es": "No encuentras nada encima de {敌人名字文字()}...",
+  "en": "You find nothing on {敌人名字文字()}..."
+ },
+ {
+  "funcion": "流浪商人",
+  "linea": 6636,
+  "zh": "你遇到了流浪商人！",
+  "es": "¡Te encuentras con un mercader ambulante!",
+  "en": "You run into a wandering merchant!"
+ },
+ {
+  "funcion": "神秘商人",
+  "linea": 6641,
+  "zh": "你遇到了神秘商人！",
+  "es": "¡Te encuentras con un mercader misterioso!",
+  "en": "You run into a mysterious merchant!"
+ },
+ {
+  "funcion": "商人卖护符",
+  "linea": 6649,
+  "zh": "“嘿嘿，{上色(价格, '金币')}G，包里的护符随便摸一个，摸到什么算什么~”（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": "«Jejeje, por {上色(价格, '金币')}G metes la mano en la bolsa y te quedas el amuleto que saques, lo que te toque~» (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": "“Hehehe, for {上色(价格, '金币')}G you put your hand in the bag and keep whatever amulet you pull out~” (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "商人卖护符",
+  "linea": 6653,
+  "zh": ">> 提醒：你的护符已经满了，买到以后要扔掉一个（或者不要新的，钱不退）",
+  "es": ">> Ojo: ya llevas el máximo de amuletos, si compras uno tendrás que tirar otro (o no quedarte el nuevo, y el dinero no se devuelve)",
+  "en": ">> Careful: you're already carrying the max number of amulets, so if you buy one you'll have to throw another away (or not keep the new one, and the money isn't refunded)"
+ },
+ {
+  "funcion": "商人卖护符",
+  "linea": 6656,
+  "zh": "花{上色(价格, '金币')}G买一个",
+  "es": "Pagar {上色(价格, '金币')}G por uno",
+  "en": "Pay {上色(价格, '金币')}G for one"
+ },
+ {
+  "funcion": "商人卖护符",
+  "linea": 6658,
+  "zh": "不理他，继续赶路",
+  "es": "Pasar de él y seguir tu camino",
+  "en": "Ignore him and keep going"
+ },
+ {
+  "funcion": "商人卖护符",
+  "linea": 6659,
+  "zh": "你没理他，继续赶路。",
+  "es": "Pasas de él y sigues tu camino.",
+  "en": "You ignore him and keep going."
+ },
+ {
+  "funcion": "商人卖护符",
+  "linea": 6662,
+  "zh": ">> 金币不足!商人白了你一眼。",
+  "es": ">> ¡No tienes suficientes monedas! El mercader te mira mal.",
+  "en": ">> Not enough coins! The merchant gives you a dirty look."
+ },
+ {
+  "funcion": "商人卖护符",
+  "linea": 6665,
+  "zh": ">> 花了{上色(价格, '金币')}G。（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> Pagas {上色(价格, '金币')}G. (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> You pay {上色(价格, '金币')}G. (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6673,
+  "zh": "路边有个人好像遇到了困难。",
+  "es": "Hay alguien al lado del camino que parece tener problemas.",
+  "en": "There's someone by the side of the road who seems to be in trouble."
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6674,
+  "zh": "上前帮他一把",
+  "es": "Acercarte a echarle una mano",
+  "en": "Go over and lend a hand"
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6676,
+  "zh": "装作没看见",
+  "es": "Hacer como que no lo ves",
+  "en": "Pretend you don't see them"
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6677,
+  "zh": "你装作没看见，继续赶路。",
+  "es": "Haces como que no lo ves y sigues tu camino.",
+  "en": "You pretend you don't see them and keep going."
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6679,
+  "zh": "你上前帮了他一把。",
+  "es": "Te acercas y le echas una mano.",
+  "en": "You go over and lend a hand."
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6681,
+  "zh": "他是个好人，非常感谢你！",
+  "es": "¡Es buena gente y te da las gracias un montón!",
+  "en": "They're a good person and thank you a ton!"
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6687,
+  "zh": "……他是个骗子！",
+  "es": "...¡Es un estafador!",
+  "en": "...They're a scammer!"
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6691,
+  "zh": ">> 你被骗走了{上色(骗走, '金币')}枚金币！（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> ¡Te ha timado {上色(骗走, '金币')} monedas! (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> They scammed you out of {上色(骗走, '金币')} coins! (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "路人有困难",
+  "linea": 6695,
+  "zh": "还好你反应快，什么都没损失。",
+  "es": "Menos mal que reaccionas rápido y no pierdes nada.",
+  "en": "Luckily you react fast and don't lose anything."
+ },
+ {
+  "funcion": "休息",
+  "linea": 6698,
+  "zh": "你找到了一个看起来很安全的地方。",
+  "es": "Encuentras un sitio que parece bastante seguro.",
+  "en": "You find a spot that looks pretty safe."
+ },
+ {
+  "funcion": "休息",
+  "linea": 6699,
+  "zh": "休息一会儿",
+  "es": "Descansar un rato",
+  "en": "Rest for a while"
+ },
+ {
+  "funcion": "休息",
+  "linea": 6699,
+  "zh": "继续赶路",
+  "es": "Seguir tu camino",
+  "en": "Keep going"
+ },
+ {
+  "funcion": "休息",
+  "linea": 6700,
+  "zh": "你没有休息，继续赶路。",
+  "es": "No descansas y sigues tu camino.",
+  "en": "You don't rest and keep going."
+ },
+ {
+  "funcion": "休息",
+  "linea": 6702,
+  "zh": "你休息了一会儿。",
+  "es": "Descansas un rato.",
+  "en": "You rest for a while."
+ },
+ {
+  "funcion": "临时头目",
+  "linea": 6709,
+  "zh": "一股可怕的气息……临时头目【{敌人名字}】挡住了你的去路！",
+  "es": "Sientes algo muy chungo... ¡El jefe sorpresa【{敌人名字文字()}】te corta el paso!",
+  "en": "You sense something really nasty... The surprise boss【{敌人名字文字()}】blocks your way!"
+ },
+ {
+  "funcion": "临时头目",
+  "linea": 6712,
+  "zh": "挑战它",
+  "es": "Enfrentarte a él",
+  "en": "Face it"
+ },
+ {
+  "funcion": "临时头目",
+  "linea": 6712,
+  "zh": "绕路避开",
+  "es": "Dar un rodeo para evitarlo",
+  "en": "Take a detour to avoid it"
+ },
+ {
+  "funcion": "临时头目",
+  "linea": 6713,
+  "zh": "你屏住呼吸，悄悄绕开了它。",
+  "es": "Aguantas la respiración y lo rodeas sin hacer ruido.",
+  "en": "You hold your breath and sneak around it."
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6738,
+  "zh": "你走进了一家赌场，里面闹哄哄的。",
+  "es": "Entras en un casino, dentro hay un jaleo tremendo.",
+  "en": "You walk into a casino, it's super noisy inside."
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6740,
+  "zh": "……但你只有{上色(当前持有金币, '金币')}G，连最小的赌注都不够，被门口的保安请了出去。",
+  "es": "...Pero solo tienes {上色(当前持有金币, '金币')}G, no te llega ni para la apuesta más pequeña, y el segurata de la puerta te echa.",
+  "en": "...But you only have {上色(当前持有金币, '金币')}G, not even enough for the smallest bet, and the bouncer kicks you out."
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6744,
+  "zh": "当前持有金币: [{上色(当前持有金币, '金币')}G]",
+  "es": "Monedas: [{上色(当前持有金币, '金币')}G]",
+  "en": "Coins: [{上色(当前持有金币, '金币')}G]"
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6746,
+  "zh": "[{编号 + 1}] 下注{上色(赌场下注金额[编号], '金币')}G，{赌场胜率[编号]}%概率赢{赌场赔率}倍",
+  "es": "[{编号 + 1}] Apostar {上色(赌场下注金额[编号], '金币')}G, {赌场胜率[编号]}% de probabilidad de ganar x{赌场赔率}",
+  "en": "[{编号 + 1}] Bet {上色(赌场下注金额[编号], '金币')}G, {赌场胜率[编号]}% chance to win x{赌场赔率}"
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6749,
+  "zh": "[0] 离开",
+  "es": "[0] Irte",
+  "en": "[0] Leave"
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6751,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6753,
+  "zh": "你离开了赌场。",
+  "es": "Te vas del casino.",
+  "en": "You leave the casino."
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6758,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6763,
+  "zh": ">> 赢了！拿回{上色(奖金, '金币')}G！（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> ¡Has ganado! ¡Te llevas {上色(奖金, '金币')}G! (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> You won! You take {上色(奖金, '金币')}G! (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "赌场",
+  "linea": 6768,
+  "zh": ">> 输了……{上色(下注, '金币')}G没了。（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> Has perdido... Adiós a tus {上色(下注, '金币')}G. (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> You lost... Bye-bye {上色(下注, '金币')}G. (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "赌场连赢了",
+  "linea": 6780,
+  "zh": "★ 你在赌场连赢了{本局赌场连赢}次！新职业解锁：刺客！以后开新游戏可以选了 ★",
+  "es": "★ ¡Has ganado {本局赌场连赢} apuestas seguidas en el casino! ¡Nueva clase desbloqueada: Asesino! Ya puedes elegirla al empezar una partida nueva ★",
+  "en": "★ You won {本局赌场连赢} bets in a row at the casino! New class unlocked: Assassin! You can now pick it when starting a new run ★"
+ },
+ {
+  "funcion": "修炼场",
+  "linea": 6787,
+  "zh": "你来到了修炼场，师傅愿意免费教你一招（随机升级一个还没满级的技能或被动）。",
+  "es": "Llegas a un campo de entrenamiento y el maestro quiere enseñarte algo gratis (mejora al azar una habilidad o pasiva que no esté al máximo).",
+  "en": "You reach a training ground and the master wants to teach you something for free (randomly upgrades a skill or passive that isn't maxed)."
+ },
+ {
+  "funcion": "修炼场",
+  "linea": 6793,
+  "zh": "……但你的技能和被动全都满级了，师傅只能对你竖起大拇指。",
+  "es": "...Pero ya tienes todas las habilidades y pasivas al máximo, así que el maestro solo puede ponerte un pulgar arriba.",
+  "en": "...But all your skills and passives are already maxed, so the master can only give you a thumbs up."
+ },
+ {
+  "funcion": "修炼场",
+  "linea": 6798,
+  "zh": "跟师傅学",
+  "es": "Aprender del maestro",
+  "en": "Learn from the master"
+ },
+ {
+  "funcion": "修炼场",
+  "linea": 6800,
+  "zh": "谢过师傅，离开",
+  "es": "Dar las gracias al maestro e irte",
+  "en": "Thank the master and leave"
+ },
+ {
+  "funcion": "修炼场",
+  "linea": 6801,
+  "zh": "你谢过师傅，离开了修炼场。",
+  "es": "Le das las gracias al maestro y te vas del campo de entrenamiento.",
+  "en": "You thank the master and leave the training ground."
+ },
+ {
+  "funcion": "修炼场",
+  "linea": 6807,
+  "zh": "……但你的技能和被动全都满级了，师傅只能对你竖起大拇指。",
+  "es": "...Pero ya tienes todas las habilidades y pasivas al máximo, así que el maestro solo puede ponerte un pulgar arriba.",
+  "en": "...But all your skills and passives are already maxed, so the master can only give you a thumbs up."
+ },
+ {
+  "funcion": "修炼场",
+  "linea": 6832,
+  "zh": ">> {槽}已成功解锁!",
+  "es": ">> ¡{槽} desbloqueada!",
+  "en": ">> {槽} unlocked!"
+ },
+ {
+  "funcion": "修炼场",
+  "linea": 6834,
+  "zh": ">> {槽}成功升级到 lv {新等级}!",
+  "es": ">> ¡{槽} sube a lv {新等级}!",
+  "en": ">> {槽} goes up to lv {新等级}!"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6850,
+  "zh": "你来到了一家锻造店！",
+  "es": "¡Llegas a una herrería!",
+  "en": "You arrive at a forge!"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6851,
+  "zh": "进去看看",
+  "es": "Entrar a echar un vistazo",
+  "en": "Go in and take a look"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6851,
+  "zh": "离开",
+  "es": "Irte",
+  "en": "Leave"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6852,
+  "zh": "你离开了锻造店。",
+  "es": "Te vas de la herrería.",
+  "en": "You leave the forge."
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6857,
+  "zh": "……但你身上一个护符都没有，铁匠让你下次再来。",
+  "es": "...Pero no llevas ningún amuleto, así que el herrero te dice que vuelvas otro día.",
+  "en": "...But you're not carrying any amulets, so the blacksmith tells you to come back another day."
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6861,
+  "zh": "\n当前持有金币: [{上色(当前持有金币, '金币')}G]",
+  "es": "\nMonedas: [{上色(当前持有金币, '金币')}G]",
+  "en": "\nCoins: [{上色(当前持有金币, '金币')}G]"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6862,
+  "zh": "选一个护符升级品质（失败了钱不退，护符不变）:",
+  "es": "Elige un amuleto para subirle la calidad (si sale mal, no te devuelven el dinero y el amuleto se queda igual):",
+  "en": "Choose an amulet to raise its quality (if it fails, you don't get your money back and the amulet stays the same):"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6869,
+  "zh": "[/] {护符说明(护符)}（已经是最高品质）",
+  "es": "[/] {护符说明(护符)} (ya tiene la calidad más alta)",
+  "en": "[/] {护符说明(护符)} (already the highest quality)"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6874,
+  "zh": "[{编号 + 1}] {护符说明(护符)} >>> {护符说明(新护符)} 花费[{上色(锻造花费[品质位置 + 1], '金币')}G] 失败率{锻造失败率[品质位置 + 1]}%",
+  "es": "[{编号 + 1}] {护符说明(护符)} >>> {护符说明(新护符)} cuesta [{上色(锻造花费[品质位置 + 1], '金币')}G] prob. de fallo {锻造失败率[品质位置 + 1]}%",
+  "en": "[{编号 + 1}] {护符说明(护符)} >>> {护符说明(新护符)} costs [{上色(锻造花费[品质位置 + 1], '金币')}G] fail chance {锻造失败率[品质位置 + 1]}%"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6877,
+  "zh": "[0] 离开",
+  "es": "[0] Irte",
+  "en": "[0] Leave"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6878,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6880,
+  "zh": "你离开了锻造店。",
+  "es": "Te vas de la herrería.",
+  "en": "You leave the forge."
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6887,
+  "zh": ">> 这个护符已经是最高品质了!",
+  "es": ">> ¡Este amuleto ya tiene la calidad más alta!",
+  "en": ">> This amulet already has the highest quality!"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6889,
+  "zh": ">> 金币不足!",
+  "es": ">> ¡No tienes suficientes monedas!",
+  "en": ">> Not enough coins!"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6894,
+  "zh": ">> 锻造失败了……{上色(花费, '金币')}G没了，护符还是原来的样子。（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> La forja ha salido mal... Adiós a tus {上色(花费, '金币')}G y el amuleto se queda igual. (Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> The forging failed... Bye-bye {上色(花费, '金币')}G, and the amulet stays the same. (Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "锻造店",
+  "linea": 6900,
+  "zh": ">> 锻造成功！【{护符说明(护符)}】>>> 【{护符说明(新护符)}】（当前持有金币: {上色(当前持有金币, '金币')}G）",
+  "es": ">> ¡Forja completada!【{护符说明(护符)}】>>>【{护符说明(新护符)}】(Monedas: {上色(当前持有金币, '金币')}G)",
+  "en": ">> Forging complete!【{护符说明(护符)}】>>>【{护符说明(新护符)}】(Coins: {上色(当前持有金币, '金币')}G)"
+ },
+ {
+  "funcion": "精英怪",
+  "linea": 6909,
+  "zh": "{敌人名字}出现了！（生命值、攻击力、防御力 +{提升}%）",
+  "es": "¡Aparece {敌人名字文字()}! (vida, ataque y defensa +{提升}%)",
+  "en": "{敌人名字文字()} appears! (HP, attack and defense +{提升}%)"
+ },
+ {
+  "funcion": "精英怪",
+  "linea": 6912,
+  "zh": "挑战",
+  "es": "Pelear",
+  "en": "Fight"
+ },
+ {
+  "funcion": "精英怪",
+  "linea": 6912,
+  "zh": "绕路避开",
+  "es": "Dar un rodeo para evitarlo",
+  "en": "Take a detour to avoid it"
+ },
+ {
+  "funcion": "精英怪",
+  "linea": 6913,
+  "zh": "你绕开了{敌人名字}。",
+  "es": "Rodeas a {敌人名字文字()} y sigues.",
+  "en": "You go around {敌人名字文字()} and keep going."
+ },
+ {
+  "funcion": "精英怪",
+  "linea": 6922,
+  "zh": "{敌人名字}身上什么都没有……白打了。",
+  "es": "{敌人名字文字()} no llevaba nada encima... Pelea para nada.",
+  "en": "{敌人名字文字()} wasn't carrying anything... A fight for nothing."
+ },
+ {
+  "funcion": "温泉",
+  "linea": 6927,
+  "zh": "你发现了一处温泉。",
+  "es": "Encuentras unas aguas termales.",
+  "en": "You find a hot spring."
+ },
+ {
+  "funcion": "温泉",
+  "linea": 6928,
+  "zh": "泡一泡",
+  "es": "Darte un baño",
+  "en": "Take a dip"
+ },
+ {
+  "funcion": "温泉",
+  "linea": 6928,
+  "zh": "不泡了，继续赶路",
+  "es": "Pasar del baño y seguir tu camino",
+  "en": "Skip the bath and keep going"
+ },
+ {
+  "funcion": "温泉",
+  "linea": 6929,
+  "zh": "你没有泡温泉，继续赶路。",
+  "es": "No te bañas y sigues tu camino.",
+  "en": "You don't take a bath and keep going."
+ },
+ {
+  "funcion": "温泉",
+  "linea": 6931,
+  "zh": "泡完浑身舒服。",
+  "es": "Después del baño te sientes genial.",
+  "en": "After the bath you feel great."
+ },
+ {
+  "funcion": "头目事件",
+  "linea": 6954,
+  "zh": "第{显示层数(当前章节, 层数)}层的头目【{敌人名字}】出现了！",
+  "es": "¡Aparece el jefe del piso {显示层数(当前章节, 层数)}:【{敌人名字文字()}】!",
+  "en": "The boss of floor {显示层数(当前章节, 层数)} appears:【{敌人名字文字()}】!"
+ },
+ {
+  "funcion": "打赢头目",
+  "linea": 6968,
+  "zh": "你打败了【{敌人名字}】！",
+  "es": "¡Has derrotado a【{敌人名字文字()}】!",
+  "en": "You defeated【{敌人名字文字()}】!"
+ },
+ {
+  "funcion": "打赢头目",
+  "linea": 6971,
+  "zh": ">> 打完头目，生命值回满了！（生命值: {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}）",
+  "es": ">> ¡Después de ganar al jefe, se te llena la vida! (Vida: {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')})",
+  "en": ">> After beating the boss, your HP is full again! (HP: {上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')})"
+ },
+ {
+  "funcion": "最终头目事件",
+  "linea": 6987,
+  "zh": "你的天赋：{天赋路线文字()} → {路线文字(路线)}",
+  "es": "Tus talentos: {天赋路线文字()} → {路线文字(路线)}",
+  "en": "Your talents: {天赋路线文字()} → {路线文字(路线)}"
+ },
+ {
+  "funcion": "最终头目事件",
+  "linea": 7000,
+  "zh": "最终头目【{敌人名字}】出现了！",
+  "es": "¡Aparece el jefe final【{敌人名字文字()}】!",
+  "en": "The final boss【{敌人名字文字()}】appears!"
+ },
+ {
+  "funcion": "最终头目事件",
+  "linea": 7014,
+  "zh": "你打败了【{敌人名字}】！",
+  "es": "¡Has derrotado a【{敌人名字文字()}】!",
+  "en": "You defeated【{敌人名字文字()}】!"
+ },
+ {
+  "funcion": "最终头目事件",
+  "linea": 7017,
+  "zh": "{敌人名字}一挥手，你就倒下了。「力量这么杂，你到底想成为什么？」",
+  "es": "{敌人名字文字()} mueve la mano y caes al suelo. «Con un poder tan mezclado... ¿qué es lo que quieres ser?»",
+  "en": "{敌人名字文字()} waves its hand and you fall to the ground. “With such a mixed-up power... what is it you want to be?”"
+ },
+ {
+  "funcion": "七魄没齐结束",
+  "linea": 7032,
+  "zh": "{敌人名字}：「看来你还不是那个希望……」",
+  "es": "{敌人名字文字()}: «Parece que todavía no eres esa esperanza...»",
+  "en": "{敌人名字文字()}: “Looks like you're not that hope yet...”"
+ },
+ {
+  "funcion": "关卡事件",
+  "linea": 7043,
+  "zh": "\n========== {当前章节} 第{显示层数(当前章节, 层数)}层 第{关卡}关 ==========",
+  "es": "\n========== {名(当前章节)} · Piso {显示层数(当前章节, 层数)} · Sala {关卡} ==========",
+  "en": "\n========== {名(当前章节)} · Floor {显示层数(当前章节, 层数)} · Room {关卡} =========="
+ },
+ {
+  "funcion": "关卡事件",
+  "linea": 7047,
+  "zh": "生命值:【{上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】|金币:【{上色(当前持有金币, '金币')}G】|护符:【{当前持有护符的数量}/{护符槽数量()}】|天赋:【{len(当前持有天赋的列表)}】",
+  "es": "Vida:【{上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】|Monedas:【{上色(当前持有金币, '金币')}G】|Amuletos:【{当前持有护符的数量}/{护符槽数量()}】|Talentos:【{len(当前持有天赋的列表)}】",
+  "en": "HP:【{上色(生命值文字(当前生命值), '生命')}/{上色(round(生命值上限()), '生命')}】|Coins:【{上色(当前持有金币, '金币')}G】|Amulets:【{当前持有护符的数量}/{护符槽数量()}】|Talents:【{len(当前持有天赋的列表)}】"
+ },
+ {
+  "funcion": "章节全名",
+  "linea": 7277,
+  "zh": "{章节}「{章节标题列表[章节列表.index(章节)]}」",
+  "es": "{名(章节)} «{章节标题列表_西班牙语[章节列表.index(章节)]}»",
+  "en": "{名(章节)} “{章节标题列表_英语[章节列表.index(章节)]}”"
+ },
+ {
+  "funcion": "本层头目台词",
+  "linea": 7350,
+  "zh": "{路线_台词[位置]}",
+  "es": "{路线_台词_西班牙语[位置]}",
+  "en": "{路线_台词_英语[位置]}"
+ },
+ {
+  "funcion": "本层头目台词",
+  "linea": 7352,
+  "zh": "{章节最终头目台词[位置]}",
+  "es": "{章节最终头目台词_西班牙语[位置]}",
+  "en": "{章节最终头目台词_英语[位置]}"
+ },
+ {
+  "funcion": "本层头目台词",
+  "linea": 7354,
+  "zh": "{特别头目_台词[特别头目编号()]}",
+  "es": "{特别头目_台词_西班牙语[特别头目编号()]}",
+  "en": "{特别头目_台词_英语[特别头目编号()]}"
+ },
+ {
+  "funcion": "剧情插话",
+  "linea": 7361,
+  "zh": "\n{插话_内容[编号]}\n",
+  "es": "\n{插话_内容_西班牙语[编号]}\n",
+  "en": "\n{插话_内容_英语[编号]}\n"
+ },
+ {
+  "funcion": "开场白",
+  "linea": 7367,
+  "zh": "{章节开场[位置]}",
+  "es": "{章节开场_西班牙语[位置]}",
+  "en": "{章节开场_英语[位置]}"
+ },
+ {
+  "funcion": "解锁章节",
+  "linea": 7382,
+  "zh": "★ 解锁了新章节：{章节全名(章节)}！ ★",
+  "es": "★ ¡Nuevo capítulo desbloqueado: {章节全名(章节)}! ★",
+  "en": "★ New chapter unlocked: {章节全名(章节)}! ★"
+ },
+ {
+  "funcion": "解锁职业",
+  "linea": 7388,
+  "zh": "\n★ {名(职业名)}已解锁！ ★",
+  "es": "\n★ ¡{名(职业名)} desbloqueado! ★",
+  "en": "\n★ {名(职业名)} unlocked! ★"
+ },
+ {
+  "funcion": "章节打完",
+  "linea": 7422,
+  "zh": "\n★★★ {章节全名(当前章节)} 打完了！ ★★★",
+  "es": "\n★★★ ¡{章节全名(当前章节)} completado! ★★★",
+  "en": "\n★★★ {章节全名(当前章节)} complete! ★★★"
+ },
+ {
+  "funcion": "章节打完",
+  "linea": 7424,
+  "zh": "\n★★★ {章节全名(当前章节)} 结束了…… ★★★",
+  "es": "\n★★★ {章节全名(当前章节)} se ha terminado... ★★★",
+  "en": "\n★★★ {章节全名(当前章节)} is over... ★★★"
+ },
+ {
+  "funcion": "章节打完",
+  "linea": 7429,
+  "zh": "{章节结束[位置]}",
+  "es": "{章节结束_西班牙语[位置]}",
+  "en": "{章节结束_英语[位置]}"
+ },
+ {
+  "funcion": "章节打完",
+  "linea": 7431,
+  "zh": "{章节输了文字[位置]}",
+  "es": "{章节输了文字_西班牙语[位置]}",
+  "en": "{章节输了文字_英语[位置]}"
+ },
+ {
+  "funcion": "章节打完",
+  "linea": 7444,
+  "zh": "★ 新职业解锁：坦克！以后开新游戏可以选了 ★",
+  "es": "★ ¡Nueva clase desbloqueada: Tanque! Ya puedes elegirla al empezar una partida nueva ★",
+  "en": "★ New class unlocked: Tank! You can now pick it when starting a new run ★"
+ },
+ {
+  "funcion": "章节打完",
+  "linea": 7448,
+  "zh": "★ 以后的祝福里会出现【恶魔的低语】和【天使的馈赠】了！ ★",
+  "es": "★ ¡A partir de ahora en las bendiciones saldrán【Susurro del Demonio】y【Don del Ángel】! ★",
+  "en": "★ From now on,【Demon's Whisper】and【Angel's Gift】will show up in blessings! ★"
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7460,
+  "zh": "\n========== 选择章节 ==========",
+  "es": "\n========== Elige capítulo ==========",
+  "en": "\n========== Choose a chapter =========="
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7462,
+  "zh": "（测试模式：所有章节都能选）",
+  "es": "(Modo prueba: puedes elegir todos los capítulos)",
+  "en": "(Test mode: you can choose every chapter)"
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7467,
+  "zh": "（打完过）",
+  "es": " (completado)",
+  "en": " (completed)"
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7469,
+  "zh": "[/] ？？？",
+  "es": "[/] ???",
+  "en": "[/] ???"
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7471,
+  "zh": "[/] {章节全名(章节)}（从第九章 和 一直打过去）{打完过}",
+  "es": "[/] {章节全名(章节)} (se llega jugando desde el Capítulo 9 Armonía){打完过}",
+  "en": "[/] {章节全名(章节)} (you get there by playing from Chapter 9 Harmony){打完过}"
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7476,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7477,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7482,
+  "zh": ">> 这一章还没解锁!",
+  "es": ">> ¡Este capítulo todavía no está desbloqueado!",
+  "en": ">> This chapter isn't unlocked yet!"
+ },
+ {
+  "funcion": "选择章节",
+  "linea": 7484,
+  "zh": ">> 第八章跟第九章 和 是同一局，要从第九章 和 一直打过去!",
+  "es": ">> ¡El Capítulo 8 va en la misma partida que el Capítulo 9 Armonía, tienes que llegar jugando desde ahí!",
+  "en": ">> Chapter 8 is part of the same run as Chapter 9 Harmony, you have to get there by playing from there!"
+ },
+ {
+  "funcion": "打这一局",
+  "linea": 7502,
+  "zh": "\n>> 已退出存档{当前存档编号}。下次从{当前章节} 第{显示层数(当前章节, 层数)}层第{关卡}关重新开始。",
+  "es": "\n>> Has salido del archivo {当前存档编号}. La próxima vez vuelves a empezar desde {名(当前章节)}, piso {显示层数(当前章节, 层数)}, sala {关卡}.",
+  "en": "\n>> You left save {当前存档编号}. Next time you'll start again from {名(当前章节)}, floor {显示层数(当前章节, 层数)}, room {关卡}."
+ },
+ {
+  "funcion": "打这一局",
+  "linea": 7509,
+  "zh": "\n这一局结束了……下次再来吧。",
+  "es": "\nEsta partida se ha acabado... ¡Vuelve otra vez!",
+  "en": "\nThis run is over... Come back again!"
+ },
+ {
+  "funcion": "打这一局",
+  "linea": 7522,
+  "zh": "\n这一局结束了……你倒在了{当前章节} 第{显示层数(当前章节, 层数)}层第{关卡}关。",
+  "es": "\nEsta partida se ha acabado... Has caído en {名(当前章节)}, piso {显示层数(当前章节, 层数)}, sala {关卡}.",
+  "en": "\nThis run is over... You fell in {名(当前章节)}, floor {显示层数(当前章节, 层数)}, room {关卡}."
+ },
+ {
+  "funcion": "打这一局",
+  "linea": 7527,
+  "zh": ">> 这一局没了，不过解锁的章节都还在。",
+  "es": ">> Has perdido esta partida, pero los capítulos desbloqueados se quedan.",
+  "en": ">> You lost this run, but your unlocked chapters stay."
+ },
+ {
+  "funcion": "打这一局",
+  "linea": 7534,
+  "zh": "\n★ 你来到了第{显示层数(当前章节, 层数)}层！怪物变得更强了…… ★",
+  "es": "\n★ ¡Llegas al piso {显示层数(当前章节, 层数)}! Los monstruos son más fuertes... ★",
+  "en": "\n★ You reach floor {显示层数(当前章节, 层数)}! The monsters are stronger... ★"
+ },
+ {
+  "funcion": "成就名字文字",
+  "linea": 7664,
+  "zh": "？？？",
+  "es": "???",
+  "en": "???"
+ },
+ {
+  "funcion": "查看结局",
+  "linea": 7684,
+  "zh": "{这一格}「{结局标题列表[位置]}」",
+  "es": "{名(这一格)} «{结局标题列表_西班牙语[位置]}»",
+  "en": "{名(这一格)} “{结局标题列表_英语[位置]}”"
+ },
+ {
+  "funcion": "查看结局",
+  "linea": 7687,
+  "zh": "{这一格}「？？？」",
+  "es": "{名(这一格)} «???»",
+  "en": "{名(这一格)} “???”"
+ },
+ {
+  "funcion": "查看结局",
+  "linea": 7689,
+  "zh": "\n========== 已解锁的结局（看过 {结局数量(已看过的结局)}/{len(结局名字列表) - 1}）==========",
+  "es": "\n========== Finales desbloqueados ({结局数量(已看过的结局)}/{len(结局名字列表) - 1} vistos) ==========",
+  "en": "\n========== Unlocked endings ({结局数量(已看过的结局)}/{len(结局名字列表) - 1} seen) =========="
+ },
+ {
+  "funcion": "查看成就",
+  "linea": 7707,
+  "zh": "解锁{名字}",
+  "es": "Desbloquear {名字}",
+  "en": "Unlock {名字}"
+ },
+ {
+  "funcion": "查看成就",
+  "linea": 7709,
+  "zh": "（已达成）",
+  "es": " (conseguido)",
+  "en": " (achieved)"
+ },
+ {
+  "funcion": "查看成就",
+  "linea": 7713,
+  "zh": "\n========== 成就（已达成 {达成了几个}/{len(成就_名字)}）==========",
+  "es": "\n========== Logros ({达成了几个}/{len(成就_名字)} conseguidos) ==========",
+  "en": "\n========== Achievements ({达成了几个}/{len(成就_名字)} achieved) =========="
+ },
+ {
+  "funcion": "显示成就",
+  "linea": 7725,
+  "zh": "\n========== 解锁{名字} ==========",
+  "es": "\n========== Desbloquear {名字} ==========",
+  "en": "\n========== Unlock {名字} =========="
+ },
+ {
+  "funcion": "显示成就",
+  "linea": 7727,
+  "zh": "★ 已达成 ★",
+  "es": "★ Conseguido ★",
+  "en": "★ Achieved ★"
+ },
+ {
+  "funcion": "显示成就",
+  "linea": 7729,
+  "zh": "还没达成",
+  "es": "Todavía no conseguido",
+  "en": "Not achieved yet"
+ },
+ {
+  "funcion": "显示成就",
+  "linea": 7731,
+  "zh": "解锁条件：？？？（要自己发现）",
+  "es": "Cómo se desbloquea: ??? (lo tienes que descubrir tú)",
+  "en": "How to unlock: ??? (you have to find out yourself)"
+ },
+ {
+  "funcion": "显示成就",
+  "linea": 7733,
+  "zh": "解锁条件：{成就_条件[位置]}",
+  "es": "Cómo se desbloquea: {成就_条件_西班牙语[位置]}",
+  "en": "How to unlock: {成就_条件_英语[位置]}"
+ },
+ {
+  "funcion": "删除文件",
+  "linea": 7818,
+  "zh": ">> 删除失败！可以自己去删掉：{路径}",
+  "es": ">> ¡No se ha podido borrar! Puedes borrarlo tú a mano: {路径}",
+  "en": ">> Couldn't delete it! You can delete it yourself: {路径}"
+ },
+ {
+  "funcion": "保存存档",
+  "linea": 7910,
+  "zh": ">> 已自动存档（存档{编号}）",
+  "es": ">> Guardado automático (archivo {编号})",
+  "en": ">> Autosaved (save {编号})"
+ },
+ {
+  "funcion": "保存存档",
+  "linea": 7912,
+  "zh": ">> 存档{编号}保存失败！看看这个文件夹能不能放文件：{存档文件夹}",
+  "es": ">> ¡No se ha podido guardar el archivo {编号}! Mira si se pueden guardar archivos en esta carpeta: {存档文件夹}",
+  "en": ">> Save {编号} couldn't be saved! Check whether files can be saved in this folder: {存档文件夹}"
+ },
+ {
+  "funcion": "保存进度",
+  "linea": 7937,
+  "zh": ">> 进度{编号}保存失败！看看这个文件夹能不能放文件：{存档文件夹}",
+  "es": ">> ¡No se ha podido guardar el progreso {编号}! Mira si se pueden guardar archivos en esta carpeta: {存档文件夹}",
+  "en": ">> Progress {编号} couldn't be saved! Check whether files can be saved in this folder: {存档文件夹}"
+ },
+ {
+  "funcion": "进度简介文字",
+  "linea": 7979,
+  "zh": "已解锁{len(解锁的章节)}/{len(章节列表)}章",
+  "es": "{len(解锁的章节)}/{len(章节列表)} capítulos desbloqueados",
+  "en": "{len(解锁的章节)}/{len(章节列表)} chapters unlocked"
+ },
+ {
+  "funcion": "进度简介文字",
+  "linea": 7983,
+  "zh": "，看过{结局数量(看过的结局)}个结局",
+  "es": ", {结局数量(看过的结局)} finales vistos",
+  "en": ", {结局数量(看过的结局)} endings seen"
+ },
+ {
+  "funcion": "读取进度简介",
+  "linea": 7991,
+  "zh": "进度已损坏（读不出来）",
+  "es": "Progreso roto (no se puede leer)",
+  "en": "Progress broken (can't be read)"
+ },
+ {
+  "funcion": "读取进度简介",
+  "linea": 7993,
+  "zh": "进度已损坏（读不出来）",
+  "es": "Progreso roto (no se puede leer)",
+  "en": "Progress broken (can't be read)"
+ },
+ {
+  "funcion": "设置",
+  "linea": 8043,
+  "zh": "\n========== 设置 ==========",
+  "es": "\n========== Ajustes ==========",
+  "en": "\n========== Settings =========="
+ },
+ {
+  "funcion": "设置",
+  "linea": 8044,
+  "zh": "[1] 退出这个存档（回到选择存档）",
+  "es": "[1] Salir de este archivo (volver a elegir archivo)",
+  "en": "[1] Leave this save (go back to choosing a save)"
+ },
+ {
+  "funcion": "设置",
+  "linea": 8046,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "设置",
+  "linea": 8047,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "设置",
+  "linea": 8054,
+  "zh": ">> 退出以后，这一关（第{显示层数(当前章节, 层数)}层第{关卡}关）的进度不会保存，下次从这一关重新开始。",
+  "es": ">> Si sales, no se guarda lo que llevas de esta sala (piso {显示层数(当前章节, 层数)}, sala {关卡}), y la próxima vez vuelves a empezar desde esta sala.",
+  "en": ">> If you leave, your progress in this room (floor {显示层数(当前章节, 层数)}, room {关卡}) won't be saved, and next time you'll start again from this room."
+ },
+ {
+  "funcion": "设置",
+  "linea": 8057,
+  "zh": "[1] 确定退出  [0] 再想想: ",
+  "es": "[1] Sí, salir  [0] Mejor me lo pienso: ",
+  "en": "[1] Yes, leave  [0] Let me think about it: "
+ },
+ {
+  "funcion": "读取存档简介",
+  "linea": 8144,
+  "zh": "已损坏（读不出来）",
+  "es": "Roto (no se puede leer)",
+  "en": "Broken (can't be read)"
+ },
+ {
+  "funcion": "读取存档简介",
+  "linea": 8146,
+  "zh": "空",
+  "es": "Vacío",
+  "en": "Empty"
+ },
+ {
+  "funcion": "读取存档简介",
+  "linea": 8148,
+  "zh": "已损坏（读不出来）",
+  "es": "Roto (no se puede leer)",
+  "en": "Broken (can't be read)"
+ },
+ {
+  "funcion": "读取存档简介",
+  "linea": 8166,
+  "zh": "{存档章节} {名(存档职业)} | 下一关: 第{存档层数}层第{存档关卡 + 1}关 | 生命值【{上色(生命值文字(存档生命值), '生命')}/{上色(round(存档最大生命值), '生命')}】| 金币【{上色(存档金币, '金币')}G】",
+  "es": "{名(存档章节)} {名(存档职业)} | Siguiente: piso {存档层数}, sala {存档关卡 + 1} | Vida【{上色(生命值文字(存档生命值), '生命')}/{上色(round(存档最大生命值), '生命')}】| Monedas【{上色(存档金币, '金币')}G】",
+  "en": "{名(存档章节)} {名(存档职业)} | Next: floor {存档层数}, room {存档关卡 + 1} | HP【{上色(生命值文字(存档生命值), '生命')}/{上色(round(存档最大生命值), '生命')}】| Coins【{上色(存档金币, '金币')}G】"
+ },
+ {
+  "funcion": "读取存档",
+  "linea": 8339,
+  "zh": ">> 「最大生命值」药水已经从游戏里删掉了：存档里的{扔掉的药水}瓶扔掉了（以前喝掉的加成还在）。",
+  "es": ">> Las pociones de vida máx. ya no existen: {西班牙语} (lo que ya te bebiste se queda).",
+  "en": ">> Max HP potions no longer exist: {英语} (what you already drank stays)."
+ },
+ {
+  "funcion": "存档一行简介",
+  "linea": 8442,
+  "zh": "空",
+  "es": "Vacío",
+  "en": "Empty"
+ },
+ {
+  "funcion": "存档一行简介",
+  "linea": 8444,
+  "zh": "{进度简介} | 这一局: {存档简介}",
+  "es": "{进度简介} | Partida actual: {存档简介}",
+  "en": "{进度简介} | Current run: {存档简介}"
+ },
+ {
+  "funcion": "存档一行简介",
+  "linea": 8446,
+  "zh": "{进度简介} | 这一局的存档坏掉了",
+  "es": "{进度简介} | La partida guardada está rota",
+  "en": "{进度简介} | The saved run is broken"
+ },
+ {
+  "funcion": "存档一行简介",
+  "linea": 8447,
+  "zh": "{进度简介} | 没有在玩的一局",
+  "es": "{进度简介} | No hay ninguna partida en curso",
+  "en": "{进度简介} | No run in progress"
+ },
+ {
+  "funcion": "选择存档",
+  "linea": 8453,
+  "zh": "\n========== 选择存档 ==========",
+  "es": "\n========== Elige archivo ==========",
+  "en": "\n========== Choose a save =========="
+ },
+ {
+  "funcion": "选择存档",
+  "linea": 8455,
+  "zh": "[{编号}] 存档{编号}: {存档一行简介(编号)}",
+  "es": "[{编号}] Archivo {编号}: {存档一行简介(编号)}",
+  "en": "[{编号}] Save {编号}: {存档一行简介(编号)}"
+ },
+ {
+  "funcion": "选择存档",
+  "linea": 8458,
+  "zh": "[0] 退出游戏",
+  "es": "[0] Salir del juego",
+  "en": "[0] Quit the game"
+ },
+ {
+  "funcion": "选择存档",
+  "linea": 8459,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "选择存档",
+  "linea": 8462,
+  "zh": "已退出游戏。",
+  "es": "Has salido del juego.",
+  "en": "You quit the game."
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8475,
+  "zh": "\n存档{编号}的进度坏掉了，读不出来……（可能是 进度{编号}.txt 被改坏了）",
+  "es": "\nEl progreso del archivo {编号} está roto y no se puede leer... (puede que alguien haya estropeado 进度{编号}.txt)",
+  "en": "\nThe progress of save {编号} is broken and can't be read... (someone may have messed up 进度{编号}.txt)"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8478,
+  "zh": "[1] 删除整个存档，从头开始",
+  "es": "[1] Borrar el archivo entero y empezar de cero",
+  "en": "[1] Delete the whole save and start from scratch"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8479,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8480,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8494,
+  "zh": "\n存档{编号}是空的，开始新游戏！",
+  "es": "\n¡El archivo {编号} está vacío, empiezas una partida nueva!",
+  "en": "\nSave {编号} is empty, you're starting a new run!"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8502,
+  "zh": "\n存档{编号}: {进度简介文字(已解锁的章节, 已看过的结局)}",
+  "es": "\nArchivo {编号}: {进度简介文字(已解锁的章节, 已看过的结局)}",
+  "en": "\nSave {编号}: {进度简介文字(已解锁的章节, 已看过的结局)}"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8506,
+  "zh": "这一局: {存档简介}",
+  "es": "Partida actual: {存档简介}",
+  "en": "Current run: {存档简介}"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8507,
+  "zh": "[1] 继续这一局",
+  "es": "[1] Seguir con esta partida",
+  "en": "[1] Continue this run"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8508,
+  "zh": "[2] 放弃这一局，重新选章节（解锁的章节不会没）",
+  "es": "[2] Dejar esta partida y elegir otro capítulo (los capítulos desbloqueados se quedan)",
+  "en": "[2] Drop this run and choose another chapter (unlocked chapters stay)"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8511,
+  "zh": "[3] 删除整个存档（解锁的章节、看过的结局都会删掉）",
+  "es": "[3] Borrar el archivo entero (se borran los capítulos desbloqueados y los finales vistos)",
+  "en": "[3] Delete the whole save (unlocked chapters and seen endings are deleted)"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8514,
+  "zh": "[4] 查看已解锁的结局",
+  "es": "[4] Ver los finales desbloqueados",
+  "en": "[4] See unlocked endings"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8515,
+  "zh": "[5] 成就",
+  "es": "[5] Logros",
+  "en": "[5] Achievements"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8516,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8517,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8520,
+  "zh": ">> 读档成功！欢迎回来～ 接下来是{当前章节} 第{显示层数(当前章节, 层数)}层第{关卡 + 1}关。",
+  "es": ">> ¡Partida cargada! ¡Hola de nuevo~! Ahora toca {名(当前章节)}, piso {显示层数(当前章节, 层数)}, sala {关卡 + 1}.",
+  "en": ">> Run loaded! Welcome back~! Next up: {名(当前章节)}, floor {显示层数(当前章节, 层数)}, room {关卡 + 1}."
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8538,
+  "zh": "这一局的存档坏掉了，读不出来……（可能是 存档文件被改坏了）",
+  "es": "La partida guardada está rota y no se puede leer... (puede que alguien haya estropeado el archivo de guardado)",
+  "en": "The saved run is broken and can't be read... (someone may have messed up the save file)"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8541,
+  "zh": "[1] 放弃这一局，重新选章节（解锁的章节不会没）",
+  "es": "[1] Dejar esta partida y elegir otro capítulo (los capítulos desbloqueados se quedan)",
+  "en": "[1] Drop this run and choose another chapter (unlocked chapters stay)"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8545,
+  "zh": "现在没有在玩的一局。",
+  "es": "Ahora mismo no hay ninguna partida en curso.",
+  "en": "There's no run in progress right now."
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8546,
+  "zh": "[1] 选择章节，开始新的一局",
+  "es": "[1] Elegir capítulo y empezar una partida nueva",
+  "en": "[1] Choose a chapter and start a new run"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8547,
+  "zh": "[2] 删除整个存档（解锁的章节、看过的结局都会删掉）",
+  "es": "[2] Borrar el archivo entero (se borran los capítulos desbloqueados y los finales vistos)",
+  "en": "[2] Delete the whole save (unlocked chapters and seen endings are deleted)"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8550,
+  "zh": "[3] 查看已解锁的结局",
+  "es": "[3] Ver los finales desbloqueados",
+  "en": "[3] See unlocked endings"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8551,
+  "zh": "[4] 成就",
+  "es": "[4] Logros",
+  "en": "[4] Achievements"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8552,
+  "zh": "[0] 返回",
+  "es": "[0] Volver",
+  "en": "[0] Back"
+ },
+ {
+  "funcion": "打开存档",
+  "linea": 8553,
+  "zh": "请选择: ",
+  "es": "Elige: ",
+  "en": "Choose: "
+ },
+ {
+  "funcion": "确认删除整个存档",
+  "linea": 8569,
+  "zh": ">> 确定要删除存档{编号}吗？这一局、解锁的章节、看过的结局全部都会没有，回不来的！",
+  "es": ">> ¿Seguro que quieres borrar el archivo {编号}? Se borra todo: la partida, los capítulos desbloqueados y los finales vistos. ¡No hay vuelta atrás!",
+  "en": ">> Are you sure you want to delete save {编号}? Everything gets deleted: the run, unlocked chapters and seen endings. There's no going back!"
+ },
+ {
+  "funcion": "确认删除整个存档",
+  "linea": 8572,
+  "zh": "[1] 确定删除  [0] 再想想: ",
+  "es": "[1] Sí, borrar  [0] Mejor me lo pienso: ",
+  "en": "[1] Yes, delete  [0] Let me think about it: "
+ },
+ {
+  "funcion": "确认删除整个存档",
+  "linea": 8574,
+  "zh": ">> 存档{编号}已经删掉了。",
+  "es": ">> Archivo {编号} borrado.",
+  "en": ">> Save {编号} deleted."
+ },
+ {
+  "funcion": "控制台",
+  "linea": 8694,
+  "zh": "\n========== 控制台（输入 help 看全部指令；输入 exit 或者直接按回车 回到游戏）==========",
+  "es": "\n========== Consola (escribe help para ver los comandos; exit o Enter para volver al juego) ==========",
+  "en": "\n========== Console (type help to see the commands; exit or Enter to go back to the game) =========="
+ },
+ {
+  "funcion": "控制台",
+  "linea": 8698,
+  "zh": "控制台> ",
+  "es": "Consola> ",
+  "en": "Console> "
+ },
+ {
+  "funcion": "控制台",
+  "linea": 8702,
+  "zh": ">> 关掉了控制台，回到游戏。",
+  "es": ">> Consola cerrada, vuelves al juego.",
+  "en": ">> Console closed, back to the game."
+ },
+ {
+  "funcion": "执行指令",
+  "linea": 8762,
+  "zh": ">> 控制台没有开着（只输入一个 / 才会进入控制台）。",
+  "es": ">> La consola no está abierta (para entrar escribe solo /).",
+  "en": ">> The console isn't open (to enter it, type just /)."
+ },
+ {
+  "funcion": "执行指令",
+  "linea": 8764,
+  "zh": ">> 没有这个指令：{指令}（输入 /help 看全部指令）",
+  "es": ">> Ese comando no existe: {指令} (escribe /help para ver todos)",
+  "en": ">> That command doesn't exist: {指令} (type /help to see them all)"
+ },
+ {
+  "funcion": "开关文字",
+  "linea": 8817,
+  "zh": "开",
+  "es": "sí",
+  "en": "yes"
+ },
+ {
+  "funcion": "开关文字",
+  "linea": 8818,
+  "zh": "关",
+  "es": "no",
+  "en": "no"
+ },
+ {
+  "funcion": "技能等级文字",
+  "linea": 8822,
+  "zh": "技能等级：普攻 {普攻等级} | 技能1 {技能1等级} | 技能2 {技能2等级} | 大招 {大招等级} | 被动1 {被动1等级} | 被动2 {被动2等级} | 准进阶被动：{开关文字(准进阶被动解锁)}",
+  "es": "Niveles: Ataque básico {普攻等级} | Habilidad 1 {技能1等级} | Habilidad 2 {技能2等级} | Definitiva {大招等级} | Pasiva 1 {被动1等级} | Pasiva 2 {被动2等级} | Pasiva pre-avanzada: {开关文字(准进阶被动解锁)}",
+  "en": "Levels: Basic Attack {普攻等级} | Skill 1 {技能1等级} | Skill 2 {技能2等级} | Ultimate {大招等级} | Passive 1 {被动1等级} | Passive 2 {被动2等级} | Pre-Advanced Passive: {开关文字(准进阶被动解锁)}"
+ },
+ {
+  "funcion": "在玩吗",
+  "linea": 8829,
+  "zh": ">> 现在没有在打的一局（先选存档、开始一局），这个指令现在用不了。",
+  "es": ">> Ahora no hay ninguna partida en curso (elige archivo y empieza una), así que este comando no se puede usar.",
+  "en": ">> There's no run in progress right now (choose a save and start one), so this command can't be used."
+ },
+ {
+  "funcion": "选了存档吗",
+  "linea": 8838,
+  "zh": ">> 还没选存档，这个指令现在用不了。",
+  "es": ">> Todavía no has elegido archivo, así que este comando no se puede usar.",
+  "en": ">> You haven't chosen a save yet, so this command can't be used."
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8861,
+  "zh": "---------- 参数的编号（从1开始；好几个可以写 1-7；all = 全部）----------",
+  "es": "---------- Números de los comandos (empiezan en 1; varios: 1-7; all = todos) ----------",
+  "en": "---------- Command numbers (they start at 1; several: 1-7; all = all of them) ----------"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8864,
+  "zh": "  stat：{编号列表(控制台数值名字)}",
+  "es": "  stat: {编号列表(控制台数值名字)}",
+  "en": "  stat: {编号列表(控制台数值名字)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8865,
+  "zh": "  skill：{编号列表(控制台技能名字)}",
+  "es": "  skill: {编号列表(控制台技能名字)}",
+  "en": "  skill: {编号列表(控制台技能名字)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8866,
+  "zh": "  class：{编号列表(进阶职业)}",
+  "es": "  class: {编号列表(进阶职业)}",
+  "en": "  class: {编号列表(进阶职业)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8867,
+  "zh": "  unlock class：{编号列表(可解锁的职业)}",
+  "es": "  unlock class: {编号列表(可解锁的职业)}",
+  "en": "  unlock class: {编号列表(可解锁的职业)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8868,
+  "zh": "  amulet 品质：{编号列表(护符品质列表)}",
+  "es": "  amulet calidad: {编号列表(护符品质列表)}",
+  "en": "  amulet quality: {编号列表(护符品质列表)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8869,
+  "zh": "  amulet 种类：{编号列表(护符种类列表)}",
+  "es": "  amulet tipo: {编号列表(护符种类列表)}",
+  "en": "  amulet type: {编号列表(护符种类列表)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8870,
+  "zh": "  potion 品质：{编号列表(药水品质列表)}",
+  "es": "  potion calidad: {编号列表(药水品质列表)}",
+  "en": "  potion quality: {编号列表(药水品质列表)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8871,
+  "zh": "  potion 类型：{编号列表(药水类型列表)}",
+  "es": "  potion tipo: {编号列表(药水类型列表)}",
+  "en": "  potion type: {编号列表(药水类型列表)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8872,
+  "zh": "  potion 效果：{编号列表(药水效果列表)}",
+  "es": "  potion efecto: {编号列表(药水效果列表)}",
+  "en": "  potion effect: {编号列表(药水效果列表)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8873,
+  "zh": "  unlock chapter / finish（章节）：{编号列表(章节显示顺序)}",
+  "es": "  unlock chapter / finish (capítulos): {编号列表(章节显示顺序)}",
+  "en": "  unlock chapter / finish (chapters): {编号列表(章节显示顺序)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8874,
+  "zh": "  ending：{编号列表(结局名字列表)}",
+  "es": "  ending: {编号列表(结局名字列表)}",
+  "en": "  ending: {编号列表(结局名字列表)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8875,
+  "zh": "  snapshot save：{编号列表(快照_名字)}",
+  "es": "  snapshot save: {编号列表(快照_名字)}",
+  "en": "  snapshot save: {编号列表(快照_名字)}"
+ },
+ {
+  "funcion": "控制台_编号说明",
+  "linea": 8876,
+  "zh": "  talent / deltalent / unlock talent（天赋）：",
+  "es": "  talent / deltalent / unlock talent (talentos):",
+  "en": "  talent / deltalent / unlock talent (talents):"
+ },
+ {
+  "funcion": "控制台_帮助",
+  "linea": 8882,
+  "zh": "========== 控制台指令（游戏里输入 / + 指令，例：/gold 999）==========",
+  "es": "========== Comandos de la consola (en el juego escribe / + comando, ej.: /gold 999) ==========",
+  "en": "========== Console commands (in the game type / + command, e.g.: /gold 999) =========="
+ },
+ {
+  "funcion": "控制台_帮助",
+  "linea": 8886,
+  "zh": "  /{控制台用法[编号]}：{控制台说明[编号]}",
+  "es": "  /{控制台用法_西班牙语[编号]}: {控制台说明_西班牙语[编号]}",
+  "en": "  /{控制台用法_英语[编号]}: {控制台说明_英语[编号]}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8890,
+  "zh": "\n========== 现在的样子 ==========",
+  "es": "\n========== Estado actual ==========",
+  "en": "\n========== Current status =========="
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8891,
+  "zh": "开发者模式 | 测试模式：{开关文字(测试_解锁全部章节)} | 存档：{当前存档编号}（0 = 还没选）",
+  "es": "Modo desarrollador | Modo prueba: {开关文字(测试_解锁全部章节)} | Archivo: {当前存档编号} (0 = sin elegir)",
+  "en": "Developer mode | Test mode: {开关文字(测试_解锁全部章节)} | Save: {当前存档编号} (0 = none chosen)"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8895,
+  "zh": "{当前章节} 第{显示层数(当前章节, 层数)}层第{关卡}关（游戏里的层数：{层数}）| 本局祝福次数：{本局祝福次数}",
+  "es": "{名(当前章节)}, piso {显示层数(当前章节, 层数)}, sala {关卡} (piso interno: {层数}) | Bendiciones en esta partida: {本局祝福次数}",
+  "en": "{名(当前章节)}, floor {显示层数(当前章节, 层数)}, room {关卡} (internal floor: {层数}) | Blessings this run: {本局祝福次数}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8898,
+  "zh": "职业：{名(行动详情_角色)} | 生命值：{生命值文字(当前生命值)}/{round(生命值上限())} | 护盾：{round(当前护盾)} | 能量：{round(当前能量)} | 金币：{当前持有金币}G",
+  "es": "Clase: {名(行动详情_角色)} | Vida: {生命值文字(当前生命值)}/{round(生命值上限())} | Escudo: {round(当前护盾)} | Energía: {round(当前能量)} | Monedas: {当前持有金币}G",
+  "en": "Class: {名(行动详情_角色)} | HP: {生命值文字(当前生命值)}/{round(生命值上限())} | Shield: {round(当前护盾)} | Energy: {round(当前能量)} | Coins: {当前持有金币}G"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8901,
+  "zh": "攻击力：{数值文字(当前攻击力)}（战斗里 {数值文字(战斗攻击力())}）| 防御力：{数值文字(当前防御力)}（战斗里 {数值文字(战斗防御力())}）",
+  "es": "Ataque: {数值文字(当前攻击力)} (en combate {数值文字(战斗攻击力())}) | Defensa: {数值文字(当前防御力)} (en combate {数值文字(战斗防御力())})",
+  "en": "Attack: {数值文字(当前攻击力)} (in combat {数值文字(战斗攻击力())}) | Defense: {数值文字(当前防御力)} (in combat {数值文字(战斗防御力())})"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8904,
+  "zh": "| 命中率：{数值文字(当前命中率)} | 暴击率：{数值文字(当前暴击率)} | 暴击伤害：{数值文字(当前暴击伤害)} | 幸运：{数值文字(当前幸运)}",
+  "es": " | Precisión: {数值文字(当前命中率)} | Prob. crítico: {数值文字(当前暴击率)} | Daño crítico: {数值文字(当前暴击伤害)} | Suerte: {数值文字(当前幸运)}",
+  "en": " | Accuracy: {数值文字(当前命中率)} | Crit rate: {数值文字(当前暴击率)} | Crit damage: {数值文字(当前暴击伤害)} | Luck: {数值文字(当前幸运)}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8908,
+  "zh": "还没有",
+  "es": "todavía no",
+  "en": "not yet"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8911,
+  "zh": "赌场连赢：{本局赌场连赢}/{刺客解锁_赌场连赢}（刺客的解锁条件）| 刺客连续暴击：{刺客连续暴击} | 刺客突破：{突破文字}",
+  "es": "Apuestas ganadas seguidas: {本局赌场连赢}/{刺客解锁_赌场连赢} (para desbloquear al Asesino) | Críticos seguidos del Asesino: {刺客连续暴击} | Evolución del Asesino: {突破文字}",
+  "en": "Bets won in a row: {本局赌场连赢}/{刺客解锁_赌场连赢} (to unlock the Assassin) | Assassin crits in a row: {刺客连续暴击} | Assassin evolution: {突破文字}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8915,
+  "zh": "商人：进阶被动：{开关文字(商人进阶被动解锁)} | 临时金币：{商人_临时金币}G | 获得的金币一共+{数值文字(额外获得金币加成 + 天赋加成('额外获得金币') + 商人金币加成())}% | 护符槽：{护符槽数量()}",
+  "es": "Mercader: pasiva avanzada: {开关文字(商人进阶被动解锁)} | Monedas temporales: {商人_临时金币}G | Monedas que ganas en total +{数值文字(额外获得金币加成 + 天赋加成('额外获得金币') + 商人金币加成())}% | Huecos de amuleto: {护符槽数量()}",
+  "en": "Merchant: advanced passive: {开关文字(商人进阶被动解锁)} | Temporary coins: {商人_临时金币}G | Coins you earn in total +{数值文字(额外获得金币加成 + 天赋加成('额外获得金币') + 商人金币加成())}% | Amulet slots: {护符槽数量()}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8923,
+  "zh": "消耗品【{len(当前持有消耗品的列表)}】：{'、'.join(药水们)}",
+  "es": "Consumibles【{len(当前持有消耗品的列表)}】: {', '.join(药水们)}",
+  "en": "Consumables【{len(当前持有消耗品的列表)}】: {', '.join(药水们)}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8926,
+  "zh": "路线：{天赋路线文字()} → {路线文字(当前路线())}",
+  "es": "Ruta: {天赋路线文字()} → {路线文字(当前路线())}",
+  "en": "Route: {天赋路线文字()} → {路线文字(当前路线())}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8928,
+  "zh": "敌人：{敌人名字} | 生命值：{生命值文字(敌人_当前生命值)}/{round(敌人_最大生命值)} | 攻击力：{round(敌人_当前攻击力)}",
+  "es": "Enemigo: {敌人名字文字()} | Vida: {生命值文字(敌人_当前生命值)}/{round(敌人_最大生命值)} | Ataque: {round(敌人_当前攻击力)}",
+  "en": "Enemy: {敌人名字文字()} | HP: {生命值文字(敌人_当前生命值)}/{round(敌人_最大生命值)} | Attack: {round(敌人_当前攻击力)}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8931,
+  "zh": " | 防御力：{round(敌人_当前防御力)} | 能量：{round(敌人_当前能量)} | 智能等级：{敌人_智能等级}",
+  "es": " | Defensa: {round(敌人_当前防御力)} | Energía: {round(敌人_当前能量)} | Nivel de IA: {敌人_智能等级}",
+  "en": " | Defense: {round(敌人_当前防御力)} | Energy: {round(敌人_当前能量)} | AI level: {敌人_智能等级}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8934,
+  "zh": "敌人种类：{敌人种类} | 技能：{'、'.join(敌人技能)} | 护盾：{round(敌人_当前护盾)} | 嗜血还剩：{敌人_嗜血剩余回合}回合 | 变硬冷却：{敌人_变硬冷却}回合",
+  "es": "Tipo: {名(敌人种类)} | Habilidades: {名单(敌人技能)} | Escudo: {round(敌人_当前护盾)} | Sed de Sangre: {敌人_嗜血剩余回合} turnos | Enfriamiento de Endurecerse: {敌人_变硬冷却} turnos",
+  "en": "Type: {名(敌人种类)} | Skills: {名单(敌人技能)} | Shield: {round(敌人_当前护盾)} | Bloodlust: {敌人_嗜血剩余回合} turns | Harden cooldown: {敌人_变硬冷却} turns"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8937,
+  "zh": "已解锁的章节：{名单(已解锁的章节)}",
+  "es": "Capítulos desbloqueados: {名单(已解锁的章节)}",
+  "en": "Unlocked chapters: {名单(已解锁的章节)}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8938,
+  "zh": "已打完的章节：{名单(已打完的章节)}",
+  "es": "Capítulos completados: {名单(已打完的章节)}",
+  "en": "Completed chapters: {名单(已打完的章节)}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8939,
+  "zh": "已看过的结局：{名单(已看过的结局)}",
+  "es": "Finales vistos: {名单(已看过的结局)}",
+  "en": "Endings seen: {名单(已看过的结局)}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8940,
+  "zh": "已解锁的天赋：{名单(已解锁的天赋)}",
+  "es": "Talentos desbloqueados: {名单(已解锁的天赋)}",
+  "en": "Unlocked talents: {名单(已解锁的天赋)}"
+ },
+ {
+  "funcion": "控制台_看",
+  "linea": 8941,
+  "zh": "已解锁的职业：{名单(已解锁的职业)}",
+  "es": "Clases desbloqueadas: {名单(已解锁的职业)}",
+  "en": "Unlocked classes: {名单(已解锁的职业)}"
+ },
+ {
+  "funcion": "控制台_金币",
+  "linea": 8949,
+  "zh": ">> 用法：gold 数量（例：gold 999）",
+  "es": ">> Uso: gold cantidad (ej.: gold 999)",
+  "en": ">> Usage: gold amount (e.g.: gold 999)"
+ },
+ {
+  "funcion": "控制台_金币",
+  "linea": 8952,
+  "zh": ">> 金币：{当前持有金币}G",
+  "es": ">> Monedas: {当前持有金币}G",
+  "en": ">> Coins: {当前持有金币}G"
+ },
+ {
+  "funcion": "控制台_生命值",
+  "linea": 8959,
+  "zh": ">> 用法：hp 数量（例：hp 1）",
+  "es": ">> Uso: hp cantidad (ej.: hp 1)",
+  "en": ">> Usage: hp amount (e.g.: hp 1)"
+ },
+ {
+  "funcion": "控制台_生命值",
+  "linea": 8962,
+  "zh": ">> 生命值：{生命值文字(当前生命值)}/{round(生命值上限())}",
+  "es": ">> Vida: {生命值文字(当前生命值)}/{round(生命值上限())}",
+  "en": ">> HP: {生命值文字(当前生命值)}/{round(生命值上限())}"
+ },
+ {
+  "funcion": "控制台_满血",
+  "linea": 8969,
+  "zh": ">> 生命值回满了：{生命值文字(当前生命值)}/{round(生命值上限())}",
+  "es": ">> Vida al máximo: {生命值文字(当前生命值)}/{round(生命值上限())}",
+  "en": ">> HP full: {生命值文字(当前生命值)}/{round(生命值上限())}"
+ },
+ {
+  "funcion": "控制台_数值",
+  "linea": 8980,
+  "zh": ">> 用法：stat 编号 数量（例：stat 2 500 = 攻击力 500）",
+  "es": ">> Uso: stat número cantidad (ej.: stat 2 500 = ataque 500)",
+  "en": ">> Usage: stat number amount (e.g.: stat 2 500 = attack 500)"
+ },
+ {
+  "funcion": "控制台_数值",
+  "linea": 8999,
+  "zh": ">> 改好了：生命值上限 {round(生命值上限())} | 攻击力 {数值文字(当前攻击力)} | 防御力 {数值文字(当前防御力)}",
+  "es": ">> Hecho: vida máx. {round(生命值上限())} | ataque {数值文字(当前攻击力)} | defensa {数值文字(当前防御力)}",
+  "en": ">> Done: max HP {round(生命值上限())} | attack {数值文字(当前攻击力)} | defense {数值文字(当前防御力)}"
+ },
+ {
+  "funcion": "控制台_数值",
+  "linea": 9002,
+  "zh": " | 命中率 {数值文字(当前命中率)} | 暴击率 {数值文字(当前暴击率)} | 暴击伤害 {数值文字(当前暴击伤害)} | 幸运 {数值文字(当前幸运)}",
+  "es": " | precisión {数值文字(当前命中率)} | prob. crítico {数值文字(当前暴击率)} | daño crítico {数值文字(当前暴击伤害)} | suerte {数值文字(当前幸运)}",
+  "en": " | accuracy {数值文字(当前命中率)} | crit rate {数值文字(当前暴击率)} | crit damage {数值文字(当前暴击伤害)} | luck {数值文字(当前幸运)}"
+ },
+ {
+  "funcion": "控制台_能量",
+  "linea": 9011,
+  "zh": ">> 用法：energy 数量（0~{能量上限}，例：energy 100）",
+  "es": ">> Uso: energy cantidad (0~{能量上限}, ej.: energy 100)",
+  "en": ">> Usage: energy amount (0~{能量上限}, e.g.: energy 100)"
+ },
+ {
+  "funcion": "控制台_能量",
+  "linea": 9014,
+  "zh": ">> 能量：{round(当前能量)}/{能量上限}",
+  "es": ">> Energía: {round(当前能量)}/{能量上限}",
+  "en": ">> Energy: {round(当前能量)}/{能量上限}"
+ },
+ {
+  "funcion": "控制台_天赋",
+  "linea": 9024,
+  "zh": ">> 用法：talent 编号……（可以写好几个；1-7 = 1到7；all = 全部。例：talent 1-7 10 = 七魄 + 人魂）",
+  "es": ">> Uso: talent número... (puedes poner varios; 1-7 = del 1 al 7; all = todos. Ej.: talent 1-7 10 = las 7 Emociones + Mente)",
+  "en": ">> Usage: talent number... (you can put several; 1-7 = from 1 to 7; all = all of them. E.g.: talent 1-7 10 = the 7 Emotions + Mind)"
+ },
+ {
+  "funcion": "控制台_天赋",
+  "linea": 9032,
+  "zh": ">> 已经有【{名字}】了",
+  "es": ">> Ya tienes【{名(名字)}】",
+  "en": ">> You already have【{名(名字)}】"
+ },
+ {
+  "funcion": "控制台_去掉天赋",
+  "linea": 9045,
+  "zh": ">> 用法：deltalent 编号……（编号跟 talent 的一样；deltalent all = 全部去掉）",
+  "es": ">> Uso: deltalent número... (los mismos números que talent; deltalent all = quitarte todos)",
+  "en": ">> Usage: deltalent number... (same numbers as talent; deltalent all = remove them all)"
+ },
+ {
+  "funcion": "控制台_去掉天赋",
+  "linea": 9055,
+  "zh": ">> 身上没有这个天赋：{名字}",
+  "es": ">> No llevas este talento: {名(名字)}",
+  "en": ">> You don't have this talent: {名(名字)}"
+ },
+ {
+  "funcion": "控制台_护符",
+  "linea": 9071,
+  "zh": ">> 用法：amulet 品质 种类（例：amulet 5 1 = 传奇 玛瑙）；amulet clear = 身上的护符全部扔掉",
+  "es": ">> Uso: amulet calidad tipo (ej.: amulet 5 1 = ágata legendaria); amulet clear = tirar todos tus amuletos",
+  "en": ">> Usage: amulet quality type (e.g.: amulet 5 1 = Legendary Agate); amulet clear = throw away all your amulets"
+ },
+ {
+  "funcion": "控制台_护符",
+  "linea": 9074,
+  "zh": "   品质：{编号列表(护符品质列表)}",
+  "es": "   Calidad: {编号列表(护符品质列表)}",
+  "en": "   Quality: {编号列表(护符品质列表)}"
+ },
+ {
+  "funcion": "控制台_护符",
+  "linea": 9075,
+  "zh": "   种类：{编号列表(护符种类列表)}",
+  "es": "   Tipo: {编号列表(护符种类列表)}",
+  "en": "   Type: {编号列表(护符种类列表)}"
+ },
+ {
+  "funcion": "控制台_护符",
+  "linea": 9078,
+  "zh": ">> 获得了护符【{护符说明(新护符)}】！",
+  "es": ">> ¡Consigues el amuleto【{护符说明(新护符)}】!",
+  "en": ">> You get the amulet【{护符说明(新护符)}】!"
+ },
+ {
+  "funcion": "控制台_药水",
+  "linea": 9093,
+  "zh": ">> 用法：potion 品质 类型 效果（例：potion 5 3 6 = 圣级 不可逆 幸运）",
+  "es": ">> Uso: potion calidad tipo efecto (ej.: potion 5 3 6 = poción sagrada permanente de suerte)",
+  "en": ">> Usage: potion quality type effect (e.g.: potion 5 3 6 = Holy Permanent Potion of Luck)"
+ },
+ {
+  "funcion": "控制台_药水",
+  "linea": 9096,
+  "zh": "   品质：{编号列表(药水品质列表)}",
+  "es": "   Calidad: {编号列表(药水品质列表)}",
+  "en": "   Quality: {编号列表(药水品质列表)}"
+ },
+ {
+  "funcion": "控制台_药水",
+  "linea": 9097,
+  "zh": "   类型：{编号列表(药水类型列表)}",
+  "es": "   Tipo: {编号列表(药水类型列表)}",
+  "en": "   Type: {编号列表(药水类型列表)}"
+ },
+ {
+  "funcion": "控制台_药水",
+  "linea": 9098,
+  "zh": "   效果：{编号列表(药水效果列表)}",
+  "es": "   Efecto: {编号列表(药水效果列表)}",
+  "en": "   Effect: {编号列表(药水效果列表)}"
+ },
+ {
+  "funcion": "控制台_药水",
+  "linea": 9099,
+  "zh": ">> 注意：幸运 只有不可逆；恢复生命值 只有普通、强效",
+  "es": ">> Ojo: la suerte solo existe como permanente; la curación solo como normal o fuerte",
+  "en": ">> Careful: luck only exists as permanent; healing only as normal or potent"
+ },
+ {
+  "funcion": "控制台_药水",
+  "linea": 9104,
+  "zh": ">> 获得了【{药水说明(药水)}】！",
+  "es": ">> ¡Consigues【{药水说明(药水)}】!",
+  "en": ">> You get【{药水说明(药水)}】!"
+ },
+ {
+  "funcion": "控制台_技能",
+  "linea": 9130,
+  "zh": ">> 这个职业还没有准进阶被动。",
+  "es": ">> Esta clase todavía no tiene pasiva pre-avanzada.",
+  "en": ">> This class doesn't have a pre-advanced passive yet."
+ },
+ {
+  "funcion": "控制台_技能",
+  "linea": 9148,
+  "zh": ">> 用法：skill 等级（0~5，全部一起改）/ skill 编号 等级（只改一个）/ skill 7 1 = 解锁准进阶被动（skill 7 0 = 锁回去）",
+  "es": ">> Uso: skill nivel (0~5, todas a la vez) / skill número nivel (solo una) / skill 7 1 = desbloquear la pasiva pre-avanzada (skill 7 0 = bloquearla)",
+  "en": ">> Usage: skill level (0~5, all at once) / skill number level (just one) / skill 7 1 = unlock the pre-advanced passive (skill 7 0 = lock it)"
+ },
+ {
+  "funcion": "控制台_转职",
+  "linea": 9165,
+  "zh": ">> 用法：class 编号（{编号列表(进阶职业)}）",
+  "es": ">> Uso: class número ({编号列表(进阶职业)})",
+  "en": ">> Usage: class number ({编号列表(进阶职业)})"
+ },
+ {
+  "funcion": "控制台_转职",
+  "linea": 9169,
+  "zh": ">> 只有{原职业}能转职成{名(新职业)}（你现在是{名(行动详情_角色)}）。",
+  "es": ">> Solo el {名(原职业)} puede cambiar a {名(新职业)} (ahora eres {名(行动详情_角色)}).",
+  "en": ">> Only the {名(原职业)} can change to {名(新职业)} (you're {名(行动详情_角色)} now)."
+ },
+ {
+  "funcion": "控制台_跳",
+  "linea": 9180,
+  "zh": ">> 用法：jump 层 关（层数跟屏幕上显示的一样；关 不写 = 第1关。例：jump 10 9 → 第10层第9关 = 最终头目）",
+  "es": ">> Uso: jump piso sala (el piso como sale en pantalla; sin sala = sala 1. Ej.: jump 10 9 → piso 10, sala 9 = jefe final)",
+  "en": ">> Usage: jump floor room (the floor as shown on screen; no room = room 1. E.g.: jump 10 9 → floor 10, room 9 = final boss)"
+ },
+ {
+  "funcion": "控制台_跳",
+  "linea": 9192,
+  "zh": ">> 跳不过去：{当前章节} 是第{显示层数(当前章节, 第一)}层 ~ 第{显示层数(当前章节, 最后)}层，每层第1~10关（最后一层只有第1~9关）",
+  "es": ">> No puedes saltar ahí: {名(当前章节)} va del piso {显示层数(当前章节, 第一)} al {显示层数(当前章节, 最后)}, salas 1~10 en cada piso (el último piso solo tiene las salas 1~9)",
+  "en": ">> You can't jump there: {名(当前章节)} goes from floor {显示层数(当前章节, 第一)} to {显示层数(当前章节, 最后)}, rooms 1~10 on each floor (the last floor only has rooms 1~9)"
+ },
+ {
+  "funcion": "控制台_跳",
+  "linea": 9198,
+  "zh": ">> 这一关打完以后，下一关是 {当前章节} 第{显示的层}层第{关}关",
+  "es": ">> Cuando acabes esta sala, la siguiente será {名(当前章节)}, piso {显示的层}, sala {关}",
+  "en": ">> When you finish this room, the next one will be {名(当前章节)}, floor {显示的层}, room {关}"
+ },
+ {
+  "funcion": "控制台_杀",
+  "linea": 9205,
+  "zh": ">> 现在没在战斗。",
+  "es": ">> Ahora no estás en combate.",
+  "en": ">> You're not in a fight right now."
+ },
+ {
+  "funcion": "控制台_杀",
+  "linea": 9208,
+  "zh": ">> {敌人名字}的生命值变成0了（你这回合行动完它就会倒下；一定输的头目还是会锁血）",
+  "es": ">> La vida de {敌人名字文字()} ahora es 0 (caerá cuando acabes tu acción de este turno; los jefes que no se pueden ganar se quedan con 1)",
+  "en": ">> {敌人名字文字()}'s HP is now 0 (it'll fall when you finish your action this turn; bosses you can't beat stay at 1)"
+ },
+ {
+  "funcion": "控制台_智能等级",
+  "linea": 9219,
+  "zh": ">> 用法：/iq 等级（1~5；0 = 回到正常）。例：/iq 5",
+  "es": ">> Uso: /iq nivel (1~5; 0 = volver a lo normal). Ej.: /iq 5",
+  "en": ">> Usage: /iq level (1~5; 0 = back to normal). E.g.: /iq 5"
+ },
+ {
+  "funcion": "控制台_智能等级",
+  "linea": 9223,
+  "zh": ">> 敌人的智能等级回到正常了（按层数随机抽，最终头目是5）。",
+  "es": ">> El nivel de IA de los enemigos vuelve a lo normal (al azar según el piso; los jefes finales, 5).",
+  "en": ">> Enemy AI level is back to normal (random depending on the floor; final bosses, 5)."
+ },
+ {
+  "funcion": "控制台_智能等级",
+  "linea": 9229,
+  "zh": ">> 现在的敌人和以后的敌人，智能等级都是{控制台_固定智能等级}（/iq 0 回到正常）。",
+  "es": ">> El enemigo actual y los siguientes tienen nivel de IA {控制台_固定智能等级} (/iq 0 para volver a lo normal).",
+  "en": ">> The current enemy and the next ones have AI level {控制台_固定智能等级} (/iq 0 to go back to normal)."
+ },
+ {
+  "funcion": "控制台_祝福次数",
+  "linea": 9238,
+  "zh": ">> 用法：blessings 数量（例：blessings 10）",
+  "es": ">> Uso: blessings cantidad (ej.: blessings 10)",
+  "en": ">> Usage: blessings amount (e.g.: blessings 10)"
+ },
+ {
+  "funcion": "控制台_祝福次数",
+  "linea": 9241,
+  "zh": ">> 本局祝福次数：{本局祝福次数}（下一次祝福是第{本局祝福次数 + 1}次）",
+  "es": ">> Bendiciones en esta partida: {本局祝福次数} (la próxima será la {本局祝福次数 + 1}.ª)",
+  "en": ">> Blessings this run: {本局祝福次数} (the next one will be #{本局祝福次数 + 1})"
+ },
+ {
+  "funcion": "控制台_路线",
+  "linea": 9248,
+  "zh": ">> {天赋路线文字()} → {路线文字(当前路线())}（某一种 ≥{路线最少天赋}个，而且比另外两种都多）",
+  "es": ">> {天赋路线文字()} → {路线文字(当前路线())} (hace falta que un tipo tenga ≥{路线最少天赋} y más que los otros dos)",
+  "en": ">> {天赋路线文字()} → {路线文字(当前路线())} (one type needs ≥{路线最少天赋} and more than the other two)"
+ },
+ {
+  "funcion": "控制台_路线",
+  "linea": 9251,
+  "zh": ">> 七魄：{七魄数量()}/{len(七魄)}（第九章要齐）| 成神的道路：{天赋数量('成神的道路')}/{成神的道路总数()}（第八章要齐）",
+  "es": ">> 7 Emociones: {七魄数量()}/{len(七魄)} (en el capítulo 9 hacen falta todas) | Camino a la Divinidad: {天赋数量('成神的道路')}/{成神的道路总数()} (en el capítulo 8 hace falta todo)",
+  "en": ">> 7 Emotions: {七魄数量()}/{len(七魄)} (chapter 9 needs all of them) | Path to Divinity: {天赋数量('成神的道路')}/{成神的道路总数()} (chapter 8 needs all of it)"
+ },
+ {
+  "funcion": "控制台_测试模式",
+  "linea": 9258,
+  "zh": ">> 测试模式：{开关文字(测试_解锁全部章节)}（所有章节都能选、所有天赋都会出现）",
+  "es": ">> Modo prueba: {开关文字(测试_解锁全部章节)} (puedes elegir todos los capítulos y salen todos los talentos)",
+  "en": ">> Test mode: {开关文字(测试_解锁全部章节)} (you can choose every chapter and every talent shows up)"
+ },
+ {
+  "funcion": "控制台_解锁",
+  "linea": 9284,
+  "zh": ">> 用法：unlock chapter 编号（例：unlock chapter 7 = 第七章）/ unlock talent 编号（例：unlock talent 9 = 地魂）/ unlock class 编号（例：unlock class 1 = 狂战士）/ unlock all = 全部",
+  "es": ">> Uso: unlock chapter número (ej.: unlock chapter 7 = capítulo 7) / unlock talent número (ej.: unlock talent 9 = Cuerpo) / unlock class número (ej.: unlock class 1 = Berserker) / unlock all = todo",
+  "en": ">> Usage: unlock chapter number (e.g.: unlock chapter 7 = chapter 7) / unlock talent number (e.g.: unlock talent 9 = Body) / unlock class number (e.g.: unlock class 1 = Berserker) / unlock all = everything"
+ },
+ {
+  "funcion": "控制台_解锁",
+  "linea": 9287,
+  "zh": "   章节：{编号列表(章节显示顺序)}",
+  "es": "   Capítulos: {编号列表(章节显示顺序)}",
+  "en": "   Chapters: {编号列表(章节显示顺序)}"
+ },
+ {
+  "funcion": "控制台_解锁",
+  "linea": 9288,
+  "zh": "   天赋：编号跟 talent 的一样（/help 里看）",
+  "es": "   Talentos: los mismos números que talent (míralos en /help)",
+  "en": "   Talents: same numbers as talent (see them in /help)"
+ },
+ {
+  "funcion": "控制台_解锁",
+  "linea": 9289,
+  "zh": "   职业：{编号列表(可解锁的职业)}",
+  "es": "   Clases: {编号列表(可解锁的职业)}",
+  "en": "   Classes: {编号列表(可解锁的职业)}"
+ },
+ {
+  "funcion": "控制台_解锁",
+  "linea": 9292,
+  "zh": ">> 进度存好了（已经解锁过的不会再说一次）。",
+  "es": ">> Progreso guardado (lo que ya estaba desbloqueado no se vuelve a avisar).",
+  "en": ">> Progress saved (things that were already unlocked aren't announced again)."
+ },
+ {
+  "funcion": "控制台_结局",
+  "linea": 9300,
+  "zh": ">> 用法：ending 编号……（1-7 = 1到7；all = 全部。例：ending 7）",
+  "es": ">> Uso: ending número... (1-7 = del 1 al 7; all = todos. Ej.: ending 7)",
+  "en": ">> Usage: ending number... (1-7 = from 1 to 7; all = all of them. E.g.: ending 7)"
+ },
+ {
+  "funcion": "控制台_结局",
+  "linea": 9308,
+  "zh": ">> 已看过的结局：{名单(已看过的结局)}",
+  "es": ">> Finales vistos: {名单(已看过的结局)}",
+  "en": ">> Endings seen: {名单(已看过的结局)}"
+ },
+ {
+  "funcion": "控制台_打完",
+  "linea": 9316,
+  "zh": ">> 用法：finish 编号……（例：finish 3 = 第三章、finish 9 = 第九章 阴；all = 全部）",
+  "es": ">> Uso: finish número... (ej.: finish 3 = capítulo 3, finish 9 = capítulo 9 Yin; all = todos)",
+  "en": ">> Usage: finish number... (e.g.: finish 3 = chapter 3, finish 9 = chapter 9 Yin; all = all of them)"
+ },
+ {
+  "funcion": "控制台_打完",
+  "linea": 9319,
+  "zh": "   章节：{编号列表(章节显示顺序)}",
+  "es": "   Capítulos: {编号列表(章节显示顺序)}",
+  "en": "   Chapters: {编号列表(章节显示顺序)}"
+ },
+ {
+  "funcion": "控制台_打完",
+  "linea": 9326,
+  "zh": ">> 已打完的章节：{名单(已打完的章节)}",
+  "es": ">> Capítulos completados: {名单(已打完的章节)}",
+  "en": ">> Completed chapters: {名单(已打完的章节)}"
+ },
+ {
+  "funcion": "控制台_快照",
+  "linea": 9331,
+  "zh": "快照：",
+  "es": "Instantáneas:",
+  "en": "Snapshots:"
+ },
+ {
+  "funcion": "控制台_快照",
+  "linea": 9335,
+  "zh": "（还没存）",
+  "es": "(sin guardar)",
+  "en": "(not saved)"
+ },
+ {
+  "funcion": "控制台_快照",
+  "linea": 9338,
+  "zh": "{快照_用在章节[编号]} 第{显示层数(快照_用在章节[编号], 快照_用在层数[编号])}层",
+  "es": "{名(快照_用在章节[编号])}, piso {显示层数(快照_用在章节[编号], 快照_用在层数[编号])}",
+  "en": "{名(快照_用在章节[编号])}, floor {显示层数(快照_用在章节[编号], 快照_用在层数[编号])}"
+ },
+ {
+  "funcion": "控制台_快照",
+  "linea": 9341,
+  "zh": "    {编号 + 1} {快照_名字[编号]}（用在 {用在}）：{快照}",
+  "es": "    {编号 + 1} {名(快照_名字[编号])} (se usa en {用在}): {快照}",
+  "en": "    {编号 + 1} {名(快照_名字[编号])} (used in {用在}): {快照}"
+ },
+ {
+  "funcion": "控制台_快照",
+  "linea": 9351,
+  "zh": ">> 快照全部删掉了。",
+  "es": ">> Instantáneas borradas.",
+  "en": ">> Snapshots deleted."
+ },
+ {
+  "funcion": "控制台_快照",
+  "linea": 9362,
+  "zh": ">> 存好了：{名字} = {快照文字(已存的快照[编号])}",
+  "es": ">> Guardada: {名(名字)} = {快照文字(已存的快照[编号])}",
+  "en": ">> Saved: {名(名字)} = {快照文字(已存的快照[编号])}"
+ },
+ {
+  "funcion": "控制台_快照",
+  "linea": 9364,
+  "zh": ">> 用法：snapshot（看）/ snapshot save 编号（{编号列表(快照_名字)}）/ snapshot clear",
+  "es": ">> Uso: snapshot (ver) / snapshot save número ({编号列表(快照_名字)}) / snapshot clear",
+  "en": ">> Usage: snapshot (view) / snapshot save number ({编号列表(快照_名字)}) / snapshot clear"
+ },
+ {
+  "funcion": "(nivel superior)",
+  "linea": 9392,
+  "zh": ">> 开发者模式：任何要输入的地方都能输 / 开头的指令（例：/help 看全部指令；只输入 / 进入控制台）",
+  "es": ">> Modo desarrollador: en cualquier sitio donde escribas puedes poner comandos que empiecen por / (ej.: /help para verlos todos; solo / para entrar en la consola)",
+  "en": ">> Developer mode: anywhere you type, you can enter commands starting with / (e.g.: /help to see them all; just / to enter the console)"
+ },
+ {
+  "funcion": "(nivel superior)",
+  "linea": 9397,
+  "zh": "\n        当前可选游戏模式：\n        [1] 冒险模式(单人)\n        [?] 敬请期待\n             ",
+  "es": "\n        Modos de juego disponibles:\n        [1] Modo aventura (un jugador)\n        [?] Próximamente\n             ",
+  "en": "\n        Available game modes:\n        [1] Adventure mode (single player)\n        [?] Coming soon\n             "
+ },
+ {
+  "funcion": "(nivel superior)",
+  "linea": 9413,
+  "zh": ">> 这个模式还没开放，敬请期待~",
+  "es": ">> Este modo todavía no está disponible, ¡próximamente~!",
+  "en": ">> This mode isn't available yet, coming soon~!"
+ },
+ {
+  "funcion": "(nivel superior)",
+  "linea": 9415,
+  "zh": ">> 输入项目并非数字。请输入给予的选项并输入其对应的数字",
+  "es": ">> Eso no es un número. Escribe el número de una de las opciones que salen",
+  "en": ">> That's not a number. Type the number of one of the options shown"
+ }
+]
