@@ -22,7 +22,7 @@ const CAPITULO := 0  ## Los enemigos de prueba salen del primer capítulo.
 ## Posición de la pasiva pre-avanzada (en las avanzadas, la avanzada) en las descripciones.
 const POSICION_PRE_AVANZADA := 6
 const COLOR_NOTA := "#888888"
-## Las clases que ya tienen su ClaseJugador (Combate._crear_clase()).
+## Las clases que ya tienen su ClaseJugador (dadas de alta en el Registro).
 const CLASES_PORTADAS: Array[String] = [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO,
 		Jugador.CLASE_ESCUDERO_ESPINAS]
 

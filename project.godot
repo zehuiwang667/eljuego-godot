@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Datos="*res://nucleo/datos.gd"
 Idioma="*res://nucleo/idioma.gd"
+Registro="*res://nucleo/registro.gd"
 
 [display]
 

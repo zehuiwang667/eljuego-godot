@@ -8,7 +8,7 @@ extends RefCounted
 ## enemigo) en vez de guardarlo: el Duelo ya guarda la clase, y guardarse mutuamente dejaría los dos
 ## objetos sin liberar. Valen igual para el combate por turnos y para el de tiempo real.
 ##
-## Para portar una clase nueva: crear la subclase, registrarla en Combate._crear_clase() y, si
+## Para portar una clase nueva: crear la subclase, darla de alta en el Registro y, si
 ## necesita un gancho que aún no existe (los `if` de clase que quedan en 敌人对玩家造成伤害(),
 ## 回合结束(), 玩家普攻()…), añadirlo aquí con el comportamiento neutro y llamarlo desde el Duelo.
 ## Y rellenar los tres ganchos del final, que son lo que la IA enemiga de nivel 5 sabe de la clase.

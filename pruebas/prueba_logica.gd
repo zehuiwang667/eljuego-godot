@@ -175,6 +175,10 @@ func _ready() -> void:
 	_probar_flujo()
 	_probar_texto_de_estado()
 	_probar_combates_al_azar()
+	_probar_datos_atb()
+	_probar_registro()
+	_probar_campo()
+	_probar_unidades()
 	_probar_textos_sin_huecos()
 	_probar_claves_del_codigo()
 	print("")
@@ -2871,15 +2875,236 @@ func _sin_estado_de_combate(combate: Combate) -> bool:
 	return true
 
 
+# ---------------------------------------------------------------------------------------------
+# Combate en tiempo real (ATB): datos, registro, campo y unidades
+# ---------------------------------------------------------------------------------------------
+
+## Una clase que no es del juego, como la que daría de alta un mod.
+class ClaseDePrueba extends ClaseJugador:
+	pass
+
+
+func _probar_datos_atb() -> void:
+	_empezar("Datos del combate en tiempo real (datos_atb.json)")
+	_cierto(not Datos.atb.is_empty(), "datos_atb.json cargado")
+	_igual(Datos.entero_atb(Datos.A_CAMPO, "列数"), 8, "8 columnas")
+	_igual(Datos.entero_atb(Datos.A_CAMPO, "行数"), 6, "6 filas")
+	_igual(Datos.num_atb(Datos.A_CAMPO, "每格距离"), 10.0, "10 de distancia por casilla")
+	_igual(Datos.num_atb(Datos.A_TIEMPO, "基础冷却"), 5.0, "enfriamiento base de 5 s")
+	_igual(Datos.num_atb(Datos.A_TIEMPO, "开场倒计时"), 3.0, "cuenta atrás de 3 s")
+	_igual(Datos.num_atb(Datos.A_TIEMPO, "每回合秒数"), 5.0, "cada turno del original son 5 s")
+	_igual(Datos.num_atb(Datos.A_TIEMPO, "剧情杀秒数"), 30.0, "el 剧情杀, a los 30 s")
+	_igual(Datos.lista_atb(Datos.A_TIEMPO, "时间倍率"), [0.25, 0.5, 1.0, 1.5, 2.0, 3.0], "multiplicadores del tiempo")
+	# Cada número lleva su referencia en «出处».
+	for seccion: String in [Datos.A_CAMPO, Datos.A_TIEMPO, Datos.A_ENEMIGOS, Datos.A_ENCUENTROS]:
+		var tabla: Dictionary = Datos.atb[seccion]
+		var referencias: Dictionary = tabla.get("出处", {})
+		for clave: String in tabla:
+			if clave != "出处":
+				_cierto(referencias.has(clave), "%s / %s tiene su referencia" % [seccion, clave])
+	# Las 10 clases de la tabla del PDF, con velocidad, movimiento, alcance y odio.
+	for clase: String in ["战士", "狂战士", "重装骑士", "坦克", "荆棘盾兵", "前线装甲", "刺客", "虎杖悠仁", "拳脚武师", "商人"]:
+		var fila := Datos.tabla_atb(Datos.A_PERSONAJES, clase)
+		for clave: String in ["速度", "移动距离", "攻击距离", "嘲讽值"]:
+			_cierto(fila.has(clave), "%s tiene %s" % [clase, clave])
+	_igual(Datos.tabla_atb(Datos.A_PERSONAJES, "坦克")["速度"], 90.0, "velocidad del Tanque (PDF)")
+	_igual(Datos.tabla_atb(Datos.A_PERSONAJES, "商人")["攻击距离"], 20.0, "alcance del Mercader (PDF)")
+	_igual(Datos.tabla_atb(Datos.A_PERSONAJES, "荆棘盾兵")["嘲讽值"], 200.0, "odio del 荆棘盾兵 (PDF)")
+	# Los textos nuevos: en los tres idiomas, sin repetir una clave de textos.json, y los conoce Idioma.
+	var del_original := {}
+	for entrada: Dictionary in Datos.textos:
+		del_original[entrada[Idioma.ZH]] = true
+	_cierto(Datos.textos_atb().size() >= 7, "hay textos nuevos")
+	for entrada: Dictionary in Datos.textos_atb():
+		var clave: String = entrada.get(Idioma.ZH, "")
+		for codigo in Idioma.CODIGOS:
+			_cierto(not (entrada.get(codigo, "") as String).is_empty(), "«%s» está en %s" % [clave, codigo])
+		_cierto(not del_original.has(clave), "«%s» no repite una clave de textos.json" % clave)
+		_cierto(Idioma.existe(clave), "Idioma conoce «%s»" % clave)
+	_igual(Idioma.formatear("战斗开始！"), {"zh": "战斗开始！", "es": "¡Empieza el combate!", "en": "The fight begins!"}, "un texto nuevo, en los tres idiomas")
+
+
+func _probar_registro() -> void:
+	_empezar("Registro (el contenido se da de alta por su nombre)")
+	_cierto(Registro.crear_clase(Jugador.CLASE_GUERRERO) is Guerrero, "战士 → Guerrero")
+	_cierto(Registro.crear_clase(Jugador.CLASE_TANQUE) is Tanque, "坦克 → Tanque")
+	_cierto(Registro.crear_clase(Jugador.CLASE_ASESINO) is Asesino, "刺客 → Asesino")
+	_cierto(Registro.crear_clase(Jugador.CLASE_ESCUDERO_ESPINAS) is EscuderoDeEspinas, "荆棘盾兵 → EscuderoDeEspinas")
+	_igual(Registro.clases(), [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS] as Array[String], "las cuatro clases portadas, en su orden")
+	_cierto(Combate.new(Jugador.crear(Jugador.CLASE_ASESINO)).clase is Asesino, "el combate por turnos crea la clase con el registro")
+	# Una clase nueva, como la daría de alta un mod, se crea igual (sin tocar el núcleo).
+	Registro.registrar_clase("测试职业", func() -> ClaseJugador: return ClaseDePrueba.new())
+	_cierto(Registro.tiene_clase("测试职业"), "la clase nueva está dada de alta")
+	_cierto(Registro.crear_clase("测试职业") is ClaseDePrueba, "y se crea por su nombre")
+
+	# Las 13 habilidades enemigas del juego están dadas de alta, cada una con lo que hace.
+	var del_juego: Array = Datos.lista(Datos.S_HABILIDADES_ENEMIGO, "敌人技能列表")
+	for habilidad: String in del_juego:
+		_cierto(Registro.tiene_habilidad_enemigo(habilidad), "%s está dada de alta" % habilidad)
+	_igual(Registro.habilidades_enemigo().size(), del_juego.size(), "las 13 del juego")
+	# Lo que antes eran listas cerradas sale ahora de lo que dice cada habilidad al darse de alta.
+	var enemigo := Banco.enemigo_de_prueba(HABILIDADES_BASICAS)
+	var seccion := Datos.S_HABILIDADES_ENEMIGO
+	_igual(HabilidadesEnemigo.multiplicador(HabilidadesEnemigo.ABSORBER), Datos.num(seccion, "敌人_汲取倍率"), "汲取 pega con el ataque")
+	_igual(HabilidadesEnemigo.multiplicador(HabilidadesEnemigo.PASTAR), 0.0, "吃草 no pega")
+	_igual(HabilidadesEnemigo.coste_energia(HabilidadesEnemigo.ENDURECERSE, enemigo), Datos.num(seccion, "敌人_变硬消耗能量"), "变硬 cuesta energía")
+	_igual(HabilidadesEnemigo.coste_energia(HabilidadesEnemigo.ARDER_JUNTOS, enemigo), 100.0, "俱焚 pide la energía llena")
+	_igual(HabilidadesEnemigo.coste_energia(HabilidadesEnemigo.GOLPE, enemigo), 0.0, "平A no cuesta nada")
+	_igual(HabilidadesEnemigo.energia_ganada(HabilidadesEnemigo.GOLPE_SUPREMO), Datos.num(seccion, "敌人_至尊平A获得能量"), "至尊平A da energía")
+	_igual(HabilidadesEnemigo.energia_ganada(HabilidadesEnemigo.GOLPE_FUERTE), 0.0, "重击 no da energía")
+	# Una habilidad nueva de un mod: HabilidadesEnemigo.ejecutar() usa la que se dio de alta.
+	var usadas: Array[String] = []
+	var golpes: Array[float] = []
+	Registro.registrar_habilidad_enemigo("测试技能", func(_duelo: Duelo, habilidad: String, golpe: float) -> void:
+		usadas.append(habilidad)
+		golpes.append(golpe), true, false, false)
+	Datos.juego[seccion]["敌人_测试技能倍率"] = 40.0
+	var banco := Banco.new(HABILIDADES_BASICAS)
+	HabilidadesEnemigo.ejecutar(banco.combate.duelo, "测试技能")
+	_igual(usadas, ["测试技能"] as Array[String], "se ejecuta la del mod")
+	_igual(golpes, [20.0] as Array[float], "con su daño según el ataque (40 % de 50)")
+	_igual(banco.leer(Idioma.ES), ["¡Slime usa【测试技能】!"] as Array[String], "y se anuncia como las del juego")
+	Datos.juego[seccion].erase("敌人_测试技能倍率")
+
+
+## Una unidad sin personaje ni enemigo detrás: para probar el campo.
+func _unidad_suelta(movimiento: float = 10.0, alcance: float = 10.0, tamano: Vector2i = Vector2i.ONE) -> Unidad:
+	var unidad := Unidad.new()
+	unidad.movimiento = movimiento
+	unidad.alcance = alcance
+	unidad.tamano = tamano
+	return unidad
+
+
+func _probar_campo() -> void:
+	_empezar("Campo (rejilla de 8 × 6)")
+	var campo := Campo.new()
+	_igual(campo.columnas, 8, "8 columnas")
+	_igual(campo.filas, 6, "6 filas")
+	_cierto(campo.dentro(Vector2i(0, 0)) and campo.dentro(Vector2i(7, 5)), "las esquinas están dentro")
+	_cierto(not campo.dentro(Vector2i(8, 0)) and not campo.dentro(Vector2i(0, 6)) and not campo.dentro(Vector2i(-1, 2)), "lo de fuera no")
+
+	# Distancia en pasos de 4 direcciones (|dx| + |dy|); se llega si distancia × 10 ≤ alcance.
+	var centro := _unidad_suelta()
+	var vecina := _unidad_suelta()
+	var en_diagonal := _unidad_suelta()
+	_cierto(campo.poner(centro, Vector2i(3, 2)) and campo.poner(vecina, Vector2i(4, 2)) and campo.poner(en_diagonal, Vector2i(2, 3)), "se ponen tres unidades")
+	_cierto(not campo.poner(_unidad_suelta(), Vector2i(4, 2)), "en una casilla ocupada no cabe otra")
+	_igual(campo.ocupante(Vector2i(4, 2)), vecina, "quién ocupa cada casilla")
+	_igual(Campo.distancia(centro, vecina), 1, "la vecina, a 1")
+	_igual(Campo.distancia(centro, en_diagonal), 2, "la diagonal, a 2")
+	_cierto(campo.alcanza(centro, vecina), "con alcance 10 se llega a la vecina")
+	_cierto(not campo.alcanza(centro, en_diagonal), "con alcance 10 no se llega en diagonal")
+	centro.alcance = 20.0
+	_cierto(campo.alcanza(centro, en_diagonal), "con alcance 20, sí")
+	var al_alcance := 0
+	for x in campo.columnas:
+		for y in campo.filas:
+			if Vector2i(x, y) != centro.esquina and campo.alcanza_casilla(centro, Vector2i(x, y)):
+				al_alcance += 1
+	_igual(al_alcance, 12, "alcance 20 = 12 casillas (4 a un paso y 8 a dos)")
+
+	# Movimiento: 10 = 1 casilla en 4 direcciones; 20 = hasta 2, también en L, sin atravesar unidades.
+	var solo := Campo.new()
+	var andarin := _unidad_suelta(10.0)
+	solo.poner(andarin, Vector2i(3, 2))
+	_igual(solo.destinos(andarin).size(), 4, "movimiento 10: las 4 vecinas")
+	andarin.movimiento = 20.0
+	_igual(solo.destinos(andarin).size(), 12, "movimiento 20: 4 a un paso y 8 a dos (las de en L incluidas)")
+	_cierto(solo.destinos(andarin).has(Vector2i(4, 3)), "en L: una a la derecha y otra abajo")
+	_cierto(not solo.destinos(andarin).has(Vector2i(3, 2)), "quedarse quieto no es moverse")
+	var en_medio := _unidad_suelta()
+	solo.poner(en_medio, Vector2i(4, 2))
+	var destinos := solo.destinos(andarin)
+	_igual(destinos.size(), 10, "con una unidad al lado: 3 vecinas y 7 a dos pasos")
+	_cierto(not destinos.has(Vector2i(4, 2)), "no se puede ir a una casilla ocupada")
+	_cierto(not destinos.has(Vector2i(5, 2)), "ni pasar por encima para llegar a la de detrás")
+	_cierto(destinos.has(Vector2i(4, 1)) and destinos.has(Vector2i(4, 3)), "rodeándola, en L, sí")
+	var al_borde := _unidad_suelta(10.0)
+	solo.poner(al_borde, Vector2i(0, 0))
+	_igual(solo.destinos(al_borde).size(), 2, "en la esquina solo hay 2 vecinas")
+	_cierto(solo.mover(andarin, Vector2i(4, 3)) and andarin.esquina == Vector2i(4, 3), "moverse cambia la casilla")
+	_cierto(solo.ocupante(Vector2i(3, 2)) == null and solo.ocupante(Vector2i(4, 3)) == andarin, "y deja libre la de antes")
+	solo.quitar(en_medio)
+	_cierto(solo.ocupante(Vector2i(4, 2)) == null and en_medio.esquina == Unidad.FUERA, "quitar una unidad la saca del campo")
+
+	# Los 2×2 (魔神, 天神): ocupan 4 casillas; la distancia es desde su casilla más cercana.
+	var grande := Campo.new()
+	var dios := _unidad_suelta(10.0, 10.0, Vector2i(2, 2))
+	_cierto(grande.poner(dios, Vector2i(6, 2)), "un 2×2 en las dos últimas columnas")
+	_igual(dios.casillas(), [Vector2i(6, 2), Vector2i(7, 2), Vector2i(6, 3), Vector2i(7, 3)] as Array[Vector2i], "sus 4 casillas")
+	_igual(grande.ocupante(Vector2i(7, 3)), dios, "las 4 son suyas")
+	_cierto(not grande.poner(_unidad_suelta(10.0, 10.0, Vector2i(2, 2)), Vector2i(7, 0)), "un 2×2 no cabe en la última columna")
+	var pegada := _unidad_suelta()
+	grande.poner(pegada, Vector2i(5, 3))
+	_igual(Campo.distancia(dios, pegada), 1, "pegada a su casilla de la izquierda, a 1")
+	_cierto(grande.alcanza(pegada, dios) and grande.alcanza(dios, pegada), "se alcanzan los dos")
+	var lejos := _unidad_suelta()
+	grande.poner(lejos, Vector2i(4, 0))
+	_igual(Campo.distancia(dios, lejos), 4, "(4, 0) está a 2 + 2 de su casilla más cercana, (6, 2)")
+	_igual(grande.destinos(dios).size(), 2, "un 2×2 con movimiento 10 en (6, 2): arriba y abajo (a la izquierda está la otra)")
+	# Dónde puede salir cada uno.
+	var vacio := Campo.new()
+	_igual(vacio.esquinas_libres(_unidad_suelta(), [0]).size(), 6, "en la columna de la izquierda, 6 casillas")
+	_igual(vacio.esquinas_libres(_unidad_suelta(), [6, 7]).size(), 12, "en las dos últimas columnas, 12")
+	_igual(vacio.esquinas_libres(_unidad_suelta(10.0, 10.0, Vector2i(2, 2)), [6, 7]).size(), 5, "un 2×2 en las dos últimas: 5 sitios")
+
+
+func _probar_unidades() -> void:
+	_empezar("Unidades: velocidad, movimiento y alcance")
+	# Personajes (tabla del PDF): enfriamiento = 5 s / (velocidad / 100).
+	var guerrero := Unidad.de_personaje(Jugador.crear(Jugador.CLASE_GUERRERO), Guerrero.new())
+	_igual(guerrero.velocidad, 100.0, "velocidad del 战士")
+	_igual(guerrero.enfriamiento_completo(), 5.0, "5 / (100 / 100) = 5 s")
+	_igual(guerrero.movimiento, 10.0, "el 战士 anda 1 casilla")
+	_igual(guerrero.alcance, 10.0, "y pega a la de al lado")
+	_cierto(guerrero.es_personaje() and guerrero.tamano == Vector2i.ONE, "un personaje ocupa una casilla")
+	var tanque := Unidad.de_personaje(Jugador.crear(Jugador.CLASE_TANQUE), Tanque.new())
+	_igual(tanque.enfriamiento_completo(), 5.0 / 0.9, "ejemplo del PDF: 5 / (90 / 100) = 5 / 0,9")
+	_cierto(absf(tanque.enfriamiento_completo() - 5.556) < 0.001, "≈ 5,556 s («坦克的冷却是5.6秒»)")
+	var asesino := Unidad.de_personaje(Jugador.crear(Jugador.CLASE_ASESINO), Asesino.new())
+	_igual(asesino.enfriamiento_completo(), 5.0 / 1.2, "刺客: 5 / 1,2")
+	_igual(asesino.movimiento, 20.0, "el 刺客 anda hasta 2 casillas")
+
+	# Enemigos: velocidad 50 × (1 + piso / 8); movimiento al azar 10 (50 %), 20 (30 %), 30 (20 %); alcance 10.
+	var azar := AzarGuion.new()
+	azar.guion([], [0.0])
+	var piso_0 := Unidad.de_enemigo(Banco.enemigo_de_prueba(HABILIDADES_BASICAS), 0, azar)
+	_igual(piso_0.velocidad, 50.0, "piso 0: velocidad 50")
+	_igual(piso_0.enfriamiento_completo(), 10.0, "piso 0: 5 / 0,5 = 10 s")
+	_igual(piso_0.movimiento, 10.0, "tirada 0 de 100: movimiento 10")
+	_igual(piso_0.alcance, 10.0, "alcance 10")
+	_cierto(not piso_0.es_personaje(), "es un enemigo")
+	azar.guion([], [50.0])
+	_igual(Unidad.de_enemigo(Banco.enemigo_de_prueba(HABILIDADES_BASICAS), 0, azar).movimiento, 10.0, "tirada 50: aún 10 (el tramo del 50 %)")
+	azar.guion([], [50.001])
+	var piso_10 := Unidad.de_enemigo(Banco.enemigo_de_prueba(HABILIDADES_BASICAS), 10, azar)
+	_igual(piso_10.velocidad, 112.5, "piso 10: 50 × (1 + 10/8) = 112,5")
+	_igual(piso_10.enfriamiento_completo(), 5.0 / 1.125, "piso 10: 5 / 1,125 = 4,444 s")
+	_igual(piso_10.movimiento, 20.0, "tirada 50,001: movimiento 20")
+	azar.guion([], [80.5])
+	var piso_21 := Unidad.de_enemigo(Banco.enemigo_de_prueba(HABILIDADES_BASICAS), 21, azar)
+	_igual(piso_21.velocidad, 181.25, "piso 21 (último del 第八章): 181,25")
+	_igual(piso_21.movimiento, 30.0, "tirada 80,5: movimiento 30")
+	_cierto(azar.sin_guion == 0 and azar.reales.is_empty(), "una tirada por enemigo (su movimiento)")
+	# 魔神 y 天神 ocupan 2×2; los demás, una casilla.
+	for nombre: String in ["魔神", "天神"]:
+		var grande := Banco.enemigo_de_prueba(HABILIDADES_BASICAS)
+		grande.nombre = nombre
+		azar.guion([], [0.0])
+		_igual(Unidad.de_enemigo(grande, 10, azar).tamano, Vector2i(2, 2), "%s ocupa 2×2" % nombre)
+	_igual(piso_0.tamano, Vector2i.ONE, "un 史莱姆 ocupa una casilla")
+
+
 func _probar_textos_sin_huecos() -> void:
 	_empezar("Textos pedidos")
 	_igual(Idioma.claves_desconocidas, [] as Array[String], "todas las claves de texto usadas existen en textos.json")
 	_igual(Idioma.expresiones_sin_resolver, [] as Array[String], "todas las expresiones de los textos se resolvieron")
 
 
-## Comprobación estática: toda clave de texto escrita en los scripts de res://combate (el primer
-## argumento de decir()/formatear() y las constantes privadas con plantillas) existe en
-## textos.json, aunque ninguna prueba pase por esa línea.
+## Comprobación estática: toda clave de texto escrita en los scripts de res://combate y res://atb
+## (el primer argumento de decir()/formatear() y las constantes privadas con plantillas) existe en
+## textos.json o entre los textos nuevos de datos_atb.json, aunque ninguna prueba pase por esa línea.
 func _probar_claves_del_codigo() -> void:
 	_empezar("Claves de texto escritas en el código")
 	var llamada := RegEx.new()
@@ -2887,7 +3112,9 @@ func _probar_claves_del_codigo() -> void:
 	var constante := RegEx.new()
 	constante.compile("(?m)^const _\\w+ := \"((?:[^\"\\\\]|\\\\.)*)\"$")
 	var total := 0
-	for ruta in _scripts_de("res://combate"):
+	var rutas := _scripts_de("res://combate")
+	rutas.append_array(_scripts_de("res://atb"))
+	for ruta in rutas:
 		var codigo := FileAccess.get_file_as_string(ruta)
 		var claves: Array[String] = []
 		for hallazgo in llamada.search_all(codigo):

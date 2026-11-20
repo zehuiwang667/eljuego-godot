@@ -1,13 +1,18 @@
 extends Node
 ## Autoload «Datos»: lee una sola vez los JSON de res://datos y da acceso a sus tablas.
 ##
-## Los JSON son la fuente de verdad (salen de eljuego.py con extraer_datos.py / extraer_textos.py)
-## y conservan las claves en chino del original. Aquí no se copia ningún número: quien necesita un
-## valor lo pide por sección y clave, así que regenerar los JSON basta para rebalancear el juego.
+## Los tres JSON del original son la fuente de verdad (salen de eljuego.py con extraer_datos.py /
+## extraer_textos.py) y conservan las claves en chino del original. Aquí no se copia ningún número:
+## quien necesita un valor lo pide por sección y clave, así que regenerar los JSON basta para
+## rebalancear el juego.
+##
+## datos_atb.json guarda lo nuevo del combate en tiempo real (números y textos que no están en
+## eljuego.py, cada número con su referencia en «出处»). Se lee con las funciones *_atb().
 
 const RUTA_JUEGO := "res://datos/datos_juego.json"
 const RUTA_DESCRIPCIONES := "res://datos/descripciones_habilidades.json"
 const RUTA_TEXTOS := "res://datos/textos.json"
+const RUTA_ATB := "res://datos/datos_atb.json"
 
 # Secciones de datos_juego.json (son los títulos de sección de eljuego.py).
 const S_GENERAL := "颜色（新加）"  ## Colores, nombres, variables del jugador y tablas de niveles.
@@ -20,34 +25,35 @@ const S_RUTAS := "路线和结局（第四步）"  ## Rutas, finales y el jefe f
 const S_EVENTOS := "关卡事件"
 const S_CAPITULOS := "章节"
 
+# Secciones de datos_atb.json.
+const A_CAMPO := "战场"  ## La rejilla: columnas, filas, distancia por casilla, dónde sale cada bando.
+const A_TIEMPO := "时间"  ## Enfriamiento, cuenta atrás, segundos por turno, 剧情杀, multiplicadores.
+const A_PERSONAJES := "角色"  ## Velocidad, movimiento, alcance y odio de cada clase.
+const A_ENEMIGOS := "敌人"  ## Velocidad, movimiento, alcance y casillas que ocupan los enemigos.
+const A_ENCUENTROS := "遭遇"  ## Cuántos enemigos salen en cada tipo de combate.
+const A_TEXTOS := "文本"  ## Textos nuevos {zh, es, en} (los lee Idioma junto con textos.json).
+
 var juego: Dictionary = {}
 var descripciones: Dictionary = {}
 var textos: Array = []
+var atb: Dictionary = {}
 
 
 func _init() -> void:
 	juego = _leer(RUTA_JUEGO, TYPE_DICTIONARY)
 	descripciones = _leer(RUTA_DESCRIPCIONES, TYPE_DICTIONARY)
 	textos = _leer(RUTA_TEXTOS, TYPE_ARRAY)
+	atb = _leer(RUTA_ATB, TYPE_DICTIONARY)
 
 
 ## Valor crudo de datos_juego.json. Pedir algo que no existe es un error de programación:
 ## se avisa con push_error y se devuelve null.
 func valor(seccion: String, clave: String) -> Variant:
-	var tabla_seccion: Variant = juego.get(seccion)
-	if not (tabla_seccion is Dictionary) or not (tabla_seccion as Dictionary).has(clave):
-		push_error("Datos: falta «%s» en la sección «%s» de datos_juego.json" % [clave, seccion])
-		return null
-	return (tabla_seccion as Dictionary)[clave]
+	return _de(juego, "datos_juego.json", seccion, clave)
 
 
 func num(seccion: String, clave: String) -> float:
-	var v: Variant = valor(seccion, clave)
-	if v is float or v is int:
-		return float(v)
-	if v != null:
-		push_error("Datos: «%s» / «%s» no es un número" % [seccion, clave])
-	return 0.0
+	return _como_num(valor(seccion, clave), seccion, clave)
 
 
 func entero(seccion: String, clave: String) -> int:
@@ -73,7 +79,67 @@ func cadena(seccion: String, clave: String) -> String:
 
 
 func lista(seccion: String, clave: String) -> Array:
-	var v: Variant = valor(seccion, clave)
+	return _como_lista(valor(seccion, clave), seccion, clave)
+
+
+func tabla(seccion: String, clave: String) -> Dictionary:
+	return _como_tabla(valor(seccion, clave), seccion, clave)
+
+
+## Valor crudo de datos_atb.json (secciones A_…). Como valor(): lo que falta es un error.
+func valor_atb(seccion: String, clave: String) -> Variant:
+	return _de(atb, "datos_atb.json", seccion, clave)
+
+
+func num_atb(seccion: String, clave: String) -> float:
+	return _como_num(valor_atb(seccion, clave), seccion, clave)
+
+
+func entero_atb(seccion: String, clave: String) -> int:
+	return roundi(num_atb(seccion, clave))
+
+
+func lista_atb(seccion: String, clave: String) -> Array:
+	return _como_lista(valor_atb(seccion, clave), seccion, clave)
+
+
+func tabla_atb(seccion: String, clave: String) -> Dictionary:
+	return _como_tabla(valor_atb(seccion, clave), seccion, clave)
+
+
+## Si datos_atb.json tiene `clave` en `seccion` (para lo que puede no estar, como el tamaño de un
+## enemigo que ocupa una sola casilla).
+func hay_atb(seccion: String, clave: String) -> bool:
+	var tabla_seccion: Variant = atb.get(seccion)
+	return tabla_seccion is Dictionary and (tabla_seccion as Dictionary).has(clave)
+
+
+## Los textos nuevos de datos_atb.json: entradas {zh, es, en} como las de textos.json.
+func textos_atb() -> Array:
+	var v: Variant = atb.get(A_TEXTOS, [])
+	if v is Array:
+		return v
+	push_error("Datos: «%s» de datos_atb.json no es una lista" % A_TEXTOS)
+	return []
+
+
+func _de(fuente: Dictionary, archivo: String, seccion: String, clave: String) -> Variant:
+	var tabla_seccion: Variant = fuente.get(seccion)
+	if not (tabla_seccion is Dictionary) or not (tabla_seccion as Dictionary).has(clave):
+		push_error("Datos: falta «%s» en la sección «%s» de %s" % [clave, seccion, archivo])
+		return null
+	return (tabla_seccion as Dictionary)[clave]
+
+
+func _como_num(v: Variant, seccion: String, clave: String) -> float:
+	if v is float or v is int:
+		return float(v)
+	if v != null:
+		push_error("Datos: «%s» / «%s» no es un número" % [seccion, clave])
+	return 0.0
+
+
+func _como_lista(v: Variant, seccion: String, clave: String) -> Array:
 	if v is Array:
 		return v
 	if v != null:
@@ -81,8 +147,7 @@ func lista(seccion: String, clave: String) -> Array:
 	return []
 
 
-func tabla(seccion: String, clave: String) -> Dictionary:
-	var v: Variant = valor(seccion, clave)
+func _como_tabla(v: Variant, seccion: String, clave: String) -> Dictionary:
 	if v is Dictionary:
 		return v
 	if v != null:

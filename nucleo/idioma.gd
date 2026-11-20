@@ -1,7 +1,8 @@
 extends Node
 ## Autoload «Idioma»: idioma actual y todo lo que depende de él (textos, nombres, colores).
 ##
-## TEXTOS. textos.json guarda cada texto del original en zh/es/en; las partes variables van entre
+## TEXTOS. textos.json guarda cada texto del original en zh/es/en (y datos_atb.json, los nuevos del
+## combate en tiempo real, con la misma forma); las partes variables van entre
 ## llaves con la expresión Python original, p. ej. "对{敌人名字}造成了{上色(round(扣生命值), '伤害')}点伤害！".
 ## La clave de un texto es su plantilla en chino. formatear() resuelve las llaves con un «entorno»
 ## (un diccionario que hace de variables locales de la función Python de la que sale el texto) y
@@ -121,7 +122,7 @@ func formatear(clave: String, entorno: Dictionary = {}) -> Dictionary:
 	if entrada == null:
 		if not claves_desconocidas.has(clave):
 			claves_desconocidas.append(clave)
-			push_error("Idioma: el texto «%s» no está en textos.json" % clave)
+			push_error("Idioma: el texto «%s» no está en textos.json ni en datos_atb.json" % clave)
 		for codigo in CODIGOS:
 			resultado[codigo] = _escapar(clave)
 		return resultado
@@ -280,10 +281,12 @@ func _preparar() -> void:
 	if _preparado:
 		return
 	_preparado = true
-	for entrada: Dictionary in Datos.textos:
-		var clave: String = entrada[ZH]
-		if not _textos.has(clave):
-			_textos[clave] = entrada
+	# Los del original (textos.json) y los nuevos del combate en tiempo real (datos_atb.json).
+	for fuente: Array in [Datos.textos, Datos.textos_atb()]:
+		for entrada: Dictionary in fuente:
+			var clave: String = entrada[ZH]
+			if not _textos.has(clave):
+				_textos[clave] = entrada
 	for fila: Array in Datos.lista(Datos.S_GENERAL, "名字翻译表"):
 		_nombres[fila[0]] = fila
 	for par: Array in Datos.lista(Datos.S_GENERAL, "中文显示名字表"):

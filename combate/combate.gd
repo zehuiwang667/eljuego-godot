@@ -65,25 +65,11 @@ var turno_enemigo_automatico: bool = true
 func _init(jugador_inicial: Jugador, azar_inicial: Azar = null) -> void:
 	jugador = jugador_inicial
 	azar = azar_inicial if azar_inicial != null else Azar.new()
-	clase = _crear_clase(jugador.clase)
+	clase = Registro.crear_clase(jugador.clase)
 	jugador.vida_cambiada.connect(_al_cambiar_vida_jugador)
 	jugador.escudo_cambiado.connect(_al_cambiar_escudo_jugador)
 	jugador.energia_cambiada.connect(_al_cambiar_energia_jugador)
 	jugador.stats_cambiados.connect(_al_cambiar_stats)
-
-
-static func _crear_clase(clase_zh: String) -> ClaseJugador:
-	match clase_zh:
-		Jugador.CLASE_GUERRERO:
-			return Guerrero.new()
-		Jugador.CLASE_TANQUE:
-			return Tanque.new()
-		Jugador.CLASE_ASESINO:
-			return Asesino.new()
-		Jugador.CLASE_ESCUDERO_ESPINAS:
-			return EscuderoDeEspinas.new()
-	push_error("Combate: la clase «%s» todavía no está portada; se usa una clase sin habilidades" % clase_zh)
-	return ClaseJugador.new()
 
 
 # ---------------------------------------------------------------------------------------------

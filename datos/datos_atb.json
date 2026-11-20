@@ -1,0 +1,107 @@
+{
+	"说明": "Números y textos nuevos del combate en tiempo real (ATB). No salen de eljuego.py: salen del diseño del usuario (PDF del 2026-11-20, pasado a docs/DISENO_ATB.md) y de sus respuestas del 2026-11-20. Cada sección dice en «出处» de dónde sale cada número; lo marcado «(mío)» lo decidió Claude porque el usuario lo dejó en sus manos. Los tres JSON del original no se tocan.",
+	"战场": {
+		"列数": 8,
+		"行数": 6,
+		"每格距离": 10,
+		"玩家出生列数": 1,
+		"敌人出生列数": 2,
+		"出处": {
+			"列数": "DISENO_ATB.md «Campo de batalla»: 8 casillas en X (largo).",
+			"行数": "DISENO_ATB.md «Campo de batalla»: 6 casillas en Y (ancho).",
+			"每格距离": "DISENO_ATB.md «Distancia de movimiento» y «Distancia de ataque»: cada 10 de distancia = 1 casilla.",
+			"玩家出生列数": "DISENO_ATB.md «Respuestas» (C2, C10): el jugador elige la casilla de cada personaje en la columna de más a la izquierda.",
+			"敌人出生列数": "DISENO_ATB.md «Respuestas» (C1): los enemigos salen en cualquier casilla de las 2 últimas columnas."
+		}
+	},
+	"时间": {
+		"基础冷却": 5,
+		"速度基准": 100,
+		"开场倒计时": 3,
+		"每回合秒数": 5,
+		"剧情杀秒数": 30,
+		"时间倍率": [0.25, 0.5, 1, 1.5, 2, 3],
+		"默认时间倍率": 1,
+		"出处": {
+			"基础冷却": "DISENO_ATB.md «Velocidad»: enfriamiento por defecto de todas las unidades, 5 s; enfriamiento = 5 s / (速度 / 100).",
+			"速度基准": "DISENO_ATB.md «Velocidad»: el 100 de 速度 / 100 (ejemplo del PDF: 5 / (90 / 100) = 5,556 s).",
+			"开场倒计时": "DISENO_ATB.md «Respuestas» (C2, C10): tras colocar a los personajes, cuenta atrás de 3 s; al acabar, todos empiezan con el enfriamiento.",
+			"每回合秒数": "DISENO_ATB.md «Respuestas» (C5): N turnos del original = 5·N segundos («2 rondas, 10 s; 3 rondas, 15 s»).",
+			"剧情杀秒数": "DISENO_ATB.md «Respuestas» (C5): el 剧情杀 llega a los 30 s (excepción a la regla de los 5 s por turno).",
+			"时间倍率": "DISENO_ATB.md «Respuestas» (C3): multiplicador del tiempo 0.25×, 0.5×, 1×, 1.5×, 2×, 3×.",
+			"默认时间倍率": "(mío) De entrada, 1× (tiempo real)."
+		}
+	},
+	"角色": {
+		"战士": {"速度": 100, "移动距离": 10, "攻击距离": 10, "嘲讽值": 100},
+		"狂战士": {"速度": 100, "移动距离": 10, "攻击距离": 10, "嘲讽值": 130},
+		"重装骑士": {"速度": 100, "移动距离": 10, "攻击距离": 10, "嘲讽值": 100},
+		"坦克": {"速度": 90, "移动距离": 10, "攻击距离": 10, "嘲讽值": 150},
+		"荆棘盾兵": {"速度": 80, "移动距离": 10, "攻击距离": 10, "嘲讽值": 200},
+		"前线装甲": {"速度": 90, "移动距离": 10, "攻击距离": 10, "嘲讽值": 130},
+		"刺客": {"速度": 120, "移动距离": 20, "攻击距离": 10, "嘲讽值": 80},
+		"虎杖悠仁": {"速度": 110, "移动距离": 20, "攻击距离": 10, "嘲讽值": 100},
+		"拳脚武师": {"速度": 120, "移动距离": 10, "攻击距离": 10, "嘲讽值": 90},
+		"商人": {"速度": 90, "移动距离": 10, "攻击距离": 20, "嘲讽值": 110},
+		"出处": "DISENO_ATB.md «Personajes»: la tabla del PDF (速度, 移动距离, 攻击距离, 嘲讽值). La vida, el ataque y la defensa nuevos de esa tabla no están aquí: esperan a la duda S1."
+	},
+	"敌人": {
+		"基础速度": 50,
+		"速度翻倍层数": 8,
+		"移动距离": [10, 20, 30],
+		"移动距离权重": [50, 30, 20],
+		"攻击距离": 10,
+		"占格": {"魔神": [2, 2], "天神": [2, 2]},
+		"出处": {
+			"基础速度": "DISENO_ATB.md «Respuestas» (C1): velocidad de los enemigos 50 × (1 + piso/8), con el piso del juego (50 en el piso 0, 112,5 en el 10, 181,25 en el 21).",
+			"速度翻倍层数": "Ídem: el 8 de piso/8.",
+			"移动距离": "DISENO_ATB.md «Respuestas» (C1): movimiento al azar: 10, 20 o 30.",
+			"移动距离权重": "Ídem: 10 (50 %), 20 (30 %), 30 (20 %).",
+			"攻击距离": "DISENO_ATB.md «Respuestas» (C1): alcance 10 de momento.",
+			"占格": "DISENO_ATB.md «Campo de batalla»: todos los 魔神 y 天神 ocupan 2×2 casillas (columnas × filas)."
+		}
+	},
+	"遭遇": {
+		"普通数量_第一层": [1, 2, 3, 4],
+		"普通数量_最后一层": [5, 6, 7, 8],
+		"普通数量权重": [50, 25, 15, 10],
+		"精英数量": [1, 2, 3, 4],
+		"精英数量权重": [50, 25, 15, 10],
+		"精英概率_第一层": {"2": 60, "3": 25, "4": 15},
+		"精英概率_最后一层": {"2": 15, "3": 25, "4": 60},
+		"头目普通护卫概率_第一层": 75,
+		"头目普通护卫概率_最后一层": 25,
+		"头目普通护卫数量": [1, 2, 3, 4],
+		"头目普通护卫权重_第一层": [50, 25, 15, 10],
+		"头目普通护卫权重_最后一层": [10, 15, 25, 50],
+		"头目精英护卫数量": [1, 2],
+		"头目精英护卫权重_第一层": [70, 30],
+		"头目精英护卫权重_最后一层": [30, 70],
+		"出处": {
+			"普通数量_第一层": "DISENO_ATB.md «Encuentros», combate normal: en el primer piso, 1, 2, 3 o 4 enemigos (nunca de 5 a 8).",
+			"普通数量_最后一层": "Ídem: en el último piso, 5, 6, 7 u 8 (nunca de 1 a 4). (mío) Entre medias, las cantidades suben de una en una: desplazamiento = redondeo de (5 − 1)·t.",
+			"普通数量权重": "Ídem: 50 %, 25 %, 15 %, 10 %, en el primer piso, en el último y (mío) entre medias.",
+			"精英数量": "DISENO_ATB.md «Encuentros», combate de élite: como mucho 4.",
+			"精英数量权重": "Ídem: en todos los pisos, 1 (50 %), 2 (25 %), 3 (15 %), 4 (10 %).",
+			"精英概率_第一层": "Ídem: en el primer piso, cada enemigo es élite con 60 % si salen 2, 25 % si salen 3, 15 % si salen 4. Siempre hay al menos una élite (si sale 1, es élite).",
+			"精英概率_最后一层": "Ídem: en el último piso, 15 % con 2, 25 % con 3, 60 % con 4. (mío) Entre medias, cada % en línea recta con t; si no sale ninguna élite, una al azar pasa a serlo.",
+			"头目普通护卫概率_第一层": "DISENO_ATB.md «Encuentros», combate de jefe: en el primer piso, la escolta es normal con 75 % (de élite con 25 %).",
+			"头目普通护卫概率_最后一层": "Ídem: en el último piso, normal con 25 % (de élite con 75 %). (mío) Entre medias, en línea recta.",
+			"头目普通护卫数量": "Ídem: la escolta normal es de 1 a 4.",
+			"头目普通护卫权重_第一层": "Ídem: en el primer piso, 1 (50 %), 2 (25 %), 3 (15 %), 4 (10 %).",
+			"头目普通护卫权重_最后一层": "Ídem: en el último piso, 1 (10 %), 2 (15 %), 3 (25 %), 4 (50 %). (mío) Entre medias, cada % en línea recta.",
+			"头目精英护卫数量": "Ídem: la escolta de élite es de 1 o 2.",
+			"头目精英护卫权重_第一层": "Ídem: en el primer piso, 1 (70 %), 2 (30 %).",
+			"头目精英护卫权重_最后一层": "Ídem: en el último piso, 1 (30 %), 2 (70 %). (mío) Entre medias, en línea recta."
+		}
+	},
+	"文本": [
+		{"函数": "CombateATB._empezar_batalla", "zh": "战斗开始！", "es": "¡Empieza el combate!", "en": "The fight begins!"},
+		{"函数": "CombateATB._quitar_caidos", "zh": "{敌人名字}倒下了！", "es": "¡{敌人名字文字()} cae!", "en": "{敌人名字文字()} falls!"},
+		{"函数": "CombateATB._mover", "zh": "你走到了第{列}列第{行}行。", "es": "Vas a la columna {列}, fila {行}.", "en": "You move to column {列}, row {行}."},
+		{"函数": "CombateATB._mover", "zh": "{敌人名字}走到了第{列}列第{行}行。", "es": "{敌人名字文字()} va a la columna {列}, fila {行}.", "en": "{敌人名字文字()} moves to column {列}, row {行}."},
+		{"函数": "HabilidadesEnemigo._sed_de_sangre", "zh": ">> {敌人名字}的眼睛红了！攻击力+{上色(敌人_嗜血攻击力增加, '伤害')}%（接下来{持续秒数}秒）", "es": ">> ¡A {敌人名字文字()} se le ponen los ojos rojos! Ataque +{上色(敌人_嗜血攻击力增加, '伤害')}% (los próximos {持续秒数} s)", "en": ">> {敌人名字文字()}'s eyes turn red! Attack +{上色(敌人_嗜血攻击力增加, '伤害')}% (next {持续秒数} s)"},
+		{"函数": "TextoEstado.estados_enemigo", "zh": "嗜血:攻击力+{上色(加了, '伤害')}(还剩{剩余秒数}秒)", "es": "Sed de Sangre: ataque +{上色(加了, '伤害')} (quedan {剩余秒数} s)", "en": "Bloodlust: attack +{上色(加了, '伤害')} ({剩余秒数} s left)"},
+		{"函数": "TextoEstado.estados_enemigo", "zh": "变硬冷却中(还要等{剩余秒数}秒)", "es": "Endurecerse en enfriamiento (faltan {剩余秒数} s)", "en": "Harden on cooldown ({剩余秒数} s left)"}
+	]
+}
