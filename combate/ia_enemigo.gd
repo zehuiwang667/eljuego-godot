@@ -2,10 +2,10 @@ class_name IAEnemigo
 extends RefCounted
 ## Cómo decide el enemigo qué hacer en su turno: la sección 敌人智能 del original.
 ##
-##     var casilla := IAEnemigo.decidir(combate)   # la Enemigo.Casilla cuya habilidad va a usar
+##     var casilla := IAEnemigo.decidir(duelo)   # la Enemigo.Casilla cuya habilidad va a usar
 ##
 ## Cada decisión crea un IAEnemigo, que es «lo que piensa el enemigo este turno»: solo recuerda de
-## qué combate habla. Lo que hay que conservar de un turno a otro vive en Enemigo
+## qué duelo habla. Lo que hay que conservar de un turno a otro vive en Enemigo
 ## (prob_recuperarse, definitiva_aguantada, explicacion_contramedida…).
 ##
 ## NIVELES (Enemigo.nivel_ia)
@@ -22,7 +22,7 @@ extends RefCounted
 ## Lo que en el original son ramas `if 职业 == "…"` dentro de 玩家最强一击(), 主动对策() y 对策检查()
 ## aquí son tres ganchos de ClaseJugador: golpes_previstos(), contramedida_activa() y
 ## contramedida_al_revisar(). Portar una clase es rellenarlos; este archivo no cambia.
-## Quedan dos lecturas de clase sin gancho, porque dependen de mecánicas que Combate todavía no
+## Quedan dos lecturas de clase sin gancho, porque dependen de mecánicas que el Duelo todavía no
 ## tiene: _esquiva_del_jugador() (虎杖悠仁) y _bloqueo_del_jugador() (前线装甲).
 ##
 ## Las funciones sin guion bajo no cambian nada (son cálculos y preguntas): las usan los ganchos
@@ -35,7 +35,7 @@ const NINGUNA := -1
 ## Las casillas en el orden en que el original las recorre ("1" a "4").
 const CASILLAS: Array[Enemigo.Casilla] = [Enemigo.Casilla.GOLPE, Enemigo.Casilla.GOLPE_FUERTE, Enemigo.Casilla.RECUPERACION, Enemigo.Casilla.DEFINITIVA]
 
-var combate: Combate
+var duelo: Duelo
 var enemigo: Enemigo
 var jugador: Jugador
 var clase: ClaseJugador
@@ -44,7 +44,7 @@ var clase: ClaseJugador
 ## Lo que decide una contramedida de clase (看穿了()): qué casilla usar y la frase que lo explica.
 class Contramedida extends RefCounted:
 	var casilla: Enemigo.Casilla
-	## {zh, es, en}. Es un aviso de depuración: el jugador no lo ve (Combate.contramedida_ia).
+	## {zh, es, en}. Es un aviso de depuración: el jugador no lo ve (Duelo.contramedida_ia).
 	var explicacion: Dictionary
 
 	func _init(casilla_elegida: Enemigo.Casilla, por_que: Dictionary) -> void:
@@ -52,9 +52,9 @@ class Contramedida extends RefCounted:
 		explicacion = por_que
 
 
-## Devuelve la Enemigo.Casilla cuya habilidad va a usar el enemigo de `combate_actual`.
-static func decidir(combate_actual: Combate) -> Enemigo.Casilla:
-	return IAEnemigo.new(combate_actual)._decidir()
+## Devuelve la Enemigo.Casilla cuya habilidad va a usar el enemigo de `duelo_actual`.
+static func decidir(duelo_actual: Duelo) -> Enemigo.Casilla:
+	return IAEnemigo.new(duelo_actual)._decidir()
 
 
 ## Un parámetro de la IA: sección 敌人智能 de datos_juego.json.
@@ -62,11 +62,11 @@ static func parametro(clave: String) -> float:
 	return Datos.num(Datos.S_IA, clave)
 
 
-func _init(combate_actual: Combate) -> void:
-	combate = combate_actual
-	enemigo = combate.enemigo
-	jugador = combate.jugador
-	clase = combate.clase
+func _init(duelo_actual: Duelo) -> void:
+	duelo = duelo_actual
+	enemigo = duelo.enemigo
+	jugador = duelo.jugador
+	clase = duelo.clase
 
 
 # ---------------------------------------------------------------------------------------------
@@ -110,7 +110,7 @@ func _decidir() -> Enemigo.Casilla:
 ## algo que decir. Devuelve NINGUNA cuando «falla» (敌人智能_失误率): entonces _decidir() juega sin
 ## calcular, para que el jugador no pueda aprenderse al enemigo.
 func _pensar(mira_clase: bool) -> int:
-	if combate.azar.entero(1, 100) <= parametro("敌人智能_失误率"):
+	if duelo.azar.entero(1, 100) <= parametro("敌人智能_失误率"):
 		return NINGUNA
 	var casilla := rematar(mira_clase)
 	if casilla != NINGUNA:
@@ -223,7 +223,7 @@ func _sortear(listo: bool) -> Enemigo.Casilla:
 		prob_golpe += prob_recuperarse
 		prob_recuperarse = 0.0
 
-	var tirada := combate.azar.real(0.0, prob_golpe + prob_fuerte + prob_recuperarse)
+	var tirada := duelo.azar.real(0.0, prob_golpe + prob_fuerte + prob_recuperarse)
 	if tirada < prob_golpe:
 		return Enemigo.Casilla.GOLPE
 	if tirada < prob_golpe + prob_fuerte:
@@ -246,7 +246,7 @@ func dano_al_jugador(habilidad: String) -> float:
 	else:
 		dano = enemigo.ataque_en_combate() * HabilidadesEnemigo.multiplicador(habilidad) / 100.0
 	dano = dano * Formulas.resto_tras_defensa(clase.defensa_en_combate(jugador))
-	dano = dano * Formulas.factor_bono_reduccion(combate.bono_dano_recibido(), combate.reduccion_dano_recibido())
+	dano = dano * Formulas.factor_bono_reduccion(duelo.bono_dano_recibido(), duelo.reduccion_dano_recibido())
 	if dano > 0.0:
 		dano = maxf(0.0, dano - _bloqueo_del_jugador())
 	return dano
@@ -255,11 +255,11 @@ func dano_al_jugador(habilidad: String) -> float:
 ## 玩家打敌人伤害(): lo que le haría al enemigo el ataque básico del jugador si acierta, con el
 ## crítico de media. Es todo lo que el nivel 4 sabe del jugador.
 func dano_basico_del_jugador() -> float:
-	var dano := clase.ataque_en_combate(jugador) * jugador.valores_habilidad[0] / 100.0 + clase.dano_extra_basico(combate)
+	var dano := clase.ataque_en_combate(jugador) * jugador.valores_habilidad[0] / 100.0 + clase.dano_extra_basico(duelo)
 	if clase.basico_puede_criticar():
 		dano = dano * Formulas.critico_medio(clase.prob_critico_en_combate(jugador), clase.dano_critico_en_combate(jugador))
 	dano = dano * Formulas.resto_tras_defensa(enemigo.defensa)
-	dano = dano * Formulas.factor_bono_reduccion(combate.bono_dano_hecho(), combate.reduccion_dano_hecho())
+	dano = dano * Formulas.factor_bono_reduccion(duelo.bono_dano_hecho(), duelo.reduccion_dano_hecho())
 	return dano
 
 
@@ -349,13 +349,13 @@ func amenaza_del_jugador(mira_clase: bool) -> float:
 	if mira_clase:
 		return golpe_mas_fuerte_del_jugador()
 	var dano := dano_basico_del_jugador()
-	if clase.definitiva_disponible(combate):
+	if clase.definitiva_disponible(duelo):
 		dano = dano * parametro("敌人智能_玩家大招倍数")
 	return dano
 
 
 ## 玩家出手伤害(): lo que le haría al enemigo un golpe del jugador de `dano_base` si acierta.
-## Como Combate.atacar_enemigo(), pero con el crítico de media.
+## Como Duelo.atacar_enemigo(), pero con el crítico de media.
 func dano_de_golpe_del_jugador(dano_base: float, puede_criticar: bool = false, critico_seguro: bool = false,
 		dano_verdadero: bool = false) -> float:
 	var dano := dano_base
@@ -365,7 +365,7 @@ func dano_de_golpe_del_jugador(dano_base: float, puede_criticar: bool = false, c
 		dano = dano * Formulas.critico_medio(clase.prob_critico_en_combate(jugador), clase.dano_critico_en_combate(jugador))
 	if not dano_verdadero:
 		dano = dano * Formulas.resto_tras_defensa(enemigo.defensa)
-	return dano * Formulas.factor_bono_reduccion(combate.bono_dano_hecho(), combate.reduccion_dano_hecho())
+	return dano * Formulas.factor_bono_reduccion(duelo.bono_dano_hecho(), duelo.reduccion_dano_hecho())
 
 
 ## 玩家最强一击(): el golpe más fuerte que el jugador puede dar en su próximo turno. Qué golpes
@@ -456,7 +456,7 @@ func toca_endurecerse(amenaza: float) -> bool:
 		return false
 	if conviene_parar(amenaza):
 		return true
-	if enemigo.escudo <= 0.0 and not esta_cargando_definitiva() and combate.azar.entero(1, 100) <= parametro("敌人智能_健康变硬概率"):
+	if enemigo.escudo <= 0.0 and not esta_cargando_definitiva() and duelo.azar.entero(1, 100) <= parametro("敌人智能_健康变硬概率"):
 		return true
 	return false
 
@@ -476,7 +476,7 @@ func toca_absorber(mira_clase: bool) -> bool:
 	var fuerte := _habilidad(Enemigo.Casilla.GOLPE_FUERTE)
 	if enemigo.puede_usar(fuerte) and dano_esperado(fuerte, mira_clase) >= dano:
 		return false
-	return combate.azar.entero(1, 100) <= parametro("敌人智能_汲取概率")
+	return duelo.azar.entero(1, 100) <= parametro("敌人智能_汲取概率")
 
 
 ## 该嗜血了(): la sed de sangre es el preludio de la definitiva: 嗜血 → golpe normal (llena la
@@ -613,7 +613,7 @@ func _descubrir(contramedida: Contramedida) -> int:
 
 ## 玩家闪避概率(): % de que el jugador esquive un golpe que acierta. Solo lo mira el nivel 5.
 ## PUNTO DE EXTENSIÓN: solo esquiva 虎杖悠仁 (技能1: 10–30 %; tras la definitiva, 100 %). Al portar
-## esa clase, con la esquiva de verdad en Combate.atacar_jugador() (虎杖悠仁闪避了()), esto pasa a
+## esa clase, con la esquiva de verdad en Duelo.atacar_jugador() (虎杖悠仁闪避了()), esto pasa a
 ## preguntárselo a la clase.
 func _esquiva_del_jugador() -> float:
 	return 0.0
@@ -621,7 +621,7 @@ func _esquiva_del_jugador() -> float:
 
 ## 前线装甲格挡(): puntos de daño que el jugador bloquea de cada golpe.
 ## PUNTO DE EXTENSIÓN: solo bloquea 前线装甲 mientras carga (pasiva 2). Al portar esa clase, con el
-## bloqueo de verdad en Combate._danar_jugador(), esto pasa a preguntárselo a la clase.
+## bloqueo de verdad en Duelo._danar_jugador(), esto pasa a preguntárselo a la clase.
 func _bloqueo_del_jugador() -> float:
 	return 0.0
 

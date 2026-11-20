@@ -64,7 +64,7 @@ func dano_critico_en_combate(jugador: Jugador) -> float:
 
 
 ## Rama 刺客 de 玩家受到伤害减免(): la pasiva 2.
-func reduccion_dano_recibido(_combate: Combate) -> float:
+func reduccion_dano_recibido(_duelo: Duelo) -> float:
 	return reduccion_pasiva_2
 
 
@@ -73,27 +73,27 @@ func coste_definitiva(_jugador: Jugador) -> float:
 	return Datos.num(Datos.S_CLASES, "刺客_大招消耗能量")
 
 
-func usar_habilidad(combate: Combate, accion: int) -> bool:
+func usar_habilidad(duelo: Duelo, accion: int) -> bool:
 	match accion:
-		Combate.Accion.HABILIDAD_1:
-			return _ataque_especial(combate)
-		Combate.Accion.HABILIDAD_2:
-			return _concentracion(combate)
-		Combate.Accion.DEFINITIVA:
-			return _superataque(combate)
+		Duelo.Accion.HABILIDAD_1:
+			return _ataque_especial(duelo)
+		Duelo.Accion.HABILIDAD_2:
+			return _concentracion(duelo)
+		Duelo.Accion.DEFINITIVA:
+			return _superataque(duelo)
 	return false
 
 
 ## 刺客技能1(): golpe que puede ser crítico; como los demás golpes con coste, solo gasta la
 ## energía si acierta.
-func _ataque_especial(combate: Combate) -> bool:
-	var jugador := combate.jugador
+func _ataque_especial(duelo: Duelo) -> bool:
+	var jugador := duelo.jugador
 	var coste := Datos.num(Datos.S_CLASES, "刺客_技能1消耗能量")
 	if jugador.energia < coste:
-		combate.decir(">> 能量不足!（需要{上色(刺客_技能1消耗能量, '能量')}点）", {"刺客_技能1消耗能量": coste})
+		duelo.decir(">> 能量不足!（需要{上色(刺客_技能1消耗能量, '能量')}点）", {"刺客_技能1消耗能量": coste})
 		return false
-	combate.decir("你使用了【{技能名(1)}】！")
-	var dano := combate.atacar_enemigo(jugador.valores_habilidad[V_GOLPE], 0.0, true)
+	duelo.decir("你使用了【{技能名(1)}】！")
+	var dano := duelo.atacar_enemigo(jugador.valores_habilidad[V_GOLPE], 0.0, true)
 	if dano > 0.0:
 		jugador.energia -= coste
 	return true
@@ -101,31 +101,31 @@ func _ataque_especial(combate: Combate) -> bool:
 
 ## 刺客技能2(): sube el daño crítico hasta el próximo crítico (lo gasta tras_decidir_critico()).
 ## No falla y no se acumula: con la subida puesta se rechaza (el aviso va antes que el de energía).
-func _concentracion(combate: Combate) -> bool:
-	var jugador := combate.jugador
+func _concentracion(duelo: Duelo) -> bool:
+	var jugador := duelo.jugador
 	if bono_dano_critico > 0.0:
-		combate.decir(">> 暴击伤害已经提升了（+{上色(刺客_技能2暴击伤害, '暴击伤害')}），先暴击一次才能再用!",
+		duelo.decir(">> 暴击伤害已经提升了（+{上色(刺客_技能2暴击伤害, '暴击伤害')}），先暴击一次才能再用!",
 				{"刺客_技能2暴击伤害": bono_dano_critico})
 		return false
 	var coste := Datos.num(Datos.S_CLASES, "刺客_技能2消耗能量")
 	if jugador.energia < coste:
-		combate.decir(">> 能量不足!（需要{上色(刺客_技能2消耗能量, '能量')}点）", {"刺客_技能2消耗能量": coste})
+		duelo.decir(">> 能量不足!（需要{上色(刺客_技能2消耗能量, '能量')}点）", {"刺客_技能2消耗能量": coste})
 		return false
 	bono_dano_critico = jugador.valores_habilidad[V_DANO_CRITICO]
 	jugador.energia -= coste
-	combate.decir("你使用了【{技能名(2)}】！暴击伤害+{上色(刺客_技能2暴击伤害, '暴击伤害')}（现在{上色(数值文字(战斗暴击伤害()), '暴击伤害')}），下一次暴击的时候用掉", {
+	duelo.decir("你使用了【{技能名(2)}】！暴击伤害+{上色(刺客_技能2暴击伤害, '暴击伤害')}（现在{上色(数值文字(战斗暴击伤害()), '暴击伤害')}），下一次暴击的时候用掉", {
 		"刺客_技能2暴击伤害": bono_dano_critico,
 		"战斗暴击伤害()": dano_critico_en_combate(jugador),
 	})
 	return true
 
 
-## 刺客大招(): golpe que puede ser crítico. Que haya 刺客_大招消耗能量 ya lo comprobó Combate; solo
+## 刺客大招(): golpe que puede ser crítico. Que haya 刺客_大招消耗能量 ya lo comprobó el Duelo; solo
 ## se gasta esa energía si acierta (la que sobra se queda).
-func _superataque(combate: Combate) -> bool:
-	var jugador := combate.jugador
-	combate.decir("你使用了【{技能名(3)}】！")
-	var dano := combate.atacar_enemigo(jugador.valores_habilidad[V_DEFINITIVA], 0.0, true)
+func _superataque(duelo: Duelo) -> bool:
+	var jugador := duelo.jugador
+	duelo.decir("你使用了【{技能名(3)}】！")
+	var dano := duelo.atacar_enemigo(jugador.valores_habilidad[V_DEFINITIVA], 0.0, true)
 	if dano > 0.0:
 		jugador.energia -= coste_definitiva(jugador)
 	return true
@@ -137,25 +137,25 @@ func _superataque(combate: Combate) -> bool:
 ##   · Sin crítico (fallar también cuenta): los críticos seguidos vuelven a 0 y, con la pasiva 1,
 ##     gana una capa si no está en el tope.
 ## Al final mira el 突破 (检查刺客突破()), con el crítico de combate de después de todo eso.
-func tras_decidir_critico(combate: Combate, fue_critico: bool) -> void:
-	var jugador := combate.jugador
+func tras_decidir_critico(duelo: Duelo, fue_critico: bool) -> void:
+	var jugador := duelo.jugador
 	if fue_critico:
 		jugador.asesino_criticos_seguidos += 1
 		if bono_dano_critico > 0.0:
 			bono_dano_critico = 0.0
-			combate.decir(">> 【{技能名(2)}】的暴击伤害提升用掉了。")
+			duelo.decir(">> 【{技能名(2)}】的暴击伤害提升用掉了。")
 		if capas_pasiva_1 > 0:
 			capas_pasiva_1 = 0
-			combate.decir(">> 【{技能名(4)}】的暴击率提升清掉了。")
+			duelo.decir(">> 【{技能名(4)}】的暴击率提升清掉了。")
 		if jugador.pasiva_2_desbloqueada:
 			reduccion_pasiva_2 = jugador.valores_habilidad[V_PASIVA_2]
-			combate.decir(">> {技能名(5)}：这一下打乱了敌人的节奏！敌人下一回合造成的伤害-{上色(数值文字(刺客_被动2减伤), '伤害')}%",
+			duelo.decir(">> {技能名(5)}：这一下打乱了敌人的节奏！敌人下一回合造成的伤害-{上色(数值文字(刺客_被动2减伤), '伤害')}%",
 					{"刺客_被动2减伤": reduccion_pasiva_2})
 	else:
 		jugador.asesino_criticos_seguidos = 0
 		if jugador.pasiva_1_desbloqueada and capas_pasiva_1 < capas_maximas():
 			capas_pasiva_1 += 1
-			combate.decir(">> {技能名(4)}：没暴击，暴击率+{上色(数值文字(当前技能等级[4]), '暴击率')}（{刺客_被动1层数}/{刺客_被动1最多层数}层，现在{上色(数值文字(战斗暴击率()), '暴击率')}）", {
+			duelo.decir(">> {技能名(4)}：没暴击，暴击率+{上色(数值文字(当前技能等级[4]), '暴击率')}（{刺客_被动1层数}/{刺客_被动1最多层数}层，现在{上色(数值文字(战斗暴击率()), '暴击率')}）", {
 				"当前技能等级[4]": jugador.valores_habilidad[V_PASIVA_1],
 				"刺客_被动1层数": capas_pasiva_1,
 				"刺客_被动1最多层数": capas_maximas(),
@@ -166,27 +166,27 @@ func tras_decidir_critico(combate: Combate, fue_critico: bool) -> void:
 
 ## Rama 刺客 de 回合结束(): la pasiva 2 solo vale para el próximo turno del enemigo; al acabar ese
 ## turno se pierde, le haya dado o no. Sin aviso, como en el original.
-func fin_de_turno(_combate: Combate, quien: StringName) -> void:
+func fin_de_turno(_duelo: Duelo, quien: StringName) -> void:
 	if quien == Combate.ENEMIGO and reduccion_pasiva_2 > 0.0:
 		reduccion_pasiva_2 = 0.0
 
 
-func textos_estado(combate: Combate) -> Array[Dictionary]:
-	var jugador := combate.jugador
+func textos_estado(duelo: Duelo) -> Array[Dictionary]:
+	var jugador := duelo.jugador
 	var textos: Array[Dictionary] = []
 	if capas_pasiva_1 > 0:
 		textos.append(Idioma.formatear("{技能名(4)}:暴击率+{上色(数值文字(刺客_被动1层数 * 当前技能等级[4]), '暴击率')}({刺客_被动1层数}/{刺客_被动1最多层数}层)",
-				combate.entorno_texto({
+				duelo.entorno_texto({
 					"刺客_被动1层数 * 当前技能等级[4]": capas_pasiva_1 * jugador.valores_habilidad[V_PASIVA_1],
 					"刺客_被动1层数": capas_pasiva_1,
 					"刺客_被动1最多层数": capas_maximas(),
 				})))
 	if bono_dano_critico > 0.0:
 		textos.append(Idioma.formatear("{技能名(2)}:暴击伤害+{上色(刺客_技能2暴击伤害, '暴击伤害')}(下次暴击用掉)",
-				combate.entorno_texto({"刺客_技能2暴击伤害": bono_dano_critico})))
+				duelo.entorno_texto({"刺客_技能2暴击伤害": bono_dano_critico})))
 	if reduccion_pasiva_2 > 0.0:
 		textos.append(Idioma.formatear("{技能名(5)}:敌人下一回合造成的伤害-{上色(数值文字(刺客_被动2减伤), '伤害')}%",
-				combate.entorno_texto({"刺客_被动2减伤": reduccion_pasiva_2})))
+				duelo.entorno_texto({"刺客_被动2减伤": reduccion_pasiva_2})))
 	return textos
 
 
@@ -198,7 +198,7 @@ func golpes_previstos(ia: IAEnemigo) -> Array[float]:
 	var ataque := ataque_en_combate(jugador)
 	if jugador.energia >= Datos.num(Datos.S_CLASES, "刺客_技能1消耗能量"):
 		golpes.append(ia.dano_de_golpe_del_jugador(ataque * jugador.valores_habilidad[V_GOLPE] / 100.0, true))
-	if definitiva_disponible(ia.combate):
+	if definitiva_disponible(ia.duelo):
 		golpes.append(ia.dano_de_golpe_del_jugador(ataque * jugador.valores_habilidad[V_DEFINITIVA] / 100.0, true))
 	return golpes
 
@@ -209,5 +209,5 @@ func contramedida_al_revisar(ia: IAEnemigo, casilla: Enemigo.Casilla, _amenaza: 
 	if reduccion_pasiva_2 <= 0.0 or not ia.es_golpe_pesado(ia.enemigo.habilidad_de(casilla)):
 		return null
 	var explicacion := Idioma.formatear_tres(FRASE_RITMO_ROTO["zh"], FRASE_RITMO_ROTO["es"], FRASE_RITMO_ROTO["en"],
-			ia.combate.entorno_texto())
+			ia.duelo.entorno_texto())
 	return IAEnemigo.Contramedida.new(ia.esperar_o_golpear(), explicacion)

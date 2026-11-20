@@ -21,33 +21,33 @@ const SEPARADOR_ESTADOS := " | "
 
 
 ## Bloque del jugador: stats de combate y efectos activos.
-static func jugador(combate: Combate) -> Dictionary:
-	var j := combate.jugador
+static func jugador(duelo: Duelo) -> Dictionary:
+	var j := duelo.jugador
 	var energia := Idioma.igual("")
-	if combate.clase.usa_energia():
+	if duelo.clase.usa_energia():
 		energia = Idioma.formatear(_ENERGIA, {"当前能量": j.energia})
 	var bloques: Array = [Idioma.formatear(_JUGADOR, {
 		"当前生命值": j.vida,
 		"当前护盾": j.escudo,
 		"生命值上限()": j.vida_maxima(),
 		"能量文字": energia,
-		"战斗攻击力()": combate.clase.ataque_en_combate(j),
-		"战斗防御力()": combate.clase.defensa_en_combate(j),
+		"战斗攻击力()": duelo.clase.ataque_en_combate(j),
+		"战斗防御力()": duelo.clase.defensa_en_combate(j),
 		"当前命中率": j.precision,
-		"战斗暴击率()": combate.clase.prob_critico_en_combate(j),
-		"战斗暴击伤害()": combate.clase.dano_critico_en_combate(j),
+		"战斗暴击率()": duelo.clase.prob_critico_en_combate(j),
+		"战斗暴击伤害()": duelo.clase.dano_critico_en_combate(j),
 		"当前持有金币": j.monedas,
 	})]
-	var estados := combate.clase.textos_estado(combate)
+	var estados := duelo.clase.textos_estado(duelo)
 	if not estados.is_empty():
 		bloques.append(Idioma.formatear(_ESTADO_JUGADOR, {"战斗状态文字()": Idioma.unir(estados, SEPARADOR_ESTADOS)}))
 	return Idioma.unir(bloques)
 
 
 ## Bloque del enemigo: stats, efectos activos y sus cuatro habilidades explicadas.
-static func enemigo(combate: Combate) -> Dictionary:
-	var e := combate.enemigo
-	var bloques: Array = [Idioma.formatear(_ENEMIGO, combate.entorno_texto({
+static func enemigo(duelo: Duelo) -> Dictionary:
+	var e := duelo.enemigo
+	var bloques: Array = [Idioma.formatear(_ENEMIGO, duelo.entorno_texto({
 		"敌人_当前生命值": e.vida,
 		"敌人_当前护盾": e.escudo,
 		"敌人_最大生命值": e.vida_max,

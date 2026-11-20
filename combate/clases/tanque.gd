@@ -10,7 +10,7 @@ extends ClaseJugador
 ##   · Pasiva 1 (强力体魄): el ataque básico suma un % de la defensa de combate.
 ##   · Pasiva 2 (人性刺猬): devuelve un % del daño sufrido, salvo en el golpe que para la habilidad 2.
 ##   · Pasiva pre-avanzada: defensa base +%; no es de combate, está en Jugador.actualizar_stats_finales().
-## El daño devuelto va por Combate.dano_extra_al_enemigo() (玩家额外伤害()): no falla, no es crítico
+## El daño devuelto va por Duelo.dano_extra_al_enemigo() (玩家额外伤害()): no falla, no es crítico
 ## y la defensa del enemigo lo reduce. «Daño sufrido» = ClaseJugador.DanoRecibido.dano_sufrido().
 
 # Posiciones de Jugador.valores_habilidad para el Tanque (技能位置_坦克 = [0, 1, 1, 2, 3, 4, 5]).
@@ -46,46 +46,46 @@ func limpiar_estado() -> void:
 
 
 ## 坦克普攻额外伤害(): con la pasiva 1, el básico suma un % de la defensa de combate.
-func dano_extra_basico(combate: Combate) -> float:
-	var jugador := combate.jugador
+func dano_extra_basico(duelo: Duelo) -> float:
+	var jugador := duelo.jugador
 	if jugador.pasiva_1_desbloqueada:
 		return defensa_en_combate(jugador) * jugador.valores_habilidad[V_PASIVA_1] / 100.0
 	return 0.0
 
 
 ## Rama 坦克 de 玩家受到伤害减免(): la habilidad 2 preparada.
-func reduccion_dano_recibido(_combate: Combate) -> float:
+func reduccion_dano_recibido(_duelo: Duelo) -> float:
 	return reduccion_proximo_golpe
 
 
-func usar_habilidad(combate: Combate, accion: int) -> bool:
+func usar_habilidad(duelo: Duelo, accion: int) -> bool:
 	match accion:
-		Combate.Accion.HABILIDAD_1:
-			return _alzar_el_escudo(combate)
-		Combate.Accion.HABILIDAD_2:
-			return _escudo_de_contraataque(combate)
-		Combate.Accion.DEFINITIVA:
-			return _embestida_de_escudo(combate)
+		Duelo.Accion.HABILIDAD_1:
+			return _alzar_el_escudo(duelo)
+		Duelo.Accion.HABILIDAD_2:
+			return _escudo_de_contraataque(duelo)
+		Duelo.Accion.DEFINITIVA:
+			return _embestida_de_escudo(duelo)
 	return false
 
 
 ## 坦克系加护盾(): la habilidad 1 del Tanque (y, cuando se porte, la de 荆棘盾兵). Gana de escudo la
 ## defensa de combate × `porcentaje` %, sin pasar de la defensa × `porcentaje_tope` %. No falla.
 ## Devuelve false, sin gastar nada, si falta energía o el escudo ya está en el tope.
-static func ganar_escudo(combate: Combate, porcentaje: float, porcentaje_tope: float, coste: float) -> bool:
-	var jugador := combate.jugador
+static func ganar_escudo(duelo: Duelo, porcentaje: float, porcentaje_tope: float, coste: float) -> bool:
+	var jugador := duelo.jugador
 	if jugador.energia < coste:
-		combate.decir(">> 能量不足!（需要{上色(消耗能量, '能量')}点）", {"消耗能量": coste})
+		duelo.decir(">> 能量不足!（需要{上色(消耗能量, '能量')}点）", {"消耗能量": coste})
 		return false
-	var defensa := combate.clase.defensa_en_combate(jugador)
+	var defensa := duelo.clase.defensa_en_combate(jugador)
 	var tope := defensa * porcentaje_tope / 100.0
 	if jugador.escudo >= tope:
-		combate.decir(">> 护盾已经满了!（上限{上色(round(护盾上限), '护盾')}点）", {"护盾上限": tope})
+		duelo.decir(">> 护盾已经满了!（上限{上色(round(护盾上限), '护盾')}点）", {"护盾上限": tope})
 		return false
 	var ganado := minf(defensa * porcentaje / 100.0, tope - jugador.escudo)
 	jugador.escudo += ganado
 	jugador.energia -= coste
-	combate.decir("你使用了【{技能名(1)}】！获得了{上色(round(获得), '护盾')}点护盾（{上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）", {
+	duelo.decir("你使用了【{技能名(1)}】！获得了{上色(round(获得), '护盾')}点护盾（{上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）", {
 		"获得": ganado,
 		"当前护盾": jugador.escudo,
 		"护盾上限": tope,
@@ -94,77 +94,77 @@ static func ganar_escudo(combate: Combate, porcentaje: float, porcentaje_tope: f
 
 
 ## 坦克技能1()
-func _alzar_el_escudo(combate: Combate) -> bool:
-	var valores := combate.jugador.valores_habilidad
-	return ganar_escudo(combate, valores[V_ESCUDO], valores[V_ESCUDO_TOPE], Datos.num(Datos.S_CLASES, "坦克_技能1消耗能量"))
+func _alzar_el_escudo(duelo: Duelo) -> bool:
+	var valores := duelo.jugador.valores_habilidad
+	return ganar_escudo(duelo, valores[V_ESCUDO], valores[V_ESCUDO_TOPE], Datos.num(Datos.S_CLASES, "坦克_技能1消耗能量"))
 
 
 ## 坦克技能2(): prepara la reducción; gastarla y devolver el daño van en al_recibir_dano(), y
 ## perderla si no le hacen daño, en fin_de_turno().
-func _escudo_de_contraataque(combate: Combate) -> bool:
+func _escudo_de_contraataque(duelo: Duelo) -> bool:
 	if reduccion_proximo_golpe > 0.0:
-		combate.decir(">> 已经准备好了，下次受到的伤害会减少!")
+		duelo.decir(">> 已经准备好了，下次受到的伤害会减少!")
 		return false
 	var coste := Datos.num(Datos.S_CLASES, "坦克_技能2消耗能量")
-	if combate.jugador.energia < coste:
-		combate.decir(">> 能量不足!（需要{上色(坦克_技能2消耗能量, '能量')}点）", {"坦克_技能2消耗能量": coste})
+	if duelo.jugador.energia < coste:
+		duelo.decir(">> 能量不足!（需要{上色(坦克_技能2消耗能量, '能量')}点）", {"坦克_技能2消耗能量": coste})
 		return false
 	reduccion_proximo_golpe = Datos.num(Datos.S_CLASES, "坦克_技能2减伤")
-	combate.jugador.energia -= coste
-	combate.decir("你使用了【{技能名(2)}】！敌人下一回合的伤害减少{上色(坦克_下次受伤减免, '伤害')}%，受到伤害以后把{上色(当前技能等级[3], '伤害')}%回敬给它（没受到伤害就取消）",
-			_entorno_habilidad_2(combate.jugador))
+	duelo.jugador.energia -= coste
+	duelo.decir("你使用了【{技能名(2)}】！敌人下一回合的伤害减少{上色(坦克_下次受伤减免, '伤害')}%，受到伤害以后把{上色(当前技能等级[3], '伤害')}%回敬给它（没受到伤害就取消）",
+			_entorno_habilidad_2(duelo.jugador))
 	return true
 
 
 ## 坦克大招(): pega escudo × %. Como las demás definitivas, solo si acierta gasta lo que usa (aquí el
-## escudo y la energía). Que haya energía suficiente ya lo comprobó Combate.
-func _embestida_de_escudo(combate: Combate) -> bool:
-	var jugador := combate.jugador
+## escudo y la energía). Que haya energía suficiente ya lo comprobó el Duelo.
+func _embestida_de_escudo(duelo: Duelo) -> bool:
+	var jugador := duelo.jugador
 	if jugador.escudo <= 0.0:
-		combate.decir(">> 没有护盾，放【{技能名(3)}】也没有伤害!（先用【{技能名(1)}】攒点护盾）")
+		duelo.decir(">> 没有护盾，放【{技能名(3)}】也没有伤害!（先用【{技能名(1)}】攒点护盾）")
 		return false
-	combate.decir("你使用了【{技能名(3)}】！")
+	duelo.decir("你使用了【{技能名(3)}】！")
 	var escudo := jugador.escudo
-	var dano := combate.atacar_enemigo(0.0, escudo * jugador.valores_habilidad[V_DEFINITIVA] / 100.0)
+	var dano := duelo.atacar_enemigo(0.0, escudo * jugador.valores_habilidad[V_DEFINITIVA] / 100.0)
 	if dano > 0.0:
 		jugador.escudo = 0.0
 		jugador.energia = 0.0
-		combate.decir(">> 用掉了{上色(round(护盾), '护盾')}点护盾。", {"护盾": escudo})
+		duelo.decir(">> 用掉了{上色(round(护盾), '护盾')}点护盾。", {"护盾": escudo})
 	else:
-		combate.decir(">> 没打中，护盾还在。")
+		duelo.decir(">> 没打中，护盾还在。")
 	return true
 
 
 ## Rama 坦克 de 敌人对玩家造成伤害() y de 坦克系受伤以后(). Si la habilidad 2 estaba preparada, este
 ## es el golpe que para: se gasta (aunque el golpe lo mate) y, si sigue vivo, devuelve su % del daño
 ## sufrido. Si no estaba preparada, devuelve el suyo la pasiva 2. Nunca las dos en el mismo golpe.
-func al_recibir_dano(combate: Combate, golpe: ClaseJugador.DanoRecibido) -> void:
+func al_recibir_dano(duelo: Duelo, golpe: ClaseJugador.DanoRecibido) -> void:
 	var lo_paro_la_habilidad_2 := reduccion_proximo_golpe > 0.0
 	reduccion_proximo_golpe = 0.0
-	var jugador := combate.jugador
+	var jugador := duelo.jugador
 	if jugador.vida <= 0.0:
 		return
 	if lo_paro_la_habilidad_2:
-		combate.dano_extra_al_enemigo(golpe.dano_sufrido() * jugador.valores_habilidad[V_DEVOLVER] / 100.0, false,
-				Idioma.formatear("{技能名(2)}·回敬", combate.entorno_texto()))
+		duelo.dano_extra_al_enemigo(golpe.dano_sufrido() * jugador.valores_habilidad[V_DEVOLVER] / 100.0, false,
+				Idioma.formatear("{技能名(2)}·回敬", duelo.entorno_texto()))
 	elif jugador.pasiva_2_desbloqueada:
-		combate.dano_extra_al_enemigo(golpe.dano_sufrido() * jugador.valores_habilidad[V_PASIVA_2] / 100.0, false,
-				Idioma.formatear("{技能名(5)}·回敬", combate.entorno_texto()))
+		duelo.dano_extra_al_enemigo(golpe.dano_sufrido() * jugador.valores_habilidad[V_PASIVA_2] / 100.0, false,
+				Idioma.formatear("{技能名(5)}·回敬", duelo.entorno_texto()))
 
 
 ## Rama 坦克 de 回合结束(): si el turno del enemigo acaba y la habilidad 2 sigue preparada (no le
 ## hicieron daño: falló, pastó…), se pierde.
-func fin_de_turno(combate: Combate, quien: StringName) -> void:
+func fin_de_turno(duelo: Duelo, quien: StringName) -> void:
 	if quien == Combate.ENEMIGO and reduccion_proximo_golpe > 0.0:
 		reduccion_proximo_golpe = 0.0
-		combate.decir(">> 这回合没有受到伤害，【{技能名(2)}】的效果取消了。")
+		duelo.decir(">> 这回合没有受到伤害，【{技能名(2)}】的效果取消了。")
 
 
-func textos_estado(combate: Combate) -> Array[Dictionary]:
+func textos_estado(duelo: Duelo) -> Array[Dictionary]:
 	var textos: Array[Dictionary] = []
 	if reduccion_proximo_golpe > 0.0:
 		textos.append(Idioma.formatear("{技能名(2)}:下次受到的伤害-{上色(坦克_下次受伤减免, '伤害')}%,回敬{上色(当前技能等级[3], '伤害')}%",
-				combate.entorno_texto(_entorno_habilidad_2(combate.jugador))))
+				duelo.entorno_texto(_entorno_habilidad_2(duelo.jugador))))
 	return textos
 
 
@@ -173,7 +173,7 @@ func textos_estado(combate: Combate) -> Array[Dictionary]:
 func golpes_previstos(ia: IAEnemigo) -> Array[float]:
 	var jugador := ia.jugador
 	var golpes := super(ia)
-	if definitiva_disponible(ia.combate) and jugador.escudo > 0.0:
+	if definitiva_disponible(ia.duelo) and jugador.escudo > 0.0:
 		golpes.append(ia.dano_de_golpe_del_jugador(jugador.escudo * jugador.valores_habilidad[V_DEFINITIVA] / 100.0))
 	return golpes
 
@@ -181,10 +181,10 @@ func golpes_previstos(ia: IAEnemigo) -> Array[float]:
 ## Rama 坦克 de 主动对策(): con la energía para la definitiva, escudo y sin la habilidad 2 preparada,
 ## la IA usa su ataque más doloroso para romperle el escudo antes de que lo lance.
 func contramedida_activa(ia: IAEnemigo, amenaza: float) -> IAEnemigo.Contramedida:
-	if reduccion_proximo_golpe > 0.0 or not definitiva_disponible(ia.combate) or ia.jugador.escudo <= 0.0:
+	if reduccion_proximo_golpe > 0.0 or not definitiva_disponible(ia.duelo) or ia.jugador.escudo <= 0.0:
 		return null
 	var explicacion := Idioma.formatear_tres(FRASE_ROMPER_ESCUDO["zh"], FRASE_ROMPER_ESCUDO["es"], FRASE_ROMPER_ESCUDO["en"],
-			ia.combate.entorno_texto())
+			ia.duelo.entorno_texto())
 	return IAEnemigo.Contramedida.new(ia.ataque_mas_doloroso(amenaza), explicacion)
 
 
@@ -195,7 +195,7 @@ func contramedida_al_revisar(ia: IAEnemigo, casilla: Enemigo.Casilla, _amenaza: 
 		return null
 	# 技能名(2, 形态="防御形态") en el original: el 形态 solo cambia algo con 重装骑士.
 	var explicacion := Idioma.formatear_tres(FRASE_HABILIDAD_2_VISTA["zh"], FRASE_HABILIDAD_2_VISTA["es"], FRASE_HABILIDAD_2_VISTA["en"],
-			ia.combate.entorno_texto({"技能2名字": Idioma.nombre_tres(ia.jugador.nombre_habilidad(2))}))
+			ia.duelo.entorno_texto({"技能2名字": Idioma.nombre_tres(ia.jugador.nombre_habilidad(2))}))
 	return IAEnemigo.Contramedida.new(ia.esperar_o_golpear(), explicacion)
 
 

@@ -19,7 +19,7 @@ extends ClaseJugador
 ##     del estallido de la habilidad 1 (sin enfriamiento).
 ## «Golpe» = ClaseJugador.DanoRecibido.dano_sufrido() (lo que para el escudo cuenta 护盾挡住算几成 %).
 ## El daño que no es un golpe suyo (estallido, espinas, contraataque) va por
-## Combate.dano_extra_al_enemigo() (玩家额外伤害()): no falla y no es crítico.
+## Duelo.dano_extra_al_enemigo() (玩家额外伤害()): no falla y no es crítico.
 ##
 ## Atado a los turnos (por si el combate pasa a ser en tiempo real, ver docs/MIGRACION.md): la
 ## duración de la habilidad 2 y el enfriamiento de la pasiva 1 (los dos cuentan turnos del enemigo,
@@ -72,89 +72,89 @@ func dano_de_estallido(jugador: Jugador) -> float:
 	return defensa_en_combate(jugador) * jugador.valores_habilidad[V_ESTALLIDO] / 100.0
 
 
-func usar_habilidad(combate: Combate, accion: int) -> bool:
+func usar_habilidad(duelo: Duelo, accion: int) -> bool:
 	match accion:
-		Combate.Accion.HABILIDAD_1:
-			return _escudo_de_cristal(combate)
-		Combate.Accion.HABILIDAD_2:
-			return _frente_en_alto(combate)
-		Combate.Accion.DEFINITIVA:
-			return _escudo_explosivo(combate)
+		Duelo.Accion.HABILIDAD_1:
+			return _escudo_de_cristal(duelo)
+		Duelo.Accion.HABILIDAD_2:
+			return _frente_en_alto(duelo)
+		Duelo.Accion.DEFINITIVA:
+			return _escudo_explosivo(duelo)
 	return false
 
 
 ## 荆棘盾兵技能1(): la habilidad 1 del Tanque con sus números. Que el escudo estalle al romperse va
 ## en al_recibir_dano().
-func _escudo_de_cristal(combate: Combate) -> bool:
-	var valores := combate.jugador.valores_habilidad
-	return Tanque.ganar_escudo(combate, valores[V_ESCUDO], valores[V_ESCUDO_TOPE], Datos.num(Datos.S_CLASES, "荆棘盾兵_技能1消耗能量"))
+func _escudo_de_cristal(duelo: Duelo) -> bool:
+	var valores := duelo.jugador.valores_habilidad
+	return Tanque.ganar_escudo(duelo, valores[V_ESCUDO], valores[V_ESCUDO_TOPE], Datos.num(Datos.S_CLASES, "荆棘盾兵_技能1消耗能量"))
 
 
 ## 荆棘盾兵技能2(): una capa más (si no está en el tope) y la cuenta de turnos empieza de nuevo.
-func _frente_en_alto(combate: Combate) -> bool:
+func _frente_en_alto(duelo: Duelo) -> bool:
 	if capas_habilidad_2 < Datos.entero(Datos.S_CLASES, "荆棘盾兵_技能2最多层数"):
 		capas_habilidad_2 += 1
 	turnos_habilidad_2 = Datos.entero(Datos.S_CLASES, "荆棘盾兵_技能2持续")
-	combate.decir("你使用了【{技能名(2)}】！防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%（{荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数}层，接下来敌人的{荆棘盾兵_技能2持续}个回合有效）",
-			_entorno_habilidad_2(combate.jugador))
+	duelo.decir("你使用了【{技能名(2)}】！防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%（{荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数}层，接下来敌人的{荆棘盾兵_技能2持续}个回合有效）",
+			_entorno_habilidad_2(duelo.jugador))
 	return true
 
 
 ## 荆棘盾兵大招(): pega escudo × % + defensa × %. Como las demás definitivas, solo si acierta gasta lo
 ## que usa: toda la energía y, si tenía escudo, el escudo, que entonces estalla. Que haya energía ya
-## lo comprobó Combate.
-func _escudo_explosivo(combate: Combate) -> bool:
-	var jugador := combate.jugador
-	combate.decir("你使用了【{技能名(3)}】！")
+## lo comprobó el Duelo.
+func _escudo_explosivo(duelo: Duelo) -> bool:
+	var jugador := duelo.jugador
+	duelo.decir("你使用了【{技能名(3)}】！")
 	var escudo := jugador.escudo
 	var dano_base := escudo * jugador.valores_habilidad[V_DEFINITIVA_ESCUDO] / 100.0 \
 			+ defensa_en_combate(jugador) * jugador.valores_habilidad[V_DEFINITIVA_DEFENSA] / 100.0
-	var dano := combate.atacar_enemigo(0.0, dano_base)
+	var dano := duelo.atacar_enemigo(0.0, dano_base)
 	if dano > 0.0:
 		jugador.energia = 0.0
 		if escudo > 0.0:
 			jugador.escudo = 0.0
-			combate.decir(">> 用掉了{上色(round(护盾), '护盾')}点护盾。", {"护盾": escudo})
-			_estallar(combate)
+			duelo.decir(">> 用掉了{上色(round(护盾), '护盾')}点护盾。", {"护盾": escudo})
+			_estallar(duelo)
 	else:
-		combate.decir(">> 没打中，护盾、能量都还在。")
+		duelo.decir(">> 没打中，护盾、能量都还在。")
 	return true
 
 
 ## 荆棘盾兵护盾被打没(): el escudo estalla (roto por un golpe o gastado por la definitiva) y le hace al
 ## enemigo dano_de_estallido(), que su defensa reduce.
-func _estallar(combate: Combate) -> void:
-	combate.decir(">> 护盾碎了！碎片扎向了敌人！")
-	combate.dano_extra_al_enemigo(dano_de_estallido(combate.jugador), false,
-			Idioma.formatear("{技能名(1)}·护盾碎了", combate.entorno_texto()))
+func _estallar(duelo: Duelo) -> void:
+	duelo.decir(">> 护盾碎了！碎片扎向了敌人！")
+	duelo.dano_extra_al_enemigo(dano_de_estallido(duelo.jugador), false,
+			Idioma.formatear("{技能名(1)}·护盾碎了", duelo.entorno_texto()))
 
 
 ## Rama 荆棘盾兵 de 坦克系受伤以后(), en el orden del original: si el golpe le rompió el escudo, este
 ## estalla; la pasiva 2 devuelve su %; la pasiva 1 (si no se está enfriando) da escudo si el golpe pasa
 ## de su línea; y la pasiva avanzada contraataca si pasa de la suya. Las líneas son % de la vida que
 ## tenía antes del golpe. Nada de esto se gasta al recibir daño: si el golpe lo mata, no pasa nada.
-func al_recibir_dano(combate: Combate, golpe: ClaseJugador.DanoRecibido) -> void:
-	var jugador := combate.jugador
+func al_recibir_dano(duelo: Duelo, golpe: ClaseJugador.DanoRecibido) -> void:
+	var jugador := duelo.jugador
 	if jugador.vida <= 0.0:
 		return
 	var sufrido := golpe.dano_sufrido()
 	if golpe.escudo_roto:
-		_estallar(combate)
+		_estallar(duelo)
 	if jugador.pasiva_2_desbloqueada:
-		combate.dano_extra_al_enemigo(sufrido * jugador.valores_habilidad[V_PASIVA_2] / 100.0, true,
-				Idioma.formatear("{技能名(5)}·回敬", combate.entorno_texto()))
+		duelo.dano_extra_al_enemigo(sufrido * jugador.valores_habilidad[V_PASIVA_2] / 100.0, true,
+				Idioma.formatear("{技能名(5)}·回敬", duelo.entorno_texto()))
 	if jugador.pasiva_1_desbloqueada and enfriamiento_pasiva_1 == 0 \
 			and sufrido > golpe.vida_antes * Datos.num(Datos.S_CLASES, "荆棘盾兵_被动1触发线") / 100.0:
-		_reaccion_al_estres(combate)
+		_reaccion_al_estres(duelo)
 	if sufrido > golpe.vida_antes * Datos.num(Datos.S_CLASES, "荆棘盾兵_进阶触发线") / 100.0:
-		combate.dano_extra_al_enemigo(dano_de_estallido(jugador) * Datos.num(Datos.S_CLASES, "荆棘盾兵_进阶伤害比例") / 100.0,
+		duelo.dano_extra_al_enemigo(dano_de_estallido(jugador) * Datos.num(Datos.S_CLASES, "荆棘盾兵_进阶伤害比例") / 100.0,
 				false, Idioma.formatear("进阶被动·反击"))
 
 
 ## La pasiva 1 al saltar: un % del escudo de la habilidad 1, sin pasar del tope de esta. Si el escudo
 ## ya está en el tope no gana nada, y entonces tampoco se enfría.
-func _reaccion_al_estres(combate: Combate) -> void:
-	var jugador := combate.jugador
+func _reaccion_al_estres(duelo: Duelo) -> void:
+	var jugador := duelo.jugador
 	var valores := jugador.valores_habilidad
 	var defensa := defensa_en_combate(jugador)
 	var tope := defensa * valores[V_ESCUDO_TOPE] / 100.0
@@ -163,7 +163,7 @@ func _reaccion_al_estres(combate: Combate) -> void:
 		return
 	jugador.escudo += ganado
 	enfriamiento_pasiva_1 = Datos.entero(Datos.S_CLASES, "荆棘盾兵_被动1冷却回合")
-	combate.decir(">> {技能名(4)}：这一下太痛了！获得了{上色(round(获得), '护盾')}点护盾（护盾: {上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）", {
+	duelo.decir(">> {技能名(4)}：这一下太痛了！获得了{上色(round(获得), '护盾')}点护盾（护盾: {上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）", {
 		"获得": ganado,
 		"当前护盾": jugador.escudo,
 		"护盾上限": tope,
@@ -172,29 +172,29 @@ func _reaccion_al_estres(combate: Combate) -> void:
 
 ## Rama 荆棘盾兵 de 回合结束(): la habilidad 2 y el enfriamiento de la pasiva 1 cuentan los turnos del
 ## enemigo. Cuando se acaba la habilidad 2, se pierden sus capas.
-func fin_de_turno(combate: Combate, quien: StringName) -> void:
+func fin_de_turno(duelo: Duelo, quien: StringName) -> void:
 	if quien != Combate.ENEMIGO:
 		return
 	if turnos_habilidad_2 > 0:
 		turnos_habilidad_2 -= 1
 		if turnos_habilidad_2 == 0:
 			capas_habilidad_2 = 0
-			combate.decir(">> 【{技能名(2)}】的防御力加成结束了。")
+			duelo.decir(">> 【{技能名(2)}】的防御力加成结束了。")
 	if enfriamiento_pasiva_1 > 0:
 		enfriamiento_pasiva_1 -= 1
 
 
-func textos_estado(combate: Combate) -> Array[Dictionary]:
-	var jugador := combate.jugador
+func textos_estado(duelo: Duelo) -> Array[Dictionary]:
+	var jugador := duelo.jugador
 	var textos: Array[Dictionary] = []
 	if turnos_habilidad_2 > 0:
 		var entorno := _entorno_habilidad_2(jugador)
 		entorno["荆棘盾兵_技能2剩余回合"] = turnos_habilidad_2
 		textos.append(Idioma.formatear("{技能名(2)}:防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%({荆棘盾兵_技能2层数}层,还剩{荆棘盾兵_技能2剩余回合}回合)",
-				combate.entorno_texto(entorno)))
+				duelo.entorno_texto(entorno)))
 	if jugador.pasiva_1_desbloqueada and enfriamiento_pasiva_1 > 0:
 		textos.append(Idioma.formatear("【{技能名(4)}】冷却中(还剩{荆棘盾兵_被动1冷却}回合)",
-				combate.entorno_texto({"荆棘盾兵_被动1冷却": enfriamiento_pasiva_1})))
+				duelo.entorno_texto({"荆棘盾兵_被动1冷却": enfriamiento_pasiva_1})))
 	return textos
 
 
@@ -216,7 +216,7 @@ func _entorno_habilidad_2(jugador: Jugador) -> Dictionary:
 func golpes_previstos(ia: IAEnemigo) -> Array[float]:
 	var jugador := ia.jugador
 	var golpes := super(ia)
-	if definitiva_disponible(ia.combate):
+	if definitiva_disponible(ia.duelo):
 		var definitiva := ia.dano_de_golpe_del_jugador(jugador.escudo * jugador.valores_habilidad[V_DEFINITIVA_ESCUDO] / 100.0
 				+ defensa_en_combate(jugador) * jugador.valores_habilidad[V_DEFINITIVA_DEFENSA] / 100.0)
 		if jugador.escudo > 0.0:
@@ -239,7 +239,7 @@ func contramedida_al_revisar(ia: IAEnemigo, casilla: Enemigo.Casilla, _amenaza: 
 	if segura != IAEnemigo.NINGUNA and ia.dano_esperado(ia.enemigo.habilidad_de(segura as Enemigo.Casilla), true) > valor_pensado:
 		nueva = segura as Enemigo.Casilla
 	var explicacion := Idioma.formatear_tres(FRASE_ESPINAS["zh"], FRASE_ESPINAS["es"], FRASE_ESPINAS["en"],
-			ia.combate.entorno_texto())
+			ia.duelo.entorno_texto())
 	return IAEnemigo.Contramedida.new(nueva, explicacion)
 
 
@@ -297,4 +297,4 @@ func ataque_sin_espinas(ia: IAEnemigo) -> int:
 ## bonos de daño hecho (las reducciones sí le restan).
 func _dano_extra_previsto(ia: IAEnemigo, dano_base: float) -> float:
 	return dano_base * Formulas.resto_tras_defensa(ia.enemigo.defensa) \
-			* Formulas.factor_bono_reduccion(0.0, ia.combate.reduccion_dano_hecho())
+			* Formulas.factor_bono_reduccion(0.0, ia.duelo.reduccion_dano_hecho())

@@ -254,8 +254,8 @@ func _refrescar_todo() -> void:
 	_pasiva_1.text = _nombre_ranura(Jugador.Ranura.PASIVA_1)
 	_pasiva_2.text = _nombre_ranura(Jugador.Ranura.PASIVA_2)
 	_pre_avanzada.text = Idioma.nombre("准进阶被动")
-	_estado_jugador.text = Idioma.elegir(TextoEstado.jugador(_combate)).strip_edges()
-	_estado_enemigo.text = Idioma.elegir(TextoEstado.enemigo(_combate)).strip_edges()
+	_estado_jugador.text = Idioma.elegir(TextoEstado.jugador(_combate.duelo)).strip_edges()
+	_estado_enemigo.text = Idioma.elegir(TextoEstado.enemigo(_combate.duelo)).strip_edges()
 	var es_su_turno := _combate.fase == Combate.Fase.TURNO_JUGADOR
 	for i in _botones_accion.size():
 		# 行动文字(): «[tecla] nombre de la habilidad».

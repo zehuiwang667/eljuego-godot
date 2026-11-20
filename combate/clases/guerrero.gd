@@ -71,63 +71,63 @@ func defensa_en_combate(jugador: Jugador) -> float:
 	return jugador.defensa + capas * defensa_por_capa(jugador)
 
 
-func usar_habilidad(combate: Combate, accion: int) -> bool:
+func usar_habilidad(duelo: Duelo, accion: int) -> bool:
 	match accion:
-		Combate.Accion.HABILIDAD_1:
-			return _darse_animos(combate)
-		Combate.Accion.HABILIDAD_2:
-			return _golpe_de_confianza(combate)
-		Combate.Accion.DEFINITIVA:
-			return _intrepido(combate)
+		Duelo.Accion.HABILIDAD_1:
+			return _darse_animos(duelo)
+		Duelo.Accion.HABILIDAD_2:
+			return _golpe_de_confianza(duelo)
+		Duelo.Accion.DEFINITIVA:
+			return _intrepido(duelo)
 	return false
 
 
 ## 战士技能1()
-func _darse_animos(combate: Combate) -> bool:
+func _darse_animos(duelo: Duelo) -> bool:
 	var maximo := capas_maximas()
 	if capas >= maximo:
-		combate.decir(">> 【增益】已经叠满{战士_增益最多层数}层了!", {"战士_增益最多层数": maximo})
+		duelo.decir(">> 【增益】已经叠满{战士_增益最多层数}层了!", {"战士_增益最多层数": maximo})
 		return false
 	capas += 1
-	combate.decir("你使用了【{技能名(1)}】！获得一层【增益】（{增益层数}/{战士_增益最多层数}层，每层攻击力+{上色(round(每层增益攻击力(), 1), '伤害')}，防御力+{上色(round(每层增益防御力(), 1), '防御')}）",
-			_entorno_capas(combate.jugador))
+	duelo.decir("你使用了【{技能名(1)}】！获得一层【增益】（{增益层数}/{战士_增益最多层数}层，每层攻击力+{上色(round(每层增益攻击力(), 1), '伤害')}，防御力+{上色(round(每层增益防御力(), 1), '防御')}）",
+			_entorno_capas(duelo.jugador))
 	return true
 
 
 ## 战士技能2(): el daño se calcula con las capas puestas (también cuentan en el ataque);
 ## solo se gastan si el golpe acierta.
-func _golpe_de_confianza(combate: Combate) -> bool:
+func _golpe_de_confianza(duelo: Duelo) -> bool:
 	# Sin capas no se puede usar ni gasta el turno, y no se avisa con ningún mensaje (cambio y
 	# decisión del usuario, 2026-11-15).
 	if capas == 0:
 		return false
 	var capas_usadas := capas
-	combate.decir("你使用了【{技能名(2)}】！")
-	var dano := combate.atacar_enemigo(porcentaje_golpe_de_confianza(combate.jugador))
+	duelo.decir("你使用了【{技能名(2)}】！")
+	var dano := duelo.atacar_enemigo(porcentaje_golpe_de_confianza(duelo.jugador))
 	if capas_usadas > 0:
 		if dano > 0.0:
 			capas = 0
-			combate.decir(">> 消耗了{层数}层【增益】。", {"层数": capas_usadas})
+			duelo.decir(">> 消耗了{层数}层【增益】。", {"层数": capas_usadas})
 		else:
-			combate.decir(">> 没打中，【增益】还在。")
+			duelo.decir(">> 没打中，【增益】还在。")
 	return true
 
 
-## 战士大招(): no falla. Que haya energía suficiente ya lo comprobó Combate.
-func _intrepido(combate: Combate) -> bool:
-	var puntos := combate.jugador.valores_habilidad[V_DEFINITIVA]
+## 战士大招(): no falla. Que haya energía suficiente ya lo comprobó el Duelo.
+func _intrepido(duelo: Duelo) -> bool:
+	var puntos := duelo.jugador.valores_habilidad[V_DEFINITIVA]
 	bono_definitiva += puntos
-	combate.jugador.energia = 0.0
-	combate.decir("你使用了【{技能名(3)}】！每层【增益】提升的攻击力+{上色(当前技能等级[4], '伤害')}点（这场战斗一共+{上色(增益大招加成, '伤害')}点）", {
+	duelo.jugador.energia = 0.0
+	duelo.decir("你使用了【{技能名(3)}】！每层【增益】提升的攻击力+{上色(当前技能等级[4], '伤害')}点（这场战斗一共+{上色(增益大招加成, '伤害')}点）", {
 		"当前技能等级[4]": puntos,
 		"增益大招加成": bono_definitiva,
 	})
 	return true
 
 
-func textos_estado(combate: Combate) -> Array[Dictionary]:
+func textos_estado(duelo: Duelo) -> Array[Dictionary]:
 	var textos: Array[Dictionary] = []
-	var entorno := combate.entorno_texto(_entorno_capas(combate.jugador))
+	var entorno := duelo.entorno_texto(_entorno_capas(duelo.jugador))
 	if capas > 0:
 		textos.append(Idioma.formatear("【增益】×{增益层数}(每层攻击力+{上色(round(每层增益攻击力(), 1), '伤害')},防御力+{上色(round(每层增益防御力(), 1), '防御')})", entorno))
 	if bono_definitiva > 0.0:
@@ -152,7 +152,7 @@ func contramedida_al_revisar(ia: IAEnemigo, casilla: Enemigo.Casilla, _amenaza: 
 	if capas < CAPAS_QUE_FRENAN_DEFINITIVA or not ia.es_de_definitiva(ia.enemigo.habilidad_de(casilla)):
 		return null
 	var explicacion := Idioma.formatear_tres(FRASE_DEFINITIVA_GUARDADA["zh"], FRASE_DEFINITIVA_GUARDADA["es"],
-			FRASE_DEFINITIVA_GUARDADA["en"], ia.combate.entorno_texto({"增益层数": capas}))
+			FRASE_DEFINITIVA_GUARDADA["en"], ia.duelo.entorno_texto({"增益层数": capas}))
 	return IAEnemigo.Contramedida.new(ia.esperar_o_golpear(), explicacion)
 
 

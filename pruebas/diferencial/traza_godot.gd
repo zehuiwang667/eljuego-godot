@@ -194,7 +194,7 @@ func _estado(combate: Combate) -> Dictionary:
 ## no tiran dados. Mismas claves que sondear() de comparar.py. En `frases` deja la explicación
 ## {zh, es, en} de la revisión de cada casilla.
 func _sondear(combate: Combate, frases: Array[Dictionary]) -> Dictionary:
-	var ia := IAEnemigo.new(combate)
+	var ia := IAEnemigo.new(combate.duelo)
 	var e := combate.enemigo
 	var por_habilidad: Array[Dictionary] = []
 	for habilidad in e.habilidades:
@@ -262,7 +262,7 @@ func _sondear_nivel(ia: IAEnemigo, amenaza: float, mira_clase: bool) -> Dictiona
 
 
 func _textos(combate: Combate, mensajes: Array[Dictionary], frases: Array[Dictionary]) -> Dictionary:
-	var estado_jugador := Idioma.unir(combate.clase.textos_estado(combate), SEPARADOR_ESTADOS)
+	var estado_jugador := Idioma.unir(combate.clase.textos_estado(combate.duelo), SEPARADOR_ESTADOS)
 	var estado_enemigo := Idioma.unir(TextoEstado.estados_enemigo(combate.enemigo), SEPARADOR_ESTADOS)
 	var descripciones: Array[Dictionary] = []
 	for habilidad in combate.enemigo.habilidades:

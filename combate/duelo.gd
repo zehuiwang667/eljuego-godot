@@ -1,0 +1,295 @@
+class_name Duelo
+extends RefCounted
+## Lo que resuelve cada golpe entre un personaje (su Jugador y su ClaseJugador) y un enemigo:
+## acierto, crítico, defensa, escudos, energía y los textos que salen. Es la parte de la sección
+## 玩家战斗 del original que no depende de que haya turnos: el combate por turnos (Combate) y el de
+## tiempo real (CombateATB) se montan encima y deciden cuándo actúa cada uno.
+##
+## Los ganchos de ClaseJugador, HabilidadesEnemigo.ejecutar() e IAEnemigo.decidir() reciben el duelo.
+## Lo que un personaje se hace a sí mismo (la habilidad 1 del Guerrero…) no necesita enemigo: en el
+## combate en tiempo real va por un duelo con `enemigo` = null.
+##
+## No toca nodos: lo que dice sale por la señal `mensaje`.
+
+## Una línea del registro del combate, en los tres idiomas: {zh, es, en}.
+signal mensaje(texto: Dictionary)
+## Depuración: la IA de nivel 5 cambió su jugada por la clase del personaje y `texto` ({zh, es, en})
+## dice por qué. No es parte del registro: el juego no se lo enseña al jugador (en el original solo
+## se imprime con 敌人智能_显示对策, que está apagado). Cada frase sale una vez por enemigo y combate.
+signal contramedida_ia(texto: Dictionary)
+
+## Lo que puede hacer el personaje con sus habilidades. Los valores son las teclas [1]–[4] del original.
+enum Accion { BASICO = 1, HABILIDAD_1 = 2, HABILIDAD_2 = 3, DEFINITIVA = 4 }
+
+var jugador: Jugador
+var clase: ClaseJugador
+## null en un duelo de lo que el personaje se hace a sí mismo.
+var enemigo: Enemigo
+var azar: Azar
+## Cómo cuentan las duraciones que en el original son turnos (嗜血, el enfriamiento de 变硬…):
+## 0 = turnos (el combate por turnos); > 0 = segundos por cada turno del original (el combate en
+## tiempo real; regla del usuario: 5).
+var segundos_por_turno: float = 0.0
+## 玩家刚才暴击了: si el último ataque del personaje fue crítico.
+var ultimo_golpe_critico: bool = false
+
+
+func _init(jugador_del_duelo: Jugador, clase_del_duelo: ClaseJugador, enemigo_del_duelo: Enemigo, azar_del_duelo: Azar) -> void:
+	jugador = jugador_del_duelo
+	clase = clase_del_duelo
+	enemigo = enemigo_del_duelo
+	azar = azar_del_duelo
+
+
+func en_tiempo_real() -> bool:
+	return segundos_por_turno > 0.0
+
+
+## 清空战斗状态(): al empezar y al acabar un combate se pierden capas, escudo y efectos. (La energía
+## del jugador no se toca: pasa de un combate al siguiente.)
+static func limpiar_estado(jugador_a_limpiar: Jugador, su_clase: ClaseJugador) -> void:
+	su_clase.limpiar_estado()
+	jugador_a_limpiar.escudo = 0.0
+	jugador_a_limpiar.actualizar_stats_finales()
+
+
+# ---------------------------------------------------------------------------------------------
+# Lo que hace el personaje
+# ---------------------------------------------------------------------------------------------
+
+## El personaje usa una Accion. Devuelve true si la hizo; false si no se pudo (falta energía, capas
+## al máximo…): en el original eso no gasta el turno y se elige otra cosa.
+func usar(accion: int) -> bool:
+	match accion:
+		Accion.BASICO:
+			_ataque_basico()
+			return true
+		Accion.HABILIDAD_1, Accion.HABILIDAD_2, Accion.DEFINITIVA:
+			return _usar_habilidad(accion)
+	push_error("Duelo.usar(): acción desconocida %d" % accion)
+	return false
+
+
+## 大招能用()
+func definitiva_disponible() -> bool:
+	return clase.definitiva_disponible(self)
+
+
+## 玩家普攻(): golpe que puede ser crítico; si acierta da energía.
+func _ataque_basico() -> void:
+	decir("你使用了【{技能名(0)}】！")
+	var dano := atacar_enemigo(jugador.valores_habilidad[0], clase.dano_extra_basico(self), clase.basico_puede_criticar())
+	if dano > 0.0:
+		jugador.energia += jugador.energia_por_basico
+
+
+## 玩家用技能()
+func _usar_habilidad(accion: int) -> bool:
+	if accion == Accion.DEFINITIVA and not clase.definitiva_disponible(self):
+		decir(">> 能量不够，不能放【{技能名(3)}】!（需要{上色(大招要多少能量(), '能量')}点）", {
+			"大招要多少能量()": clase.coste_definitiva(jugador),
+		})
+		return false
+	return clase.usar_habilidad(self, accion)
+
+
+## 玩家攻击(): todo golpe del personaje pasa por aquí.
+## Daño = ataque en combate × multiplicador % + dano_extra → acierto → crítico → defensa del
+## enemigo → bonos/reducciones → escudo del enemigo → vida. Devuelve el daño final (0 si falla),
+## contando lo que paró el escudo. Si el golpe podía ser crítico, al final (acierte o no) se lo
+## cuenta a la clase (暴击判定以后(), ClaseJugador.tras_decidir_critico()).
+func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_criticar: bool = false,
+		critico_seguro: bool = false, dano_verdadero: bool = false) -> float:
+	var dano_base := clase.ataque_en_combate(jugador) * multiplicador / 100.0 + dano_extra
+	var prob_critico := clase.prob_critico_en_combate(jugador) if puede_criticar else 0.0
+	var precision := jugador.precision
+	if critico_seguro:
+		prob_critico = 100.0
+		precision = 100.0
+	var defensa := 0.0 if dano_verdadero else enemigo.defensa
+
+	# 伤害计算公式(): primero el acierto; si falla, ni se tira el crítico.
+	ultimo_golpe_critico = false
+	var dano := 0.0
+	if Formulas.acierta(azar, precision):
+		var factor_critico := 1.0
+		if Formulas.es_critico(azar, prob_critico):
+			ultimo_golpe_critico = true
+			decir("暴击！")
+			factor_critico = clase.dano_critico_en_combate(jugador) / 100.0
+		dano = dano_base * factor_critico * Formulas.resto_tras_defensa(defensa)
+
+	if dano == 0.0:
+		decir("……但是落空了！")
+	else:
+		dano *= Formulas.factor_bono_reduccion(bono_dano_hecho(), reduccion_dano_hecho())
+		var a_la_vida := dano
+		if enemigo.escudo > 0.0:
+			var parado := minf(enemigo.escudo, dano)
+			enemigo.escudo -= parado
+			a_la_vida -= parado
+			decir("{敌人名字}的护盾挡住了{上色(round(护盾抵消), '护盾')}点伤害！", {"护盾抵消": parado})
+		enemigo.vida -= a_la_vida
+		decir("对{敌人名字}造成了{上色(round(扣生命值), '伤害')}点伤害！", {"扣生命值": a_la_vida})
+	# (Al portar 狂战士: su 狂战士攻击了一次() va aquí, antes de lo del crítico.)
+	if puede_criticar or critico_seguro:
+		clase.tras_decidir_critico(self, ultimo_golpe_critico)
+	return dano
+
+
+## 玩家额外伤害(): daño al enemigo que no es un golpe del personaje (devolverle el daño, el escudo que
+## estalla…). Siempre acierta y nunca es crítico; no le suman los bonos de daño hecho (las
+## reducciones sí le restan). La defensa del enemigo lo reduce salvo si es daño verdadero, y antes
+## que la vida gasta su escudo. `origen` ({zh, es, en}) es lo que se enseña delante («反击之盾·回敬»).
+## Devuelve el daño hecho, contando lo que paró el escudo; 0 si no había nada que hacer.
+func dano_extra_al_enemigo(dano_base: float, dano_verdadero: bool, origen: Dictionary) -> float:
+	if dano_base <= 0.0 or enemigo.vida <= 0.0:
+		return 0.0
+	var dano := dano_base
+	if not dano_verdadero:
+		dano *= Formulas.resto_tras_defensa(enemigo.defensa)
+	dano *= Formulas.factor_bono_reduccion(0.0, reduccion_dano_hecho())
+	var a_la_vida := dano
+	if enemigo.escudo > 0.0:
+		var parado := minf(enemigo.escudo, dano)
+		enemigo.escudo -= parado
+		a_la_vida -= parado
+		decir("{敌人名字}的护盾挡住了{上色(round(护盾抵消), '护盾')}点伤害！", {"护盾抵消": parado})
+	enemigo.vida -= a_la_vida
+	var nota_verdadero := Idioma.formatear("（真实伤害）") if dano_verdadero else Idioma.igual("")
+	# Lo devuelto a menudo no llega a 1 punto: entonces se enseña con un decimal (si no, saldría «0»).
+	var mostrado: Variant = Idioma.redondear(a_la_vida)
+	if a_la_vida > 0.0 and a_la_vida < 1.0:
+		mostrado = Idioma.texto_valor(Idioma.redondear_decimales(a_la_vida, 1))
+	decir(">> {来源}：对{敌人名字}造成了{上色(显示, '伤害')}点伤害！{真实说明}", {
+		"来源": origen,
+		"显示": mostrado,
+		"真实说明": nota_verdadero,
+	})
+	return dano
+
+
+## 玩家造成伤害加成(), en %.
+func bono_dano_hecho() -> float:
+	return jugador.bono_dano_hecho + clase.bono_dano_hecho(self)
+
+
+## 玩家造成伤害减免(), en %.
+func reduccion_dano_hecho() -> float:
+	return jugador.reduccion_dano_hecho
+
+
+## 玩家受到伤害加成(), en %.
+func bono_dano_recibido() -> float:
+	return jugador.bono_dano_recibido
+
+
+## 玩家受到伤害减免(), en %.
+func reduccion_dano_recibido() -> float:
+	return minf(jugador.reduccion_dano_recibido + clase.reduccion_dano_recibido(self), Formulas.reduccion_maxima())
+
+
+# ---------------------------------------------------------------------------------------------
+# Lo que hace el enemigo
+# ---------------------------------------------------------------------------------------------
+
+## La parte de 敌人回合() que decide: la IA elige la casilla cuya habilidad va a usar, se apunta si se
+## está aguantando la definitiva (敌人_忍住大招: cuenta las decisiones del enemigo) y, si la IA de
+## nivel 5 aplicó una contramedida de clase, se avisa por contramedida_ia.
+func decidir_jugada_enemigo() -> Enemigo.Casilla:
+	var definitiva_lista := enemigo.puede_usar(enemigo.habilidad_de(Enemigo.Casilla.DEFINITIVA))
+	var casilla := IAEnemigo.decidir(self)
+	if definitiva_lista and casilla != Enemigo.Casilla.DEFINITIVA:
+		enemigo.definitiva_aguantada += 1
+	else:
+		enemigo.definitiva_aguantada = 0
+	_avisar_contramedida()
+	return casilla
+
+
+## La parte de 敌人回合() que actúa: el enemigo usa la habilidad de `casilla`.
+func ejecutar_jugada_enemigo(casilla: Enemigo.Casilla) -> void:
+	HabilidadesEnemigo.ejecutar(self, enemigo.habilidad_de(casilla))
+
+
+## La parte de 敌人回合() que imprime «>> frase» cuando la IA de nivel 5 usó una contramedida de
+## clase. Aquí sale por la señal contramedida_ia (ver su nota), una sola vez por frase y enemigo.
+func _avisar_contramedida() -> void:
+	var explicacion := enemigo.explicacion_contramedida
+	if explicacion.is_empty():
+		return
+	var clave: String = explicacion[Idioma.ZH]
+	if enemigo.contramedidas_dichas.has(clave):
+		return
+	enemigo.contramedidas_dichas.append(clave)
+	contramedida_ia.emit(Idioma.unir([Idioma.igual(">> "), explicacion]))
+
+
+## 敌人攻击玩家(): todo golpe del enemigo pasa por aquí.
+## Acierto → crítico → defensa del personaje → _danar_jugador(). Devuelve el daño final (0 si falla).
+func atacar_jugador(dano_base: float, puede_criticar: bool = false, acierto_seguro: bool = false) -> float:
+	var precision := 100.0 if acierto_seguro else enemigo.precision
+	var prob_critico := enemigo.prob_critico if puede_criticar else 0.0
+	if not Formulas.acierta(azar, precision):
+		decir("……但是落空了！")
+		return 0.0
+	var factor_critico := 1.0
+	if Formulas.es_critico(azar, prob_critico):
+		decir("暴击！")
+		factor_critico = enemigo.dano_critico / 100.0
+	return _danar_jugador(dano_base * factor_critico * Formulas.resto_tras_defensa(clase.defensa_en_combate(jugador)))
+
+
+## 敌人对玩家造成伤害(): bonos/reducciones del personaje → escudo → vida → lo que hace su clase al
+## recibir daño (ClaseJugador.al_recibir_dano()). Devuelve el daño tras las reducciones, contando
+## lo que paró el escudo («汲取» cura según este número).
+func _danar_jugador(dano: float) -> float:
+	var vida_antes := jugador.vida
+	dano *= Formulas.factor_bono_reduccion(bono_dano_recibido(), reduccion_dano_recibido())
+	var dano_final := dano
+	# Solo cuenta como «recibir daño» si queda algo tras las reducciones (aunque lo pare el escudo).
+	var recibe_dano := dano > 0.0
+	var tenia_escudo := jugador.escudo > 0.0
+	var parado := 0.0
+	if jugador.escudo > 0.0 and dano > 0.0:
+		parado = minf(jugador.escudo, dano)
+		jugador.escudo -= parado
+		dano -= parado
+		decir("护盾抵消了{上色(round(护盾抵消), '护盾')}点伤害！", {"护盾抵消": parado})
+	jugador.vida -= dano
+	decir("你受到了{上色(round(造成的伤害), '伤害')}点伤害！", {"造成的伤害": dano})
+	if recibe_dano:
+		var escudo_roto := tenia_escudo and jugador.escudo <= 0.0
+		clase.al_recibir_dano(self, ClaseJugador.DanoRecibido.new(dano, parado, escudo_roto, vida_antes))
+	return dano_final
+
+
+# ---------------------------------------------------------------------------------------------
+# Textos
+# ---------------------------------------------------------------------------------------------
+
+## Emite una línea del registro. `clave` es la plantilla en chino del texto (ver Idioma) y
+## `locales` sus variables.
+func decir(clave: String, locales: Dictionary = {}) -> void:
+	mensaje.emit(Idioma.formatear(clave, entorno_texto(locales)))
+
+
+## Entorno para Idioma.formatear() con lo que casi todos los textos de combate usan. Sin enemigo
+## (lo que el personaje se hace a sí mismo) no lleva su nombre.
+func entorno_texto(locales: Dictionary = {}) -> Dictionary:
+	var entorno := {"技能名": _texto_nombre_habilidad}
+	if enemigo != null:
+		entorno["敌人名字"] = enemigo.nombre
+		entorno["敌人名字文字"] = _texto_nombre_enemigo
+	entorno.merge(locales, true)
+	return entorno
+
+
+## 敌人名字文字()
+func _texto_nombre_enemigo(_argumentos: Array, codigo: String) -> String:
+	return enemigo.nombre_mostrado(codigo)
+
+
+## 技能名(ranura)
+func _texto_nombre_habilidad(argumentos: Array, codigo: String) -> String:
+	return Idioma.nombre(jugador.nombre_habilidad(int(argumentos[0])), codigo)

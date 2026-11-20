@@ -4,12 +4,13 @@ extends RefCounted
 ## `if 行动详情_角色 == "…"` repartidos por la sección 玩家战斗; aquí cada clase es una subclase
 ## que sobrescribe los «ganchos» que necesita y guarda su estado de combate (capas, formas…).
 ##
-## Esta base es una clase sin nada especial. Los ganchos reciben el Combate en vez de guardarlo
-## (Combate ya guarda la clase: guardarse mutuamente dejaría los dos objetos sin liberar).
+## Esta base es una clase sin nada especial. Los ganchos reciben el Duelo (el personaje contra un
+## enemigo) en vez de guardarlo: el Duelo ya guarda la clase, y guardarse mutuamente dejaría los dos
+## objetos sin liberar. Valen igual para el combate por turnos y para el de tiempo real.
 ##
 ## Para portar una clase nueva: crear la subclase, registrarla en Combate._crear_clase() y, si
 ## necesita un gancho que aún no existe (los `if` de clase que quedan en 敌人对玩家造成伤害(),
-## 回合结束(), 玩家普攻()…), añadirlo aquí con el comportamiento neutro y llamarlo desde Combate.
+## 回合结束(), 玩家普攻()…), añadirlo aquí con el comportamiento neutro y llamarlo desde el Duelo.
 ## Y rellenar los tres ganchos del final, que son lo que la IA enemiga de nivel 5 sabe de la clase.
 
 
@@ -45,23 +46,23 @@ func limpiar_estado() -> void:
 ## Parte de clase de 敌人对玩家造成伤害(), después de quitarle la vida al jugador. Solo se llama si el
 ## golpe le hizo daño (quedó algo tras las reducciones, aunque lo parase el escudo), y también si lo
 ## ha matado: lo que se gasta al recibir daño se gasta igual. Lo de 坦克系受伤以后() (devolver el
-## daño…) solo pasa si sigue vivo; eso lo mira cada clase (combate.jugador.vida > 0).
-func al_recibir_dano(_combate: Combate, _golpe: DanoRecibido) -> void:
+## daño…) solo pasa si sigue vivo; eso lo mira cada clase (duelo.jugador.vida > 0).
+func al_recibir_dano(_duelo: Duelo, _golpe: DanoRecibido) -> void:
 	pass
 
 
 ## Parte de clase de 暴击判定以后(): tras cada golpe del jugador que podía ser crítico (los de
-## Combate.atacar_enemigo() con puede_criticar o critico_seguro), acierte o falle, después de los
+## Duelo.atacar_enemigo() con puede_criticar o critico_seguro), acierte o falle, después de los
 ## mensajes del daño. `fue_critico` es 玩家刚才暴击了 (si falló, false). Lo usa el Asesino
 ## (刺客攻击以后()); cuando se porte, también 虎杖悠仁 (虎杖悠仁暴击了()).
-func tras_decidir_critico(_combate: Combate, _fue_critico: bool) -> void:
+func tras_decidir_critico(_duelo: Duelo, _fue_critico: bool) -> void:
 	pass
 
 
 ## Parte de clase de 回合结束(): al acabar el turno de `quien` (Combate.JUGADOR / Combate.ENEMIGO).
 ## Va antes de las cuentas atrás del enemigo (变硬, 嗜血), como en el original. (Al portar 重装骑士:
 ## su definitiva y su habilidad 2 se cuentan DESPUÉS de las del enemigo; necesitará otro gancho.)
-func fin_de_turno(_combate: Combate, _quien: StringName) -> void:
+func fin_de_turno(_duelo: Duelo, _quien: StringName) -> void:
 	pass
 
 
@@ -91,17 +92,17 @@ func basico_puede_criticar() -> bool:
 
 
 ## Daño que el ataque básico suma al del ataque (坦克普攻额外伤害()).
-func dano_extra_basico(_combate: Combate) -> float:
+func dano_extra_basico(_duelo: Duelo) -> float:
 	return 0.0
 
 
 ## Parte de clase de 玩家造成伤害加成(), en %.
-func bono_dano_hecho(_combate: Combate) -> float:
+func bono_dano_hecho(_duelo: Duelo) -> float:
 	return 0.0
 
 
 ## Parte de clase de 玩家受到伤害减免(), en %.
-func reduccion_dano_recibido(_combate: Combate) -> float:
+func reduccion_dano_recibido(_duelo: Duelo) -> float:
 	return 0.0
 
 
@@ -116,18 +117,18 @@ func coste_definitiva(jugador: Jugador) -> float:
 
 
 ## 大招能用()
-func definitiva_disponible(combate: Combate) -> bool:
-	return combate.jugador.energia >= coste_definitiva(combate.jugador)
+func definitiva_disponible(duelo: Duelo) -> bool:
+	return duelo.jugador.energia >= coste_definitiva(duelo.jugador)
 
 
-## 玩家用技能(): usa la habilidad 1, la 2 o la definitiva (Combate.Accion). Devuelve true si se
+## 玩家用技能(): usa la habilidad 1, la 2 o la definitiva (Duelo.Accion). Devuelve true si se
 ## usó y el turno termina; false si no se pudo usar (el jugador elige otra cosa).
-func usar_habilidad(_combate: Combate, _accion: int) -> bool:
+func usar_habilidad(_duelo: Duelo, _accion: int) -> bool:
 	return false
 
 
 ## Parte de clase de 战斗状态文字(): los efectos activos, cada uno como texto {zh, es, en}.
-func textos_estado(_combate: Combate) -> Array[Dictionary]:
+func textos_estado(_duelo: Duelo) -> Array[Dictionary]:
 	return []
 
 
@@ -144,7 +145,7 @@ func textos_estado(_combate: Combate) -> Array[Dictionary]:
 ## con ia.dano_de_golpe_del_jugador() (玩家出手伤害()).
 func golpes_previstos(ia: IAEnemigo) -> Array[float]:
 	var jugador := ia.jugador
-	var basico := ataque_en_combate(jugador) * jugador.valores_habilidad[0] / 100.0 + dano_extra_basico(ia.combate)
+	var basico := ataque_en_combate(jugador) * jugador.valores_habilidad[0] / 100.0 + dano_extra_basico(ia.duelo)
 	var golpes: Array[float] = [ia.dano_de_golpe_del_jugador(basico, basico_puede_criticar())]
 	return golpes
 
