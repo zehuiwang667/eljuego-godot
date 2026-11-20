@@ -352,8 +352,8 @@ almacén, logros nuevos. Está pasado a `DISENO_ATB.md`, `DISENO_MOCHILA.md`, `D
 `DISENO_PROGRESION.md`, cada uno con sus dudas abiertas. Las historias de los personajes y el casino nuevo
 son DLC: no se hacen.
 
-Decisión (el usuario dejó decidir las tareas y la forma de trabajar; falta que confirme el ATB, que el PDF
-marca «应该»):
+Decisión (el usuario dejó decidir las tareas y la forma de trabajar; el ATB lo confirmó el mismo día:
+«ahora haremos ATB»):
 
 - **Se para el port 1:1 por turnos.** Las 4 clases portadas se quedan; las 6 que faltan ya no se portan por
   turnos (luego habría que rehacer todo lo de turnos): se harán directamente en ATB.
@@ -382,9 +382,11 @@ pasiva 1 con enfriamiento de 20 s; 虎杖悠仁: pasiva 2 cada 5 s y definitiva 
 **Regla del usuario** (comentario de descripciones_habilidades.json, 前线装甲): «等冷却好了就算一回合» — para
 el 前线装甲, un turno es hasta que se le acaba el enfriamiento; su definitiva no entra en enfriamiento, deja
 elegir la habilidad 1 o 2 y después sí. Lo mismo para el 拳脚武师: «不结束回合» = sigue sin enfriamiento.
-**Todavía en turnos y sin segundos** (duda C5 de `DISENO_ATB.md`): 变硬 (敌人_变硬冷却回合 3), 嗜血
-(敌人_嗜血持续回合 3), pociones (药水持续回合 3, 持续型多几回合 1), 剧情杀回合 3, 敌人智能_最多忍几回合 2, y
-«切换形态后的下一个回合» de la pasiva 1 del 重装骑士.
+**Regla general del usuario (2026-11-20)**: N turnos del original = 5·N segundos («2 rondas, 10 s; 3
+rondas, 15 s»). Así: 变硬 se enfría 15 s (敌人_变硬冷却回合 3), 嗜血 dura 15 s (敌人_嗜血持续回合 3), las
+pociones duran 15 s (药水持续回合 3) y las de tipo 持续, 5 s más (持续型多几回合 1). Excepción: el 剧情杀 llega a
+los **30 s**. Aguantar la definitiva (敌人智能_最多忍几回合 2) no pasa a segundos: va con la IA nueva. Falta ver
+«切换形态后的下一个回合» de la pasiva 1 del 重装骑士 (fase 10).
 
 Lo que estaba anotado por clase:
 - **Combate y enemigo**: el bucle 战斗事件 (acción del jugador → turno del enemigo), 回合结束 con las
@@ -455,6 +457,8 @@ Origen de casi todo: `docs/diseno/2026-11-20_角色故事和更多内容.pdf` (c
   ampliar la mochila.
 - `docs/DISENO_PROGRESION.md` (2026-11-20): flujo de la partida, modo equipo, nombres de los personajes,
   logros nuevos y DLC (vacío a propósito).
+- `docs/ENEMIGOS.md` (2026-11-20): los 66 enemigos del original por capítulo y piso, con una columna vacía
+  para las habilidades propias que el usuario va a pensar para cada uno. Hasta entonces, las 13 de ahora.
 
 ## Plan (desde el 2026-11-20)
 
@@ -464,7 +468,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | Fase | Qué | Necesita respuesta a |
 |---|---|---|
 | 6 | El PDF por escrito en los DISENO_*.md — **hecha (2026-11-20)** | — |
-| 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos de 刷新敌人: rejilla 8×6, enfriamiento por velocidad, cuenta atrás, multiplicador del tiempo, moverse, alcance, habilidades, victoria y derrota, señales; escena de prueba fea | C1–C9, A1, S6 |
+| 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos de 刷新敌人: rejilla 8×6, enfriamiento por velocidad, cuenta atrás, multiplicador del tiempo, moverse, alcance, habilidades, victoria y derrota, señales; escena de prueba fea. Propuesta de estructura enviada el 2026-11-20, falta el visto bueno | C1a, C1b, C2b, C10 (las demás, contestadas el 2026-11-20) |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json | — |
 | 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 | S1–S5 |
@@ -506,5 +510,8 @@ Sigue pendiente de antes (irá en la fase que toque):
   provisional solo si el usuario lo pide, y marcado como tal.
 - **Dudas**: por tandas, en los DISENO_*.md, con la fase que bloquean.
 - **Al acabar cada fase**: MIGRACION.md al día y el prompt para la conversación siguiente.
-- **Git**: el proyecto no tiene. Propuesto el 2026-11-20 iniciar un repositorio local (sin remoto) antes de la
-  fase 7, para poder deshacer cualquier cambio de un agente.
+- **Git**: repositorio local desde el 2026-11-20 (rama `main`, sin remoto; `wallpapers/` fuera, no es del
+  juego). Un commit al acabar cada fase y cada encargo de un agente, para poder deshacerlo.
+- **Código pensado para mods** (petición opcional del usuario, 2026-11-20): el contenido (clases, enemigos,
+  habilidades) se da de alta en un registro y sus números van en datos, sin listas cerradas en el código, para
+  que en el futuro se puedan añadir personajes y enemigos sin tocar el núcleo.

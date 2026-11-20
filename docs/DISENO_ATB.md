@@ -134,17 +134,18 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
 
 ## Fórmula de los stats (数值计算公式)
 
-- **基础加成** (subida base, permanente): bendiciones (祝福), poción irreversible (不可逆药水) y pasiva avanzada
-  (进阶被动). Un porcentaje se aplica sobre el valor base; los puntos se suman tal cual.
+- **基础加成** (subida base, permanente): bendiciones (祝福), poción irreversible (不可逆药水), pasiva avanzada
+  (进阶被动) y, desde el 2026-11-20, **los amuletos**. Un porcentaje se aplica sobre el valor base; los puntos
+  se suman tal cual.
   Ejemplo del PDF: ataque base 50 + (30 % de 成神祝福 + 10 de 不可逆药水 + 50 % de la pasiva del 重装骑士) =
   50 + 15 + 10 + 25 = 100; los 50 que suben son el 基础加成.
-- **额外加成** (subida extra, temporal): amuletos, efectos de habilidades, pasivas… Se pierde al acabar el
-  combate (los amuletos se pueden quitar).
+- **额外加成** (subida extra, temporal): efectos de habilidades, pasivas… Se pierde al acabar el combate.
+  (El PDF ponía aquí también los amuletos, «护符可以取下来»; el usuario los pasó al 基础加成 el 2026-11-20.)
 - **Regla**: cuando una habilidad sube un stat en porcentaje (p. ej. la habilidad 1 del 战士), el
-  porcentaje se calcula sobre **base + 基础加成**, nunca con el 额外加成 (amuletos, otras mejoras), para que
+  porcentaje se calcula sobre **base + 基础加成**, nunca con el 额外加成 (otras mejoras de combate), para que
   las subidas no se alimenten unas a otras sin fin.
-- **(mío)** Hoy el port, como el original, calcula la capa del 战士 sobre el ataque final, que ya
-  incluye los amuletos (`Guerrero.ataque_por_capa()` = 每层增益攻击力()). Con esta regla cambia: duda S6.
+- Con los amuletos en el 基础加成, esto es lo que ya hace el port: la capa del 战士 se calcula sobre el ataque
+  con amuletos y sin las subidas de combate (`Guerrero.ataque_por_capa()` = 每层增益攻击力()).
 
 ## IA enemiga (敌人智商)
 
@@ -167,27 +168,46 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
 | 凶猛 | Probabilidad de atacar «绝对» mayor que la de retirarse |
 | 灵活 | Probabilidad de atacar «绝对» menor que la de retirarse |
 
+## Respuestas del usuario (2026-11-20)
+
+- **ATB confirmado** («ahora haremos ATB»): se para el port por turnos.
+- **Enemigos** (C1): velocidad **50 + sube por piso**; movimiento al azar: **10 (50 %), 20 (30 %), 30 (20 %)**;
+  alcance **10** de momento. Salen **de 1 a 8**, en cualquier casilla de **las 2 últimas columnas**; menos en
+  los pisos bajos y más en los altos. Cuánto sube la velocidad y cuántos salen en cada piso: dudas C1a y C1b.
+- **Inicio** (C2): **todos empiezan con el enfriamiento** (nadie está listo al empezar).
+- **Multiplicador del tiempo** (C3): **0.25×, 0.5×, 1×, 1.5×, 2×, 3×**.
+- **Cuenta atrás** (C4): «solo las de batalla». **(mío)** Se entiende que la cuenta atrás del principio está en
+  todos los combates y solo en ellos; falta cuánto dura (C2b).
+- **Turnos del original** (C5): **N turnos = 5·N segundos** («si pone 2 rondas, 10 segundos; si pone 3, 15»):
+  变硬 se enfría 15 s, 嗜血 dura 15 s, las pociones duran 15 s (+5 s las de tipo 持续). **剧情杀: a los 30 s.**
+  Aguantar la definitiva (敌人智能_最多忍几回合) se resuelve con la IA nueva, no con segundos.
+- **Energía de los enemigos** (C6): como ahora.
+- **Moverse** (C7): también en L; **no se atraviesan unidades**.
+- **Alcance** (C8): con 20 sí se pega en diagonal, «cada 20 se pega solo una en diagonal». **(mío)** Equivale a
+  contar la distancia en pasos de 4 direcciones (|dx| + |dy|) × 10 ≤ alcance: la casilla diagonal vecina
+  cuesta 20 y dos casillas en línea, también 20.
+- **IA** (A1): «puedes hacer una mezcla»; Claude decide qué se queda de la de ahora y qué se usa de la nueva.
+- **% de las habilidades** (S6): los amuletos pasan al 基础加成 (ver «Fórmula de los stats»).
+- **Enemigos con habilidades propias**: el usuario las pensará para cada enemigo; la lista de nombres por
+  capítulo y piso está en `docs/ENEMIGOS.md`. Hasta entonces se usan las 13 habilidades enemigas de ahora.
+- **Código flexible** (opcional): pensado para que en el futuro se puedan añadir personajes y demás con mods.
+
 ## Dudas abiertas
 
-Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md). Ninguna tiene respuesta todavía.
+Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 
 **Para el núcleo ATB (tiempo, campo, movimiento)**
-- C1. Enemigos: ¿velocidad, movimiento y alcance? (¿fijos, o al azar por piso y tipo como la vida?)
-  ¿Cuántos enemigos por combate según capítulo y piso, y en qué filas aparecen?
-- C2. Cuenta atrás del principio: ¿cuántos segundos? ¿Al empezar todos tienen el enfriamiento a 0 (listos)
-  o lleno?
-- C3. Multiplicador del tiempo: ¿qué valores se pueden elegir?
-- C4. «计时器（某些关卡则为倒计时）»: ¿qué niveles llevan cuenta atrás, cuánto dura y qué pasa al llegar a 0?
-- C5. Números que siguen en turnos y no tienen segundos: 变硬 (3 turnos de enfriamiento), 嗜血 (3 turnos),
-  pociones (药水持续回合 3, 持续型多几回合 +1), 剧情杀 (3 turnos), IA 最多忍几回合 (2). ¿Pasan a segundos
-  (cuántos) o vale para todos la regla del comentario del 前线装甲 («等冷却好了就算一回合»: un turno de una
-  unidad = hasta que se le acaba el enfriamiento)?
-- C6. Energía de los enemigos: ¿la ganan igual que ahora (por acción)?
-- C7. Moverse 2 casillas: ¿siempre en línea recta o también en L (1 + 1 girando)? ¿Se puede atravesar o
-  compartir casilla con otra unidad?
-- C8. Alcance 20: ¿2 casillas en línea recta, o cualquier casilla a 2 pasos (lo que incluye las
-  diagonales vecinas)?
+- C1a. ¿Cuánto sube la velocidad de los enemigos por piso? Por ejemplo, como la precisión y el crítico del
+  original (×(1 + piso/10): 50 en el piso 0, 100 en el 10), como la vida, el ataque y la defensa
+  (×(1 + piso/8): 112,5 en el 10) u otra cantidad fija por piso.
+- C1b. ¿Cuántos enemigos salen en cada piso (de 1 a 8)? Por ejemplo, un tope que sube con el piso y un
+  sorteo entre 1 y el tope. ¿Los jefes y las élites salen solos o con más enemigos?
+- C2b. Cuenta atrás del principio del combate: ¿cuántos segundos?
+- C4. El reloj del PDF («某些关卡则为倒计时»): ¿hay combates con límite de tiempo? ¿Qué pasa al llegar a 0?
 - C9. 2×2 de 魔神 y 天神: ¿cómo cuentan la distancia y el alcance (desde su casilla más cercana)?
+- C10. ¿En qué casilla de la columna izquierda aparece cada personaje: al azar, en el centro, la elige el
+  jugador?
+- C11. Con alcance 20, ¿se puede pegar por encima de una unidad que está en medio?
 
 **Para el odio y el equipo**
 - T1. La subida por golpes: ¿se suma en cada golpe (`10·1^1.1 + 10·2^1.1 + …`, que se queda aunque baje
@@ -210,13 +230,8 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md). Ninguna tiene 
 - S4. ¿Los enemigos tienen también velocidad y la usa alguna habilidad enemiga?
 - S5. Ralentizar el tiempo (definitiva del 虎杖, combos del 拳脚武师): ¿a qué velocidad? (Se pregunta al
   portar esas clases.)
-- S6. La regla «los % se calculan sobre base + 基础加成»: cambia la capa del 战士 (hoy se calcula sobre el
-  ataque con amuletos). ¿Se aplica ya a todas las habilidades en %?
 
 **Para la IA**
-- A1. ¿La IA nueva (0–5) sustituye a la de ahora (1–5, `combate/ia_enemigo.gd`: elige entre curarse,
-  golpe fuerte, definitiva, guardar energía…) o se suma (la de ahora decide qué hace; la nueva, a quién
-  y adónde va)?
 - A2. Números de la IA nueva: ¿cuánta vida es «poca» para retirarse?, ¿cuánto menos le influye el odio en
   los niveles 3, 4 y 5?, ¿qué es exactamente «拉扯» y «走位»?, ¿«理解角色的技能机制» es lo que hace hoy el
   nivel 5 (contramedidas)?
