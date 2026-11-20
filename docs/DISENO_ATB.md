@@ -171,13 +171,16 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
 ## Respuestas del usuario (2026-11-20)
 
 - **ATB confirmado** («ahora haremos ATB»): se para el port por turnos.
-- **Enemigos** (C1): velocidad **50 + sube por piso**; movimiento al azar: **10 (50 %), 20 (30 %), 30 (20 %)**;
-  alcance **10** de momento. Salen **de 1 a 8**, en cualquier casilla de **las 2 últimas columnas**; menos en
-  los pisos bajos y más en los altos. Cuánto sube la velocidad y cuántos salen en cada piso: dudas C1a y C1b.
-- **Inicio** (C2): **todos empiezan con el enfriamiento** (nadie está listo al empezar).
+- **Enemigos** (C1): velocidad **50 × (1 + piso/8)**, con el piso del juego como la vida, el ataque y la
+  defensa (50 en el piso 0, 112,5 en el 10, 181,25 en el 21, último del 第八章); movimiento al azar:
+  **10 (50 %), 20 (30 %), 30 (20 %)**; alcance **10** de momento. Salen **de 1 a 8**, en cualquier casilla de
+  **las 2 últimas columnas**; cuántos, según el tipo de combate y el piso: ver «Encuentros».
+- **Inicio** (C2, C10): los enemigos ya están en el campo; **el jugador elige la casilla de cada personaje** en
+  la columna izquierda y **luego** empieza una **cuenta atrás de 3 s**. Al acabar, **todos empiezan con el
+  enfriamiento** (nadie está listo).
 - **Multiplicador del tiempo** (C3): **0.25×, 0.5×, 1×, 1.5×, 2×, 3×**.
-- **Cuenta atrás** (C4): «solo las de batalla». **(mío)** Se entiende que la cuenta atrás del principio está en
-  todos los combates y solo en ellos; falta cuánto dura (C2b).
+- **Cuenta atrás** (C4): «solo las de batalla». **(mío)** La cuenta atrás del principio está en todos los
+  combates y solo en ellos.
 - **Turnos del original** (C5): **N turnos = 5·N segundos** («si pone 2 rondas, 10 segundos; si pone 3, 15»):
   变硬 se enfría 15 s, 嗜血 dura 15 s, las pociones duran 15 s (+5 s las de tipo 持续). **剧情杀: a los 30 s.**
   Aguantar la definitiva (敌人智能_最多忍几回合) se resuelve con la IA nueva, no con segundos.
@@ -192,21 +195,48 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
   capítulo y piso está en `docs/ENEMIGOS.md`. Hasta entonces se usan las 13 habilidades enemigas de ahora.
 - **Código flexible** (opcional): pensado para que en el futuro se puedan añadir personajes y demás con mods.
 
+## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
+
+Lo que dijo el usuario va tal cual. Lo que pasa entre el primer piso y el último lo dejó decidir a Claude
+(«el progreso entre probabilidades y cantidad de aparición entre pisos decídelo tú»): va marcado **(mío)**.
+
+- **(mío) Avance en el capítulo**: `t = (piso − primer piso del capítulo) / (último − primero)`, de 0 en el
+  primer piso que se juega a 1 en el último. Vale igual para los capítulos que suben, los 第九章 (que bajan)
+  y el 第八章 (pisos 11–21 del juego).
+- **Combate normal**: en el primer piso, 1 (50 %), 2 (25 %), 3 (15 %), 4 (10 %), y nunca de 5 a 8; en el último,
+  5 (50 %), 6 (25 %), 7 (15 %), 8 (10 %), y nunca de 1 a 4.
+  **(mío)** Entre medias, los mismos % sobre cantidades que suben de una en una: desplazamiento = redondeo de
+  4·t.
+
+  | Pisos desde el primero | Cantidades (50 / 25 / 15 / 10 %) |
+  |---|---|
+  | 0–1 | 1, 2, 3, 4 |
+  | 2–3 | 2, 3, 4, 5 |
+  | 4–6 | 3, 4, 5, 6 |
+  | 7–8 | 4, 5, 6, 7 |
+  | 9–10 | 5, 6, 7, 8 |
+
+- **Combate de élite**: como mucho 4. Cantidad en todos los pisos: 1 (50 %), 2 (25 %), 3 (15 %), 4 (10 %).
+  Cada enemigo es élite con un % que depende de cuántos salen: en el primer piso, con 2 → 60 %, con 3 → 25 %,
+  con 4 → 15 %; en el último, 2 → 15 %, 3 → 25 %, 4 → 60 %. Siempre hay al menos 1 élite (si sale 1, es élite).
+  **(mío)** Entre medias, cada % en línea recta con t. Si en el sorteo no sale ninguna élite, una al azar pasa
+  a serlo.
+- **Combate de jefe** (todos los jefes: el de la sala 9, el jefe final del capítulo y el improvisado de la
+  sala 3): el jefe y su escolta. En el primer piso, escolta normal (75 %) de 1 (50 %), 2 (25 %), 3 (15 %),
+  4 (10 %), o de élite (25 %) de 1 (70 %), 2 (30 %). En el último, normal (25 %) de 1 (10 %), 2 (15 %),
+  3 (25 %), 4 (50 %), o de élite (75 %) de 1 (30 %), 2 (70 %). **(mío)** Entre medias, cada % en línea recta.
+- **(mío) Qué es cada uno**, como en el original: el normal es un 小怪 del capítulo al azar (sus nombres, en
+  `ENEMIGOS.md`); la élite, «精英» + un normal, con la subida de élite (精英数值提升最少/最多) y sus habilidades
+  sorteadas como 精英怪; el jefe, con la subida de jefe (y la del jefe final del capítulo) y su nivel de IA.
+- Dónde: cualquier casilla libre de las 2 últimas columnas (2×2 para 魔神 y 天神).
+
 ## Dudas abiertas
 
 Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 
-**Para el núcleo ATB (tiempo, campo, movimiento)**
-- C1a. ¿Cuánto sube la velocidad de los enemigos por piso? Por ejemplo, como la precisión y el crítico del
-  original (×(1 + piso/10): 50 en el piso 0, 100 en el 10), como la vida, el ataque y la defensa
-  (×(1 + piso/8): 112,5 en el 10) u otra cantidad fija por piso.
-- C1b. ¿Cuántos enemigos salen en cada piso (de 1 a 8)? Por ejemplo, un tope que sube con el piso y un
-  sorteo entre 1 y el tope. ¿Los jefes y las élites salen solos o con más enemigos?
-- C2b. Cuenta atrás del principio del combate: ¿cuántos segundos?
+**Para el núcleo ATB (tiempo, campo, movimiento)**: ninguna bloquea la fase 7.
 - C4. El reloj del PDF («某些关卡则为倒计时»): ¿hay combates con límite de tiempo? ¿Qué pasa al llegar a 0?
 - C9. 2×2 de 魔神 y 天神: ¿cómo cuentan la distancia y el alcance (desde su casilla más cercana)?
-- C10. ¿En qué casilla de la columna izquierda aparece cada personaje: al azar, en el centro, la elige el
-  jugador?
 - C11. Con alcance 20, ¿se puede pegar por encima de una unidad que está en medio?
 
 **Para el odio y el equipo**

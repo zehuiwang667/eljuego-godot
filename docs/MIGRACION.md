@@ -468,7 +468,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | Fase | Qué | Necesita respuesta a |
 |---|---|---|
 | 6 | El PDF por escrito en los DISENO_*.md — **hecha (2026-11-20)** | — |
-| 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos de 刷新敌人: rejilla 8×6, enfriamiento por velocidad, cuenta atrás, multiplicador del tiempo, moverse, alcance, habilidades, victoria y derrota, señales; escena de prueba fea. Propuesta de estructura enviada el 2026-11-20, falta el visto bueno | C1a, C1b, C2b, C10 (las demás, contestadas el 2026-11-20) |
+| 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea. Estructura: sección «Fase 7 — núcleo ATB» | — (todas contestadas el 2026-11-20) |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json | — |
 | 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 | S1–S5 |
@@ -492,6 +492,48 @@ Sigue pendiente de antes (irá en la fase que toque):
   con `prob_critico` (nota en `Jugador.actualizar_stats_finales()`).
 - Descripciones de las habilidades del jugador con sus números actuales (更新行动详情).
 - Consola de desarrollo (`/iq` y compañía).
+
+## Fase 7 — núcleo ATB: estructura propuesta (2026-11-20)
+
+Enviada al usuario el 2026-11-20; contestó los datos que faltaban sin pedir cambios. Un 战士 contra 1–8
+enemigos en la rejilla, en tiempo real, con una escena de prueba fea.
+
+1. `combate/duelo.gd`: lo que resuelve cada golpe entre un personaje y un enemigo (acierto, crítico, defensa,
+   escudos, energía, textos), sacado de `Combate`. Los ganchos de `ClaseJugador`, `HabilidadesEnemigo.ejecutar()`
+   e `IAEnemigo.decidir()` pasan a recibir el duelo en vez del combate por turnos. El combate por turnos sigue,
+   montado sobre el duelo, y la diferencial tiene que seguir dando 0 diferencias: es la prueba de que la
+   separación no cambió nada.
+2. `atb/campo.gd`: rejilla 8×6, quién ocupa cada casilla, distancia |dx| + |dy| (se llega si distancia × 10 ≤
+   alcance), casillas a las que se puede mover (en L, sin atravesar unidades), colocación.
+3. `atb/unidad.gd`: un personaje (Jugador + ClaseJugador) o un enemigo en el campo, con su casilla y tamaño
+   (1×1; 2×2 para 魔神 y 天神), velocidad, movimiento, alcance y enfriamiento restante.
+4. `atb/combate_atb.gd` (RefCounted, sin nodos): colocación (el jugador elige la casilla de cada personaje en la
+   columna izquierda), cuenta atrás de 3 s, reloj con multiplicador y paso fijo (`avanzar(dt)`: la misma
+   semilla da el mismo combate), enfriamiento = 5 s / (velocidad / 100) tras cada acción y lleno al empezar,
+   órdenes (habilidad con o sin objetivo, moverse), efectos que duran segundos (5 s por turno del original;
+   剧情杀 a los 30 s), victoria y derrota, y señales para la pantalla.
+5. `atb/ia_atb.gd`, mezcla de IA (decisión de Claude, duda A1). Qué hace: la IA de ahora (niveles 1–5) cuando
+   se le acaba el enfriamiento. A quién: al único personaje (en la fase 8, por odio). Adónde: si lo elegido es
+   un golpe y no llega, se acerca por el camino más corto; si no puede ni moverse ni pegar, espera sin gastar
+   el enfriamiento. 敌人_忍住大招 cuenta acciones del propio enemigo hasta la fase 11. Retirarse, kitear, el
+   nivel 0 y las etiquetas van en la fase 11.
+6. `atb/encuentros.gd`: qué enemigos salen en un combate normal, de élite o de jefe según el piso
+   (`DISENO_ATB.md`, «Encuentros»), con los nombres de su capítulo (`ENEMIGOS.md`).
+7. `nucleo/registro.gd` (autoload, para mods): las clases y las habilidades de enemigo se dan de alta por
+   nombre; nada de listas cerradas en el código.
+8. `datos/datos_atb.json`: los números nuevos (10 personajes, enemigos, tiempos, multiplicadores,
+   encuentros), cada uno con su referencia. Los 3 JSON del original no se tocan.
+9. `pruebas/escena_atb.tscn`: escena fea con la rejilla dibujada (colocar; clic en el personaje para ver sus
+   botones; clic en un enemigo o una casilla; selector del multiplicador; registro de mensajes en el idioma
+   elegido; `--captura` y `--auto` sin pantalla). Pasa a ser la escena principal.
+10. Pruebas: `prueba_logica` con números a mano (5 / 0,9 = 5,556 s; 2 turnos = 10 s; a ×2, la mitad de tiempo
+    real; alcance 20 = 12 casillas; movimiento en L y sin atravesar; nadie actúa antes de su primer
+    enfriamiento; las tablas de encuentros en los pisos 0, 5 y 10), combates enteros simulados con semilla y la
+    diferencial del combate por turnos sin diferencias.
+
+Fuera de la fase 7: equipo y odio (8), las otras clases (9–10), la IA nueva (11), pociones y mochila (12),
+salas y capítulos (13), interfaz definitiva (14) y las habilidades propias de cada enemigo (cuando el
+usuario las diseñe).
 
 ## Forma de trabajar (desde el 2026-11-20)
 
