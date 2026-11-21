@@ -179,6 +179,7 @@ func _ready() -> void:
 	_probar_registro()
 	_probar_campo()
 	_probar_unidades()
+	_probar_odio()
 	_probar_combate_atb()
 	_probar_movimiento_atb()
 	_probar_espera_atb()
@@ -2904,8 +2905,11 @@ func _probar_datos_atb() -> void:
 	_igual(Datos.num_atb(Datos.A_TIEMPO, "每回合秒数"), 5.0, "cada turno del original son 5 s")
 	_igual(Datos.num_atb(Datos.A_TIEMPO, "剧情杀秒数"), 30.0, "el 剧情杀, a los 30 s")
 	_igual(Datos.lista_atb(Datos.A_TIEMPO, "时间倍率"), [0.25, 0.5, 1.0, 1.5, 2.0, 3.0], "multiplicadores del tiempo")
+	_igual(Datos.entero_atb(Datos.A_EQUIPO, "最多人数"), 4, "un equipo de 4 como mucho")
+	_igual(Datos.tabla_atb(Datos.A_LIDER, "战士")["共享比例"], 50.0, "el líder 战士 comparte el 50 %")
+	_cierto(Datos.atb[Datos.A_LIDER].has("出处"), "los efectos de líder tienen su referencia")
 	# Cada número lleva su referencia en «出处».
-	for seccion: String in [Datos.A_CAMPO, Datos.A_TIEMPO, Datos.A_ENEMIGOS, Datos.A_ENCUENTROS]:
+	for seccion: String in [Datos.A_CAMPO, Datos.A_TIEMPO, Datos.A_ENEMIGOS, Datos.A_ENCUENTROS, Datos.A_ODIO, Datos.A_EQUIPO]:
 		var tabla: Dictionary = Datos.atb[seccion]
 		var referencias: Dictionary = tabla.get("出处", {})
 		for clave: String in tabla:
@@ -2923,7 +2927,7 @@ func _probar_datos_atb() -> void:
 	var del_original := {}
 	for entrada: Dictionary in Datos.textos:
 		del_original[entrada[Idioma.ZH]] = true
-	_cierto(Datos.textos_atb().size() >= 7, "hay textos nuevos")
+	_cierto(Datos.textos_atb().size() >= 8, "hay textos nuevos")
 	for entrada: Dictionary in Datos.textos_atb():
 		var clave: String = entrada.get(Idioma.ZH, "")
 		for codigo in Idioma.CODIGOS:
@@ -3074,6 +3078,10 @@ func _probar_unidades() -> void:
 	var asesino := Unidad.de_personaje(Jugador.crear(Jugador.CLASE_ASESINO), Asesino.new())
 	_igual(asesino.enfriamiento_completo(), 5.0 / 1.2, "刺客: 5 / 1,2")
 	_igual(asesino.movimiento, 20.0, "el 刺客 anda hasta 2 casillas")
+	# El odio base, de la misma tabla.
+	_igual(guerrero.odio_base, 100.0, "odio base del 战士: 100")
+	_igual(tanque.odio_base, 150.0, "del 坦克: 150")
+	_igual(asesino.odio_base, 80.0, "del 刺客: 80")
 
 	# Enemigos: velocidad 50 × (1 + piso / 8); movimiento al azar 10 (50 %), 20 (30 %), 30 (20 %); alcance 10.
 	var azar := AzarGuion.new()
@@ -3103,6 +3111,112 @@ func _probar_unidades() -> void:
 		azar.guion([], [0.0])
 		_igual(Unidad.de_enemigo(grande, 10, azar).tamano, Vector2i(2, 2), "%s ocupa 2×2" % nombre)
 	_igual(piso_0.tamano, Vector2i.ONE, "un 史莱姆 ocupa una casilla")
+
+
+## Una unidad suelta con odio base, para probar el odio sin combate.
+func _con_odio(base: float, tamano: Vector2i = Vector2i.ONE) -> Unidad:
+	var unidad := _unidad_suelta(10.0, 10.0, tamano)
+	unidad.odio_base = base
+	return unidad
+
+
+func _probar_odio() -> void:
+	_empezar("Odio (嘲讽值)")
+	# La subida por golpes: 10 · x^1.1 (la gráfica del PDF llega a 1584,9 en x = 100).
+	_igual(Odio.bono_por_golpes(0), 0.0, "sin golpes, nada")
+	_igual(Odio.bono_por_golpes(1), 10.0, "10 × 1^1.1 = 10")
+	_igual(Odio.bono_por_golpes(2), 10.0 * pow(2.0, 1.1), "10 × 2^1.1")
+	_cierto(absf(Odio.bono_por_golpes(2) - 21.4355) < 0.001, "≈ 21,44")
+	_cierto(absf(Odio.bono_por_golpes(3) - 33.4830) < 0.001, "10 × 3^1.1 ≈ 33,48 (el bono de 3 golpes, no la suma 64,9)")
+	_cierto(absf(Odio.bono_por_golpes(100) - 1584.893) < 0.01, "10 × 100^1.1 ≈ 1584,9")
+	# El ejemplo del PDF, equipo de 4: 狂战士 130, 荆棘盾兵 200, 刺客 80, 商人 110 → total 520.
+	var equipo: Array[float] = [Odio.valor(130.0, 0, 0), Odio.valor(200.0, 0, 0), Odio.valor(80.0, 0, 0), Odio.valor(110.0, 0, 0)]
+	_igual(equipo, [130.0, 200.0, 80.0, 110.0] as Array[float], "sin golpes ni distancia, el odio base")
+	var probabilidades := Odio.probabilidades_de(equipo)
+	_igual(probabilidades, [130.0 / 520.0, 200.0 / 520.0, 80.0 / 520.0, 110.0 / 520.0] as Array[float], "cada odio / 520")
+	_igual(Odio.porcentajes_enteros(probabilidades), [25, 39, 15, 21] as Array[int], "25 %, 39 %, 15 %, 21 %, como en el PDF (suman 100)")
+	_igual(Odio.porcentajes_enteros([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0] as Array[float]), [34, 33, 33] as Array[int], "a igual resto, el punto que falta va al primero")
+	# Distancia: 狂战士 a 3 casillas = 30 de distancia → 30 / 10 × 5 = 15 → 115, y el total pasa a 505.
+	_igual(Odio.valor(130.0, 0, 3), 115.0, "狂战士 a 3 casillas: 130 − 15 = 115")
+	_igual(Odio.valor(130.0, 0, 3) + equipo[1] + equipo[2] + equipo[3], 505.0, "el total del equipo pasa a 505")
+	# El tope: 3 × base. Primero el tope y luego la distancia (T3).
+	_igual(Odio.valor(100.0, 15, 0), 100.0 + 10.0 * pow(15.0, 1.1), "战士 con 15 golpes: 100 + 196,7, aún por debajo del tope")
+	_igual(Odio.valor(100.0, 16, 0), 300.0, "con 16 (100 + 211,1): el tope, 3 × 100 = 300")
+	_igual(Odio.valor(100.0, 16, 3), 285.0, "y a 3 casillas: min(311,1, 300) − 15 = 285")
+	# El mínimo: el 50 % del odio base (T3).
+	_igual(Odio.valor(100.0, 0, 10), 50.0, "战士 a 10 casillas: 100 − 50 = 50, justo el mínimo")
+	_igual(Odio.valor(100.0, 0, 11), 50.0, "a 11: sería 45, pero no baja de 50")
+	_igual(Odio.valor(80.0, 0, 9), 40.0, "刺客 a 9 casillas: sería 35 → 40")
+	_igual(Odio.valor(80.0, 0, 12), 40.0, "刺客 a 12 (lo más lejos en 8 × 6): 40")
+	_igual(Odio.valor(100.0, 1, 11), 55.0, "con un golpe, a 11 casillas: 110 − 55 = 55")
+
+	# En el campo: casillas en 4 direcciones (|dx| + |dy|), desde la más cercana de un 2×2 (T2).
+	var campo := Campo.new()
+	var guerrero := _con_odio(100.0)
+	var asesino := _con_odio(80.0)
+	var slime := _con_odio(0.0)
+	var diagonal := _con_odio(0.0)
+	var dios := _con_odio(0.0, Vector2i(2, 2))
+	campo.poner(guerrero, Vector2i(0, 2))
+	campo.poner(asesino, Vector2i(0, 0))
+	campo.poner(slime, Vector2i(3, 2))
+	campo.poner(diagonal, Vector2i(1, 3))
+	campo.poner(dios, Vector2i(6, 2))
+	var odio := Odio.new()
+	_igual(odio.odio(guerrero, slime), 85.0, "战士 a 3 casillas en línea: 100 − 15")
+	_igual(odio.odio(asesino, slime), 55.0, "刺客 a 3 + 2 = 5 casillas: 80 − 25")
+	_igual(odio.odio(guerrero, diagonal), 90.0, "la diagonal vecina son 2 casillas: 100 − 10")
+	_igual(odio.odio(guerrero, dios), 70.0, "un 2×2 en (6, 2), desde su casilla más cercana: 6 casillas, 100 − 30")
+	# Los golpes seguidos: el bono es el de los de ahora y baja 1 cada 7,5 s (T1).
+	odio.registrar_golpe(guerrero, slime)
+	_igual(odio.golpes_seguidos(guerrero, slime), 1, "un golpe")
+	_igual(odio.odio(guerrero, slime), 95.0, "100 + 10 − 15")
+	odio.registrar_golpe(guerrero, slime)
+	odio.registrar_golpe(guerrero, slime)
+	_igual(odio.odio(guerrero, slime), 100.0 + 10.0 * pow(3.0, 1.1) - 15.0, "con 3 golpes: 100 + 33,5 − 15")
+	_igual(odio.golpes_seguidos(asesino, slime), 0, "los golpes son de cada pareja: el 刺客 no lleva ninguno")
+	_igual(odio.golpes_seguidos(guerrero, diagonal), 0, "ni el 战士 a otro enemigo")
+	_igual(odio.odio(asesino, slime), 55.0, "el odio del 刺客 no cambia")
+	for i in 149:
+		odio.avanzar(0.05)
+	_igual(odio.golpes_seguidos(guerrero, slime), 3, "a los 7,45 s siguen los 3")
+	odio.avanzar(0.05)
+	_igual(odio.golpes_seguidos(guerrero, slime), 2, "a los 7,5 s baja a 2")
+	_igual(odio.odio(guerrero, slime), 100.0 + 10.0 * pow(2.0, 1.1) - 15.0, "y el bono, al de 2 golpes (21,4)")
+	odio.avanzar(5.0)
+	odio.registrar_golpe(guerrero, slime)
+	_igual(odio.golpes_seguidos(guerrero, slime), 3, "un golpe nuevo suma 1")
+	_igual(odio.segundos_para_bajar(guerrero, slime), 7.5, "y vuelve a empezar la cuenta de los 7,5 s")
+	odio.avanzar(7.4)
+	_igual(odio.golpes_seguidos(guerrero, slime), 3, "a los 7,4 s del golpe, siguen los 3")
+	odio.avanzar(0.1)
+	_igual(odio.golpes_seguidos(guerrero, slime), 2, "a los 7,5 s, 2")
+	odio.avanzar(15.0)
+	_igual(odio.golpes_seguidos(guerrero, slime), 0, "15 s más, de una vez: 0 (uno cada 7,5 s)")
+	_igual(odio.odio(guerrero, slime), 85.0, "sin golpes, el odio de antes")
+	_igual(odio.segundos_para_bajar(guerrero, slime), 0.0, "y ya no cuenta nada")
+	odio.avanzar(30.0)
+	_igual(odio.golpes_seguidos(guerrero, slime), 0, "no baja de 0")
+
+	# El sorteo: los odios son los pesos (una tirada entre 0 y su suma).
+	var candidatos: Array[Unidad] = [guerrero, asesino]
+	_igual(odio.probabilidades(slime, candidatos), [85.0 / 140.0, 55.0 / 140.0] as Array[float], "85 y 55 de 140")
+	var azar := AzarGuion.new()
+	azar.guion([], [85.0, 85.001])
+	_igual(odio.elegir(slime, candidatos, azar), guerrero, "tirada 85 de 140: el 战士 (de 0 a 85)")
+	_igual(odio.elegir(slime, candidatos, azar), asesino, "tirada 85,001: el 刺客 (de 85 a 140)")
+	_igual(odio.elegir(slime, [guerrero] as Array[Unidad], azar), guerrero, "con uno solo, ese")
+	_cierto(azar.sin_guion == 0 and azar.reales.is_empty(), "y sin tirar el dado")
+	_igual(odio.elegir(slime, [] as Array[Unidad], azar), null, "sin nadie, nadie")
+	var sin_odio_1 := _con_odio(0.0)
+	var sin_odio_2 := _con_odio(0.0)
+	campo.poner(sin_odio_1, Vector2i(2, 0))
+	campo.poner(sin_odio_2, Vector2i(2, 5))
+	_igual(odio.probabilidades(slime, [sin_odio_1, sin_odio_2] as Array[Unidad]), [0.5, 0.5] as Array[float], "con odio base 0 (una clase sin su fila en 角色), a partes iguales")
+	# Lo de una unidad caída se olvida.
+	odio.registrar_golpe(asesino, slime)
+	odio.quitar(slime)
+	_igual(odio.golpes_seguidos(asesino, slime), 0, "los golpes a un enemigo caído se olvidan")
 
 
 # ---------------------------------------------------------------------------------------------

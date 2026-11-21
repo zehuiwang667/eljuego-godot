@@ -45,6 +45,32 @@
 		"商人": {"速度": 90, "移动距离": 10, "攻击距离": 20, "嘲讽值": 110},
 		"出处": "DISENO_ATB.md «Personajes»: la tabla del PDF (速度, 移动距离, 攻击距离, 嘲讽值). La vida, el ataque y la defensa nuevos de esa tabla no están aquí: esperan a la duda S1."
 	},
+	"嘲讽": {
+		"受击提升值": 10,
+		"受击次数指数": 1.1,
+		"受击次数衰减秒数": 7.5,
+		"每格降低": 5,
+		"上限倍数": 3,
+		"下限比例": 50,
+		"出处": {
+			"受击提升值": "DISENO_ATB.md «Odio»: pegar a un enemigo sube el odio del atacante solo para ese enemigo; la subida por defecto es 10 (提升值 × f(受击次数)). Respuesta T1 (2026-11-21): es un bono según los golpes de ahora, 10 · x^1.1, que baja cuando baja x. Respuesta del 2026-11-21: solo cuentan los golpes que aciertan.",
+			"受击次数指数": "Ídem: f(x) = x^1.1 (10 × 1^1.1 el primer golpe; 1584,9 en x = 100).",
+			"受击次数衰减秒数": "Ídem: el número de golpes (受击次数, por pareja atacante–enemigo) baja 1 cada 7,5 s; un golpe nuevo suma 1 y vuelve a empezar la cuenta de los 7,5 s.",
+			"每格降低": "Ídem: cada 10 de distancia (= 1 casilla) entre el enemigo y el personaje, el odio de ese personaje para ese enemigo baja 5 (3 casillas = 30 de distancia → 30 / 10 × 5 = 15). Respuesta T2: casillas en 4 direcciones (|dx| + |dy|), desde la casilla más cercana de un 2×2.",
+			"上限倍数": "Ídem: el odio de un personaje no pasa de 3 × su odio base. Respuesta T3: primero el tope y luego la distancia.",
+			"下限比例": "Respuesta T3 (2026-11-21): «minimo 50% del odio base» (en %)."
+		}
+	},
+	"队伍": {
+		"最多人数": 4,
+		"出处": {
+			"最多人数": "DISENO_PROGRESION.md «Modo equipo»: un líder y hasta 3 compañeros (equipo de 4 como mucho); DISENO_ATB.md «Odio»: el ejemplo, con un equipo de 4."
+		}
+	},
+	"队长效果": {
+		"战士": {"共享比例": 50},
+		"出处": "DISENO_ATB.md «Efectos de líder» (战士: los efectos de mejora de sus habilidades se comparten con todo el equipo al 50 %) y respuestas del 2026-11-21: cuentan las capas de【增益】 (ataque y defensa por capa, con las pasivas 1 y 2) y los puntos de la definitiva, no la pasiva pre-avanzada; cada compañero recibe la mitad de lo que gana él, en puntos; a él no le suma nada."
+	},
 	"敌人": {
 		"基础速度": 50,
 		"速度翻倍层数": 8,
@@ -102,6 +128,7 @@
 		{"函数": "CombateATB.mover_unidad", "zh": "{敌人名字}走到了第{列}列第{行}行。", "es": "{敌人名字文字()} va a la columna {列}, fila {行}.", "en": "{敌人名字文字()} moves to column {列}, row {行}."},
 		{"函数": "HabilidadesEnemigo._sed_de_sangre", "zh": ">> {敌人名字}的眼睛红了！攻击力+{上色(敌人_嗜血攻击力增加, '伤害')}%（接下来{持续秒数}秒）", "es": ">> ¡A {敌人名字文字()} se le ponen los ojos rojos! Ataque +{上色(敌人_嗜血攻击力增加, '伤害')}% (los próximos {持续秒数} s)", "en": ">> {敌人名字文字()}'s eyes turn red! Attack +{上色(敌人_嗜血攻击力增加, '伤害')}% (next {持续秒数} s)"},
 		{"函数": "TextoEstado.estados_enemigo", "zh": "嗜血:攻击力+{上色(加了, '伤害')}(还剩{剩余秒数}秒)", "es": "Sed de Sangre: ataque +{上色(加了, '伤害')} (quedan {剩余秒数} s)", "en": "Bloodlust: attack +{上色(加了, '伤害')} ({剩余秒数} s left)"},
-		{"函数": "TextoEstado.estados_enemigo", "zh": "变硬冷却中(还要等{剩余秒数}秒)", "es": "Endurecerse en enfriamiento (faltan {剩余秒数} s)", "en": "Harden on cooldown ({剩余秒数} s left)"}
+		{"函数": "TextoEstado.estados_enemigo", "zh": "变硬冷却中(还要等{剩余秒数}秒)", "es": "Endurecerse en enfriamiento (faltan {剩余秒数} s)", "en": "Harden on cooldown ({剩余秒数} s left)"},
+		{"函数": "CombateATB.textos_estado", "zh": "队长效果:攻击力+{上色(round(队长攻击力, 1), '伤害')},防御力+{上色(round(队长防御力, 1), '防御')}", "es": "Efecto de líder: ataque +{上色(round(队长攻击力, 1), '伤害')}, defensa +{上色(round(队长防御力, 1), '防御')}", "en": "Leader effect: attack +{上色(round(队长攻击力, 1), '伤害')}, defense +{上色(round(队长防御力, 1), '防御')}"}
 	]
 }

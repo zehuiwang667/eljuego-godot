@@ -23,6 +23,8 @@ var tamano: Vector2i = Vector2i.ONE
 var velocidad: float = 0.0  ## 速度
 var movimiento: float = 0.0  ## 移动距离: cada 每格距离 (10), una casilla por acción.
 var alcance: float = 0.0  ## 攻击距离: cada 每格距离 (10), una casilla.
+## 嘲讽值: el odio base de un personaje (tabla 角色; ver Odio). Los enemigos no tienen.
+var odio_base: float = 0.0
 ## Segundos de juego que le faltan para poder actuar (0 = lista).
 var enfriamiento: float = 0.0
 ## Lo que un enemigo decidió hacer y aún no ha podido (ver IAATB): una Enemigo.Casilla o SIN_JUGADA.
@@ -41,9 +43,11 @@ static func de_personaje(jugador_del_personaje: Jugador, su_clase: ClaseJugador)
 		unidad.velocidad = float(fila["速度"])
 		unidad.movimiento = float(fila["移动距离"])
 		unidad.alcance = float(fila["攻击距离"])
+		unidad.odio_base = float(fila["嘲讽值"])
 	else:
 		# Es un error de datos (una clase sin su fila en 角色). Para que el combate pueda seguir: el
-		# enfriamiento base y una casilla de movimiento y de alcance.
+		# enfriamiento base, una casilla de movimiento y de alcance y sin odio (solo le eligen si no
+		# queda nadie más con odio).
 		push_error("Unidad: la clase «%s» no tiene sus números en 角色 de datos_atb.json" % nombre)
 		unidad.velocidad = Datos.num_atb(Datos.A_TIEMPO, "速度基准")
 		unidad.movimiento = Datos.num_atb(Datos.A_CAMPO, "每格距离")

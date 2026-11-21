@@ -31,6 +31,9 @@ const A_TIEMPO := "时间"  ## Enfriamiento, cuenta atrás, segundos por turno, 
 const A_PERSONAJES := "角色"  ## Velocidad, movimiento, alcance y odio de cada clase.
 const A_ENEMIGOS := "敌人"  ## Velocidad, movimiento, alcance y casillas que ocupan los enemigos.
 const A_ENCUENTROS := "遭遇"  ## Cuántos enemigos salen en cada tipo de combate.
+const A_ODIO := "嘲讽"  ## Odio: subida por golpes, su bajada con el tiempo, distancia, tope y mínimo.
+const A_EQUIPO := "队伍"  ## El equipo del jugador: cuántos personajes como mucho.
+const A_LIDER := "队长效果"  ## Los números del efecto de líder de cada clase (una fila por clase).
 const A_TEXTOS := "文本"  ## Textos nuevos {zh, es, en} (los lee Idioma junto con textos.json).
 
 var juego: Dictionary = {}
