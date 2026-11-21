@@ -197,7 +197,7 @@ func _jugar_solo() -> void:
 	get_tree().quit(0 if _combate.fase == CombateATB.Fase.TERMINADO else 1)
 
 
-func _al_mensaje(texto: Dictionary) -> void:
+func _al_mensaje(texto: Dictionary, _personaje: Unidad) -> void:
 	_registro.append(texto)
 
 

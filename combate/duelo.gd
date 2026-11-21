@@ -17,6 +17,10 @@ signal mensaje(texto: Dictionary)
 ## dice por qué. No es parte del registro: el juego no se lo enseña al jugador (en el original solo
 ## se imprime con 敌人智能_显示对策, que está apagado). Cada frase sale una vez por enemigo y combate.
 signal contramedida_ia(texto: Dictionary)
+## Un golpe del personaje (atacar_enemigo()) acertó: le hizo `dano` al enemigo, aunque se lo parase su
+## escudo. Lo usa el combate en tiempo real para el odio (solo cuentan los golpes que aciertan); el daño
+## sin golpe (dano_extra_al_enemigo()) no lo avisa.
+signal golpe_acertado(dano: float)
 
 ## Lo que puede hacer el personaje con sus habilidades. Los valores son las teclas [1]–[4] del original.
 enum Accion { BASICO = 1, HABILIDAD_1 = 2, HABILIDAD_2 = 3, DEFINITIVA = 4 }
@@ -45,10 +49,12 @@ func en_tiempo_real() -> bool:
 	return segundos_por_turno > 0.0
 
 
-## 清空战斗状态(): al empezar y al acabar un combate se pierden capas, escudo y efectos. (La energía
-## del jugador no se toca: pasa de un combate al siguiente.)
+## 清空战斗状态(): al empezar y al acabar un combate se pierden capas, escudo y efectos, también lo que
+## daba el líder del equipo. (La energía del jugador no se toca: pasa de un combate al siguiente.)
 static func limpiar_estado(jugador_a_limpiar: Jugador, su_clase: ClaseJugador) -> void:
 	su_clase.limpiar_estado()
+	su_clase.ataque_de_equipo = 0.0
+	su_clase.defensa_de_equipo = 0.0
 	jugador_a_limpiar.escudo = 0.0
 	jugador_a_limpiar.actualizar_stats_finales()
 
@@ -131,6 +137,7 @@ func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_critica
 			decir("{敌人名字}的护盾挡住了{上色(round(护盾抵消), '护盾')}点伤害！", {"护盾抵消": parado})
 		enemigo.vida -= a_la_vida
 		decir("对{敌人名字}造成了{上色(round(扣生命值), '伤害')}点伤害！", {"扣生命值": a_la_vida})
+		golpe_acertado.emit(dano)
 	# (Al portar 狂战士: su 狂战士攻击了一次() va aquí, antes de lo del crítico.)
 	if puede_criticar or critico_seguro:
 		clase.tras_decidir_critico(self, ultimo_golpe_critico)

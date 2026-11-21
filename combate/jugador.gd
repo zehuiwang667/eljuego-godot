@@ -96,6 +96,11 @@ var niveles: Array[int] = [0, 0, 0, 0, 0, 0]
 var pasiva_1_desbloqueada: bool = false
 var pasiva_2_desbloqueada: bool = false
 var pre_avanzada_desbloqueada: bool = false  ## 准进阶被动解锁
+## Si su efecto de líder (队长效果, combate en tiempo real) funciona cuando va de líder. Como la pasiva
+## pre-avanzada, desbloqueado ya está al máximo: no tiene niveles (respuesta E1 del usuario). Aún no hay
+## manera de desbloquearlo en el juego («más adelante te diré cómo», 2026-11-21): solo lo encienden las
+## pruebas y la escena de prueba.
+var efecto_de_lider_desbloqueado: bool = false
 
 # --- Lo que el Asesino va contando en toda la partida para su 突破 (no se pierde entre combates) ---
 ## 刺客连续暴击: críticos seguidos. Un golpe que podía ser crítico y no lo fue (o falló) lo pone a 0.

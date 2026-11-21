@@ -11,7 +11,14 @@ extends RefCounted
 ## Para portar una clase nueva: crear la subclase, darla de alta en el Registro y, si
 ## necesita un gancho que aún no existe (los `if` de clase que quedan en 敌人对玩家造成伤害(),
 ## 回合结束(), 玩家普攻()…), añadirlo aquí con el comportamiento neutro y llamarlo desde el Duelo.
-## Y rellenar los tres ganchos del final, que son lo que la IA enemiga de nivel 5 sabe de la clase.
+## Y rellenar los tres ganchos de la IA enemiga de nivel 5 (lo que sabe de la clase) y, para el combate
+## en equipo, los del efecto de líder (los dos del final).
+
+## Lo que le da el líder de su equipo en el combate en tiempo real (su efecto de líder, 队长效果):
+## ataque y defensa de combate de más. Lo pone CombateATB tras cada acción; por turnos no hay equipo y
+## es siempre 0. Se quita con 清空战斗状态 (Duelo.limpiar_estado()).
+var ataque_de_equipo: float = 0.0
+var defensa_de_equipo: float = 0.0
 
 
 ## Lo que sabe la clase de un golpe enemigo que le acaba de hacer daño (al_recibir_dano()): son los
@@ -66,13 +73,25 @@ func fin_de_turno(_duelo: Duelo, _quien: StringName) -> void:
 	pass
 
 
-## 战斗攻击力(): ataque que cuenta para el daño dentro del combate.
+## 战斗攻击力(): ataque que cuenta para el daño dentro del combate: el de la clase más lo que le dé el
+## líder del equipo. Es el que usan el daño, la IA y los textos.
 func ataque_en_combate(jugador: Jugador) -> float:
+	return ataque_de_la_clase(jugador) + ataque_de_equipo
+
+
+## 战斗防御力(): defensa que cuenta dentro del combate: la de la clase más lo que le dé el líder.
+func defensa_en_combate(jugador: Jugador) -> float:
+	return defensa_de_la_clase(jugador) + defensa_de_equipo
+
+
+## Lo que la clase hace con el ataque por su cuenta (capas, formas…; es el 战斗攻击力() del original).
+## Las clases que lo cambian sobrescriben esta, no ataque_en_combate().
+func ataque_de_la_clase(jugador: Jugador) -> float:
 	return jugador.ataque
 
 
-## 战斗防御力(): defensa que cuenta dentro del combate.
-func defensa_en_combate(jugador: Jugador) -> float:
+## Ídem con la defensa (战斗防御力() / 计算防御力() del original).
+func defensa_de_la_clase(jugador: Jugador) -> float:
 	return jugador.defensa
 
 
@@ -167,3 +186,20 @@ func contramedida_activa(_ia: IAEnemigo, _amenaza: float) -> IAEnemigo.Contramed
 ## clase eso es caer en su trampa, devuelve la jugada que hará en su lugar. null = la jugada vale.
 func contramedida_al_revisar(_ia: IAEnemigo, _casilla: Enemigo.Casilla, _amenaza: float) -> IAEnemigo.Contramedida:
 	return null
+
+
+# ---------------------------------------------------------------------------------------------
+# Efecto de líder (队长效果, DISENO_ATB.md): lo que da la clase cuando su personaje es el líder del equipo
+# en el combate en tiempo real. Sus números van en 队长效果 de datos_atb.json. CombateATB lo pide tras
+# cada acción, mientras el líder siga en pie y lo tenga desbloqueado (Jugador.efecto_de_lider_desbloqueado),
+# y se lo da a cada compañero (ataque_de_equipo, defensa_de_equipo). Al líder no le suma nada.
+# ---------------------------------------------------------------------------------------------
+
+## Ataque de combate que da a cada compañero. `jugador` es el del líder. Por defecto, nada.
+func ataque_para_companeros(_jugador: Jugador) -> float:
+	return 0.0
+
+
+## Defensa de combate que da a cada compañero. Por defecto, nada.
+func defensa_para_companeros(_jugador: Jugador) -> float:
+	return 0.0

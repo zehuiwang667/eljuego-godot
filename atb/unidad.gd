@@ -29,6 +29,9 @@ var odio_base: float = 0.0
 var enfriamiento: float = 0.0
 ## Lo que un enemigo decidió hacer y aún no ha podido (ver IAATB): una Enemigo.Casilla o SIN_JUGADA.
 var jugada_pendiente: int = SIN_JUGADA
+## Solo los enemigos: el personaje al que va (lo sortea por odio cada vez que va a actuar; ver IAATB).
+## null mientras no ha actuado nunca. Para saber si sigue valiendo: CombateATB.objetivo_de().
+var objetivo: Unidad = null
 
 
 ## Un personaje del jugador, con la velocidad, el movimiento y el alcance de su clase (tabla del PDF).

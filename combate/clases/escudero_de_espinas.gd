@@ -59,8 +59,9 @@ func limpiar_estado() -> void:
 	enfriamiento_pasiva_1 = 0
 
 
-## Rama 荆棘盾兵 de 计算防御力(): con la habilidad 2 puesta, defensa × (1 + capas × %).
-func defensa_en_combate(jugador: Jugador) -> float:
+## Rama 荆棘盾兵 de 计算防御力(): con la habilidad 2 puesta, defensa × (1 + capas × %). (Lo que le dé el
+## líder en un combate en equipo se suma después, en defensa_en_combate(): el % no lo multiplica.)
+func defensa_de_la_clase(jugador: Jugador) -> float:
 	var defensa := jugador.defensa
 	if turnos_habilidad_2 > 0:
 		defensa = defensa * (1.0 + capas_habilidad_2 * jugador.valores_habilidad[V_DEFENSA_CAPA] / 100.0)

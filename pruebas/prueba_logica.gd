@@ -183,11 +183,16 @@ func _ready() -> void:
 	_probar_combate_atb()
 	_probar_movimiento_atb()
 	_probar_espera_atb()
+	_probar_equipo_atb()
+	_probar_objetivo_atb()
+	_probar_caidas_en_equipo_atb()
+	_probar_lider_atb()
 	_probar_final_atb()
 	_probar_derrota_forzada_atb()
 	_probar_efectos_en_segundos()
 	_probar_encuentros()
 	_probar_combates_atb_al_azar()
+	_probar_combates_atb_en_equipo()
 	_probar_revision_atb()
 	_probar_textos_sin_huecos()
 	_probar_claves_del_codigo()
@@ -3225,20 +3230,27 @@ func _probar_odio() -> void:
 
 ## Un combate en tiempo real de prueba: un 战士 de nivel 0 contra enemigos de stats fijos
 ## (Banco.enemigo_de_prueba: 200 de vida, 50 de ataque, defensa y precisión, IA de nivel 1), cada uno
-## en la casilla que se le diga, con movimiento 10 y del piso 0 (tardan 10 s en actuar).
+## en la casilla que se le diga, con movimiento 10 y del piso 0 (tardan 10 s en actuar). Con
+## `companeros`, el equipo lleva además otros 战士 de nivel 0 en esas casillas (fuera de la columna de la
+## izquierda se ponen a mano, para probar).
 class BancoATB extends RefCounted:
 	var azar := AzarGuion.new()
 	var combate: CombateATB
 	var jugador: Jugador
 	var guerrero: Unidad
 	var clase: Guerrero
+	## El equipo: el 战士 de siempre y, detrás, los compañeros, en el orden pedido.
+	var personajes: Array[Unidad] = []
 	var enemigos: Array[Unidad] = []
 	var mensajes: Array[Dictionary] = []
+	## De quién habla cada línea de `mensajes` (el personaje que da CombateATB.mensaje, o null).
+	var de_quien: Array[Unidad] = []
 	var eventos: Array[String] = []
 	## [unidad, acción, objetivo]: cuando cae esa unidad, el 战士 recibe esa orden (una vez).
 	var orden_al_caer: Array = []
 
-	func _init(habilidades: Array, esquinas: Array[Vector2i], esquina_guerrero: Vector2i = Vector2i(0, 2), empezar_ya: bool = true) -> void:
+	func _init(habilidades: Array, esquinas: Array[Vector2i], esquina_guerrero: Vector2i = Vector2i(0, 2), empezar_ya: bool = true,
+			companeros: Array[Vector2i] = []) -> void:
 		combate = CombateATB.new(azar)
 		# Con métodos y no con lambdas: una lambda que usa los miembros del banco lo guardaría dentro de
 		# las señales de su propio combate, y no se liberaría nunca.
@@ -3251,20 +3263,32 @@ class BancoATB extends RefCounted:
 		jugador = Jugador.crear(Jugador.CLASE_GUERRERO)
 		guerrero = combate.anadir_personaje(jugador)
 		clase = guerrero.clase as Guerrero
+		personajes.append(guerrero)
+		for i in companeros.size():
+			personajes.append(combate.anadir_personaje(Jugador.crear(Jugador.CLASE_GUERRERO)))
 		for i in esquinas.size():
 			var de_este: Array[String] = []
 			de_este.assign(habilidades[i])
 			azar.guion([], [0.0])  # su movimiento: 10
 			enemigos.append(combate.anadir_enemigo(Banco.enemigo_de_prueba(de_este), 0, esquinas[i]))
 		combate.colocar(guerrero, esquina_guerrero)
+		for i in companeros.size():
+			if not combate.colocar(personajes[i + 1], companeros[i]):
+				combate.campo.poner(personajes[i + 1], companeros[i])
 		if empezar_ya:
-			combate.empezar()
-			combate.avanzar(Datos.num_atb(Datos.A_TIEMPO, "开场倒计时"))
+			arrancar()
 		mensajes.clear()
+		de_quien.clear()
 		eventos.clear()
 
-	func _al_mensaje(texto: Dictionary) -> void:
+	## Empieza la batalla: la cuenta atrás de 3 s, de una vez.
+	func arrancar() -> void:
+		combate.empezar()
+		combate.avanzar(Datos.num_atb(Datos.A_TIEMPO, "开场倒计时"))
+
+	func _al_mensaje(texto: Dictionary, personaje: Unidad) -> void:
 		mensajes.append(texto)
+		de_quien.append(personaje)
 
 	func _al_contar(segundos: int) -> void:
 		eventos.append("cuenta %d" % segundos)
@@ -3295,7 +3319,15 @@ class BancoATB extends RefCounted:
 		for mensaje in mensajes:
 			textos.append(mensaje[codigo])
 		mensajes.clear()
+		de_quien.clear()
 		return textos
+
+	## De quién son las líneas que hay ahora, por su posición en `personajes` (−1 = de nadie).
+	func quienes() -> Array[int]:
+		var posiciones: Array[int] = []
+		for personaje in de_quien:
+			posiciones.append(personajes.find(personaje) if personaje != null else -1)
+		return posiciones
 
 	func sin_tiradas_pendientes() -> bool:
 		return azar.sin_guion == 0 and azar.enteros.is_empty() and azar.reales.is_empty()
@@ -3423,6 +3455,280 @@ func _probar_espera_atb() -> void:
 	_igual(tercero.enfriamiento, 10.0, "y entonces sí gasta la acción")
 	_igual(tercero.jugada_pendiente, Unidad.SIN_JUGADA, "ya no tiene nada pendiente")
 	_cierto(b.sin_tiradas_pendientes(), "sin tiradas nuevas")
+
+
+func _probar_equipo_atb() -> void:
+	_empezar("Tiempo real: el equipo (hasta 4), su colocación y el líder")
+	var azar := AzarGuion.new()
+	var c := CombateATB.new(azar)
+	var unidades: Array[Unidad] = []
+	for i in 4:
+		unidades.append(c.anadir_personaje(Jugador.crear(Jugador.CLASE_GUERRERO)))
+	_igual(c.personajes.size(), 4, "caben 4 personajes")
+	_cierto(c.anadir_personaje(Jugador.crear(Jugador.CLASE_GUERRERO)) == null and c.personajes.size() == 4, "un 5.º no (avisa: es un error de uso)")
+	var otro := CombateATB.new(AzarGuion.new())
+	var repetido := Jugador.crear(Jugador.CLASE_GUERRERO)
+	otro.anadir_personaje(repetido)
+	_cierto(otro.anadir_personaje(repetido) == null and otro.personajes.size() == 1, "el mismo personaje dos veces, tampoco (avisa)")
+	azar.guion([], [0.0])
+	c.anadir_enemigo(Banco.enemigo_de_prueba(HABILIDADES_BASICAS), 0, Vector2i(7, 2))
+	# Todos en la columna de la izquierda, cada uno en su casilla.
+	_igual(c.casillas_de_colocacion(unidades[0]).size(), 6, "las 6 casillas de la columna de la izquierda")
+	_cierto(c.colocar(unidades[0], Vector2i(0, 0)) and c.colocar(unidades[1], Vector2i(0, 1)), "se colocan dos")
+	_cierto(not c.colocar(unidades[2], Vector2i(0, 1)), "no en la casilla de otro")
+	_cierto(not c.colocar(unidades[2], Vector2i(1, 3)), "ni fuera de la columna de la izquierda")
+	_igual(c.casillas_de_colocacion(unidades[2]).size(), 4, "quedan 4 libres")
+	_cierto(c.colocar(unidades[2], Vector2i(0, 3)), "el tercero")
+	_cierto(not c.empezar(), "sin colocar a todos no se empieza")
+	_cierto(c.colocar(unidades[3], Vector2i(0, 5)) and c.colocar(unidades[0], Vector2i(0, 4)), "el cuarto; y el primero se cambia a otra libre")
+	# El líder: antes de empezar, uno de los suyos (o ninguno).
+	_cierto(c.lider == null, "de entrada, sin líder")
+	_cierto(c.elegir_lider(unidades[1]) and c.lider == unidades[1], "se elige el líder")
+	_cierto(not c.elegir_lider(otro.personajes[0]) and c.lider == unidades[1], "no uno de otro combate")
+	_cierto(c.elegir_lider(null) and c.lider == null, "se puede quitar")
+	c.elegir_lider(unidades[2])
+	_cierto(c.empezar(), "con los 4 colocados, empieza")
+	_cierto(not c.elegir_lider(unidades[0]) and c.lider == unidades[2], "empezado, el líder ya no se cambia")
+	_igual(unidades[0].esquina, Vector2i(0, 4), "cada uno en su casilla")
+	_cierto(azar.sin_guion == 0 and azar.reales.is_empty(), "colocar no tira dados")
+
+
+func _probar_objetivo_atb() -> void:
+	_empezar("Tiempo real: a quién va cada enemigo (odio)")
+	# El 战士 en (0, 2), al lado del slime (1, 2); su compañero en (0, 4), a 1 + 2 = 3 casillas.
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), true, [Vector2i(0, 4)] as Array[Vector2i])
+	var c := b.combate
+	var slime := b.enemigos[0]
+	var companero := b.personajes[1]
+	_igual(c.odio_de(b.guerrero, slime), 95.0, "odio del 战士 para el slime: 100 − 5")
+	_igual(c.odio_de(companero, slime), 85.0, "y el del compañero: 100 − 15")
+	_igual(c.probabilidades_de_objetivo(slime), [95.0 / 180.0, 85.0 / 180.0] as Array[float], "probabilidades: 95 y 85 de 180")
+	_cierto(c.objetivo_de(slime) == null, "antes de actuar no va a por nadie")
+	# A los 5 s el 战士 le acierta (1, crítico 50): un golpe seguido, +10 de odio.
+	b.esperar(5.0)
+	b.azar.guion([1], [50.0])
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.BASICO, slime), "el 战士 pega")
+	_igual(c.odio.golpes_seguidos(b.guerrero, slime), 1, "un golpe que acierta cuenta")
+	_igual(c.odio_de(b.guerrero, slime), 105.0, "100 + 10 − 5")
+	_igual(b.quienes(), [0, 0] as Array[int], "sus líneas dicen que son del 战士")
+	b.leer(Idioma.ES)
+	# A los 10 s el slime sortea (105 y 85, de 190): tirada 100, el 战士; golpe normal (0); falla (100).
+	b.azar.guion([100], [100.0, 0.0])
+	b.esperar(5.0)
+	_igual(slime.objetivo, b.guerrero, "tirada 100 de 190: el 战士 (de 0 a 105)")
+	_igual(c.objetivo_de(slime), b.guerrero, "va a por él")
+	_igual(b.quienes(), [0, 0] as Array[int], "lo que le hace el slime sale con el 战士")
+	b.leer(Idioma.ES)
+	# El 战士 falla (100): un golpe que falla no cuenta.
+	b.azar.guion([100], [])
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.BASICO, slime), "el 战士 vuelve a pegar")
+	_igual(c.odio.golpes_seguidos(b.guerrero, slime), 1, "falla: sigue con 1 golpe")
+	b.leer(Idioma.ES)
+	# El golpe del segundo 5 baja a los 12,5 s.
+	b.esperar(2.45)
+	_igual(c.odio.golpes_seguidos(b.guerrero, slime), 1, "a los 12,45 s, aún 1")
+	b.esperar(0.05)
+	_igual(c.odio.golpes_seguidos(b.guerrero, slime), 0, "a los 12,5 s (7,5 s tras el golpe), 0")
+	_igual(c.odio_de(b.guerrero, slime), 95.0, "y vuelve a 95")
+	# A los 20 s vuelve a sortear (cada vez que actúa): tirada 95,001 de 180, el compañero. Golpe normal
+	# (0), pero no le llega: se acerca por el camino más corto, de (1, 2) a (1, 3), camino de (0, 3).
+	b.azar.guion([], [95.001, 0.0])
+	b.esperar(7.5)
+	_igual(slime.objetivo, companero, "ahora va a por el compañero")
+	_igual(slime.esquina, Vector2i(1, 3), "y se acerca a él")
+	_igual(b.quienes(), [-1] as Array[int], "su movimiento no es de ningún personaje")
+	_cierto(b.sin_tiradas_pendientes(), "una tirada para el sorteo cada vez que actúa, y las de siempre")
+
+	# Si espera (no puede ni moverse ni pegar) se queda con su objetivo y lo decidido; si su objetivo cae,
+	# sortea y decide otra vez. El 战士 en (0, 0) con dos enemigos pegados; el tercero, en (2, 0), no tiene
+	# sitio; el compañero, en (0, 5).
+	var e := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS],
+			[Vector2i(1, 0), Vector2i(0, 1), Vector2i(2, 0)] as Array[Vector2i], Vector2i(0, 0), true, [Vector2i(0, 5)] as Array[Vector2i])
+	var tercero := e.enemigos[2]
+	var lejano := e.personajes[1]
+	# A los 10 s: cada uno sortea (tirada 0: el 战士, el de más odio de los dos, primero) y decide el golpe
+	# normal (0); los de al lado fallan (100, 100) y el tercero espera.
+	e.azar.guion([100, 100], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+	e.esperar(10.0)
+	_igual(tercero.objetivo, e.guerrero, "el tercero va a por el 战士")
+	_cierto(tercero.lista() and tercero.jugada_pendiente == Enemigo.Casilla.GOLPE, "espera con lo que decidió")
+	_cierto(e.sin_tiradas_pendientes(), "un sorteo y una decisión por enemigo")
+	e.esperar(1.0)
+	_cierto(e.sin_tiradas_pendientes() and tercero.objetivo == e.guerrero, "mientras espera no vuelve a sortear ni a pensar")
+	# A los 20 s el primero tumba al 战士 (sorteo 0, golpe 0, acierta 1, sin crítico 99). Al segundo ya solo
+	# le queda el compañero: no sortea; decide (0) y se acerca. El tercero: su objetivo ha caído; con uno
+	# solo no sortea; decide otra vez (0) y va hacia el compañero.
+	e.jugador.vida = 1.0
+	e.azar.guion([1], [0.0, 0.0, 99.0, 0.0, 0.0])
+	e.esperar(9.0)
+	_cierto(not e.guerrero.viva() and e.combate.fase == CombateATB.Fase.EN_CURSO, "el 战士 cae y el combate sigue")
+	_igual(e.enemigos[1].objetivo, lejano, "el segundo va a por el compañero")
+	_igual(e.enemigos[1].esquina, Vector2i(0, 2), "y se acerca: (0, 1) → (0, 2)")
+	_igual(tercero.objetivo, lejano, "el tercero, también")
+	_cierto(tercero.esquina != Vector2i(2, 0) and tercero.jugada_pendiente == Unidad.SIN_JUGADA and not tercero.lista(), "y se pone en marcha (gasta su acción)")
+	_cierto(e.sin_tiradas_pendientes(), "con un solo personaje en pie no se tira el dado del sorteo")
+
+
+func _probar_caidas_en_equipo_atb() -> void:
+	_empezar("Tiempo real: con equipo, el combate sigue cuando cae uno")
+	# El 战士 en (0, 2), al lado del slime (1, 2); su compañero, en (0, 5).
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), true, [Vector2i(0, 5)] as Array[Vector2i])
+	var slime := b.enemigos[0]
+	var companero := b.personajes[1]
+	b.jugador.vida = 1.0
+	# A los 10 s el slime sortea: el 战士 (95) o el compañero (a 4 casillas: 80), de 175. Tirada 95: el
+	# 战士; golpe normal (0); acierta (1) sin crítico (99): cae.
+	b.azar.guion([1], [95.0, 0.0, 99.0])
+	b.esperar(10.0)
+	_cierto(not b.guerrero.viva() and not b.guerrero.esta_en_el_campo(), "el 战士 cae y sale del campo")
+	_igual(b.combate.fase, CombateATB.Fase.EN_CURSO, "el combate sigue: queda su compañero")
+	_igual(b.quienes(), [0, 0, 0] as Array[int], "las tres líneas son del 战士")
+	_igual(b.leer(Idioma.ES), ["¡Slime usa【Golpe】!", "¡Recibes 12 de daño!", "Has caído..."] as Array[String], "y la última, «Has caído...»")
+	_cierto(b.eventos.has("cae 战士") and not b.eventos.has("fin derrota"), "aviso de la caída, sin fin del combate")
+	_cierto(b.combate.objetivo_de(slime) == null, "el slime ya no va a por nadie: su objetivo ha caído")
+	_cierto(b.combate.puede_actuar(companero) and not b.combate.puede_actuar(b.guerrero), "el compañero sigue mandando; el caído, no")
+	# A los 20 s solo queda el compañero: no se sortea. Golpe normal (0), no le llega: va hacia él por el
+	# camino más corto, que pasa por donde estaba el 战士: (1, 2) → (0, 2).
+	b.azar.guion([], [0.0])
+	b.esperar(10.0)
+	_igual(slime.objetivo, companero, "va a por el compañero")
+	_igual(slime.esquina, Vector2i(0, 2), "y se mete en la casilla que dejó el 战士")
+	_cierto(b.sin_tiradas_pendientes(), "solo la tirada de su decisión")
+	# Cuando cae el último, se pierde.
+	companero.jugador.vida = 1.0
+	b.combate.campo.mover(slime, Vector2i(0, 4))
+	b.azar.guion([1], [0.0, 99.0])
+	b.esperar(10.0)
+	_igual(b.combate.fase, CombateATB.Fase.TERMINADO, "al caer el último, se acaba")
+	_cierto(not b.combate.victoria and b.eventos.has("fin derrota"), "con derrota")
+	_igual(b.leer(Idioma.ES).back(), "Has caído...", "«Has caído...» del último")
+	_cierto(b.sin_tiradas_pendientes(), "las tiradas justas")
+
+
+func _probar_lider_atb() -> void:
+	_empezar("Tiempo real: el efecto de líder del 战士")
+	# Los ganchos: cada compañero recibe el 50 % de lo que le dan a él sus capas, en puntos.
+	var g := Guerrero.new()
+	var j := Jugador.crear(Jugador.CLASE_GUERRERO)
+	_igual(g.ataque_para_companeros(j), 0.0, "sin capas, nada")
+	g.capas = 3
+	_igual(g.ataque_para_companeros(j), 9.0, "3 capas a nivel 0 (6 de ataque cada una): 18 × 50 % = 9")
+	_igual(g.defensa_para_companeros(j), 6.75, "y de defensa (4,5 cada una): 13,5 × 50 % = 6,75")
+	j.pasiva_1_desbloqueada = true
+	j.pasiva_2_desbloqueada = true
+	j.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	j.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	_igual(g.ataque_para_companeros(j), 13.5, "con la pasiva 1 a nivel 1 (×1,5): 3 × 9 × 50 %")
+	_igual(g.defensa_para_companeros(j), 10.125, "con la pasiva 2 a nivel 1 (×1,5): 3 × 6,75 × 50 %")
+	g.bono_definitiva = 5.0
+	_igual(g.ataque_para_companeros(j), 24.75, "con los 5 puntos de la definitiva: 3 × (6 + 5) × 1,5 × 50 % = 24,75")
+	var pre := Jugador.crear(Jugador.CLASE_GUERRERO)
+	pre.pre_avanzada_desbloqueada = true
+	pre.actualizar_stats_finales()
+	g.bono_definitiva = 0.0
+	_igual(g.ataque_para_companeros(pre), 3.0 * 78.0 * 0.1 * 0.5, "la pre-avanzada no se comparte (+30 % de su base, 60 → 78), pero sus capas valen más: 3 × 7,8 × 50 %")
+	_igual(ClaseJugador.new().ataque_para_companeros(j), 0.0, "una clase sin efecto de líder no da nada")
+
+	# En combate. El líder en (0, 2), al lado del slime (1, 2); un compañero también al lado, en (1, 3), y
+	# otro lejos, en (0, 5). El slime no se mueve: sus sorteos, a mano.
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(1, 3), Vector2i(0, 5)] as Array[Vector2i])
+	var c := b.combate
+	var slime := b.enemigos[0]
+	var cerca := b.personajes[1]
+	var lejos := b.personajes[2]
+	_cierto(c.elegir_lider(b.guerrero), "el 战士 de siempre es el líder")
+	b.jugador.efecto_de_lider_desbloqueado = true
+	b.arrancar()
+	b.leer(Idioma.ES)
+	b.esperar(5.0)
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1), "el líder gana una capa")
+	_igual(cerca.clase.ataque_de_equipo, 3.0, "cada compañero: +3 de ataque (6 × 50 %)")
+	_igual(lejos.clase.defensa_de_equipo, 2.25, "y +2,25 de defensa (4,5 × 50 %), también el de lejos")
+	_igual(cerca.clase.ataque_en_combate(cerca.jugador), 63.0, "su ataque de combate: 60 + 3")
+	_igual(b.guerrero.clase.ataque_de_equipo, 0.0, "al líder no le suma nada")
+	_igual(b.clase.ataque_en_combate(b.jugador), 66.0, "él, lo suyo: 60 + 6")
+	b.leer(Idioma.ES)
+	# A los 10 s el slime sortea (95, 95 y 80, de 270): tirada 100, el de cerca; golpe normal (0); acierta
+	# (1) sin crítico (99), contra su defensa de 45 + 2,25.
+	b.azar.guion([1], [100.0, 0.0, 99.0])
+	b.esperar(5.0)
+	_igual(cerca.jugador.vida, 100.0 - 15.0 * Formulas.resto_tras_defensa(47.25), "el golpe del slime cuenta la defensa que le da el líder")
+	_igual(b.quienes(), [1, 1] as Array[int], "y sus líneas salen con él")
+	b.leer(Idioma.ES)
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1), "segunda capa")
+	_igual(cerca.clase.ataque_de_equipo, 6.0, "2 capas: +6")
+	b.esperar(5.0)
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1), "tercera capa")
+	_igual(cerca.clase.ataque_de_equipo, 9.0, "3 capas: +9 de ataque")
+	_igual(cerca.clase.defensa_de_equipo, 6.75, "y +6,75 de defensa (el ejemplo de la pregunta)")
+	# El de cerca pega con 69 de ataque: 69 × 50 % × 0,75 = 25,875.
+	b.leer(Idioma.ES)
+	b.azar.guion([1], [50.0])
+	_cierto(c.ordenar(cerca, Duelo.Accion.BASICO, slime), "el de cerca pega")
+	_igual(slime.enemigo.vida, 200.0 - 25.875, "con el ataque que le da el líder")
+	_igual(b.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "¡Le haces 26 de daño a Slime!"] as Array[String], "registro del golpe")
+	_igual(c.odio.golpes_seguidos(cerca, slime), 1, "y sube su odio")
+	var estado: Dictionary = Idioma.unir(c.textos_estado(cerca), " | ")
+	_igual(estado[Idioma.ES], "Efecto de líder: ataque +9.0, defensa +6.8", "su estado lo dice")
+	_igual(estado[Idioma.ZH], "队长效果:攻击力+9.0,防御力+6.8", "también en chino")
+	_cierto(not (Idioma.unir(c.textos_estado(b.guerrero), " | ")[Idioma.ES] as String).contains("líder"), "el del líder, no")
+	# A los 20 s el slime (95, 105 y 80, de 280) sortea 96: el de cerca; golpe normal (0) y falla (100).
+	# El líder usa la definitiva (energía llena): +5 por capa → (6 + 5) × 3 × 50 % = 16,5.
+	b.azar.guion([100], [96.0, 0.0])
+	b.esperar(5.0)
+	b.jugador.energia = 100.0
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.DEFINITIVA), "el líder usa la definitiva")
+	_igual(cerca.clase.ataque_de_equipo, 16.5, "los puntos de la definitiva también se comparten: +16,5")
+	_igual(cerca.clase.defensa_de_equipo, 6.75, "la defensa, igual")
+	# A los 25 s gasta las capas con 自信一击 (acierta 1, sin crítico 50): los compañeros lo pierden.
+	b.esperar(5.0)
+	b.azar.guion([1], [50.0])
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_2, slime), "el líder usa 自信一击")
+	_igual(b.clase.capas, 0, "gasta sus capas")
+	_cierto(cerca.clase.ataque_de_equipo == 0.0 and lejos.clase.defensa_de_equipo == 0.0, "y los compañeros pierden lo que les daban")
+	_cierto(b.sin_tiradas_pendientes(), "líder en combate: las tiradas justas")
+
+	# Si cae el líder, sus compañeros lo pierden en el acto; el combate sigue.
+	var f := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false, [Vector2i(0, 4)] as Array[Vector2i])
+	var companero := f.personajes[1]
+	f.combate.elegir_lider(f.guerrero)
+	f.jugador.efecto_de_lider_desbloqueado = true
+	f.arrancar()
+	f.clase.capas = 3
+	f.jugador.actualizar_stats_finales()
+	_igual(companero.clase.ataque_de_equipo, 9.0, "si cambian los stats del líder, se reparte al momento")
+	# A los 10 s el slime (95 y 85) sortea 50: el líder; golpe normal (0); acierta (1) sin crítico (99).
+	f.jugador.vida = 1.0
+	f.azar.guion([1], [50.0, 0.0, 99.0])
+	f.esperar(10.0)
+	_cierto(not f.guerrero.viva() and f.combate.fase == CombateATB.Fase.EN_CURSO, "cae el líder y el combate sigue")
+	_cierto(companero.clase.ataque_de_equipo == 0.0 and companero.clase.defensa_de_equipo == 0.0, "su compañero pierde el efecto en el acto")
+	_cierto(f.sin_tiradas_pendientes(), "líder caído: las tiradas justas")
+
+	# Sin el efecto desbloqueado, o sin líder, o si el que tiene capas no es el líder: nada.
+	var sin := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false, [Vector2i(0, 4)] as Array[Vector2i])
+	sin.combate.elegir_lider(sin.guerrero)
+	sin.arrancar()
+	sin.clase.capas = 3
+	sin.jugador.actualizar_stats_finales()
+	_igual(sin.personajes[1].clase.ataque_de_equipo, 0.0, "sin el efecto desbloqueado, el líder no da nada (aún no hay manera de desbloquearlo)")
+	var nadie := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), true, [Vector2i(0, 4)] as Array[Vector2i])
+	nadie.jugador.efecto_de_lider_desbloqueado = true
+	nadie.clase.capas = 3
+	nadie.jugador.actualizar_stats_finales()
+	_igual(nadie.personajes[1].clase.ataque_de_equipo, 0.0, "sin líder, nada")
+	var otro := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 4), Vector2i(0, 5)] as Array[Vector2i])
+	otro.combate.elegir_lider(otro.guerrero)
+	otro.jugador.efecto_de_lider_desbloqueado = true
+	otro.arrancar()
+	var no_lider := otro.personajes[1]
+	(no_lider.clase as Guerrero).capas = 3
+	no_lider.jugador.efecto_de_lider_desbloqueado = true
+	no_lider.jugador.actualizar_stats_finales()
+	_igual(otro.personajes[2].clase.ataque_de_equipo, 0.0, "las capas de un 战士 que no es el líder no se comparten")
+	_igual(otro.clase.ataque_de_equipo, 0.0, "y al líder nunca le llega nada")
 
 
 func _probar_final_atb() -> void:
@@ -3706,6 +4012,53 @@ func _probar_combates_atb_al_azar() -> void:
 	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
 
 
+func _probar_combates_atb_en_equipo() -> void:
+	_empezar("Tiempo real: combates enteros con equipo (2 a 4 战士) y semilla")
+	var capitulos: Array = Datos.lista(Datos.S_CAPITULOS, "章节列表")
+	var tipos: Array[int] = [Encuentros.Tipo.NORMAL, Encuentros.Tipo.ELITE, Encuentros.Tipo.JEFE, Encuentros.Tipo.JEFE_IMPROVISADO]
+	var multiplicadores: Array = Datos.lista_atb(Datos.A_TIEMPO, "时间倍率")
+	var cuentas := {"combates": 0, "victorias": 0, "derrotas": 0, "mensajes": 0, "huecos": 0, "ordenes": 0, "con_caidos": 0,
+			"con_lider": 0, "varios_objetivos": 0}
+	var por_tamano := {2: 0, 3: 0, 4: 0}
+	var problemas: Array[String] = []
+	for i in 120:
+		var semilla := 1000 + i
+		var equipo := 2 + i % 3
+		var registro := _combate_atb_simulado(semilla, capitulos[i % capitulos.size()], tipos[i % tipos.size()],
+				float(multiplicadores[i % multiplicadores.size()]), 0.5, equipo)
+		cuentas["combates"] += 1
+		por_tamano[equipo] += 1
+		cuentas["mensajes"] += registro["mensajes"].size()
+		cuentas["ordenes"] += registro["ordenes"]
+		for texto: Dictionary in registro["mensajes"]:
+			for codigo in Idioma.CODIGOS:
+				if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+					cuentas["huecos"] += 1
+		problemas.append_array(registro["problemas"])
+		cuentas["victorias" if registro["victoria"] else "derrotas"] += 1
+		if registro["siguio_con_caidos"]:
+			cuentas["con_caidos"] += 1
+		if registro["bono_de_lider"] > 0.0:
+			cuentas["con_lider"] += 1
+		if registro["objetivos"] > 1:
+			cuentas["varios_objetivos"] += 1
+	_igual(problemas, [] as Array[String], "120 combates en equipo: terminan, sin estados imposibles")
+	_igual(por_tamano, {2: 40, 3: 40, 4: 40}, "40 de cada tamaño")
+	_cierto(cuentas["victorias"] > 0 and cuentas["derrotas"] > 0, "hubo victorias y derrotas (%d / %d)" % [cuentas["victorias"], cuentas["derrotas"]])
+	_cierto(cuentas["con_caidos"] > 0, "combates que siguieron tras caer un personaje (%d)" % cuentas["con_caidos"])
+	_cierto(cuentas["con_lider"] > 0, "combates en los que el efecto de líder llegó a los compañeros (%d)" % cuentas["con_lider"])
+	_cierto(cuentas["varios_objetivos"] > 0, "combates en los que los enemigos fueron a por personajes distintos (%d)" % cuentas["varios_objetivos"])
+	_igual(cuentas["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % cuentas["mensajes"])
+	print("    %d combates en equipo, %d victorias, %d siguieron tras una caída, %d con efecto de líder, %d con varios objetivos, %d órdenes" % [
+			cuentas["combates"], cuentas["victorias"], cuentas["con_caidos"], cuentas["con_lider"], cuentas["varios_objetivos"], cuentas["ordenes"]])
+	# La misma semilla da el mismo combate en equipo, vaya el reloj como vaya.
+	var lento := _combate_atb_simulado(1005, "第二章", Encuentros.Tipo.NORMAL, 1.0, 1.0 / 60.0, 3)
+	var rapido := _combate_atb_simulado(1005, "第二章", Encuentros.Tipo.NORMAL, 3.0, 1.0, 3)
+	_cierto(lento["mensajes"].size() > 5, "el combate en equipo de la semilla 1005 tiene algo que contar")
+	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate en equipo (a ×1 en pasos de 1/60 s y a ×3 en pasos de 1 s)")
+	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
+
 ## Lo que encontró la revisión de la fase 7.
 func _probar_revision_atb() -> void:
 	_empezar("Tiempo real: lo que encontró la revisión")
@@ -3762,16 +4115,13 @@ func _probar_revision_atb() -> void:
 
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
-## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`).
-func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplicador: float, trozo: float) -> Dictionary:
+## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
+## además otros 战士 (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre), uno
+## de ellos de líder, con el efecto desbloqueado en dos de cada tres semillas.
+func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplicador: float, trozo: float, equipo: int = 1) -> Dictionary:
 	var azar := Azar.new(semilla)
 	var piso := azar.entero(Encuentros.primer_piso(capitulo), Encuentros.ultimo_piso(capitulo))
-	var jugador := Jugador.crear(Jugador.CLASE_GUERRERO)
-	jugador.pasiva_1_desbloqueada = semilla % 2 == 0
-	jugador.pasiva_2_desbloqueada = semilla % 3 == 0
-	for ranura in 6:
-		jugador.poner_nivel(ranura, azar.entero(0, 5))
-	jugador.energia = azar.entero(0, 100)
+	var jugador := _guerrero_al_azar(azar, semilla)
 	var combate := CombateATB.new(azar)
 	var guerrero := combate.anadir_personaje(jugador)
 	# Algunos combates de jefe, con derrota de guion (como la decidirá la sala: al jefe no le toca 自爆).
@@ -3780,16 +4130,31 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	combate.anadir_enemigos(encuentro.enemigos, piso)
 	var sitios := combate.casillas_de_colocacion(guerrero)
 	combate.colocar(guerrero, sitios[azar.entero(0, sitios.size() - 1)])
+	for i in equipo - 1:
+		var companero := combate.anadir_personaje(_guerrero_al_azar(azar, semilla + i + 1))
+		sitios = combate.casillas_de_colocacion(companero)
+		combate.colocar(companero, sitios[azar.entero(0, sitios.size() - 1)])
+	if equipo > 1:
+		combate.elegir_lider(combate.personajes[azar.entero(0, equipo - 1)])
+		combate.lider.jugador.efecto_de_lider_desbloqueado = semilla % 3 != 0
 	if forzada:
 		combate.forzar_derrota(combate.enemigos[encuentro.jefe])
 	var mensajes: Array[Dictionary] = []
-	combate.mensaje.connect(func(texto: Dictionary) -> void: mensajes.append(texto))
+	var quienes: Array[Unidad] = []
+	combate.mensaje.connect(func(texto: Dictionary, personaje: Unidad) -> void:
+		mensajes.append(texto)
+		quienes.append(personaje))
 	var piloto := PilotoATB.new(combate, semilla)
 	var niveles: Array[int] = []
 	for unidad in combate.enemigos:
 		niveles.append(unidad.enemigo.nivel_ia)
 	var problemas: Array[String] = []
-	var donde := "semilla %d, %s piso %d, tipo %d" % [semilla, capitulo, piso, tipo]
+	var donde := "semilla %d, %s piso %d, tipo %d, equipo %d" % [semilla, capitulo, piso, tipo, equipo]
+	# Lo que se ve con un equipo: si siguió tras caer alguien, si llegó el efecto de líder y a cuántos
+	# personajes distintos fueron los enemigos.
+	var siguio_con_caidos := false
+	var bono_de_lider := 0.0
+	var objetivos := {}
 	combate.empezar()
 	combate.avanzar(Datos.num_atb(Datos.A_TIEMPO, "开场倒计时"))
 	combate.multiplicador = multiplicador
@@ -3801,18 +4166,44 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 		if not problema.is_empty():
 			problemas.append("%s, a los %.2f s: %s" % [donde, combate.tiempo, problema])
 			break
+		if combate.fase == CombateATB.Fase.EN_CURSO and combate.personajes_en_pie().size() < equipo:
+			siguio_con_caidos = true
+		for personaje in combate.personajes:
+			bono_de_lider = maxf(bono_de_lider, personaje.clase.ataque_de_equipo)
+		for unidad in combate.enemigos:
+			if combate.objetivo_de(unidad) != null:
+				objetivos[unidad.objetivo] = true
 	if combate.fase != CombateATB.Fase.TERMINADO:
 		problemas.append("%s: no termina (%.0f s)" % [donde, combate.tiempo])
-	elif combate.victoria != guerrero.viva():
-		problemas.append("%s: gana quien no sigue vivo" % donde)
+	elif combate.victoria == combate.personajes_en_pie().is_empty():
+		problemas.append("%s: gana sin nadie en pie, o pierde con alguien en pie" % donde)
 	elif forzada and (combate.victoria or combate.tiempo > Datos.num_atb(Datos.A_TIEMPO, "剧情杀秒数") + 0.06):
 		# Antes de los 30 s puede caer por los golpes normales; nunca gana ni pasa de ahí.
 		problemas.append("%s: derrota de guion que no acaba a los 30 s (%.2f, victoria %s)" % [donde, combate.tiempo, combate.victoria])
-	if combate.fase == CombateATB.Fase.TERMINADO and (jugador.escudo != 0.0 or (guerrero.clase as Guerrero).capas != 0):
-		problemas.append("%s: al acabar queda estado de combate" % donde)
+	if combate.fase == CombateATB.Fase.TERMINADO:
+		for personaje in combate.personajes:
+			var clase := personaje.clase as Guerrero
+			if personaje.jugador.escudo != 0.0 or clase.capas != 0 or clase.ataque_de_equipo != 0.0 or clase.defensa_de_equipo != 0.0:
+				problemas.append("%s: al acabar queda estado de combate" % donde)
+	for quien in quienes:
+		if quien != null and not combate.personajes.has(quien):
+			problemas.append("%s: una línea de alguien que no es del combate" % donde)
+			break
 	var hasta_el_final := forzada and absf(combate.tiempo - Datos.num_atb(Datos.A_TIEMPO, "剧情杀秒数")) <= 0.06
 	return {"mensajes": mensajes, "problemas": problemas, "victoria": combate.victoria, "forzada": hasta_el_final,
-			"tiempo": combate.tiempo, "ordenes": piloto.ordenes, "niveles": niveles}
+			"tiempo": combate.tiempo, "ordenes": piloto.ordenes, "niveles": niveles, "siguio_con_caidos": siguio_con_caidos,
+			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size()}
+
+
+## Un 战士 con pasivas, niveles y energía al azar (siete tiradas), como los de los combates simulados.
+func _guerrero_al_azar(azar: Azar, marca: int) -> Jugador:
+	var jugador := Jugador.crear(Jugador.CLASE_GUERRERO)
+	jugador.pasiva_1_desbloqueada = marca % 2 == 0
+	jugador.pasiva_2_desbloqueada = marca % 3 == 0
+	for ranura in 6:
+		jugador.poner_nivel(ranura, azar.entero(0, 5))
+	jugador.energia = azar.entero(0, 100)
+	return jugador
 
 
 ## Lo que nunca puede pasar en el campo; "" si todo está en orden.
@@ -3836,6 +4227,32 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 				return "%s: energía %s, escudo %s" % [e.nombre, e.energia, e.escudo]
 		elif unidad.jugador.energia < 0.0 or unidad.jugador.energia > unidad.jugador.energia_max:
 			return "energía del personaje %s" % unidad.jugador.energia
+	# El efecto de líder: cada compañero en pie, justo lo que da el líder ahora (si sigue en pie y lo
+	# tiene desbloqueado); el líder y los caídos, nada.
+	var lider := combate.lider
+	var da_ataque := 0.0
+	var da_defensa := 0.0
+	if lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado:
+		da_ataque = lider.clase.ataque_para_companeros(lider.jugador)
+		da_defensa = lider.clase.defensa_para_companeros(lider.jugador)
+	for personaje in combate.personajes:
+		var recibe := personaje != lider and personaje.viva()
+		if absf(personaje.clase.ataque_de_equipo - (da_ataque if recibe else 0.0)) > TOLERANCIA \
+				or absf(personaje.clase.defensa_de_equipo - (da_defensa if recibe else 0.0)) > TOLERANCIA:
+			return "efecto de líder mal repartido: %s / %s (el líder da %s / %s)" % [personaje.clase.ataque_de_equipo,
+					personaje.clase.defensa_de_equipo, da_ataque, da_defensa]
+	# El odio, entre el mínimo (50 % de la base) y el tope (3 × base); cada enemigo va a por uno del combate.
+	var minimo := Datos.num_atb(Datos.A_ODIO, "下限比例") / 100.0
+	var tope := Datos.num_atb(Datos.A_ODIO, "上限倍数")
+	for unidad in combate.enemigos:
+		if not unidad.esta_en_el_campo():
+			continue
+		for personaje in combate.personajes_en_pie():
+			var valor := combate.odio_de(personaje, unidad)
+			if valor < personaje.odio_base * minimo - TOLERANCIA or valor > personaje.odio_base * tope + TOLERANCIA:
+				return "odio %s de un personaje para %s" % [valor, unidad.enemigo.nombre]
+		if unidad.objetivo != null and not combate.personajes.has(unidad.objetivo):
+			return "%s va a por alguien que no es del combate" % unidad.enemigo.nombre
 	return ""
 
 

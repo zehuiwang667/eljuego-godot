@@ -9,6 +9,8 @@ extends ClaseJugador
 ##   · Pasiva 1 (鼓励型人格): multiplica el ataque que da cada capa.
 ##   · Pasiva 2 (坚毅之魂): multiplica la defensa que da cada capa.
 ##   · Pasiva pre-avanzada: ataque base +%; no es de combate, está en Jugador.actualizar_stats_finales().
+##   · Efecto de líder (combate en tiempo real): cada compañero recibe la mitad de lo que le dan a él sus
+##     capas (ataque y defensa, en puntos).
 
 # Posiciones de Jugador.valores_habilidad para el Guerrero (技能位置_战士 = [0, 1, 2, 2, 3, 4, 5]).
 const V_BASICO := 0  ## % del ataque básico
@@ -63,12 +65,30 @@ func porcentaje_golpe_de_confianza(jugador: Jugador) -> float:
 	return jugador.valores_habilidad[V_GOLPE] + jugador.valores_habilidad[V_GOLPE_POR_CAPA] * capas
 
 
-func ataque_en_combate(jugador: Jugador) -> float:
+## 战斗攻击力(), rama 战士: el ataque con las capas puestas.
+func ataque_de_la_clase(jugador: Jugador) -> float:
 	return jugador.ataque + capas * ataque_por_capa(jugador)
 
 
-func defensa_en_combate(jugador: Jugador) -> float:
+## 战斗防御力(), rama 战士: la defensa con las capas puestas.
+func defensa_de_la_clase(jugador: Jugador) -> float:
 	return jugador.defensa + capas * defensa_por_capa(jugador)
+
+
+## Efecto de líder del 战士 (DISENO_ATB.md y respuestas del 2026-11-21): cada compañero recibe el
+## 共享比例 % (50) de lo que le dan a él sus capas de【增益】, en puntos: el ataque por capa (con la pasiva
+## 1 y los puntos de la definitiva) y la defensa por capa (con la pasiva 2). La pasiva pre-avanzada no
+## cuenta. Va con sus capas: si las gasta (自信一击), los compañeros también lo pierden.
+func ataque_para_companeros(jugador: Jugador) -> float:
+	return capas * ataque_por_capa(jugador) * _parte_compartida()
+
+
+func defensa_para_companeros(jugador: Jugador) -> float:
+	return capas * defensa_por_capa(jugador) * _parte_compartida()
+
+
+static func _parte_compartida() -> float:
+	return float(Datos.tabla_atb(Datos.A_LIDER, Jugador.CLASE_GUERRERO)["共享比例"]) / 100.0
 
 
 ## Contra un enemigo van el básico y la habilidad 2 (自信一击); lo demás es sobre sí mismo.

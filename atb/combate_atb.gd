@@ -11,12 +11,20 @@ extends RefCounted
 ##
 ## Uso:
 ##     var combate := CombateATB.new(azar)
-##     var guerrero := combate.anadir_personaje(jugador)
+##     var guerrero := combate.anadir_personaje(jugador)    # hasta 4 (队伍 / 最多人数)
+##     combate.elegir_lider(guerrero)                        # opcional
 ##     combate.anadir_enemigos(encuentro.enemigos, piso)   # al azar en las 2 últimas columnas
-##     combate.colocar(guerrero, Vector2i(0, 2))            # el jugador elige su casilla
+##     combate.colocar(guerrero, Vector2i(0, 2))            # el jugador elige la casilla de cada uno
 ##     combate.empezar()                                     # cuenta atrás de 3 s
 ##     combate.avanzar(delta)                                # cada fotograma
 ##     combate.ordenar(guerrero, Duelo.Accion.BASICO, enemigo)
+##
+## EL EQUIPO (fase 8). Hasta 4 personajes, todos colocados en la columna de la izquierda antes de
+## empezar. Uno por linaje (respuesta E2) no se mira aquí: lo asegurará la elección del equipo (fase 13);
+## las pruebas usan varios 战士. Cada enemigo sortea a quién va por odio cada vez que actúa (Odio, IAATB).
+## El líder (elegir_lider()) da su efecto de líder a los compañeros mientras siga en pie y lo tenga
+## desbloqueado; se reparte tras cada acción. Cuando cae un personaje sale del campo y el combate sigue:
+## se pierde cuando caen todos.
 ##
 ## EL TIEMPO. avanzar(segundos_reales) suma segundos_reales × multiplicador al reloj de juego y lo
 ## gasta en pasos fijos de PASO segundos: con la misma semilla y las mismas órdenes en los mismos
@@ -30,11 +38,14 @@ extends RefCounted
 ## unidad_lista); llega el 剧情杀 si toca; actúan, por orden, los enemigos que estén listos; y se avisa
 ## con reloj_avanzado. Un personaje listo espera órdenes (el tiempo sigue corriendo).
 ##
-## En la fase 7 hay un solo personaje (战士). PENDIENTE: equipo y odio (fase 8), las cuentas atrás de
-## las otras clases (fase 9: su fin_de_turno() no se llama aquí), IA nueva (fase 11), pociones (fase 12).
+## En tiempo real solo está preparado el 战士. PENDIENTE: las cuentas atrás de las otras clases (fase 9:
+## su fin_de_turno() no se llama aquí) y sus efectos de líder, IA nueva (fase 11), pociones (fase 12).
 
-## Una línea del registro del combate, en los tres idiomas: {zh, es, en}.
-signal mensaje(texto: Dictionary)
+## Una línea del registro del combate, en los tres idiomas: {zh, es, en}. `personaje` es el personaje del
+## que habla (la línea sale de su duelo: lo que hace él o lo que le hace un enemigo), para que la pantalla
+## diga de quién es con un equipo; null en las líneas generales y en las de un enemigo solo (se mueve,
+## se calma, cae…).
+signal mensaje(texto: Dictionary, personaje: Unidad)
 ## Depuración: ver Duelo.contramedida_ia.
 signal contramedida_ia(texto: Dictionary)
 ## Segundos enteros que quedan de la cuenta atrás (3, 2, 1), cada vez que cambian.
@@ -83,6 +94,11 @@ var victoria: bool = false
 var jefe_invencible: Unidad = null
 ## Lo que vale un turno del original en segundos (每回合秒数).
 var segundos_por_turno: float
+## El líder del equipo (null = sin líder). Su efecto de líder (ClaseJugador.ataque_para_companeros()…)
+## funciona si lo tiene desbloqueado (Jugador.efecto_de_lider_desbloqueado) y mientras siga en pie.
+var lider: Unidad = null
+## Los golpes seguidos de cada personaje a cada enemigo y el odio que dan.
+var odio := Odio.new()
 
 var _pasos: int = 0
 var _acumulado: float = 0.0
@@ -103,11 +119,19 @@ func _init(azar_del_combate: Azar = null) -> void:
 # ---------------------------------------------------------------------------------------------
 
 ## Añade un personaje del jugador, aún sin casilla (se pone con colocar()). Su clase sale del
-## Registro; empieza sin nada de combate (清空战斗状态).
+## Registro; empieza sin nada de combate (清空战斗状态). Como mucho 最多人数 (4), y no el mismo dos veces.
 func anadir_personaje(jugador: Jugador) -> Unidad:
 	if fase != Fase.COLOCACION:
 		push_error("CombateATB.anadir_personaje(): el combate ya ha empezado")
 		return null
+	var maximo := Datos.entero_atb(Datos.A_EQUIPO, "最多人数")
+	if personajes.size() >= maximo:
+		push_error("CombateATB.anadir_personaje(): el equipo ya tiene %d personajes (como mucho %d)" % [personajes.size(), maximo])
+		return null
+	for personaje in personajes:
+		if personaje.jugador == jugador:
+			push_error("CombateATB.anadir_personaje(): ese personaje ya está en el equipo")
+			return null
 	var unidad := Unidad.de_personaje(jugador, Registro.crear_clase(jugador.clase))
 	personajes.append(unidad)
 	_conectar_personaje(personajes.size() - 1)
@@ -176,6 +200,15 @@ func colocar(personaje: Unidad, esquina: Vector2i) -> bool:
 	if fase != Fase.COLOCACION or not personajes.has(personaje) or not casillas_de_colocacion(personaje).has(esquina):
 		return false
 	return campo.poner(personaje, esquina)
+
+
+## Antes de empezar, el jugador elige el líder de entre sus personajes (null = sin líder). Se puede
+## cambiar las veces que quiera. false si no se puede (ya ha empezado, o no es de este combate).
+func elegir_lider(personaje: Unidad) -> bool:
+	if fase != Fase.COLOCACION or (personaje != null and not personajes.has(personaje)):
+		return false
+	lider = personaje
+	return true
 
 
 ## Con todos los personajes colocados, empieza la cuenta atrás. false si falta alguno.
@@ -250,7 +283,7 @@ func _empezar_batalla() -> void:
 	_acumulado = 0.0
 	for unidad in _vivas(personajes) + _vivas(enemigos):
 		unidad.enfriamiento = unidad.enfriamiento_completo()
-	mensaje.emit(Idioma.formatear("战斗开始！"))
+	mensaje.emit(Idioma.formatear("战斗开始！"), null)
 	batalla_empezada.emit()
 	# Como el bucle del original, solo sigue si hay alguien vivo en cada lado.
 	_tras_accion(null)
@@ -259,7 +292,8 @@ func _empezar_batalla() -> void:
 func _paso() -> void:
 	_pasos += 1
 	tiempo = _pasos * PASO
-	# Lo que dura segundos: 嗜血 y el enfriamiento de 变硬.
+	# Lo que dura segundos: los golpes seguidos del odio (bajan 1 cada 7,5 s), 嗜血 y el enfriamiento de 变硬.
+	odio.avanzar(PASO)
 	for unidad in _vivas(enemigos):
 		var enemigo := unidad.enemigo
 		if enemigo.segundos_endurecerse > 0.0:
@@ -267,7 +301,7 @@ func _paso() -> void:
 		if enemigo.segundos_sed_de_sangre > 0.0:
 			enemigo.segundos_sed_de_sangre = _menos_un_paso(enemigo.segundos_sed_de_sangre)
 			if enemigo.segundos_sed_de_sangre == 0.0:
-				_duelo_del_enemigo(unidad).decir(">> {敌人名字}冷静下来了（嗜血结束了）。")
+				_decir_del_enemigo(unidad, ">> {敌人名字}冷静下来了（嗜血结束了）。")
 	# Los enfriamientos.
 	for unidad in _vivas(personajes) + _vivas(enemigos):
 		if fase != Fase.EN_CURSO:
@@ -375,7 +409,7 @@ func mover_unidad(unidad: Unidad, destino: Vector2i) -> void:
 	if unidad.es_personaje():
 		duelo_propio(unidad).decir("你走到了第{列}列第{行}行。", lugar)
 	else:
-		_duelo_del_enemigo(unidad).decir("{敌人名字}走到了第{列}列第{行}行。", lugar)
+		_decir_del_enemigo(unidad, "{敌人名字}走到了第{列}列第{行}行。", lugar)
 	unidad_movida.emit(unidad, desde, destino)
 
 
@@ -390,43 +424,66 @@ func _gastar_accion(unidad: Unidad) -> void:
 # ---------------------------------------------------------------------------------------------
 
 ## Lo que se mira tras cada acción (`actor` = quien actuó; null al empezar): la vida del jefe de una
-## derrota de guion, quién ha caído (sale del campo) y si el combate se ha acabado. Como en el
-## original, si caen los dos lados a la vez (自爆), pierde el jugador.
+## derrota de guion, quién ha caído (sale del campo y se olvida su odio), lo que da el líder y si el
+## combate se ha acabado. Un personaje que cae dice «你倒下了……» y los demás siguen; se pierde cuando
+## caen todos. Como en el original, si caen los dos lados a la vez (自爆), pierde el jugador.
 func _tras_accion(actor: Unidad) -> void:
 	if fase != Fase.EN_CURSO:
 		return
-	# 一定输: el jefe no baja de 1. Tras una acción del personaje, con su aviso (como tras el turno del
+	# 一定输: el jefe no baja de 1. Tras una acción de un personaje, con su aviso (como tras el turno del
 	# jugador en 战斗事件()); tras una del enemigo, sin él.
 	if jefe_invencible != null and jefe_invencible.enemigo.vida < 1.0:
 		jefe_invencible.enemigo.vida = 1.0
 		if actor != null and actor.es_personaje():
-			_duelo_del_enemigo(jefe_invencible).decir(">> {敌人名字}只剩{上色(1, '生命')}点生命值了，可是怎么打都打不倒……")
+			_decir_del_enemigo(jefe_invencible, ">> {敌人名字}只剩{上色(1, '生命')}点生命值了，可是怎么打都打不倒……")
+	var personajes_caidos: Array[Unidad] = []
 	var enemigos_caidos: Array[Unidad] = []
 	for unidad in personajes + enemigos:
 		if unidad.esta_en_el_campo() and not unidad.viva():
 			campo.quitar(unidad)
+			odio.quitar(unidad)
 			unidad.enfriamiento = 0.0
 			unidad.jugada_pendiente = Unidad.SIN_JUGADA
-			if not unidad.es_personaje():
+			unidad.objetivo = null
+			if unidad.es_personaje():
+				personajes_caidos.append(unidad)
+			else:
 				enemigos_caidos.append(unidad)
 			unidad_caida.emit(unidad)
 	# Quien se entera de una caída puede dar una orden en el acto, y esa orden puede acabar el combate
 	# (con sus mensajes): entonces ya está todo dicho.
 	if fase != Fase.EN_CURSO:
 		return
+	# Lo que da el líder, al día tras la acción: si es él quien ha caído, sus compañeros lo pierden ya.
+	_repartir_efecto_de_lider()
+	for caido in personajes_caidos:
+		mensaje.emit(Idioma.formatear("你倒下了……"), caido)
 	if _vivas(personajes).is_empty():
-		mensaje.emit(Idioma.formatear("你倒下了……"))
 		_terminar(false)
 		return
 	var quedan := not _vivas(enemigos).is_empty()
 	for i in enemigos_caidos.size():
-		var duelo := _duelo_del_enemigo(enemigos_caidos[i])
 		if not quedan and i == enemigos_caidos.size() - 1:
-			duelo.decir("{敌人名字}倒下了！你赢下了这场战斗！")
+			_decir_del_enemigo(enemigos_caidos[i], "{敌人名字}倒下了！你赢下了这场战斗！")
 		else:
-			duelo.decir("{敌人名字}倒下了！")
+			_decir_del_enemigo(enemigos_caidos[i], "{敌人名字}倒下了！")
 	if not quedan:
 		_terminar(true)
+
+
+## El efecto de líder, al día: lo que da el líder (si sigue en pie y lo tiene desbloqueado) a cada
+## compañero en pie; a él y a los caídos, nada. Se llama tras cada acción (también al empezar la batalla)
+## y cuando cambian los stats de alguien.
+func _repartir_efecto_de_lider() -> void:
+	var ataque := 0.0
+	var defensa := 0.0
+	if lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado:
+		ataque = lider.clase.ataque_para_companeros(lider.jugador)
+		defensa = lider.clase.defensa_para_companeros(lider.jugador)
+	for personaje in personajes:
+		var recibe := personaje != lider and personaje.viva()
+		personaje.clase.ataque_de_equipo = ataque if recibe else 0.0
+		personaje.clase.defensa_de_equipo = defensa if recibe else 0.0
 
 
 ## 放剧情杀(): el jefe de una derrota de guion deja a los personajes a 0 sin mirar acierto, defensa,
@@ -460,20 +517,59 @@ func _terminar(ha_ganado: bool) -> void:
 # Duelos y objetivos
 # ---------------------------------------------------------------------------------------------
 
-## A quién va un enemigo. En la fase 7, al único personaje (el primero que siga en pie); en la 8,
-## por odio.
-func objetivo_de(_enemigo: Unidad) -> Unidad:
+## A quién va ahora `enemigo`: el que sorteó la última vez que fue a actuar, si sigue en pie (null si no
+## o si aún no ha actuado). No tira dados: el sorteo es elegir_objetivo().
+func objetivo_de(enemigo: Unidad) -> Unidad:
+	var objetivo := enemigo.objetivo
+	if objetivo != null and objetivo.viva() and objetivo.esta_en_el_campo():
+		return objetivo
+	return null
+
+
+## A quién va `enemigo` en esta acción: sorteo por odio entre los personajes en pie (Odio.elegir(): una
+## tirada; con uno solo, ninguna). Lo llama IAATB cada vez que el enemigo va a actuar (respuesta T4).
+func elegir_objetivo(enemigo: Unidad) -> Unidad:
+	return odio.elegir(enemigo, personajes_en_pie(), azar)
+
+
+## Los personajes vivos y en el campo, en el orden en que se añadieron.
+func personajes_en_pie() -> Array[Unidad]:
+	var en_pie: Array[Unidad] = []
 	for personaje in personajes:
 		if personaje.viva() and personaje.esta_en_el_campo():
-			return personaje
-	return null
+			en_pie.append(personaje)
+	return en_pie
+
+
+## El odio de `personaje` para `enemigo` ahora (los dos en el campo; ver Odio).
+func odio_de(personaje: Unidad, enemigo: Unidad) -> float:
+	return odio.odio(personaje, enemigo)
+
+
+## Para la pantalla: la probabilidad de cada personaje en pie de ser el elegido de `enemigo` la próxima
+## vez que actúe, en el orden de personajes_en_pie().
+func probabilidades_de_objetivo(enemigo: Unidad) -> Array[float]:
+	return odio.probabilidades(enemigo, personajes_en_pie())
+
+
+## Para la pantalla: la línea de estado de un personaje, {zh, es, en} por efecto: los de su clase y, si
+## el líder le da algo, el efecto de líder.
+func textos_estado(personaje: Unidad) -> Array[Dictionary]:
+	var textos := personaje.clase.textos_estado(duelo_propio(personaje))
+	var clase := personaje.clase
+	if clase.ataque_de_equipo > 0.0 or clase.defensa_de_equipo > 0.0:
+		textos.append(Idioma.formatear("队长效果:攻击力+{上色(round(队长攻击力, 1), '伤害')},防御力+{上色(round(队长防御力, 1), '防御')}", {
+			"队长攻击力": clase.ataque_de_equipo,
+			"队长防御力": clase.defensa_de_equipo,
+		}))
+	return textos
 
 
 ## El duelo de `personaje` contra `enemigo` (el mismo durante todo el combate).
 func duelo_entre(personaje: Unidad, enemigo: Unidad) -> Duelo:
 	var de_este: Dictionary = _duelos.get(personaje, {})
 	if not de_este.has(enemigo):
-		de_este[enemigo] = _nuevo_duelo(personaje, enemigo.enemigo)
+		de_este[enemigo] = _nuevo_duelo(personaje, enemigo)
 		_duelos[personaje] = de_este
 	return de_este[enemigo]
 
@@ -485,19 +581,39 @@ func duelo_propio(personaje: Unidad) -> Duelo:
 	return _duelos_propios[personaje]
 
 
-## Para lo que cuenta un enemigo sin pegar a nadie (se mueve, se calma, cae…): su duelo con el
-## personaje al que va (o con el primero, si ya no queda ninguno).
-func _duelo_del_enemigo(enemigo: Unidad) -> Duelo:
-	var personaje := objetivo_de(enemigo)
-	return duelo_entre(personaje if personaje != null else personajes[0], enemigo)
+## Una línea de lo que hace un enemigo sin pegar a nadie (se mueve, se calma, cae…): no es de ningún
+## duelo, así que sale sin personaje. Lleva lo que esos textos usan del duelo: el nombre del enemigo.
+func _decir_del_enemigo(unidad: Unidad, clave: String, locales: Dictionary = {}) -> void:
+	var enemigo := unidad.enemigo
+	var entorno := {
+		"敌人名字": enemigo.nombre,
+		"敌人名字文字": func(_argumentos: Array, codigo: String) -> String: return enemigo.nombre_mostrado(codigo),
+	}
+	entorno.merge(locales, true)
+	mensaje.emit(Idioma.formatear(clave, entorno), null)
 
 
-func _nuevo_duelo(personaje: Unidad, enemigo: Enemigo) -> Duelo:
-	var duelo := Duelo.new(personaje.jugador, personaje.clase, enemigo, azar)
+## Un duelo nuevo (`enemigo` = null: el del personaje consigo mismo). Sus líneas salen por `mensaje`
+## con el personaje, y sus golpes que aciertan suben el odio. Se atan las posiciones en `personajes` y
+## `enemigos` (como en _conectar_personaje()), que no cambian en todo el combate.
+func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
+	var duelo := Duelo.new(personaje.jugador, personaje.clase, enemigo.enemigo if enemigo != null else null, azar)
 	duelo.segundos_por_turno = segundos_por_turno
-	duelo.mensaje.connect(mensaje.emit)
+	var posicion := personajes.find(personaje)
+	duelo.mensaje.connect(_al_decir_en_un_duelo.bind(posicion))
 	duelo.contramedida_ia.connect(contramedida_ia.emit)
+	if enemigo != null:
+		duelo.golpe_acertado.connect(_al_acertar.bind(posicion, enemigos.find(enemigo)))
 	return duelo
+
+
+func _al_decir_en_un_duelo(texto: Dictionary, posicion: int) -> void:
+	mensaje.emit(texto, personajes[posicion])
+
+
+## Un golpe de un personaje acertó a un enemigo: un golpe seguido más para el odio de esa pareja.
+func _al_acertar(_dano: float, posicion_personaje: int, posicion_enemigo: int) -> void:
+	odio.registrar_golpe(personajes[posicion_personaje], enemigos[posicion_enemigo])
 
 
 static func _vivas(unidades: Array[Unidad]) -> Array[Unidad]:
@@ -563,5 +679,8 @@ func _al_cambiar_energia(energia: float, energia_max: float, de_personaje: bool,
 	energia_cambiada.emit(_unidad(de_personaje, posicion), energia, energia_max)
 
 
+## Cambiaron los stats de un personaje: si es el líder, lo que da cambia con ellos.
 func _al_cambiar_stats() -> void:
+	if fase == Fase.EN_CURSO:
+		_repartir_efecto_de_lider()
 	estado_cambiado.emit()
