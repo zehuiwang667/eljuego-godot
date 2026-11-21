@@ -64,8 +64,6 @@ enum Fase { COLOCACION, CUENTA_ATRAS, EN_CURSO, TERMINADO }
 const PASO := 0.05
 ## Margen para comparar tiempos (los pasos se suman con decimales).
 const MARGEN := 0.000001
-## 剧情杀招式名字 del original: el nombre de lo que lanza el jefe de una derrota de guion.
-const NOMBRE_DERROTA_FORZADA := "剧情杀"
 
 var campo := Campo.new()
 var azar: Azar
@@ -140,6 +138,9 @@ func anadir_enemigo(enemigo: Enemigo, piso: int, esquina: Vector2i = Unidad.FUER
 ## unidades en el mismo orden que `nuevos`.
 func anadir_enemigos(nuevos: Array[Enemigo], piso: int) -> Array[Unidad]:
 	var unidades: Array[Unidad] = []
+	if fase != Fase.COLOCACION:
+		push_error("CombateATB.anadir_enemigos(): el combate ya ha empezado")
+		return unidades
 	for enemigo in nuevos:
 		var unidad := Unidad.de_enemigo(enemigo, piso, azar)
 		unidades.append(unidad)
@@ -193,6 +194,9 @@ func empezar() -> bool:
 ## Derrota de guion (一定输, el parámetro del mismo nombre de 战斗事件()): `jefe` no baja de 1 de vida y
 ## a los 剧情杀秒数 lanza el 剧情杀. Antes de empezar(). (Quién la tiene lo decide la sala: fase 13.)
 func forzar_derrota(jefe: Unidad) -> void:
+	if fase != Fase.COLOCACION or not enemigos.has(jefe):
+		push_error("CombateATB.forzar_derrota(): solo antes de empezar y con un enemigo de este combate")
+		return
 	jefe_invencible = jefe
 
 
@@ -213,6 +217,9 @@ func _columnas_enemigas() -> Array[int]:
 # ---------------------------------------------------------------------------------------------
 
 ## Deja pasar `segundos_reales`: en la cuenta atrás, tal cual; en la batalla, por el multiplicador.
+## Juega de una vez todo lo que quepa en ese tiempo, sin parar a esperar órdenes: la interfaz tiene que
+## recortar el delta de cada fotograma (escena_atb.gd: acotar_delta()), o un tirón de la ventana de
+## varios segundos haría pasar esos segundos de batalla sin que el jugador pudiera mandar nada.
 func avanzar(segundos_reales: float) -> void:
 	if segundos_reales <= 0.0:
 		return
@@ -403,6 +410,10 @@ func _tras_accion(actor: Unidad) -> void:
 			if not unidad.es_personaje():
 				enemigos_caidos.append(unidad)
 			unidad_caida.emit(unidad)
+	# Quien se entera de una caída puede dar una orden en el acto, y esa orden puede acabar el combate
+	# (con sus mensajes): entonces ya está todo dicho.
+	if fase != Fase.EN_CURSO:
+		return
 	if _vivas(personajes).is_empty():
 		mensaje.emit(Idioma.formatear("你倒下了……"))
 		_terminar(false)
@@ -424,7 +435,7 @@ func _lanzar_derrota_forzada() -> void:
 	_derrota_forzada_lanzada = true
 	for personaje in _vivas(personajes):
 		var duelo := duelo_entre(personaje, jefe_invencible)
-		duelo.decir("{敌人名字}使用了【{剧情杀招式名字}】！", {"剧情杀招式名字": NOMBRE_DERROTA_FORZADA})
+		duelo.decir("{敌人名字}使用了【{剧情杀招式名字}】！", {"剧情杀招式名字": Datos.cadena(Datos.S_RUTAS, "剧情杀招式名字")})
 		var dano := personaje.jugador.vida + personaje.jugador.escudo
 		personaje.jugador.escudo = 0.0
 		personaje.jugador.vida = 0.0
@@ -432,8 +443,10 @@ func _lanzar_derrota_forzada() -> void:
 	_tras_accion(jefe_invencible)
 
 
-## 清空战斗状态() de cada personaje (capas, escudo…; la energía se queda) y fin.
+## 清空战斗状态() de cada personaje (capas, escudo…; la energía se queda) y fin. Una sola vez.
 func _terminar(ha_ganado: bool) -> void:
+	if fase == Fase.TERMINADO:
+		return
 	victoria = ha_ganado
 	fase = Fase.TERMINADO
 	for personaje in personajes:
@@ -507,7 +520,7 @@ func _conectar_personaje(posicion: int) -> void:
 	_conectar(jugador.vida_cambiada, _al_cambiar_vida.bind(true, posicion))
 	_conectar(jugador.escudo_cambiado, _al_cambiar_escudo.bind(true, posicion))
 	_conectar(jugador.energia_cambiada, _al_cambiar_energia.bind(true, posicion))
-	_conectar(jugador.stats_cambiados, estado_cambiado.emit)
+	_conectar(jugador.stats_cambiados, _al_cambiar_stats)
 
 
 func _conectar_enemigo(posicion: int) -> void:
@@ -517,6 +530,9 @@ func _conectar_enemigo(posicion: int) -> void:
 	_conectar(enemigo.energia_cambiada, _al_cambiar_energia.bind(false, posicion))
 
 
+## Siempre con métodos de este objeto: si el combate se deja a medias (sin llegar a _desconectar()),
+## Godot suelta solo esas conexiones al liberarlo; las de otro tipo (p. ej. `estado_cambiado.emit`) se
+## quedarían colgadas en el Jugador.
 func _conectar(senal: Signal, llamada: Callable) -> void:
 	senal.connect(llamada)
 	_conexiones.append([senal, llamada])
@@ -545,3 +561,7 @@ func _al_cambiar_escudo(escudo: float, de_personaje: bool, posicion: int) -> voi
 
 func _al_cambiar_energia(energia: float, energia_max: float, de_personaje: bool, posicion: int) -> void:
 	energia_cambiada.emit(_unidad(de_personaje, posicion), energia, energia_max)
+
+
+func _al_cambiar_stats() -> void:
+	estado_cambiado.emit()

@@ -187,6 +187,7 @@ func _ready() -> void:
 	_probar_efectos_en_segundos()
 	_probar_encuentros()
 	_probar_combates_atb_al_azar()
+	_probar_revision_atb()
 	_probar_textos_sin_huecos()
 	_probar_claves_del_codigo()
 	print("")
@@ -3120,6 +3121,8 @@ class BancoATB extends RefCounted:
 	var enemigos: Array[Unidad] = []
 	var mensajes: Array[Dictionary] = []
 	var eventos: Array[String] = []
+	## [unidad, acción, objetivo]: cuando cae esa unidad, el 战士 recibe esa orden (una vez).
+	var orden_al_caer: Array = []
 
 	func _init(habilidades: Array, esquinas: Array[Vector2i], esquina_guerrero: Vector2i = Vector2i(0, 2), empezar_ya: bool = true) -> void:
 		combate = CombateATB.new(azar)
@@ -3160,6 +3163,10 @@ class BancoATB extends RefCounted:
 
 	func _al_caer(unidad: Unidad) -> void:
 		eventos.append("cae " + unidad.nombre_original())
+		if not orden_al_caer.is_empty() and orden_al_caer[0] == unidad:
+			var orden := orden_al_caer
+			orden_al_caer = []
+			combate.ordenar(guerrero, orden[1], orden[2])
 
 	func _al_terminar(victoria: bool) -> void:
 		eventos.append("fin " + ("victoria" if victoria else "derrota"))
@@ -3583,6 +3590,61 @@ func _probar_combates_atb_al_azar() -> void:
 	_cierto(lento["mensajes"].size() > 5, "el combate de la semilla 5 tiene algo que contar")
 	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate (a ×1 en pasos de 1/60 s y a ×3 en pasos de 1 s)")
 	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
+
+## Lo que encontró la revisión de la fase 7.
+func _probar_revision_atb() -> void:
+	_empezar("Tiempo real: lo que encontró la revisión")
+	# Un combate abandonado a medias no deja conexiones colgadas en el Jugador.
+	var jugador := Jugador.crear(Jugador.CLASE_GUERRERO)
+	var abandonado := CombateATB.new(Azar.new(1))
+	abandonado.anadir_personaje(jugador)
+	abandonado = null
+	var colgadas := 0
+	for senal: Signal in [jugador.vida_cambiada, jugador.escudo_cambiado, jugador.energia_cambiada, jugador.stats_cambiados]:
+		colgadas += senal.get_connections().size()
+	_igual(colgadas, 0, "un combate abandonado no deja conexiones en el Jugador")
+	# Fuera de la colocación no se añaden enemigos ni se fuerza la derrota (avisan: son errores de uso).
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i])
+	var otro: Array[Enemigo] = [Banco.enemigo_de_prueba(HABILIDADES_BASICAS)]
+	_igual(b.combate.anadir_enemigos(otro, 0), [] as Array[Unidad], "en plena batalla no se añaden enemigos")
+	_igual(b.combate.enemigos.size(), 1, "sigue habiendo uno")
+	b.combate.forzar_derrota(b.enemigos[0])
+	_cierto(b.combate.jefe_invencible == null, "ni se fuerza la derrota de guion")
+	# Una orden dada al caer un enemigo que acaba el combate no lo acaba dos veces. A los 10 s el primero
+	# se autodestruye (acierto 1, crítico 50) y, al caer, el 战士 remata al otro (1, 50).
+	var doble := BancoATB.new([CON_AUTODESTRUCCION, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(0, 1)] as Array[Vector2i])
+	var kamikaze := doble.enemigos[0]
+	var ultimo := doble.enemigos[1]
+	kamikaze.enemigo.energia = 100.0
+	kamikaze.enemigo.vida = 1.0
+	ultimo.enemigo.vida = 1.0
+	doble.orden_al_caer = [kamikaze, Duelo.Accion.BASICO, ultimo]
+	doble.azar.guion([1, 1], [50.0, 50.0])
+	doble.esperar(10.0)
+	_igual(doble.eventos.count("fin victoria"), 1, "combate_terminado sale una sola vez")
+	_cierto(doble.combate.victoria and doble.sin_tiradas_pendientes(), "victoria, con las tiradas justas")
+	# El combate por turnos, antes de empezar.
+	_cierto(not Combate.new(Jugador.crear(Jugador.CLASE_GUERRERO)).definitiva_disponible(), "por turnos, antes de empezar: sin energía no hay definitiva (y no se rompe)")
+	# La escena recorta los tirones de la ventana: un fotograma de 5 s no adelanta 5 s de batalla.
+	var escena: GDScript = load("res://pruebas/escena_atb.gd")
+	_igual(escena.acotar_delta(5.0), 0.1, "un fotograma de 5 s cuenta como 0,1 s")
+	_igual(escena.acotar_delta(0.016), 0.016, "uno normal, tal cual")
+	# Campo.paso_hacia(): un 2×2 se acerca por el camino más corto; sin camino, a la casilla que más le acerque.
+	var campo := Campo.new()
+	var dios := _unidad_suelta(10.0, 10.0, Vector2i(2, 2))
+	var objetivo := _unidad_suelta()
+	campo.poner(dios, Vector2i(6, 2))
+	campo.poner(objetivo, Vector2i(1, 2))
+	_igual(campo.paso_hacia(dios, objetivo), Vector2i(5, 2), "un 2×2 da un paso hacia el objetivo")
+	var rodeado := Campo.new()
+	var en_la_esquina := _unidad_suelta()
+	rodeado.poner(en_la_esquina, Vector2i(0, 0))
+	rodeado.poner(_unidad_suelta(), Vector2i(1, 0))
+	rodeado.poner(_unidad_suelta(), Vector2i(0, 1))
+	var buscador := _unidad_suelta()
+	rodeado.poner(buscador, Vector2i(3, 0))
+	_igual(rodeado.paso_hacia(buscador, en_la_esquina), Vector2i(2, 0), "sin camino hasta él: a la casilla que más le acerca")
 
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles

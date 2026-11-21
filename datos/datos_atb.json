@@ -97,9 +97,9 @@
 	},
 	"文本": [
 		{"函数": "CombateATB._empezar_batalla", "zh": "战斗开始！", "es": "¡Empieza el combate!", "en": "The fight begins!"},
-		{"函数": "CombateATB._quitar_caidos", "zh": "{敌人名字}倒下了！", "es": "¡{敌人名字文字()} cae!", "en": "{敌人名字文字()} falls!"},
-		{"函数": "CombateATB._mover", "zh": "你走到了第{列}列第{行}行。", "es": "Vas a la columna {列}, fila {行}.", "en": "You move to column {列}, row {行}."},
-		{"函数": "CombateATB._mover", "zh": "{敌人名字}走到了第{列}列第{行}行。", "es": "{敌人名字文字()} va a la columna {列}, fila {行}.", "en": "{敌人名字文字()} moves to column {列}, row {行}."},
+		{"函数": "CombateATB._tras_accion", "zh": "{敌人名字}倒下了！", "es": "¡{敌人名字文字()} cae!", "en": "{敌人名字文字()} falls!"},
+		{"函数": "CombateATB.mover_unidad", "zh": "你走到了第{列}列第{行}行。", "es": "Vas a la columna {列}, fila {行}.", "en": "You move to column {列}, row {行}."},
+		{"函数": "CombateATB.mover_unidad", "zh": "{敌人名字}走到了第{列}列第{行}行。", "es": "{敌人名字文字()} va a la columna {列}, fila {行}.", "en": "{敌人名字文字()} moves to column {列}, row {行}."},
 		{"函数": "HabilidadesEnemigo._sed_de_sangre", "zh": ">> {敌人名字}的眼睛红了！攻击力+{上色(敌人_嗜血攻击力增加, '伤害')}%（接下来{持续秒数}秒）", "es": ">> ¡A {敌人名字文字()} se le ponen los ojos rojos! Ataque +{上色(敌人_嗜血攻击力增加, '伤害')}% (los próximos {持续秒数} s)", "en": ">> {敌人名字文字()}'s eyes turn red! Attack +{上色(敌人_嗜血攻击力增加, '伤害')}% (next {持续秒数} s)"},
 		{"函数": "TextoEstado.estados_enemigo", "zh": "嗜血:攻击力+{上色(加了, '伤害')}(还剩{剩余秒数}秒)", "es": "Sed de Sangre: ataque +{上色(加了, '伤害')} (quedan {剩余秒数} s)", "en": "Bloodlust: attack +{上色(加了, '伤害')} ({剩余秒数} s left)"},
 		{"函数": "TextoEstado.estados_enemigo", "zh": "变硬冷却中(还要等{剩余秒数}秒)", "es": "Endurecerse en enfriamiento (faltan {剩余秒数} s)", "en": "Harden on cooldown ({剩余秒数} s left)"}

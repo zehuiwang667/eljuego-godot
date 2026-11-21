@@ -32,6 +32,11 @@ const COLOR_ELEGIDO := Color(1, 1, 1)
 const COLOR_NOTA := "#888888"
 ## Lo más que se deja correr un combate automático (s de juego).
 const LIMITE_AUTO := 1200.0
+## Lo más que se deja pasar de una vez (s reales, por fotograma). Si la ventana se atasca (se arrastra,
+## se minimiza…), el combate no se juega solo esos segundos sin que se pueda mandar nada (lo pide
+## CombateATB.avanzar()). Es técnico, no de balance: por debajo de 10 fotogramas por segundo, el
+## reloj va más despacio que el real.
+const MAX_DELTA := 0.1
 ## La acción pendiente «moverse» (las demás son Duelo.Accion).
 const MOVER := -1
 const NINGUNA := 0
@@ -75,6 +80,9 @@ var _jugador: Jugador
 var _personaje: Unidad
 var _piloto: PilotoATB
 var _registro: Array[Dictionary] = []
+## Cuántas líneas del registro y en qué idioma hay ya en pantalla: así no se rehace cada fotograma.
+var _lineas_mostradas: int = -1
+var _idioma_mostrado: String = ""
 ## El personaje elegido con un clic (null = ninguno) y lo que espera un segundo clic.
 var _elegido: Unidad
 var _pendiente: int = NINGUNA
@@ -129,8 +137,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _combate == null or (_auto and DisplayServer.get_name() == "headless") or not _ruta_captura.is_empty():
 		return
-	_combate.avanzar(delta)
+	_combate.avanzar(acotar_delta(delta))
 	_refrescar()
+
+
+static func acotar_delta(delta: float) -> float:
+	return minf(delta, MAX_DELTA)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -143,6 +155,7 @@ func _nuevo_combate() -> void:
 	_combate.combate_terminado.connect(_al_terminar)
 	_combate.unidad_caida.connect(_al_caer)
 	_registro.clear()
+	_lineas_mostradas = -1
 	_elegido = null
 	_pendiente = NINGUNA
 	_jugador = Jugador.crear(Jugador.CLASE_GUERRERO)
@@ -287,10 +300,13 @@ func _refrescar() -> void:
 		_botones[-1].text = _t("mover")
 		_botones[-1].disabled = not listo
 	_estado.text = _texto_estado()
-	var lineas := PackedStringArray()
-	for texto in _registro:
-		lineas.append(Idioma.elegir(texto))
-	_vista_registro.text = "\n".join(lineas)
+	if _registro.size() != _lineas_mostradas or Idioma.actual != _idioma_mostrado:
+		var lineas := PackedStringArray()
+		for texto in _registro:
+			lineas.append(Idioma.elegir(texto))
+		_vista_registro.text = "\n".join(lineas)
+		_lineas_mostradas = _registro.size()
+		_idioma_mostrado = Idioma.actual
 	_tablero.queue_redraw()
 
 

@@ -125,8 +125,11 @@ func accion_jugador(accion: int) -> bool:
 	return termina_turno
 
 
-## 大招能用(): para que la interfaz sepa si ofrecer la definitiva.
+## 大招能用(): para que la interfaz sepa si ofrecer la definitiva. Antes del primer combate aún no hay
+## duelo; lo que mira es del jugador y de su clase, así que vale uno sin enemigo.
 func definitiva_disponible() -> bool:
+	if duelo == null:
+		return Duelo.new(jugador, clase, null, azar).definitiva_disponible()
 	return duelo.definitiva_disponible()
 
 
