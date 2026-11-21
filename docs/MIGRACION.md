@@ -7,7 +7,7 @@
 - Material preparado: `...\juego\godot_datos\` (REGLAS.md + 3 JSON + los scripts que los generan).
 - **Desde el 2026-11-20 el combate pasa a ATB** (tiempo real, equipo, odio): ver «Cambio de rumbo», «Plan» y
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
-  la 7 (núcleo ATB) está hecha.
+  la 7 (núcleo ATB) y la 8 (equipo y odio) están hechas.
 
 ## Estructura del proyecto
 
@@ -36,11 +36,13 @@ res://
 │       ├─ tanque.gd           坦克
 │       ├─ asesino.gd          刺客
 │       └─ escudero_de_espinas.gd  荆棘盾兵 (avanzada del Tanque)
-├─ atb/        el combate en tiempo real (fase 7), sin nodos de UI
+├─ atb/        el combate en tiempo real (fases 7 y 8), sin nodos de UI
 │   ├─ campo.gd        rejilla 8×6: casillas, distancias, alcance, movimiento, colocación
-│   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad, movimiento, alcance, enfriamiento
-│   ├─ combate_atb.gd  colocación, cuenta atrás, reloj con multiplicador y paso fijo, órdenes, victoria y derrota, señales
-│   ├─ ia_atb.gd       cómo actúa un enemigo: qué (la IA de ahora), a quién, adónde
+│   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad, movimiento, alcance, odio base, enfriamiento
+│   ├─ combate_atb.gd  equipo (hasta 4) y líder, colocación, cuenta atrás, reloj con multiplicador y paso fijo, órdenes,
+│   │                  efecto de líder, victoria y derrota, señales
+│   ├─ odio.gd         el odio (嘲讽值): golpes seguidos y su bajada, distancia, tope, mínimo, probabilidades, sorteo
+│   ├─ ia_atb.gd       cómo actúa un enemigo: a quién (por odio), qué (la IA de ahora), adónde
 │   └─ encuentros.gd   qué enemigos salen según el tipo de combate y el piso
 └─ pruebas/
     ├─ escena_atb.tscn/.gd     escena fea del combate en tiempo real (es la escena principal)
@@ -90,6 +92,19 @@ res://
 - Textos nuevos (los que no están en eljuego.py): en `datos_atb.json` («文本»), con la misma forma que los
   de textos.json; `Idioma.formatear()` los encuentra igual. La comprobación de claves de `prueba_logica`
   mira también `res://atb`.
+- Ataque y defensa de combate (fase 8): una clase que los cambia sobrescribe `ataque_de_la_clase()` /
+  `defensa_de_la_clase()` (el 战斗攻击力() / 计算防御力() del original), no `ataque_en_combate()` /
+  `defensa_en_combate()`: estas suman lo que da el líder del equipo (`ClaseJugador.ataque_de_equipo`,
+  `defensa_de_equipo`; por turnos, 0) y son las que usan el daño, la IA y los textos. Un % de una habilidad
+  sobre la defensa (la habilidad 2 del 荆棘盾兵) no multiplica lo del líder.
+- Efectos de líder (para mods, sin `match` por clase): cada clase dice lo que da a cada compañero si es el
+  líder (`ClaseJugador.ataque_para_companeros()` / `defensa_para_companeros()`, sus números en 队长效果 de
+  datos_atb.json) y `CombateATB` lo reparte tras cada acción. Los efectos de líder que no son ataque o
+  defensa (los de las fases 9 y 10) necesitarán ganchos nuevos ahí.
+- Con equipo, `CombateATB.mensaje(texto, personaje)` dice de qué personaje es cada línea: el del duelo del que
+  sale (lo que hace él, lo que le hace un enemigo y lo que hace con una habilidad un enemigo que va a por él,
+  aunque sea sobre sí mismo, como 嗜血); null en las generales y en las que solo hablan de un enemigo (se
+  mueve, se le acaba el 嗜血, cae). La pantalla pone el nombre.
 - El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
 
 ## Cómo probar
@@ -100,16 +115,20 @@ Godot --headless --path . --quit-after 60000 res://pruebas/prueba_logica.tscn  (
 Godot --path . -- --captura=C:/ruta/imagen.png --segundos=12 --semilla=7 --idioma=es   (captura de escena_atb)
 Godot --headless --path . -- --auto --semilla=7 --idioma=es                     (escena_atb jugada sola hasta el final)
         opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
-        2 jefe, 3 jefe improvisado)  --fila=2  --nivel=1  --multiplicador=2
+        2 jefe, 3 jefe improvisado)  --nivel=1  --multiplicador=2
+        equipo: --equipo=4 (cuántos 战士)  --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
+        --filas=1,2,4 (fila de cada uno en la columna de la izquierda; --fila=2, la del primero)
+        ejemplo de la fase 8: --segundos=32 --semilla=1 --equipo=4 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
 Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
         opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
 ```
 
 Ojo: si un script no compila, la escena de pruebas no llega a su `quit()` y el código de salida es 0 igual:
-mirar siempre la línea `RESULTADO` (y que no haya `SCRIPT ERROR`; las dos líneas
-`ERROR: CombateATB.anadir_enemigos()…` y `ERROR: CombateATB.forzar_derrota()…` sí tienen que salir: son las
-pruebas de usarlos fuera de la colocación). Por eso el `--quit-after`, que con los
+mirar siempre la línea `RESULTADO` (y que no haya `SCRIPT ERROR`; estas cuatro líneas `ERROR:` sí tienen que
+salir, son pruebas de errores de uso: `CombateATB.anadir_personaje(): el equipo ya tiene 4 personajes…`,
+`…anadir_personaje(): ese personaje ya está en el equipo`, `CombateATB.anadir_enemigos()…` y
+`CombateATB.forzar_derrota()…`). Por eso el `--quit-after`, que con los
 combates en tiempo real tiene que ser grande. Con `--log-file ruta` la salida queda en un archivo. Las
 capturas y `--auto` escriben además el registro del combate por la salida (líneas `REGISTRO`), que es más
 barato de revisar que la imagen. Si sale «resources still in use at exit», hay un ciclo de referencias
@@ -514,8 +533,8 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 |---|---|---|
 | 6 | El PDF por escrito en los DISENO_*.md — **hecha (2026-11-20)** | — |
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
-| 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya | T1–T4, E1–E3 |
-| 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json | — |
+| 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
+| 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder | L1–L3 |
 | 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 | S1–S5 |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
@@ -669,9 +688,10 @@ Los 10 puntos de la estructura, tal cual; cuatro commits (uno por parte, 2026-11
 
 ## Fase 8 — equipo y odio: estructura propuesta (2026-11-21)
 
-Con las respuestas a T1–T4, E1–E3 y las de seguimiento (todas en `DISENO_ATB.md`, «Odio y equipo (fase 8)»).
-Hasta 4 personajes contra los enemigos, cada enemigo eligiendo a quién va por odio, y el efecto de líder del
-战士. Para probar, varios 战士 (respuesta del usuario).
+Enviada al usuario el 2026-11-21; la aprobó sin cambios («Sí, adelante»). Con las respuestas a T1–T4, E1–E3 y
+las de seguimiento (todas en `DISENO_ATB.md`, «Odio y equipo (fase 8)»). Hasta 4 personajes contra los
+enemigos, cada enemigo eligiendo a quién va por odio, y el efecto de líder del 战士. Para probar, varios 战士
+(respuesta del usuario).
 
 1. **`datos/datos_atb.json`**, secciones nuevas con su 出处: 嘲讽 (subida 10, exponente 1,1, 7,5 s, −5 por
    casilla, tope ×3, mínimo 50 %; el odio base ya está en 角色), 队伍 (4 como mucho) y 队长效果 (战士: 50 %).
@@ -706,6 +726,76 @@ Hasta 4 personajes contra los enemigos, cada enemigo eligiendo a quién va por o
 
 Partes (un commit cada una): (1) datos y odio; (2) equipo, objetivo y líder; (3) escena y piloto; (4) arreglos
 de la revisión; (5) docs.
+
+## Fase 8 — equipo y odio — hecha (2026-11-21)
+
+Los 8 puntos de la estructura, tal cual, en tres commits (e9327ce, e557283, b41677c) más el de la revisión
+(7bd0886).
+Las respuestas del usuario (T1–T4, E1–E3 y las de seguimiento) están en `DISENO_ATB.md`, «Odio y equipo
+(fase 8)». Lo que se ve en el código no se repite aquí; las decisiones que no venían escritas:
+
+- **Odio** (`atb/odio.gd`): los golpes seguidos de cada pareja bajan con el reloj de paso fijo, como los
+  enfriamientos (lo que queda a menos de `CombateATB.MARGEN` cuenta como acabado). En el sorteo los pesos son los
+  odios (una tirada entre 0 y su suma, `Azar.sorteo()`); con un solo personaje en pie no se tira el dado, así
+  que los combates de un personaje salen idénticos a los de la fase 7 (comprobado: mismo resumen de los 150
+  combates simulados y de los 874 por turnos con la versión e12f332). Si todos los odios fueran 0 (una clase sin
+  su fila en 角色), a partes iguales. Para enseñarlos, % enteros que suman 100 por el mayor resto
+  (`Odio.porcentajes_enteros()`): así salen los 25/39/15/21 del PDF (200/520 es un 38,46 %).
+- **A quién va un enemigo** (`IAATB`): sortea cada vez que va a actuar y luego la IA de ahora decide en su duelo
+  con ese personaje. Si espera se queda con objetivo y decisión; si su objetivo cae mientras espera, sortea y
+  decide otra vez. Todos los niveles de IA sortean igual (lo que cambia con el nivel va con la IA nueva, fase 11).
+- **Equipo** (`CombateATB`): `anadir_personaje()` no deja pasar de 4 ni añadir el mismo Jugador dos veces
+  (push_error: son errores de uso); uno por linaje no se mira (fase 13). El líder es opcional
+  (`elegir_lider()`, solo en la colocación). Cuando cae un personaje: sale del campo, se olvida su odio, «你倒下了……»
+  con su nombre y el combate sigue; la derrota llega cuando caen todos (sin mensaje aparte).
+- **Efecto de líder**: se reparte tras cada acción (también al empezar la batalla y cuando cambian los stats de
+  alguien, `Jugador.stats_cambiados`) y se quita con 清空战斗状态. Lo que da el 战士 sale de su `ataque_por_capa()`
+  y `defensa_por_capa()`, que se calculan con su ataque y su defensa (base + extras + pre-avanzada): la
+  pre-avanzada no se comparte, pero con ella cada capa vale más y la mitad que reciben los compañeros también.
+  `Jugador.efecto_de_lider_desbloqueado` no lo enciende nada del juego todavía (el usuario dirá cómo).
+- **Registro**: `CombateATB.mensaje` lleva el personaje del que habla cada línea; las de un enemigo solo (se
+  mueve, se calma, cae, el aviso del jefe de una derrota de guion) salen sin personaje. La escena pone
+  «[Guerrero 2] …» delante cuando hay más de un personaje.
+- **Escena** (`escena_atb`): 1–4 战士 (solo el 战士 funciona en tiempo real; la regla de uno por linaje irá al
+  elegir equipo), líder con ★ y su efecto desbloqueable con una casilla; colocar uno a uno (clic en uno puesto
+  para cambiarlo de sitio); una raya de cada enemigo a su objetivo y, en su estado, «va a por» y el % de odio
+  de cada personaje; estado y registro se reparten el alto.
+- **Revisión** (code-reviewer sobre e12f332..b41677c): ningún error de confianza media o alta. Arreglado en
+  «Fase 8: arreglos de la revisión», con su comprobación en «lo que encontró la revisión de la fase 8» (vista
+  primero en rojo):
+  - Si al caer un personaje alguien daba una orden en el acto que acababa el combate, su «你倒下了……» no salía, y
+    si el caído era el líder esa orden aún llevaba su efecto. Ahora `_tras_accion()` reparte el efecto de líder
+    antes de avisar de nada y dice cada caída en el acto, antes de `unidad_caida` (lo mismo con los enemigos).
+  - La comprobación estática de claves de texto había dejado de ver las de `_decir_del_enemigo()` (100 → 96
+    claves; lo vi al repasar el arreglo de arriba): ahora las mira (101).
+  - `Odio.porcentajes_enteros()`: los restos se redondean antes de ordenar (comparar con margen no es un orden).
+  - La doc de `CombateATB.mensaje`: lo que hace un enemigo con una habilidad sale con el personaje al que va,
+    aunque sea sobre sí mismo (嗜血).
+- **Se queda como está, con su motivo**:
+  - El nombre del personaje delante de cada línea va entre corchetes en un RichTextLabel con BBCode: una
+    etiqueta que no existe se enseña tal cual (comprobado en la captura).
+  - En la colocación, con un personaje puesto y elegido, el clic en una casilla libre lo cambia de sitio en vez de
+    poner al siguiente (clic derecho para soltarlo): es lo que dice la ayuda de la escena.
+  - `Guerrero._parte_compartida()` lee su fila de 队长效果 por `Jugador.CLASE_GUERRERO`. Si en la fase 9 las
+    otras clases hacen lo mismo, sacar un ayudante común en `ClaseJugador`.
+  - La pre-avanzada del 战士 entra en lo que vale cada capa (y por tanto en la mitad que reciben los
+    compañeros), como en el original (每层增益攻击力() usa el ataque con ella); lo que no se comparte es su +30 %.
+    Es la lectura de «la mitad de lo que gana él»; si el usuario quería otra cosa, cambia solo el gancho.
+- **Verificación**: `prueba_logica` 25.789 comprobaciones (secciones «Odio (嘲讽值)», «el equipo (hasta 4), su
+  colocación y el líder», «a quién va cada enemigo (odio)», «con equipo, el combate sigue cuando cae uno», «el
+  efecto de líder del 战士», «combates enteros con equipo (2 a 4 战士) y semilla» —120 combates, más uno repetido
+  a otra velocidad que sale igual— y «lo que encontró la revisión de la fase 8»), con los números del PDF a mano:
+  130/200/80/110 → 25/39/15/21 %; 3 casillas → 115 y total 505; 10·x^1.1 = 10; 21,44; 33,48 y 1584,9 en x = 100;
+  el tope (16 golpes → 300; a 3 casillas, 285); el mínimo (战士 a 11 casillas, 50; 刺客 a 9, 40); la bajada cada
+  7,5 s; 3 capas a nivel 0 → +9 / +6,75 a cada compañero (+16,5 con la definitiva; 13,5 / 10,125 con las pasivas
+  a nivel 1). Diferencial sin ninguna diferencia tras la parte 2 (la única que tocó lo compartido con el
+  combate por turnos): semilla 4 × 3.000 (5.430.097 valores). Captura con `--captura` (semilla 1, 4 战士, líder
+  con 2 capas a los 32 s: ver «Cómo probar») y `--auto` con 1, 2, 3 y 4 personajes, sin errores ni «resources
+  still in use».
+- **Pendiente, para la fase que toque**: las otras tres clases en tiempo real y sus efectos de líder (fase 9;
+  dudas L1–L3 de `DISENO_ATB.md`); los efectos de líder que no son ataque o defensa necesitan ganchos nuevos
+  (daño recibido del 坦克, odio del 荆棘盾兵, golpe extra del 刺客). Cómo se desbloquea el efecto de líder lo dirá el
+  usuario. Uno por linaje, al elegir el equipo (fase 13). Cuánto influye el odio según el nivel de IA (fase 11).
 
 ## Forma de trabajar (desde el 2026-11-20)
 

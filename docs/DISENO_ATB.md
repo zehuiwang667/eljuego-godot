@@ -286,6 +286,18 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 **Para el odio y el equipo**
 - T1–T4 y E1–E3: contestadas el 2026-11-21 (ver «Respuestas del usuario»).
 
+**Para los efectos de líder de la fase 9 (las clases que pasan a tiempo real: 坦克, 荆棘盾兵, 刺客)**
+- L1. 坦克 (se queda el 25 % del daño que reciben los compañeros; ejemplo del PDF: el enemigo hace 100 → el
+  compañero recibe 75 − defensa y el 坦克 25 − defensa): ¿se reparte después del acierto y del crítico, y cada
+  parte pasa por la defensa, las reducciones y el escudo de quien la recibe? ¿Su parte cuenta como «recibir
+  daño» para sus habilidades (la 2, las pasivas, devolver el daño)? ¿Y si esa parte lo deja a 0? ¿Vale esté
+  donde esté en el campo?
+- L2. 荆棘盾兵 (odio del equipo, menos él, −20 %): ¿sobre el odio base (con lo que bajan también el tope ×3 y el
+  mínimo del 50 %) o sobre el odio final (después de golpes, tope, distancia y mínimo)?
+- L3. 刺客 (cuando un compañero hace un crítico, el 刺客 le hace a ese enemigo un 30 % de su ataque, que puede
+  ser crítico, sin enfriamiento): ¿hace falta que tenga a ese enemigo a su alcance, o que esté listo? ¿Es un
+  golpe suyo a todos los efectos (puede fallar, sube su odio, cuenta para sus pasivas y su 突破)?
+
 **Para los personajes**
 - S1. Vida, ataque y defensa nuevos de 狂战士, 重装骑士, 荆棘盾兵, 前线装甲 y 虎杖悠仁: ¿son valores fijos
   (como hoy 虎杖 y 拳脚武师) que sustituyen a los porcentajes de 转职数值改动?
