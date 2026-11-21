@@ -23,6 +23,9 @@ Texto exacto del PDF para «después»: «(1)打开游戏 - (2)选择存档 - (3
 - Se desbloquea al acabar el capítulo 1. Desde entonces, en cada capítulo se elige un personaje desbloqueado
   como **líder** (cada líder da un efecto distinto: tabla en `DISENO_ATB.md`) y **hasta 3 compañeros**
   (equipo de 4 como mucho).
+  - Matiz del usuario (2026-11-21, duda E3 de `DISENO_ATB.md`): al empezar solo está el 战士, así que el
+    capítulo 1 se juega con él; pero si el jugador desbloquea 刺客 y 商人 sin acabar el capítulo 1, puede
+    meterlos en el equipo al empezar una partida nueva. Un personaje por linaje (E2).
 - El jugador tiene que repartir las joyas y subir las habilidades con cabeza: **el nivel de las
   habilidades y el efecto de los amuletos son de cada personaje**, no se comparten.
 

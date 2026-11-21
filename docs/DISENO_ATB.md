@@ -195,6 +195,50 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
   capítulo y piso está en `docs/ENEMIGOS.md`. Hasta entonces se usan las 13 habilidades enemigas de ahora.
 - **Código flexible** (opcional): pensado para que en el futuro se puedan añadir personajes y demás con mods.
 
+### Odio y equipo (fase 8), respuestas del 2026-11-21
+
+- **Odio por golpes** (T1): es un **bono según los golpes de ahora**: odio extra = `10 · x^1.1`, con `x` = los
+  golpes seguidos que lleva ese personaje a ese enemigo **ahora mismo**. Con 3 golpes, +33,5; al bajar a 2,
+  +21,4; a 1, +10; a 0, nada. Baja solo con el tiempo (x baja 1 cada 7,5 s; un golpe nuevo suma 1 y vuelve a
+  empezar los 7,5 s).
+- **Distancia del odio** (T2): en **4 direcciones (|dx| + |dy|)**, como el movimiento y el alcance: la casilla de
+  al lado cuenta 1 (−5) y la diagonal vecina, 2 (−10). Con los 2×2, desde su casilla más cercana.
+- **Orden** (T3): **primero el tope, luego la distancia**: `odio = min(base + golpes, 3 · base) − distancia`
+  (estar lejos siempre baja el odio). Ejemplo: 战士 (100) con +250 por golpes a 3 casillas → min(350, 300) − 15 =
+  285.
+- **Cuándo sortea el enemigo** (T4): **cada vez que actúa** (al acabar su enfriamiento), así que puede cambiar de
+  objetivo a medio camino. Si espera sin poder moverse ni pegar, se queda con el que sorteó hasta que pueda
+  actuar.
+- **Mínimo** (T3): el odio **nunca baja del 50 % de su odio base** («minimo 50% del odio base»). Queda así:
+  `odio = max(min(base + golpes, 3 · base) − distancia, 50 % · base)`. Con los números de hoy ya se nota: un
+  战士 (100) a 11 casillas o más se queda en 50; un 刺客 (80) a 9 o más, en 40.
+- **«解锁及满级»** (E1): «和准进阶被动一样，解锁了就是满级。无法继续升级。»: como la pasiva pre-avanzada del original
+  («准进阶被动(解锁即满级)»), el efecto de líder no tiene niveles: desbloqueado, ya está al máximo, y es el de la
+  tabla.
+- **Mismo linaje** (E2): **no**: un personaje por linaje. Hay un personaje por clase base (阿尔纳维克 = 战士,
+  海姆斯 = 坦克, 缇奥克娜 = 刺客, 安卡卢登 = 商人) y su avanzada sale del 转职 dentro de la partida; el equipo de 4
+  son esos 4.
+- **Capítulo 1** (E3): «como al comenzar solo está disponible 战士, solo 战士. Pero si el jugador logra desbloquear
+  刺客 y 商人 sin pasarse el capítulo 1, posteriormente los puede añadir en su equipo (iniciando una run nueva)».
+  **(mío)** O sea: el equipo se arma con los personajes desbloqueados al empezar la partida; no hace falta acabar el
+  capítulo 1 (el 坦克 sí llega al acabarlo: logro 0001).
+- **Cómo se desbloquea el efecto de líder**: «de momento déjalo sin manera de desbloquear, más adelante te diré cómo
+  se desbloquea». En el juego no se puede desbloquear todavía (solo las pruebas y la escena de prueba lo encienden).
+- **Efecto de líder del 战士**: cuentan como «efectos de mejora» **las capas de【增益】** (el ataque y la defensa que da
+  cada capa de la habilidad 1, con lo que multiplican las pasivas 1 y 2) **y los puntos de la definitiva** (无畏, que
+  suben el ataque de cada capa); **no** la pasiva pre-avanzada. Cada compañero recibe **la mitad de lo que gana
+  él, en puntos** (calculado con los stats del 战士): con 3 capas a nivel 0 (ataque 60, defensa 45) él gana +18 / +13,5
+  y cada compañero +9 / +6,75. Va con sus capas: si las gasta (自信一击), los compañeros también lo pierden. A él no
+  le suma otro 50 %.
+- **Qué es un golpe para el odio**: solo **los golpes que aciertan** (los de un ataque del personaje que le hacen
+  daño, aunque se lo pare su escudo). Un golpe que falla no cuenta, ni el daño sin golpe (devolver el daño, el
+  escudo que estalla…).
+- **Si cae el líder**: **su efecto se acaba** en el acto (los compañeros pierden lo que les daba); el combate sigue
+  y se pierde cuando caen todos.
+- **Equipo para probar en la fase 8** (solo el 战士 funciona en tiempo real hasta la fase 9): **varios 战士, solo
+  para probar** (escena y pruebas, hasta 4), aunque en el juego no se podrá: la regla de uno por linaje (E2) se
+  aplicará al elegir el equipo (fase 13), no en el combate.
+
 ## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
 
 Lo que dijo el usuario va tal cual. Lo que pasa entre el primer piso y el último lo dejó decidir a Claude
@@ -240,16 +284,7 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 - C11. Con alcance 20, ¿se puede pegar por encima de una unidad que está en medio?
 
 **Para el odio y el equipo**
-- T1. La subida por golpes: ¿se suma en cada golpe (`10·1^1.1 + 10·2^1.1 + …`, que se queda aunque baje
-  el número de golpes) o es el bono total según los golpes actuales (`10·x^1.1`, que baja cada 7,5 s)?
-  Con 3 golpes: 64,9 frente a 33,5.
-- T2. Distancia del odio: ¿casillas en 4 direcciones (|dx| + |dy|)?
-- T3. El tope ×3 y la bajada por distancia: ¿en qué orden? ¿El odio puede llegar a 0 o hay mínimo?
-- T4. ¿El enemigo elige objetivo cada vez que actúa (al acabar su enfriamiento)?
-- E1. «队长效果（解锁及满级）»: ¿解锁 y 满级 de qué (el personaje, la pasiva avanzada, todas sus habilidades)?
-- E2. ¿Pueden ir en el mismo equipo dos personajes del mismo linaje (战士 y 狂战士)? ¿Las avanzadas son
-  personajes aparte en la lista o siguen saliendo del 转职 dentro de una partida?
-- E3. Antes de acabar el capítulo 1 se juega con un solo personaje: ¿el elegido en el paso «选择角色»?
+- T1–T4 y E1–E3: contestadas el 2026-11-21 (ver «Respuestas del usuario»).
 
 **Para los personajes**
 - S1. Vida, ataque y defensa nuevos de 狂战士, 重装骑士, 荆棘盾兵, 前线装甲 y 虎杖悠仁: ¿son valores fijos

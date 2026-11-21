@@ -667,6 +667,46 @@ Los 10 puntos de la estructura, tal cual; cuatro commits (uno por parte, 2026-11
   las otras tres clases no se llama (fase 9). La escena no enseña las descripciones de las habilidades
   enemigas (dicen turnos) ni las de las del jugador. Las dudas C4, C9 y C11 siguen abiertas.
 
+## Fase 8 — equipo y odio: estructura propuesta (2026-11-21)
+
+Con las respuestas a T1–T4, E1–E3 y las de seguimiento (todas en `DISENO_ATB.md`, «Odio y equipo (fase 8)»).
+Hasta 4 personajes contra los enemigos, cada enemigo eligiendo a quién va por odio, y el efecto de líder del
+战士. Para probar, varios 战士 (respuesta del usuario).
+
+1. **`datos/datos_atb.json`**, secciones nuevas con su 出处: 嘲讽 (subida 10, exponente 1,1, 7,5 s, −5 por
+   casilla, tope ×3, mínimo 50 %; el odio base ya está en 角色), 队伍 (4 como mucho) y 队长效果 (战士: 50 %).
+   Un texto nuevo en zh/es/en: la línea de estado del compañero que recibe el efecto de líder.
+2. **`atb/odio.gd`** (`Odio`, sin nodos): los golpes seguidos de cada pareja personaje–enemigo con su cuenta de
+   7,5 s; `odio = max(min(base + 10·x^1.1, 3·base) − 5·casillas, 50 %·base)`; las probabilidades; el sorteo.
+3. **`atb/unidad.gd`**: el odio base del personaje (嘲讽值) y, en los enemigos, a quién van (`objetivo`).
+4. **Lo compartido con el combate por turnos** (la diferencial tiene que seguir sin diferencias):
+   - `ClaseJugador`: ataque y defensa de combate = lo de la clase + lo que le da el líder (`ataque_de_equipo`,
+     `defensa_de_equipo`; por turnos, siempre 0). Así lo ven el daño, la IA y los textos. Ganchos de líder
+     nuevos: lo que la clase da a cada compañero si es el líder (por defecto, nada).
+   - `Guerrero`: su efecto de líder = 50 % × capas × (ataque y defensa por capa, con las pasivas y los puntos
+     de la definitiva).
+   - `Duelo`: avisa cuando un golpe del personaje acierta (para el odio); 清空战斗状态 quita también lo del líder.
+   - `Jugador`: `efecto_de_lider_desbloqueado` (como la pasiva pre-avanzada; nada lo desbloquea aún).
+5. **`atb/combate_atb.gd`**: hasta 4 personajes (ni un 5.º ni el mismo dos veces; uno por linaje se mira al
+   elegir equipo, fase 13), todos colocados en la columna izquierda; `elegir_lider()`; el odio corre con el
+   reloj; el efecto de líder se reparte tras cada acción y se acaba en el acto si el líder cae; cuando cae un
+   personaje, «你倒下了……» con su nombre y el combate sigue (derrota cuando caen todos); `mensaje` lleva el
+   personaje del que habla cada línea (para el registro con equipo); odio y probabilidades para la pantalla.
+6. **`atb/ia_atb.gd`**: sortea a quién va cada vez que actúa (T4); si espera, se queda con objetivo y decisión.
+   **(mío)**: con un solo personaje en pie no se tira el dado (los combates de la fase 7 salen igual); si su
+   objetivo cae mientras espera, sortea y decide otra vez; todos los niveles de IA sortean igual (cuánto les
+   influye el odio según el nivel va con la IA nueva, fase 11).
+7. **`pruebas/piloto_atb.gd`** y **`pruebas/escena_atb.gd`**: equipo de 1 a 4 战士, líder y efecto de líder
+   desbloqueado elegibles (`--equipo=3 --lider=1 --efecto-lider --filas=1,2,3`), colocar a cada uno, el líder
+   marcado, a quién va cada enemigo y el % de odio de cada personaje, el registro con el nombre de quien habla.
+8. **Pruebas**: los números del PDF a mano (130/200/80/110 → 25/39/15/21 %; 3 casillas → 115 y total 505;
+   10·x^1.1 = 10; 21,4; 33,5…; tope ×3; mínimo 50 %; la bajada cada 7,5 s; un fallo no cuenta), el sorteo, el
+   efecto del 战士 (3 capas a nivel 0 → +9 / +6,75 a cada compañero, que se pierde al gastar las capas o al caer
+   él), combates enteros simulados con 2–4 战士 y semilla, la diferencial y una captura con `--captura`.
+
+Partes (un commit cada una): (1) datos y odio; (2) equipo, objetivo y líder; (3) escena y piloto; (4) arreglos
+de la revisión; (5) docs.
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
