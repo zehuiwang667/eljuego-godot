@@ -3,11 +3,12 @@ extends RefCounted
 ## Un jugador automático para el combate en tiempo real: lo usan las pruebas (combates enteros con
 ## semilla) y la escena de prueba con --auto. No es lógica del juego.
 ##
-## Al final de cada paso del reloj (CombateATB.reloj_avanzado), cada personaje listo recibe una orden
-## al azar entre las que puede dar, con su propio azar (para no cambiar las tiradas del combate):
-## si tiene enemigos al alcance, sobre todo pegarles; si no, sobre todo acercarse al más cercano.
-## Como actúa siempre dentro de un paso, la misma semilla da el mismo combate aunque el reloj se
-## avance a trozos distintos.
+## Al final de cada paso del reloj (CombateATB.reloj_avanzado), cada personaje listo del equipo, por
+## orden, recibe una orden al azar entre las que puede dar, con su propio azar (para no cambiar las
+## tiradas del combate): si tiene enemigos al alcance, sobre todo pegarles; si no, sobre todo acercarse
+## al más cercano (sin pasar por encima de sus compañeros: Campo.destinos()). Los caídos ya no reciben
+## órdenes. Como actúa siempre dentro de un paso, la misma semilla da el mismo combate aunque el reloj
+## se avance a trozos distintos.
 
 var combate: CombateATB
 var azar: Azar

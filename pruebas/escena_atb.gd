@@ -1,24 +1,35 @@
 extends Control
-## Escena de prueba (fea a propósito) del combate en tiempo real: un 战士 contra los enemigos de un
-## encuentro del original, en la rejilla de 8 × 6 dibujada. Aquí no hay ninguna regla del juego: todo
-## sale de CombateATB (por señales y preguntándole) y de Encuentros.
+## Escena de prueba (fea a propósito) del combate en tiempo real: un equipo de 1 a 4 战士 contra los
+## enemigos de un encuentro del original, en la rejilla de 8 × 6 dibujada. Solo el 战士 funciona en tiempo
+## real hasta la fase 9; en el juego irá uno por linaje (se aplicará al elegir el equipo, fase 13). Aquí no
+## hay ninguna regla del juego: todo sale de CombateATB (por señales y preguntándole) y de Encuentros.
 ##
 ## Cómo se juega (DISENO_ATB.md, «Cómo se juega»):
-##   · Antes de empezar, clic en una casilla de la columna de la izquierda para poner al personaje;
-##     luego «Empezar» (cuenta atrás de 3 s).
-##   · Clic en el personaje para ver sus botones. Una habilidad sobre sí mismo sale en el acto; una
+##   · Antes de empezar: cuántos 战士, cuál es el líder y si tiene el efecto de líder desbloqueado (en el
+##     juego aún no se puede desbloquear); se aplica con «Nuevo combate». Clic en una casilla de la
+##     columna de la izquierda para poner al siguiente personaje; clic en uno ya puesto para elegirlo y
+##     otro en una casilla libre para cambiarlo de sitio. «Empezar» pone donde haya hueco a los que falten
+##     y empieza la cuenta atrás de 3 s.
+##   · Clic en un personaje para ver sus botones. Una habilidad sobre sí mismo sale en el acto; una
 ##     contra un enemigo espera a que se haga clic en un enemigo (los que están al alcance salen
 ##     marcados). «Mover» espera a que se haga clic en una casilla marcada. Clic derecho: cancelar.
 ##   · El tiempo corre mientras se elige; el multiplicador cambia lo deprisa que corre.
+##   · El líder lleva ★. Cada enemigo tiene una raya hasta el personaje al que va; en su estado, el % de
+##     odio de cada personaje (lo probable que sea que lo elija la próxima vez que actúe). Con equipo, cada
+##     línea del registro dice de qué personaje habla.
 ##
 ## Para revisarla sin abrirla a mano:
 ##     Godot --path . -- --captura=C:/ruta/imagen.png [--segundos=12] [--semilla=7] [--idioma=zh]
-##             [--capitulo=第一章] [--piso=3] [--tipo=2] [--fila=2] [--nivel=1] [--multiplicador=1]
+##             [--capitulo=第一章] [--piso=3] [--tipo=2] [--nivel=1] [--multiplicador=1]
+##             [--equipo=3] [--lider=1] [--efecto-lider] [--filas=1,2,4]
 ##     Godot --headless --path . -- --auto [lo mismo]
 ## --captura juega sola (el jugador automático de las pruebas, PilotoATB) los segundos de juego que
 ## diga --segundos, guarda la imagen, escribe el registro por la salida (líneas REGISTRO) y se cierra.
 ## --auto juega sola hasta el final: sin pantalla, de golpe; con pantalla, a la velocidad del reloj.
-## --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo).
+## --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo). --equipo: cuántos 战士 (1–4).
+## --lider: cuál es el líder (1–4; 0 = ninguno; de entrada, el 1). --efecto-lider: el líder tiene su
+## efecto desbloqueado. --filas: la fila de cada personaje en la columna de la izquierda (--fila, la del
+## primero); si no, las del medio.
 
 const TAM_CASILLA := 64
 const MARGEN_TABLERO := 8
@@ -29,6 +40,8 @@ const COLOR_ENEMIGO := Color(0.75, 0.25, 0.25)
 const COLOR_MARCA := Color(1.0, 0.85, 0.2, 0.35)
 const COLOR_ALCANCE := Color(1.0, 0.6, 0.1)
 const COLOR_ELEGIDO := Color(1, 1, 1)
+const COLOR_LIDER := Color(1.0, 0.82, 0.25)
+const COLOR_OBJETIVO := Color(1.0, 0.35, 0.35, 0.55)
 const COLOR_NOTA := "#888888"
 ## Lo más que se deja correr un combate automático (s de juego).
 const LIMITE_AUTO := 1200.0
@@ -40,6 +53,8 @@ const MAX_DELTA := 0.1
 ## La acción pendiente «moverse» (las demás son Duelo.Accion).
 const MOVER := -1
 const NINGUNA := 0
+## Dónde se pone a cada personaje si no se dice otra cosa: las filas del medio primero.
+const FILAS_POR_DEFECTO: Array[int] = [2, 3, 1, 4, 0, 5]
 
 const NOMBRE_IDIOMA := {"zh": "中文", "es": "Español", "en": "English"}
 ## Textos propios de esta escena (no son textos del juego).
@@ -54,11 +69,15 @@ const TEXTOS := {
 		{"zh": "临时头目", "es": "jefe improvisado", "en": "surprise boss"},
 	],
 	"nivel": {"zh": "技能等级", "es": "Nivel de las habilidades", "en": "Skill level"},
+	"equipo": {"zh": "战士人数", "es": "Guerreros", "en": "Warriors"},
+	"lider": {"zh": "队长", "es": "Líder", "en": "Leader"},
+	"ninguno": {"zh": "无", "es": "ninguno", "en": "none"},
+	"efecto_lider": {"zh": "队长效果已解锁", "es": "Efecto de líder desbloqueado", "en": "Leader effect unlocked"},
 	"nuevo": {"zh": "新的战斗", "es": "Nuevo combate", "en": "New fight"},
 	"empezar": {"zh": "开始", "es": "Empezar", "en": "Start"},
 	"multiplicador": {"zh": "时间倍率", "es": "Velocidad del tiempo", "en": "Time speed"},
 	"mover": {"zh": "移动", "es": "Mover", "en": "Move"},
-	"colocar": {"zh": "点左边一列的格子放你的角色，然后按「开始」。", "es": "Haz clic en una casilla de la columna de la izquierda para poner a tu personaje y pulsa «Empezar».", "en": "Click a square in the leftmost column to place your character, then press «Start»."},
+	"colocar": {"zh": "点左边一列的格子放下一个角色（点已经放好的角色可以换位置），然后按「开始」。", "es": "Haz clic en una casilla de la columna de la izquierda para poner al siguiente personaje (clic en uno ya puesto para cambiarlo de sitio) y pulsa «Empezar».", "en": "Click a square in the leftmost column to place the next character (click a placed one to move it), then press «Start»."},
 	"cuenta_atras": {"zh": "倒计时：%d", "es": "Cuenta atrás: %d", "en": "Countdown: %d"},
 	"reloj": {"zh": "时间：%.1f 秒", "es": "Tiempo: %.1f s", "en": "Time: %.1f s"},
 	"elige_enemigo": {"zh": "点一个敌人（标出来的在攻击距离内）", "es": "Haz clic en un enemigo (los marcados están a tu alcance)", "en": "Click an enemy (the marked ones are in range)"},
@@ -69,6 +88,8 @@ const TEXTOS := {
 	"energia": {"zh": "能量", "es": "energía", "en": "energy"},
 	"velocidad": {"zh": "速度", "es": "velocidad", "en": "speed"},
 	"movimiento": {"zh": "移动距离", "es": "movimiento", "en": "movement"},
+	"va_a_por": {"zh": "目标", "es": "va a por", "en": "target"},
+	"odio": {"zh": "嘲讽", "es": "odio", "en": "aggro"},
 	"victoria": {"zh": "—— 赢了 ——", "es": "—— Victoria ——", "en": "—— Victory ——"},
 	"derrota": {"zh": "—— 输了 ——", "es": "—— Derrota ——", "en": "—— Defeat ——"},
 }
@@ -76,14 +97,14 @@ const TEXTOS := {
 var _azar: Azar
 var _semilla: int = -1
 var _combate: CombateATB
-var _jugador: Jugador
-var _personaje: Unidad
 var _piloto: PilotoATB
+## Las líneas del registro: {texto: {zh, es, en}, personaje: Unidad o null}.
 var _registro: Array[Dictionary] = []
 ## Cuántas líneas del registro y en qué idioma hay ya en pantalla: así no se rehace cada fotograma.
 var _lineas_mostradas: int = -1
 var _idioma_mostrado: String = ""
-## El personaje elegido con un clic (null = ninguno) y lo que espera un segundo clic.
+## El personaje elegido con un clic (null = ninguno) y lo que espera un segundo clic. En la colocación,
+## el que se va a cambiar de sitio.
 var _elegido: Unidad
 var _pendiente: int = NINGUNA
 
@@ -94,9 +115,12 @@ var _segundos_captura: float = 12.0
 var _capitulo_inicial: String = ""
 var _piso_inicial: int = -1
 var _tipo_inicial: int = Encuentros.Tipo.NORMAL
-var _fila_inicial: int = -1
+var _filas_iniciales: Array[int] = []
 var _nivel_inicial: int = 0
 var _multiplicador_inicial: float = -1.0
+var _equipo_inicial: int = 1
+var _lider_inicial: int = 1
+var _efecto_lider_inicial: bool = false
 
 var _capitulos: Array[String] = []
 var _multiplicadores: Array = []
@@ -108,6 +132,11 @@ var _etiqueta_tipo: Label
 var _tipo: OptionButton
 var _etiqueta_nivel: Label
 var _nivel: SpinBox
+var _etiqueta_equipo: Label
+var _equipo: SpinBox
+var _etiqueta_lider: Label
+var _lider: OptionButton
+var _efecto_lider: CheckBox
 var _boton_nuevo: Button
 var _boton_empezar: Button
 var _etiqueta_multiplicador: Label
@@ -158,12 +187,17 @@ func _nuevo_combate() -> void:
 	_lineas_mostradas = -1
 	_elegido = null
 	_pendiente = NINGUNA
-	_jugador = Jugador.crear(Jugador.CLASE_GUERRERO)
-	for ranura in _jugador.niveles.size():
-		_jugador.niveles[ranura] = roundi(_nivel.value)
-	_jugador.actualizar_habilidades()
-	_jugador.actualizar_stats_finales()
-	_personaje = _combate.anadir_personaje(_jugador)
+	var cuantos := roundi(_equipo.value)
+	for i in cuantos:
+		var jugador := Jugador.crear(Jugador.CLASE_GUERRERO)
+		for ranura in jugador.niveles.size():
+			jugador.niveles[ranura] = roundi(_nivel.value)
+		jugador.actualizar_habilidades()
+		jugador.actualizar_stats_finales()
+		_combate.anadir_personaje(jugador)
+	if _lider.selected >= 1 and _lider.selected <= cuantos:
+		_combate.elegir_lider(_combate.personajes[_lider.selected - 1])
+		_combate.lider.jugador.efecto_de_lider_desbloqueado = _efecto_lider.button_pressed
 	var capitulo := _capitulos[_capitulo.selected]
 	var piso := roundi(_piso.value)
 	var encuentro := Encuentros.generar(_azar, capitulo, piso, _tipo.selected)
@@ -173,14 +207,23 @@ func _nuevo_combate() -> void:
 	_refrescar()
 
 
+## Pone donde haya hueco a los que falten (en su fila de --filas o en las del medio) y empieza.
 func _empezar() -> void:
 	if _combate.fase != CombateATB.Fase.COLOCACION:
 		return
-	if not _personaje.esta_en_el_campo():
-		var sitios := _combate.casillas_de_colocacion(_personaje)
-		var fila := _fila_inicial if _fila_inicial >= 0 else 2
-		_combate.colocar(_personaje, sitios[clampi(fila, 0, sitios.size() - 1)])
+	for i in _combate.personajes.size():
+		var personaje := _combate.personajes[i]
+		if personaje.esta_en_el_campo():
+			continue
+		var sitios := _combate.casillas_de_colocacion(personaje)
+		if sitios.is_empty():
+			continue
+		var fila := _filas_iniciales[i] if i < _filas_iniciales.size() else FILAS_POR_DEFECTO[i]
+		var deseada := Vector2i(0, fila)
+		_combate.colocar(personaje, deseada if sitios.has(deseada) else sitios[0])
 	_combate.empezar()
+	_elegido = null
+	_pendiente = NINGUNA
 	_refrescar()
 
 
@@ -197,12 +240,12 @@ func _jugar_solo() -> void:
 	get_tree().quit(0 if _combate.fase == CombateATB.Fase.TERMINADO else 1)
 
 
-func _al_mensaje(texto: Dictionary, _personaje: Unidad) -> void:
-	_registro.append(texto)
+func _al_mensaje(texto: Dictionary, personaje: Unidad) -> void:
+	_registro.append({"texto": texto, "personaje": personaje})
 
 
 func _al_terminar(victoria: bool) -> void:
-	_registro.append(TEXTOS["victoria"] if victoria else TEXTOS["derrota"])
+	_registro.append({"texto": TEXTOS["victoria"] if victoria else TEXTOS["derrota"], "personaje": null})
 	_elegido = null
 	_pendiente = NINGUNA
 
@@ -245,7 +288,12 @@ func _al_tocar_tablero(evento: InputEvent) -> void:
 	var ocupante := _combate.campo.ocupante(casilla)
 	match _combate.fase:
 		CombateATB.Fase.COLOCACION:
-			_combate.colocar(_personaje, casilla)
+			if ocupante != null and ocupante.es_personaje():
+				_elegido = ocupante
+			else:
+				var quien := _elegido if _elegido != null else _siguiente_sin_colocar()
+				if quien != null and _combate.colocar(quien, casilla):
+					_elegido = null
 		CombateATB.Fase.EN_CURSO:
 			if _pendiente == MOVER:
 				if _combate.mover_personaje(_elegido, casilla):
@@ -259,6 +307,14 @@ func _al_tocar_tablero(evento: InputEvent) -> void:
 				_elegido = ocupante
 				_pendiente = NINGUNA
 	_refrescar()
+
+
+## El primer personaje del equipo que aún no está en el campo (null si están todos).
+func _siguiente_sin_colocar() -> Unidad:
+	for personaje in _combate.personajes:
+		if not personaje.esta_en_el_campo():
+			return personaje
+	return null
 
 
 # ---------------------------------------------------------------------------------------------
@@ -276,6 +332,10 @@ func _refrescar() -> void:
 	for i in TEXTOS["tipos"].size():
 		_tipo.set_item_text(i, TEXTOS["tipos"][i][Idioma.actual])
 	_etiqueta_nivel.text = _t("nivel")
+	_etiqueta_equipo.text = _t("equipo")
+	_etiqueta_lider.text = _t("lider")
+	_lider.set_item_text(0, _t("ninguno"))
+	_efecto_lider.text = _t("efecto_lider")
 	_boton_nuevo.text = _t("nuevo")
 	_boton_empezar.text = _t("empezar")
 	_boton_empezar.disabled = _combate.fase != CombateATB.Fase.COLOCACION
@@ -290,9 +350,9 @@ func _refrescar() -> void:
 		_:
 			_reloj.text = _t("reloj") % _combate.tiempo
 			_aviso.text = _t("elige_casilla") if _pendiente == MOVER else (_t("elige_enemigo") if _pendiente != NINGUNA else "")
-	# Los botones del personaje: ocultos si no hay ninguno elegido.
-	_fila_botones.visible = _elegido != null
-	if _elegido != null:
+	# Los botones del personaje: ocultos si no hay ninguno elegido (en la colocación no hay botones).
+	_fila_botones.visible = _elegido != null and _combate.fase != CombateATB.Fase.COLOCACION
+	if _fila_botones.visible:
 		var listo := _combate.puede_actuar(_elegido)
 		for i in Duelo.Accion.values().size():
 			_botones[i].text = "[%d] %s" % [i + 1, Idioma.nombre(_elegido.jugador.nombre_habilidad(i))]
@@ -301,38 +361,72 @@ func _refrescar() -> void:
 		_botones[-1].disabled = not listo
 	_estado.text = _texto_estado()
 	if _registro.size() != _lineas_mostradas or Idioma.actual != _idioma_mostrado:
-		var lineas := PackedStringArray()
-		for texto in _registro:
-			lineas.append(Idioma.elegir(texto))
-		_vista_registro.text = "\n".join(lineas)
+		_vista_registro.text = "\n".join(_lineas_del_registro())
 		_lineas_mostradas = _registro.size()
 		_idioma_mostrado = Idioma.actual
 	_tablero.queue_redraw()
 
 
+## El registro en el idioma de ahora; con equipo, cada línea de un personaje lleva su nombre delante.
+func _lineas_del_registro() -> PackedStringArray:
+	var lineas := PackedStringArray()
+	var con_nombres := _combate.personajes.size() > 1
+	for entrada in _registro:
+		var linea := Idioma.elegir(entrada["texto"])
+		var personaje: Unidad = entrada["personaje"]
+		if con_nombres and personaje != null:
+			linea = "[%s] %s" % [_nombre(personaje), linea]
+		lineas.append(linea)
+	return lineas
+
+
+## El nombre de una unidad para enseñar; con equipo, los personajes llevan su número (son todos 战士).
+func _nombre(unidad: Unidad) -> String:
+	if unidad == null:
+		return "—"
+	if unidad.es_personaje() and _combate.personajes.size() > 1:
+		return "%s %d" % [unidad.nombre_mostrado(), _combate.personajes.find(unidad) + 1]
+	return unidad.nombre_mostrado()
+
+
 func _texto_estado() -> String:
 	var lineas := PackedStringArray()
 	for unidad in _combate.personajes + _combate.enemigos:
+		var nombre := _nombre(unidad)
+		if unidad == _combate.lider:
+			nombre = "★ " + nombre
 		var vida := "%s %s" % [_t("vida"), Idioma.texto_vida_y_escudo(unidad.vida(), _escudo(unidad), unidad.vida_maxima())]
 		var energia := unidad.jugador.energia if unidad.es_personaje() else unidad.enemigo.energia
 		var cuando := _t("listo") if unidad.lista() else _t("enfriamiento") % unidad.enfriamiento
 		if not unidad.viva():
 			cuando = "✝"
-		var linea := "[b]%s[/b]  %s  |  %s %d  |  %s %d  |  %s %d  |  %s" % [unidad.nombre_mostrado(), vida, _t("energia"), roundi(energia),
+		var linea := "[b]%s[/b]  %s  |  %s %d  |  %s %d  |  %s %d  |  %s" % [nombre, vida, _t("energia"), roundi(energia),
 				_t("velocidad"), roundi(unidad.velocidad), _t("movimiento"), roundi(unidad.movimiento), cuando]
 		var efectos: Array[Dictionary] = []
 		if unidad.es_personaje():
-			efectos = unidad.clase.textos_estado(_combate.duelo_propio(unidad))
+			efectos = _combate.textos_estado(unidad)
 		else:
 			efectos = TextoEstado.estados_enemigo(unidad.enemigo)
 			var habilidades := PackedStringArray()
 			for habilidad in unidad.enemigo.habilidades:
 				habilidades.append(Idioma.nombre(habilidad))
 			linea += "\n    [color=%s]%s · IA %d[/color]" % [COLOR_NOTA, ", ".join(habilidades), unidad.enemigo.nivel_ia]
+			if unidad.esta_en_el_campo():
+				linea += "\n    [color=%s]%s[/color]" % [COLOR_NOTA, _texto_odio(unidad)]
 		if not efectos.is_empty():
 			linea += "\n    " + Idioma.elegir(Idioma.unir(efectos, TextoEstado.SEPARADOR_ESTADOS))
 		lineas.append(linea)
 	return "\n".join(lineas)
+
+
+## A quién va un enemigo y el % de odio de cada personaje en pie para él.
+func _texto_odio(enemigo: Unidad) -> String:
+	var en_pie := _combate.personajes_en_pie()
+	var porcentajes := Odio.porcentajes_enteros(_combate.probabilidades_de_objetivo(enemigo))
+	var partes := PackedStringArray()
+	for i in en_pie.size():
+		partes.append("%s %d%%" % [_nombre(en_pie[i]), porcentajes[i]])
+	return "%s: %s · %s: %s" % [_t("va_a_por"), _nombre(_combate.objetivo_de(enemigo)), _t("odio"), " · ".join(partes) if not partes.is_empty() else "—"]
 
 
 func _escudo(unidad: Unidad) -> float:
@@ -344,7 +438,9 @@ func _dibujar_tablero() -> void:
 	var fuente := get_theme_default_font()
 	var marcadas: Array[Vector2i] = []
 	if _combate.fase == CombateATB.Fase.COLOCACION:
-		marcadas = _combate.casillas_de_colocacion(_personaje)
+		var quien := _elegido if _elegido != null else _siguiente_sin_colocar()
+		if quien != null:
+			marcadas = _combate.casillas_de_colocacion(quien)
 	elif _pendiente == MOVER and _elegido != null:
 		marcadas = _combate.destinos(_elegido)
 	for x in campo.columnas:
@@ -354,6 +450,12 @@ func _dibujar_tablero() -> void:
 			if marcadas.has(Vector2i(x, y)):
 				_tablero.draw_rect(rect, COLOR_MARCA)
 			_tablero.draw_rect(rect, COLOR_BORDE, false, 1.0)
+	# A quién va cada enemigo: una raya hasta su objetivo.
+	for unidad in _combate.enemigos:
+		var objetivo := _combate.objetivo_de(unidad) if unidad.esta_en_el_campo() else null
+		if objetivo != null:
+			_tablero.draw_line(_rect_de(unidad.esquina, unidad.tamano).get_center(), _rect_de(objetivo.esquina, objetivo.tamano).get_center(),
+					COLOR_OBJETIVO, 2.0)
 	var al_alcance: Array[Unidad] = []
 	if _pendiente != NINGUNA and _pendiente != MOVER and _elegido != null:
 		al_alcance = _combate.objetivos_al_alcance(_elegido)
@@ -362,6 +464,8 @@ func _dibujar_tablero() -> void:
 			continue
 		var rect := _rect_de(unidad.esquina, unidad.tamano).grow(-5)
 		_tablero.draw_rect(rect, COLOR_PERSONAJE if unidad.es_personaje() else COLOR_ENEMIGO)
+		if unidad == _combate.lider:
+			_tablero.draw_rect(rect.grow(1), COLOR_LIDER, false, 2.0)
 		if unidad == _elegido:
 			_tablero.draw_rect(rect.grow(3), COLOR_ELEGIDO, false, 2.0)
 		elif al_alcance.has(unidad):
@@ -374,7 +478,11 @@ func _dibujar_tablero() -> void:
 		var completo := unidad.enfriamiento_completo()
 		var carga := 1.0 if completo <= 0.0 else clampf(1.0 - unidad.enfriamiento / completo, 0.0, 1.0)
 		_tablero.draw_rect(Rect2(rect.position, Vector2(ancho * carga, 4)), Color(0.95, 0.95, 0.95) if unidad.lista() else Color(0.55, 0.55, 0.6))
-		_tablero.draw_string(fuente, rect.position + Vector2(3, rect.size.y * 0.5 + 5), unidad.nombre_mostrado(), HORIZONTAL_ALIGNMENT_LEFT, ancho - 6, 11)
+		# Con equipo, el número de cada personaje (y ★ el líder) encima del nombre.
+		if unidad.es_personaje() and _combate.personajes.size() > 1:
+			var marca := "%d%s" % [_combate.personajes.find(unidad) + 1, " ★" if unidad == _combate.lider else ""]
+			_tablero.draw_string(fuente, rect.position + Vector2(3, 18), marca, HORIZONTAL_ALIGNMENT_LEFT, ancho - 6, 13)
+		_tablero.draw_string(fuente, rect.position + Vector2(3, rect.size.y * 0.5 + 9), unidad.nombre_mostrado(), HORIZONTAL_ALIGNMENT_LEFT, ancho - 6, 11)
 
 
 func _rect_de(esquina: Vector2i, tamano: Vector2i) -> Rect2:
@@ -388,7 +496,8 @@ func _t(clave: String) -> String:
 # ---------------------------------------------------------------------------------------------
 # Construcción de la interfaz (todo por código: la escena solo tiene este nodo)
 #
-#   ajustes (idioma, capítulo, piso, combate, nivel, nuevo combate, empezar, velocidad del tiempo)
+#   ajustes (idioma, capítulo, piso, combate, nivel, equipo, líder, efecto de líder, nuevo combate,
+#            empezar, velocidad del tiempo)
 #   reloj · aviso
 #   tablero | estado de las unidades
 #   botones del personaje elegido
@@ -441,6 +550,24 @@ func _construir_interfaz() -> void:
 	_nivel.max_value = Datos.lista(Datos.S_GENERAL, "等级表_" + Jugador.CLASE_GUERRERO).size() - 1
 	_nivel.value = _nivel_inicial
 	ajustes.add_child(_nivel)
+	_etiqueta_equipo = Label.new()
+	ajustes.add_child(_etiqueta_equipo)
+	_equipo = SpinBox.new()
+	_equipo.min_value = 1
+	_equipo.max_value = Datos.entero_atb(Datos.A_EQUIPO, "最多人数")
+	_equipo.value = _equipo_inicial
+	ajustes.add_child(_equipo)
+	_etiqueta_lider = Label.new()
+	ajustes.add_child(_etiqueta_lider)
+	_lider = OptionButton.new()
+	_lider.add_item("—")
+	for i in roundi(_equipo.max_value):
+		_lider.add_item(str(i + 1))
+	_lider.select(clampi(_lider_inicial, 0, _lider.item_count - 1))
+	ajustes.add_child(_lider)
+	_efecto_lider = CheckBox.new()
+	_efecto_lider.button_pressed = _efecto_lider_inicial
+	ajustes.add_child(_efecto_lider)
 	_boton_nuevo = Button.new()
 	_boton_nuevo.pressed.connect(_nuevo_combate)
 	ajustes.add_child(_boton_nuevo)
@@ -490,8 +617,10 @@ func _construir_interfaz() -> void:
 	var derecha := VBoxContainer.new()
 	derecha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cuerpo.add_child(derecha)
+	# Con un equipo, el estado es largo: el estado y el registro se reparten el alto, cada uno con su barra.
 	_estado = _crear_texto(derecha)
-	_estado.fit_content = true
+	_estado.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_estado.size_flags_stretch_ratio = 1.5
 	derecha.add_child(HSeparator.new())
 	_vista_registro = _crear_texto(derecha)
 	_vista_registro.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -536,16 +665,27 @@ func _leer_argumentos() -> void:
 			_piso_inicial = argumento.trim_prefix("--piso=").to_int()
 		elif argumento.begins_with("--tipo="):
 			_tipo_inicial = argumento.trim_prefix("--tipo=").to_int()
+		elif argumento.begins_with("--filas="):
+			_filas_iniciales.clear()
+			for fila in argumento.trim_prefix("--filas=").split(",", false):
+				_filas_iniciales.append(fila.to_int())
 		elif argumento.begins_with("--fila="):
-			_fila_inicial = argumento.trim_prefix("--fila=").to_int()
+			_filas_iniciales.clear()
+			_filas_iniciales.append(argumento.trim_prefix("--fila=").to_int())
 		elif argumento.begins_with("--nivel="):
 			_nivel_inicial = argumento.trim_prefix("--nivel=").to_int()
 		elif argumento.begins_with("--multiplicador="):
 			_multiplicador_inicial = argumento.trim_prefix("--multiplicador=").to_float()
+		elif argumento.begins_with("--equipo="):
+			_equipo_inicial = argumento.trim_prefix("--equipo=").to_int()
+		elif argumento.begins_with("--lider="):
+			_lider_inicial = argumento.trim_prefix("--lider=").to_int()
+		elif argumento == "--efecto-lider":
+			_efecto_lider_inicial = true
 
 
-## Juega sola los segundos de juego de --segundos, deja elegido al personaje (para que se vean sus
-## botones), guarda la imagen y escribe el registro.
+## Juega sola los segundos de juego de --segundos, deja elegido al primer personaje en pie (para que se
+## vean sus botones), guarda la imagen y escribe el registro.
 func _capturar() -> void:
 	_empezar()
 	_combate.avanzar(Datos.num_atb(Datos.A_TIEMPO, "开场倒计时"))
@@ -554,8 +694,9 @@ func _capturar() -> void:
 	while _combate.fase == CombateATB.Fase.EN_CURSO and _combate.tiempo < _segundos_captura - CombateATB.MARGEN:
 		_combate.avanzar(CombateATB.PASO)
 	_combate.multiplicador = multiplicador
-	if _personaje.viva():
-		_elegido = _personaje
+	var en_pie := _combate.personajes_en_pie()
+	if not en_pie.is_empty() and _combate.fase == CombateATB.Fase.EN_CURSO:
+		_elegido = en_pie[0]
 		_pendiente = Duelo.Accion.BASICO
 	_refrescar()
 	for i in 4:
@@ -568,5 +709,5 @@ func _capturar() -> void:
 
 
 func _imprimir_registro() -> void:
-	for texto in _registro:
-		print("REGISTRO  " + Idioma.elegir(texto))
+	for linea in _lineas_del_registro():
+		print("REGISTRO  " + linea)
