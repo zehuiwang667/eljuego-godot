@@ -6,16 +6,20 @@
   «Cambios del usuario respecto a eljuego.py»).
 - Material preparado: `...\juego\godot_datos\` (REGLAS.md + 3 JSON + los scripts que los generan).
 - **Desde el 2026-11-20 el combate pasa a ATB** (tiempo real, equipo, odio): ver «Cambio de rumbo», «Plan» y
-  «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos.
+  «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
+  la 7 (núcleo ATB) está hecha.
 
 ## Estructura del proyecto
 
 ```
 res://
-├─ datos/      los 3 JSON copiados tal cual (fuente de verdad; no se editan a mano)
+├─ datos/      los 3 JSON del original copiados tal cual (fuente de verdad; no se editan a mano)
+│   └─ datos_atb.json  lo nuevo del combate en tiempo real: números (cada uno con su referencia en «出处»)
+│                      y textos {zh, es, en} («文本»); este sí se edita a mano
 ├─ nucleo/     sin nodos de UI
-│   ├─ datos.gd      autoload «Datos»: carga los JSON, acceso por sección/clave
-│   ├─ idioma.gd     autoload «Idioma»: zh/es/en, textos de textos.json, nombres, colores
+│   ├─ datos.gd      autoload «Datos»: carga los JSON, acceso por sección/clave (los de datos_atb.json, *_atb())
+│   ├─ idioma.gd     autoload «Idioma»: zh/es/en, textos de textos.json y de datos_atb.json, nombres, colores
+│   ├─ registro.gd   autoload «Registro»: clases y habilidades enemigas dadas de alta por nombre (para mods)
 │   ├─ azar.gd       azar con semilla (entero, real, sorteo por pesos)
 │   └─ formulas.gd   acierto, crítico, defensa, bonos/reducciones
 ├─ combate/
@@ -23,16 +27,25 @@ res://
 │   ├─ enemigo.gd              generación por piso/tipo, 4 habilidades, nivel de IA
 │   ├─ habilidades_enemigo.gd  las 13 habilidades enemigas (números y efectos)
 │   ├─ ia_enemigo.gd           decisión de la IA, niveles 1–5 (sección 敌人智能)
-│   ├─ combate.gd              máquina de turnos + señales
-│   ├─ texto_estado.gd         barra de estado en texto (状态栏), para la escena de prueba
+│   ├─ duelo.gd                lo de cada golpe entre un personaje y un enemigo (lo comparten los dos combates)
+│   ├─ combate.gd              el combate por turnos: máquina de turnos + señales, montada sobre el Duelo
+│   ├─ texto_estado.gd         barra de estado en texto (状态栏), para las escenas de prueba
 │   └─ clases/
 │       ├─ clase_jugador.gd    base con los «ganchos» de clase (combate y lo que la IA sabe de la clase)
 │       ├─ guerrero.gd         战士
 │       ├─ tanque.gd           坦克
 │       ├─ asesino.gd          刺客
 │       └─ escudero_de_espinas.gd  荆棘盾兵 (avanzada del Tanque)
+├─ atb/        el combate en tiempo real (fase 7), sin nodos de UI
+│   ├─ campo.gd        rejilla 8×6: casillas, distancias, alcance, movimiento, colocación
+│   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad, movimiento, alcance, enfriamiento
+│   ├─ combate_atb.gd  colocación, cuenta atrás, reloj con multiplicador y paso fijo, órdenes, victoria y derrota, señales
+│   ├─ ia_atb.gd       cómo actúa un enemigo: qué (la IA de ahora), a quién, adónde
+│   └─ encuentros.gd   qué enemigos salen según el tipo de combate y el piso
 └─ pruebas/
-    ├─ escena_prueba.tscn/.gd  escena fea para jugar un combate con una de las clases portadas (es la escena principal)
+    ├─ escena_atb.tscn/.gd     escena fea del combate en tiempo real (es la escena principal)
+    ├─ escena_prueba.tscn/.gd  escena fea del combate por turnos, con una de las clases portadas
+    ├─ piloto_atb.gd           jugador automático del tiempo real (pruebas y escena_atb con --auto)
     ├─ prueba_logica.tscn/.gd  comprobaciones automáticas (números calculados a mano)
     └─ diferencial/            el Python original contra el port, con las mismas tiradas
         ├─ comparar.py         carga las funciones reales de eljuego.py, lanza Godot y compara
@@ -57,29 +70,61 @@ res://
   solo recoge las llamadas a `文()`): se copia del Python al código y se resuelve con
   `Idioma.formatear_tres(zh, es, en, entorno)`. Hoy son los nombres de élite y las frases de contramedida
   de la IA de nivel 5.
-- La lógica no toca nodos: `Combate` (RefCounted) avisa con señales (`mensaje`, `vida_cambiada`,
-  `energia_cambiada`, `turno_jugador_iniciado`, `turno_enemigo_iniciado`, `combate_terminado`…).
+- La lógica no toca nodos: `Combate` y `CombateATB` (RefCounted) avisan con señales (`mensaje`,
+  `vida_cambiada`, `energia_cambiada`, `combate_terminado`…).
+- Lo de cada golpe es del `Duelo` (un personaje contra un enemigo): los ganchos de `ClaseJugador`,
+  `HabilidadesEnemigo.ejecutar()`, `IAEnemigo` y `TextoEstado` reciben el duelo. Lo que el personaje se hace
+  a sí mismo va por un duelo sin enemigo. `Duelo.segundos_por_turno` dice si las duraciones del original
+  cuentan turnos (0, por turnos) o segundos (5 por turno, tiempo real).
+- Contenido por nombre en el `Registro` (petición del usuario, para mods): una clase nueva se da de alta
+  con `registrar_clase()`; una habilidad enemiga, con `registrar_habilidad_enemigo()` (qué hace y qué números
+  suyos hay en los datos: 倍率, 消耗能量, 获得能量). Nada de `match` por nombre de clase en el núcleo
+  (`Registro.crear_clase()`). **Todavía por nombre**, porque el usuario dejó las habilidades de personajes y
+  enemigos para más adelante («están medio sin terminar», 2026-11-21): si una habilidad enemiga pega y hay que
+  estar al alcance (`IAEnemigo.es_ataque()`, que usa IAATB para decidir si acercarse), cuándo se puede usar
+  (`Enemigo.puede_usar()`), que el 一定输 no saque 自爆 (`Enemigo.generar()`), sus textos de estado
+  (`TextoEstado`), lo que la IA de niveles 4–5 sabe de cada habilidad (y la revisión del 荆棘盾兵) y los 转职 de
+  `Jugador` (`evolucionar()`, el 突破 del Asesino). Una habilidad enemiga de un mod que pegue sin 倍率 (como
+  自爆) o que tenga condiciones para usarse no funcionaría bien sin tocar eso, y tampoco le puede tocar a ningún
+  enemigo mientras el sorteo lea solo las listas de datos_juego.json.
+- Textos nuevos (los que no están en eljuego.py): en `datos_atb.json` («文本»), con la misma forma que los
+  de textos.json; `Idioma.formatear()` los encuentra igual. La comprobación de claves de `prueba_logica`
+  mira también `res://atb`.
 - El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
 
 ## Cómo probar
 
 ```
 Godot --headless --path . --import                                              (solo tras añadir scripts con class_name)
-Godot --headless --path . --quit-after 6000 res://pruebas/prueba_logica.tscn   (comprobaciones; código de salida 0 = bien)
-Godot --path . -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es          (captura de la escena de prueba)
-        opcionales de la captura: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
+Godot --headless --path . --quit-after 60000 res://pruebas/prueba_logica.tscn  (comprobaciones; mirar la línea RESULTADO)
+Godot --path . -- --captura=C:/ruta/imagen.png --segundos=12 --semilla=7 --idioma=es   (captura de escena_atb)
+Godot --headless --path . -- --auto --semilla=7 --idioma=es                     (escena_atb jugada sola hasta el final)
+        opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
+        2 jefe, 3 jefe improvisado)  --fila=2  --nivel=1  --multiplicador=2
+Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
+        opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
 ```
 
-Ojo: si un script no compila, la escena de pruebas no llega a su `quit()`; por eso el `--quit-after`.
-Con `--log-file ruta` la salida queda en un archivo. La captura escribe además el registro del combate por
-la salida (líneas `REGISTRO`), que es más barato de revisar que la imagen.
+Ojo: si un script no compila, la escena de pruebas no llega a su `quit()` y el código de salida es 0 igual:
+mirar siempre la línea `RESULTADO` (y que no haya `SCRIPT ERROR`; las dos líneas
+`ERROR: CombateATB.anadir_enemigos()…` y `ERROR: CombateATB.forzar_derrota()…` sí tienen que salir: son las
+pruebas de usarlos fuera de la colocación). Por eso el `--quit-after`, que con los
+combates en tiempo real tiene que ser grande. Con `--log-file ruta` la salida queda en un archivo. Las
+capturas y `--auto` escriben además el registro del combate por la salida (líneas `REGISTRO`), que es más
+barato de revisar que la imagen. Si sale «resources still in use at exit», hay un ciclo de referencias
+(una lambda que usa miembros de un RefCounted conectada a una señal suya, o una unidad atada a las señales
+de su Jugador): buscarlo con `--verbose`.
 
 ### Prueba diferencial contra el original (la comprobación de fidelidad)
 
 ```
 python pruebas/diferencial/comparar.py --godot RUTA\Godot.exe --original RUTA\eljuego.py [--escenarios 3000] [--semilla 1]
 ```
+
+Con la salida llevada a un archivo, poner antes `PYTHONIOENCODING=utf-8`: si no, en esta consola (GBK) se
+cae al escribir el recuento, antes de la línea `RESULTADO` (con 3.000 escenarios tarda unos 6–7 minutos:
+en segundo plano).
 
 `comparar.py` ejecuta eljuego.py hasta justo antes de su parte interactiva, sustituye `random` por una
 secuencia de tiradas fija (`AzarComun`, idéntica en Python y en GDScript) y juega combates de las clases
@@ -389,9 +434,9 @@ los **30 s**. Aguantar la definitiva (敌人智能_最多忍几回合 2) no pasa
 «切换形态后的下一个回合» de la pasiva 1 del 重装骑士 (fase 10).
 
 Lo que estaba anotado por clase:
-- **Combate y enemigo**: el bucle 战斗事件 (acción del jugador → turno del enemigo), 回合结束 con las
-  cuentas atrás de 变硬 y 嗜血, y la IA, que decide una vez por turno del enemigo (敌人_忍住大招 cuenta
-  turnos aguantando la definitiva).
+- **Combate y enemigo** — **hecho en la fase 7**: el bucle 战斗事件 pasa a `CombateATB`; las cuentas atrás de
+  变硬 y 嗜血, a segundos (`Enemigo.segundos_*`); la IA decide una vez por acción del enemigo (敌人_忍住大招
+  cuenta esas decisiones hasta la IA nueva).
 - **Tanque**: la habilidad 2 vale para el turno siguiente del enemigo y se pierde si en él no le hacen daño.
 - **Asesino**: la pasiva 2 dura hasta el final del turno siguiente del enemigo.
 - **荆棘盾兵**: la habilidad 2 dura 荆棘盾兵_技能2持续 turnos del enemigo; la pasiva 1 se enfría
@@ -468,7 +513,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | Fase | Qué | Necesita respuesta a |
 |---|---|---|
 | 6 | El PDF por escrito en los DISENO_*.md — **hecha (2026-11-20)** | — |
-| 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea. Estructura: sección «Fase 7 — núcleo ATB» | — (todas contestadas el 2026-11-20) |
+| 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json | — |
 | 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 | S1–S5 |
@@ -534,6 +579,93 @@ enemigos en la rejilla, en tiempo real, con una escena de prueba fea.
 Fuera de la fase 7: equipo y odio (8), las otras clases (9–10), la IA nueva (11), pociones y mochila (12),
 salas y capítulos (13), interfaz definitiva (14) y las habilidades propias de cada enemigo (cuando el
 usuario las diseñe).
+
+## Fase 7 — núcleo ATB — hecha (2026-11-21)
+
+Los 10 puntos de la estructura, tal cual; cuatro commits (uno por parte, 2026-11-20) más el de la revisión
+(2026-11-21).
+
+- **`combate/duelo.gd`** (parte 1): lo de cada golpe salió de `Combate` sin cambiar nada (acierto, crítico,
+  defensa, escudos, energía, textos; `usar()` = 玩家普攻/玩家用技能 sin turnos; `decidir_jugada_enemigo()` +
+  `ejecutar_jugada_enemigo()` = 敌人回合 partido en dos). El combate por turnos se monta encima (`Combate.duelo`,
+  `Combate.Accion` es `Duelo.Accion`). Los ganchos de clase, `HabilidadesEnemigo.ejecutar()`, `IAEnemigo` y
+  `TextoEstado` reciben el duelo.
+- **`datos/datos_atb.json`** (parte 2): campo, tiempos, las 10 clases (velocidad, movimiento, alcance, odio),
+  enemigos, encuentros y 7 textos nuevos, cada número con su referencia. **`nucleo/registro.gd`**: las 4
+  clases y las 13 habilidades enemigas dadas de alta por nombre; `HabilidadesEnemigo` ya no tiene listas
+  cerradas (cada habilidad dice qué números tiene: 倍率, 消耗能量, 获得能量). **`atb/campo.gd`**,
+  **`atb/unidad.gd`**.
+- **`atb/combate_atb.gd`**, **`atb/ia_atb.gd`**, **`atb/encuentros.gd`** (parte 3). Lo que se ve en el código y
+  aquí no hace falta repetir; las decisiones que no venían escritas:
+  - El reloj va en pasos fijos de 0,05 s de juego (`CombateATB.PASO`, técnico, no de balance);
+    `avanzar(segundos_reales)` los gasta según el multiplicador. Las órdenes del jugador se cumplen en el
+    acto; en cada paso: efectos con duración → enfriamientos (`unidad_lista`) → 剧情杀 si toca → enemigos
+    listos, por orden → `reloj_avanzado`.
+  - La cuenta atrás de 3 s es en tiempo real: el multiplicador no la acorta (es para mirar el campo).
+  - 嗜血 y el enfriamiento de 变硬 cuentan segundos en tiempo real (`Enemigo.segundos_*`, 3 turnos = 15 s
+    desde que se usan); por turnos, igual que antes. Sus textos en segundos son nuevos (datos_atb.json).
+  - Derrota de guion (一定输, `CombateATB.forzar_derrota()`): el jefe no baja de 1 de vida (con el aviso del
+    original tras una acción del personaje) y a los 30 s de batalla lanza el 剧情杀. El personaje puede caer
+    antes por golpes normales. Quién la lleva lo decide la sala (fase 13).
+  - IA (mezcla, A1): decide lo de siempre al acabar su enfriamiento; si pega y no llega, se acerca por el
+    camino más corto (en anchura, vecinas en el orden izquierda, derecha, arriba, abajo) y se para en cuanto
+    llega; si no puede ni moverse ni pegar, espera sin gastar el enfriamiento y guarda lo decidido (no
+    vuelve a tirar dados). Si no hay camino hasta él, va a la casilla que más le acerque.
+  - Distancia de un 2×2: desde su casilla más cercana (la duda C9 sigue abierta). Los golpes no miran si
+    hay alguien en medio (C11 sigue abierta; hoy todos pegan a la casilla de al lado).
+  - Qué acciones van contra un enemigo: gancho `ClaseJugador.accion_con_objetivo()` (las que pegan: el
+    básico y, en el 战士, la habilidad 2; también rellenado para las otras tres clases).
+  - Encuentros: cada élite con su propia subida; los nombres, uno al azar por enemigo; el jefe final con
+    最终头目智能等级 (5); sin rutas (fase 13), el jefe final de los capítulos 4–6 es el de 章节最终头目, que es
+    el de «sin ruta». Los enemigos se colocan al azar, primero los de 2×2.
+- **`pruebas/escena_atb.tscn`** (parte 4), la escena principal: rejilla dibujada, colocar, clic en el
+  personaje para sus botones, clic en un enemigo (los que están al alcance salen marcados) o en una casilla
+  para moverse, multiplicador, registro en el idioma elegido, `--captura` y `--auto`.
+- **Revisión** (code-reviewer sobre 4657cc4..c0fe648): nada crítico. Arreglado en el commit «Fase 7: arreglos
+  de la revisión», cada cosa con su comprobación en «Tiempo real: lo que encontró la revisión» (vista primero
+  en rojo):
+  - Un tirón de la ventana (en Windows, al arrastrarla) jugaba de golpe varios segundos de batalla sin poder
+    mandar nada: la escena recorta el delta a 0,1 s por fotograma (`acotar_delta()`, técnico) y
+    `CombateATB.avanzar()` deja escrito que la interfaz tiene que hacerlo.
+  - Un combate abandonado a medias dejaba una conexión en el Jugador (`stats_cambiados` →
+    `estado_cambiado.emit`): ahora va a un método, que Godot suelta solo al liberar el combate.
+  - Guardas: `anadir_enemigos()` y `forzar_derrota()` solo en la colocación (si no, `push_error`);
+    `combate_terminado` sale una sola vez aunque una orden dada al enterarse de una caída acabe el combate.
+  - El nombre del 剧情杀 sale de los datos (路线和结局（第四步） / 剧情杀招式名字), no del código.
+  - `Combate.definitiva_disponible()` ya no falla antes del primer combate (duelo sin enemigo).
+  - Las referencias «函数» de datos_atb.json apuntan a funciones que existen; la escena ya no rehace el
+    registro entero en cada fotograma; pruebas nuevas de `Campo.paso_hacia()` con un 2×2 y sin camino.
+- **Se queda como está, con su motivo**:
+  - Las habilidades por nombre (ver «Convenciones»): decisión del usuario, 2026-11-21.
+  - Los recortes que 战斗事件 hace en cada vuelta (precisión y crítico base entre 0 y 100, vida ≤ máxima) no
+    se hacen en tiempo real: hoy no cambian nada (las curas ya se recortan en cada habilidad y el crítico de
+    combate no se recalcula desde el base). Con pociones y talentos (fases 12–13), sacarlos a una función que
+    usen los dos combates.
+  - `ordenar()` y `mover_personaje()` emiten `estado_cambiado` también después de `combate_terminado`:
+    inofensivo (el estado ya es el final).
+  - Cada enfriamiento se redondea hacia arriba al paso de 0,05 s (5,556 → 5,60 s; en el piso 21, 2,759 → 2,80
+    s, ~1,5 % más lento). Si se quiere exacto, pasar el sobrante a la acción siguiente.
+  - El margen 0,000001 está en tres sitios y `TextoEstado._segundos_que_quedan()` repite
+    `CombateATB._segundos_enteros()`: de forma, no de efecto.
+  - `_probar_registro` deja dados de alta 测试职业 y 测试技能 en el Registro hasta que acaban las pruebas.
+  - Sin juzgar por el revisor: ritmo y balance (en el piso 0 un enemigo tarda 10 s en actuar y unos 50 s en
+    cruzar el campo; el piloto al azar gana 20 de 150), que 嗜血 (15 s) dure 1 acción del enemigo en el piso 0
+    y unas 5 en el 21 (la regla de 5 s por turno), la IA de niveles 4–5 pensando en turnos (fase 11), C9 y
+    C11, las otras clases (fase 9), los datos de mods sin tocar los JSON y el sobrante de la cuenta atrás
+    (como mucho un fotograma).
+- **Verificación**: `prueba_logica` 25.597 comprobaciones (secciones «Duelo», «Datos del combate en tiempo
+  real», «Registro», «Campo», «Unidades», «Tiempo real: …» y «Encuentros por piso», con los números del
+  diseño a mano: 5 / 0,9 = 5,556 s; 2 turnos = 10 s; a ×2, la mitad de tiempo real; alcance 20 = 12 casillas;
+  movimiento en L sin atravesar; nadie actúa antes de su primer enfriamiento; las tablas de encuentros en los
+  pisos 0, 5 y 10; y 150 combates enteros simulados con semilla, más uno repetido a otra velocidad que sale
+  igual). Diferencial sin ninguna diferencia tras cada parte que tocó código compartido: semilla 1 × 3.000
+  (tras sacar el duelo), semilla 2 × 3.000 (tras el registro), semilla 1 × 3.000 (tras los efectos en
+  segundos y el gancho de objetivo) y semilla 3 × 3.000 (tras la revisión: 5.565.353 valores). Tras la
+  revisión, además, captura con `--captura` (semilla 7) y un combate de jefe con `--auto` (第三章, piso 9),
+  los dos sin errores.
+- **Pendiente, para la fase que toque**: en tiempo real solo está preparado el 战士: el `fin_de_turno()` de
+  las otras tres clases no se llama (fase 9). La escena no enseña las descripciones de las habilidades
+  enemigas (dicen turnos) ni las de las del jugador. Las dudas C4, C9 y C11 siguen abiertas.
 
 ## Forma de trabajar (desde el 2026-11-20)
 

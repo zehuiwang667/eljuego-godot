@@ -20,8 +20,8 @@ enemigo saca 4 al azar según su tipo (普怪, 精英怪, 头目, 终章头目).
   - Sala 10: bendición.
 - Los pisos, como los ve el jugador: los capítulos 1–7 suben de 0 a 10; los 第九章 bajan de 10 a 0; el
   第八章 va de 0 a −10 (se juega seguido del 第九章 和).
-- Con el ATB un combate tendrá de 1 a 8 enemigos (falta decidir cuántos por piso y si los jefes y las
-  élites vienen acompañados: duda C1b de `DISENO_ATB.md`).
+- Con el ATB un combate tiene de 1 a 8 enemigos: cuántos por tipo de combate y piso, y la escolta de los jefes,
+  en «Encuentros» de `DISENO_ATB.md` (hecho en `atb/encuentros.gd`, fase 7).
 - **魔神 y 天神 ocupan 2×2 casillas** (PDF).
 
 En total hay **66 enemigos distintos**: 27 normales, 31 jefes de piso y 8 jefes finales o especiales.
