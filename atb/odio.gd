@@ -69,14 +69,16 @@ static func porcentajes_enteros(probabilidades: Array[float]) -> Array[int]:
 		var porcentaje := probabilidad * 100.0
 		var entero := floori(porcentaje + CombateATB.MARGEN)
 		enteros.append(entero)
-		restos.append(porcentaje - entero)
+		# Redondeados, para que dos restos que solo difieren por los decimales de la cuenta sean iguales
+		# y el orden de abajo sea un orden de verdad (comparar con margen no lo es).
+		restos.append(snappedf(porcentaje - entero, CombateATB.MARGEN))
 		repartidos += entero
 	if probabilidades.is_empty():
 		return enteros
 	# Lo que falta hasta 100 va, de uno en uno, a los de mayor resto (a igualdad, al primero).
 	var orden: Array[int] = []
 	orden.assign(range(probabilidades.size()))
-	orden.sort_custom(func(a: int, b: int) -> bool: return restos[a] > restos[b] + CombateATB.MARGEN or (absf(restos[a] - restos[b]) <= CombateATB.MARGEN and a < b))
+	orden.sort_custom(func(a: int, b: int) -> bool: return restos[a] > restos[b] or (restos[a] == restos[b] and a < b))
 	for i in clampi(100 - repartidos, 0, orden.size()):
 		enteros[orden[i]] += 1
 	return enteros

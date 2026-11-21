@@ -194,6 +194,7 @@ func _ready() -> void:
 	_probar_combates_atb_al_azar()
 	_probar_combates_atb_en_equipo()
 	_probar_revision_atb()
+	_probar_revision_fase_8()
 	_probar_textos_sin_huecos()
 	_probar_claves_del_codigo()
 	print("")
@@ -3246,8 +3247,11 @@ class BancoATB extends RefCounted:
 	## De quién habla cada línea de `mensajes` (el personaje que da CombateATB.mensaje, o null).
 	var de_quien: Array[Unidad] = []
 	var eventos: Array[String] = []
-	## [unidad, acción, objetivo]: cuando cae esa unidad, el 战士 recibe esa orden (una vez).
+	## [unidad, acción, objetivo] o [unidad, acción, objetivo, quién]: cuando cae esa unidad, el 战士 (o
+	## `quién`) recibe esa orden en el acto (una vez). Lo que vea entonces queda en `al_ordenar`.
 	var orden_al_caer: Array = []
+	## Lo que se vio al dar la orden de `orden_al_caer`: el ataque de equipo de quien la recibe.
+	var al_ordenar: Dictionary = {}
 
 	func _init(habilidades: Array, esquinas: Array[Vector2i], esquina_guerrero: Vector2i = Vector2i(0, 2), empezar_ya: bool = true,
 			companeros: Array[Vector2i] = []) -> void:
@@ -3304,7 +3308,9 @@ class BancoATB extends RefCounted:
 		if not orden_al_caer.is_empty() and orden_al_caer[0] == unidad:
 			var orden := orden_al_caer
 			orden_al_caer = []
-			combate.ordenar(guerrero, orden[1], orden[2])
+			var quien: Unidad = orden[3] if orden.size() > 3 else guerrero
+			al_ordenar = {"ataque_de_equipo": quien.clase.ataque_de_equipo}
+			combate.ordenar(quien, orden[1], orden[2])
 
 	func _al_terminar(victoria: bool) -> void:
 		eventos.append("fin " + ("victoria" if victoria else "derrota"))
@@ -4114,6 +4120,37 @@ func _probar_revision_atb() -> void:
 	_igual(rodeado.paso_hacia(buscador, en_la_esquina), Vector2i(2, 0), "sin camino hasta él: a la casilla que más le acerca")
 
 
+## Lo que encontró la revisión de la fase 8.
+func _probar_revision_fase_8() -> void:
+	_empezar("Tiempo real: lo que encontró la revisión de la fase 8")
+	# Cae el líder y, al enterarse, su compañero da en el acto el golpe que acaba el combate: la caída del
+	# líder se dice igual, y ese golpe ya va sin el efecto de líder. El líder en (0, 2) y el compañero en
+	# (1, 3), los dos al lado del slime (1, 2), que solo tiene 1 de vida.
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false, [Vector2i(1, 3)] as Array[Vector2i])
+	var slime := b.enemigos[0]
+	var companero := b.personajes[1]
+	b.combate.elegir_lider(b.guerrero)
+	b.jugador.efecto_de_lider_desbloqueado = true
+	b.arrancar()
+	b.clase.capas = 3
+	b.jugador.actualizar_stats_finales()
+	_igual(companero.clase.ataque_de_equipo, 9.0, "el compañero lleva +9 del líder")
+	b.jugador.vida = 1.0
+	slime.enemigo.vida = 1.0
+	b.orden_al_caer = [b.guerrero, Duelo.Accion.BASICO, slime, companero]
+	b.leer(Idioma.ES)
+	# A los 10 s el slime sortea (95 y 95): tirada 50, el líder; golpe normal (0); acierta (1) sin crítico
+	# (99) y lo tumba. El compañero acierta (1) sin crítico (50): 60 × 50 % × 0,75 = 22,5, no 25,875.
+	b.azar.guion([1, 1], [50.0, 0.0, 99.0, 50.0])
+	b.esperar(10.0)
+	_igual(b.al_ordenar.get("ataque_de_equipo", -1.0), 0.0, "al enterarse de la caída del líder, el compañero ya no lleva su efecto")
+	var lineas := b.leer(Idioma.ES)
+	_cierto(lineas.has("Has caído..."), "la caída del líder se dice aunque el golpe del compañero acabe el combate (%s)" % [lineas])
+	_cierto(lineas.has("¡Le haces 22 de daño a Slime!"), "y el golpe del compañero va sin el efecto de líder (22, no 26)")
+	_igual(b.eventos.count("fin victoria"), 1, "victoria, una sola vez")
+	_cierto(b.sin_tiradas_pendientes(), "las tiradas justas")
+
+
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
 ## además otros 战士 (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre), uno
@@ -4263,15 +4300,20 @@ func _probar_textos_sin_huecos() -> void:
 
 
 ## Comprobación estática: toda clave de texto escrita en los scripts de res://combate y res://atb
-## (el primer argumento de decir()/formatear() y las constantes privadas con plantillas) existe en
-## textos.json o entre los textos nuevos de datos_atb.json, aunque ninguna prueba pase por esa línea.
+## (el primer argumento de decir()/formatear(), el segundo de CombateATB._decir_del_enemigo() y las
+## constantes privadas con plantillas) existe en textos.json o entre los textos nuevos de datos_atb.json,
+## aunque ninguna prueba pase por esa línea.
 func _probar_claves_del_codigo() -> void:
 	_empezar("Claves de texto escritas en el código")
 	var llamada := RegEx.new()
 	llamada.compile("(?:decir|formatear)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+	# CombateATB._decir_del_enemigo(unidad, "clave", …): la clave es el segundo argumento.
+	var del_enemigo := RegEx.new()
+	del_enemigo.compile("_decir_del_enemigo\\([^,\"]*,\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
 	var constante := RegEx.new()
 	constante.compile("(?m)^const _\\w+ := \"((?:[^\"\\\\]|\\\\.)*)\"$")
 	var total := 0
+	var de_enemigos := 0
 	var rutas := _scripts_de("res://combate")
 	rutas.append_array(_scripts_de("res://atb"))
 	for ruta in rutas:
@@ -4279,6 +4321,9 @@ func _probar_claves_del_codigo() -> void:
 		var claves: Array[String] = []
 		for hallazgo in llamada.search_all(codigo):
 			claves.append(hallazgo.get_string(1).c_unescape())
+		for hallazgo in del_enemigo.search_all(codigo):
+			claves.append(hallazgo.get_string(1).c_unescape())
+			de_enemigos += 1
 		for hallazgo in constante.search_all(codigo):
 			var valor := hallazgo.get_string(1).c_unescape()
 			if valor.contains("{"):
@@ -4287,6 +4332,7 @@ func _probar_claves_del_codigo() -> void:
 			total += 1
 			_cierto(Idioma.existe(clave), "%s usa «%s», que no está en textos.json" % [ruta, clave])
 	_cierto(total >= 40, "se encontraron las claves del código (%d)" % total)
+	_cierto(de_enemigos >= 5, "también las de CombateATB._decir_del_enemigo() (%d)" % de_enemigos)
 	print("    %d claves de texto en el código" % total)
 
 

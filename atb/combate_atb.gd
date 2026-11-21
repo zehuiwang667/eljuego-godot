@@ -41,10 +41,11 @@ extends RefCounted
 ## En tiempo real solo está preparado el 战士. PENDIENTE: las cuentas atrás de las otras clases (fase 9:
 ## su fin_de_turno() no se llama aquí) y sus efectos de líder, IA nueva (fase 11), pociones (fase 12).
 
-## Una línea del registro del combate, en los tres idiomas: {zh, es, en}. `personaje` es el personaje del
-## que habla (la línea sale de su duelo: lo que hace él o lo que le hace un enemigo), para que la pantalla
-## diga de quién es con un equipo; null en las líneas generales y en las de un enemigo solo (se mueve,
-## se calma, cae…).
+## Una línea del registro del combate, en los tres idiomas: {zh, es, en}. `personaje` es el del duelo del
+## que sale la línea, para que la pantalla diga de quién es con un equipo: lo que hace él, lo que le hace
+## un enemigo y lo que hace con una habilidad un enemigo que va a por él, aunque sea sobre sí mismo (嗜血,
+## 吃草…). null en las líneas generales y en las que solo hablan de un enemigo (se mueve, se le acaba el
+## 嗜血, cae…).
 signal mensaje(texto: Dictionary, personaje: Unidad)
 ## Depuración: ver Duelo.contramedida_ia.
 signal contramedida_ia(texto: Dictionary)
@@ -424,9 +425,10 @@ func _gastar_accion(unidad: Unidad) -> void:
 # ---------------------------------------------------------------------------------------------
 
 ## Lo que se mira tras cada acción (`actor` = quien actuó; null al empezar): la vida del jefe de una
-## derrota de guion, quién ha caído (sale del campo y se olvida su odio), lo que da el líder y si el
+## derrota de guion, lo que da el líder, quién ha caído (sale del campo y se olvida su odio) y si el
 ## combate se ha acabado. Un personaje que cae dice «你倒下了……» y los demás siguen; se pierde cuando
-## caen todos. Como en el original, si caen los dos lados a la vez (自爆), pierde el jugador.
+## caen todos. Como en el original, si caen los dos lados a la vez (自爆), pierde el jugador (y de los
+## enemigos caídos no se dice nada).
 func _tras_accion(actor: Unidad) -> void:
 	if fase != Fase.EN_CURSO:
 		return
@@ -436,38 +438,39 @@ func _tras_accion(actor: Unidad) -> void:
 		jefe_invencible.enemigo.vida = 1.0
 		if actor != null and actor.es_personaje():
 			_decir_del_enemigo(jefe_invencible, ">> {敌人名字}只剩{上色(1, '生命')}点生命值了，可是怎么打都打不倒……")
-	var personajes_caidos: Array[Unidad] = []
-	var enemigos_caidos: Array[Unidad] = []
-	for unidad in personajes + enemigos:
-		if unidad.esta_en_el_campo() and not unidad.viva():
-			campo.quitar(unidad)
-			odio.quitar(unidad)
-			unidad.enfriamiento = 0.0
-			unidad.jugada_pendiente = Unidad.SIN_JUGADA
-			unidad.objetivo = null
-			if unidad.es_personaje():
-				personajes_caidos.append(unidad)
-			else:
-				enemigos_caidos.append(unidad)
-			unidad_caida.emit(unidad)
-	# Quien se entera de una caída puede dar una orden en el acto, y esa orden puede acabar el combate
-	# (con sus mensajes): entonces ya está todo dicho.
-	if fase != Fase.EN_CURSO:
-		return
-	# Lo que da el líder, al día tras la acción: si es él quien ha caído, sus compañeros lo pierden ya.
+	# Lo que da el líder, al día tras la acción y antes de avisar de ninguna caída: si es él quien ha caído,
+	# sus compañeros lo pierden ya, también para lo que se mande al enterarse.
 	_repartir_efecto_de_lider()
-	for caido in personajes_caidos:
-		mensaje.emit(Idioma.formatear("你倒下了……"), caido)
+	# Cada caída se dice en el acto, antes de unidad_caida: quien se entera puede dar una orden que acabe el
+	# combate (con sus propios mensajes), y la caída ya está contada.
+	var derrota := _vivas(personajes).is_empty()
+	var quedan := not _vivas(enemigos).is_empty()
+	var ultimo_enemigo: Unidad = null
+	for unidad in enemigos:
+		if unidad.esta_en_el_campo() and not unidad.viva():
+			ultimo_enemigo = unidad
+	for unidad in personajes + enemigos:
+		if not unidad.esta_en_el_campo() or unidad.viva():
+			continue
+		campo.quitar(unidad)
+		odio.quitar(unidad)
+		unidad.enfriamiento = 0.0
+		unidad.jugada_pendiente = Unidad.SIN_JUGADA
+		unidad.objetivo = null
+		if unidad.es_personaje():
+			mensaje.emit(Idioma.formatear("你倒下了……"), unidad)
+		elif not derrota:
+			if not quedan and unidad == ultimo_enemigo:
+				_decir_del_enemigo(unidad, "{敌人名字}倒下了！你赢下了这场战斗！")
+			else:
+				_decir_del_enemigo(unidad, "{敌人名字}倒下了！")
+		unidad_caida.emit(unidad)
+		# Esa orden ha acabado el combate: ya está todo dicho (los demás caídos los ha contado ella).
+		if fase != Fase.EN_CURSO:
+			return
 	if _vivas(personajes).is_empty():
 		_terminar(false)
-		return
-	var quedan := not _vivas(enemigos).is_empty()
-	for i in enemigos_caidos.size():
-		if not quedan and i == enemigos_caidos.size() - 1:
-			_decir_del_enemigo(enemigos_caidos[i], "{敌人名字}倒下了！你赢下了这场战斗！")
-		else:
-			_decir_del_enemigo(enemigos_caidos[i], "{敌人名字}倒下了！")
-	if not quedan:
+	elif _vivas(enemigos).is_empty():
 		_terminar(true)
 
 
