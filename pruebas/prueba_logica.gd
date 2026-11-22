@@ -197,6 +197,7 @@ func _ready() -> void:
 	_probar_encuentros()
 	_probar_combates_atb_al_azar()
 	_probar_combates_atb_en_equipo()
+	_probar_combates_atb_varias_clases()
 	_probar_revision_atb()
 	_probar_revision_fase_8()
 	_probar_textos_sin_huecos()
@@ -2879,19 +2880,25 @@ func _probar_combates_al_azar() -> void:
 
 ## Tras terminar un combate no queda escudo ni nada de la clase (capas, habilidad 2 preparada…).
 func _sin_estado_de_combate(combate: Combate) -> bool:
-	if combate.jugador.escudo != 0.0:
+	return _sin_estado_de_clase(combate.jugador, combate.clase)
+
+
+## Si al personaje no le queda nada de combate: escudo, lo del líder y lo de su clase (en turnos y en segundos).
+func _sin_estado_de_clase(jugador: Jugador, clase: ClaseJugador) -> bool:
+	if jugador.escudo != 0.0 or clase.segundos_escudo != 0.0 or clase.ataque_de_equipo != 0.0 or clase.defensa_de_equipo != 0.0:
 		return false
-	if combate.clase is Guerrero:
-		var guerrero := combate.clase as Guerrero
+	if clase is Guerrero:
+		var guerrero := clase as Guerrero
 		return guerrero.capas == 0 and guerrero.bono_definitiva == 0.0
-	if combate.clase is Tanque:
-		return (combate.clase as Tanque).reduccion_proximo_golpe == 0.0
-	if combate.clase is Asesino:
-		var asesino := combate.clase as Asesino
+	if clase is Tanque:
+		var tanque := clase as Tanque
+		return tanque.reduccion_proximo_golpe == 0.0 and tanque.segundos_habilidad_2 == 0.0
+	if clase is Asesino:
+		var asesino := clase as Asesino
 		return asesino.capas_pasiva_1 == 0 and asesino.bono_dano_critico == 0.0 and asesino.reduccion_pasiva_2 == 0.0
-	if combate.clase is EscuderoDeEspinas:
-		var escudero := combate.clase as EscuderoDeEspinas
-		return escudero.capas_habilidad_2 == 0 and escudero.turnos_habilidad_2 == 0 and escudero.enfriamiento_pasiva_1 == 0
+	if clase is EscuderoDeEspinas:
+		var escudero := clase as EscuderoDeEspinas
+		return escudero.capas_habilidad_2 == 0 and escudero.turnos_habilidad_2 == 0 and escudero.enfriamiento_pasiva_1 == 0 				and escudero.segundos_habilidad_2 == 0.0 and escudero.segundos_pasiva_1 == 0.0
 	return true
 
 
@@ -4192,6 +4199,34 @@ func _probar_areas_atb() -> void:
 	_cierto(not tanque.lista(), "y gasta la acción")
 	_cierto(b.sin_tiradas_pendientes(), "definitiva en área: las tiradas justas")
 
+	# Si tumba a varios de una vez, caen todos (cada uno con su aviso); con el último, la victoria, una vez.
+	# Tres slimes con 10 de vida: dos en el área ((1, 2) y (0, 3)) y uno fuera ((2, 2)); 20 de escudo → 15.
+	var t := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS],
+			[Vector2i(1, 2), Vector2i(0, 3), Vector2i(2, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	for unidad in t.enemigos:
+		unidad.velocidad = 5.0
+		unidad.enemigo.vida = 10.0
+	t.arrancar()
+	t.esperar(5.6)
+	t.jugador.escudo = 20.0
+	t.jugador.energia = 100.0
+	t.leer(Idioma.ES)
+	t.azar.guion([], [50.0, 50.0])
+	t.combate.ordenar(t.guerrero, Duelo.Accion.DEFINITIVA)
+	_cierto(not t.enemigos[0].esta_en_el_campo() and not t.enemigos[1].esta_en_el_campo(), "caen los dos del área")
+	_cierto(t.enemigos[2].esta_en_el_campo() and t.combate.fase == CombateATB.Fase.EN_CURSO, "el de fuera sigue, y el combate")
+	_igual(t.leer(Idioma.ZH).slice(-2), ["史莱姆倒下了！", "史莱姆倒下了！"] as Array[String], "cada caída, con su aviso")
+	t.combate.campo.mover(t.enemigos[2], Vector2i(1, 1))
+	t.esperar(5.6)
+	t.jugador.escudo = 20.0
+	t.jugador.energia = 100.0
+	t.azar.guion([], [50.0])
+	t.combate.ordenar(t.guerrero, Duelo.Accion.DEFINITIVA)
+	_cierto(t.combate.fase == CombateATB.Fase.TERMINADO and t.combate.victoria, "el último, en el área: victoria")
+	_igual(t.eventos.count("fin victoria"), 1, "una sola vez")
+	_cierto(t.sin_tiradas_pendientes(), "definitiva que tumba a varios: las tiradas justas")
+
 	# Sin nadie en el área se usa igual: gasta el escudo, la energía y la acción. Sin escudo, no se puede.
 	var v := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
 			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
@@ -4673,6 +4708,81 @@ func _probar_combates_atb_en_equipo() -> void:
 	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
 
 
+## Fase 9: combates enteros con equipos de varias clases (también repetidas: es para probar), uno de ellos de
+## líder, con el efecto desbloqueado en dos de cada tres semillas. Lo nuevo de la fase tiene que salir.
+func _probar_combates_atb_varias_clases() -> void:
+	_empezar("Tiempo real: combates enteros con equipos de varias clases y semilla")
+	var capitulos: Array = Datos.lista(Datos.S_CAPITULOS, "章节列表")
+	var tipos: Array[int] = [Encuentros.Tipo.NORMAL, Encuentros.Tipo.ELITE, Encuentros.Tipo.JEFE, Encuentros.Tipo.JEFE_IMPROVISADO]
+	var multiplicadores: Array = Datos.lista_atb(Datos.A_TIEMPO, "时间倍率")
+	# Las cuatro portadas (no las del Registro: ahí sigue la de prueba de _probar_registro()).
+	var clases: Array[String] = [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS]
+	var cuentas := {"combates": 0, "victorias": 0, "derrotas": 0, "mensajes": 0, "huecos": 0, "ordenes": 0, "odio_del_lider": 0}
+	var por_clase := {}
+	var lideres := {}
+	var problemas: Array[String] = []
+	# Lo que tiene que verse en el registro (el chino de cada aviso).
+	var marcas := {
+		"el escudo se acaba por tiempo": "护盾的时间到了",
+		"la habilidad 2 del 坦克 se pierde a los 10 s": "秒内没有受到伤害",
+		"la pasiva 2 del 刺客 se queda en el enemigo": "的节奏！它",
+		"la habilidad 2 del 荆棘盾兵 se acaba": "的防御力加成结束了",
+		"la definitiva del 坦克, en área": "你使用了【护盾冲击】！",
+		"el escudo del 荆棘盾兵 estalla": "护盾碎了！碎片扎向了敌人！",
+		"el 坦克 líder se queda su parte": "队长效果：你替",
+		"el 刺客 líder responde a un crítico": "打出了暴击，你跟上一击！",
+	}
+	var vistas := {}
+	var azar_de_clases := Azar.new(77)
+	for i in 160:
+		var semilla := 2000 + i
+		var equipo := 2 + i % 3
+		var de_este: Array[String] = []
+		for j in equipo:
+			de_este.append(clases[azar_de_clases.entero(0, clases.size() - 1)])
+		var registro := _combate_atb_simulado(semilla, capitulos[i % capitulos.size()], tipos[i % tipos.size()],
+				float(multiplicadores[i % multiplicadores.size()]), 0.5, equipo, de_este)
+		cuentas["combates"] += 1
+		cuentas["mensajes"] += registro["mensajes"].size()
+		cuentas["ordenes"] += registro["ordenes"]
+		for clase in de_este:
+			por_clase[clase] = por_clase.get(clase, 0) + 1
+		if registro["lider_activo"] != "":
+			lideres[registro["lider_activo"]] = lideres.get(registro["lider_activo"], 0) + 1
+		if registro["odio_de_equipo"] < 0.0:
+			cuentas["odio_del_lider"] += 1
+		for texto: Dictionary in registro["mensajes"]:
+			for codigo in Idioma.CODIGOS:
+				if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+					cuentas["huecos"] += 1
+			for nombre: String in marcas:
+				if (texto[Idioma.ZH] as String).contains(marcas[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+		problemas.append_array(registro["problemas"])
+		cuentas["victorias" if registro["victoria"] else "derrotas"] += 1
+	_igual(problemas, [] as Array[String], "160 combates con varias clases: terminan, sin estados imposibles")
+	_cierto(cuentas["victorias"] > 0 and cuentas["derrotas"] > 0, "hubo victorias y derrotas (%d / %d)" % [cuentas["victorias"], cuentas["derrotas"]])
+	_igual(cuentas["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % cuentas["mensajes"])
+	for clase in clases:
+		_cierto(por_clase.get(clase, 0) > 0 and lideres.get(clase, 0) > 0, "%s jugó (%d) y fue líder con su efecto (%d)" % [clase, por_clase.get(clase, 0), lideres.get(clase, 0)])
+	_cierto(cuentas["odio_del_lider"] > 0, "el 荆棘盾兵 líder bajó el odio de sus compañeros (%d combates)" % cuentas["odio_del_lider"])
+	for nombre: String in marcas:
+		# La definitiva del 坦克 casi no sale al azar: hacen falta a la vez 100 de energía y un escudo, que dura
+		# 15 s y los enemigos rompen enseguida (es al que más van). La prueban las áreas, a mano.
+		if marcas[nombre] == "你使用了【护盾冲击】！":
+			continue
+		_cierto(vistas.get(nombre, 0) > 0, "se vio: %s (%d)" % [nombre, vistas.get(nombre, 0)])
+	print("    %d combates con varias clases, %d victorias, %d órdenes, %d mensajes; vistos: %s" % [cuentas["combates"], cuentas["victorias"],
+			cuentas["ordenes"], cuentas["mensajes"], vistas])
+	# La misma semilla da el mismo combate con las cuatro clases, vaya el reloj como vaya.
+	var las_cuatro: Array[String] = [Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS, Jugador.CLASE_GUERRERO]
+	var lento := _combate_atb_simulado(2005, "第二章", Encuentros.Tipo.NORMAL, 1.0, 1.0 / 60.0, 4, las_cuatro)
+	var rapido := _combate_atb_simulado(2005, "第二章", Encuentros.Tipo.NORMAL, 3.0, 1.0, 4, las_cuatro)
+	_cierto(lento["mensajes"].size() > 5, "el combate de las cuatro clases de la semilla 2005 tiene algo que contar")
+	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate con las cuatro clases (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
+	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
+
 ## Lo que encontró la revisión de la fase 7.
 func _probar_revision_atb() -> void:
 	_empezar("Tiempo real: lo que encontró la revisión")
@@ -4761,12 +4871,14 @@ func _probar_revision_fase_8() -> void:
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
-## además otros 战士 (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre), uno
-## de ellos de líder, con el efecto desbloqueado en dos de cada tres semillas.
-func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplicador: float, trozo: float, equipo: int = 1) -> Dictionary:
+## además otros personajes (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre),
+## uno de ellos de líder, con el efecto desbloqueado en dos de cada tres semillas. La clase de cada uno sale
+## de `clases` (en orden; los que falten, 战士: sin `clases`, los combates de las fases 7 y 8).
+func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplicador: float, trozo: float, equipo: int = 1,
+		clases: Array[String] = []) -> Dictionary:
 	var azar := Azar.new(semilla)
 	var piso := azar.entero(Encuentros.primer_piso(capitulo), Encuentros.ultimo_piso(capitulo))
-	var jugador := _guerrero_al_azar(azar, semilla)
+	var jugador := _personaje_al_azar(azar, clases[0] if not clases.is_empty() else Jugador.CLASE_GUERRERO, semilla)
 	var combate := CombateATB.new(azar)
 	var guerrero := combate.anadir_personaje(jugador)
 	# Algunos combates de jefe, con derrota de guion (como la decidirá la sala: al jefe no le toca 自爆).
@@ -4776,7 +4888,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var sitios := combate.casillas_de_colocacion(guerrero)
 	combate.colocar(guerrero, sitios[azar.entero(0, sitios.size() - 1)])
 	for i in equipo - 1:
-		var companero := combate.anadir_personaje(_guerrero_al_azar(azar, semilla + i + 1))
+		var de_clase := clases[i + 1] if i + 1 < clases.size() else Jugador.CLASE_GUERRERO
+		var companero := combate.anadir_personaje(_personaje_al_azar(azar, de_clase, semilla + i + 1))
 		sitios = combate.casillas_de_colocacion(companero)
 		combate.colocar(companero, sitios[azar.entero(0, sitios.size() - 1)])
 	if equipo > 1:
@@ -4799,7 +4912,11 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	# personajes distintos fueron los enemigos.
 	var siguio_con_caidos := false
 	var bono_de_lider := 0.0
+	var odio_de_equipo := 0.0
 	var objetivos := {}
+	var lider_activo := ""
+	if combate.lider != null and combate.lider.jugador.efecto_de_lider_desbloqueado:
+		lider_activo = combate.lider.jugador.clase
 	combate.empezar()
 	combate.avanzar(Datos.num_atb(Datos.A_TIEMPO, "开场倒计时"))
 	combate.multiplicador = multiplicador
@@ -4815,6 +4932,7 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			siguio_con_caidos = true
 		for personaje in combate.personajes:
 			bono_de_lider = maxf(bono_de_lider, personaje.clase.ataque_de_equipo)
+			odio_de_equipo = minf(odio_de_equipo, personaje.odio_de_equipo)
 		for unidad in combate.enemigos:
 			if combate.objetivo_de(unidad) != null:
 				objetivos[unidad.objetivo] = true
@@ -4827,9 +4945,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 		problemas.append("%s: derrota de guion que no acaba a los 30 s (%.2f, victoria %s)" % [donde, combate.tiempo, combate.victoria])
 	if combate.fase == CombateATB.Fase.TERMINADO:
 		for personaje in combate.personajes:
-			var clase := personaje.clase as Guerrero
-			if personaje.jugador.escudo != 0.0 or clase.capas != 0 or clase.ataque_de_equipo != 0.0 or clase.defensa_de_equipo != 0.0:
-				problemas.append("%s: al acabar queda estado de combate" % donde)
+			if not _sin_estado_de_clase(personaje.jugador, personaje.clase):
+				problemas.append("%s: al acabar le queda estado de combate a un %s" % [donde, personaje.jugador.clase])
 	for quien in quienes:
 		if quien != null and not combate.personajes.has(quien):
 			problemas.append("%s: una línea de alguien que no es del combate" % donde)
@@ -4837,12 +4954,13 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var hasta_el_final := forzada and absf(combate.tiempo - Datos.num_atb(Datos.A_TIEMPO, "剧情杀秒数")) <= 0.06
 	return {"mensajes": mensajes, "problemas": problemas, "victoria": combate.victoria, "forzada": hasta_el_final,
 			"tiempo": combate.tiempo, "ordenes": piloto.ordenes, "niveles": niveles, "siguio_con_caidos": siguio_con_caidos,
-			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size()}
+			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size(), "odio_de_equipo": odio_de_equipo, "lider_activo": lider_activo}
 
 
-## Un 战士 con pasivas, niveles y energía al azar (siete tiradas), como los de los combates simulados.
-func _guerrero_al_azar(azar: Azar, marca: int) -> Jugador:
-	var jugador := Jugador.crear(Jugador.CLASE_GUERRERO)
+## Un personaje de `clase` con pasivas, niveles y energía al azar (siete tiradas), como los de los combates
+## simulados.
+func _personaje_al_azar(azar: Azar, clase: String, marca: int) -> Jugador:
+	var jugador := Jugador.crear(clase)
 	jugador.pasiva_1_desbloqueada = marca % 2 == 0
 	jugador.pasiva_2_desbloqueada = marca % 3 == 0
 	for ranura in 6:

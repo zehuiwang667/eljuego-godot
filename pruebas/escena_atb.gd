@@ -1,12 +1,14 @@
 extends Control
-## Escena de prueba (fea a propósito) del combate en tiempo real: un equipo de 1 a 4 战士 contra los
-## enemigos de un encuentro del original, en la rejilla de 8 × 6 dibujada. Solo el 战士 funciona en tiempo
-## real hasta la fase 9; en el juego irá uno por linaje (se aplicará al elegir el equipo, fase 13). Aquí no
-## hay ninguna regla del juego: todo sale de CombateATB (por señales y preguntándole) y de Encuentros.
+## Escena de prueba (fea a propósito) del combate en tiempo real: un equipo de 1 a 4 personajes de las
+## clases portadas (战士, 坦克, 刺客, 荆棘盾兵: las del Registro) contra los enemigos de un encuentro del
+## original, en la rejilla de 8 × 6 dibujada. Aquí se puede repetir clase para probar; en el juego irá uno
+## por linaje (respuesta E2; se aplicará al elegir el equipo, fase 13). No hay ninguna regla del juego: todo
+## sale de CombateATB (por señales y preguntándole) y de Encuentros.
 ##
 ## Cómo se juega (DISENO_ATB.md, «Cómo se juega»):
-##   · Antes de empezar: cuántos 战士, cuál es el líder y si tiene el efecto de líder desbloqueado (en el
-##     juego aún no se puede desbloquear); se aplica con «Nuevo combate». Clic en una casilla de la
+##   · Antes de empezar: la clase de cada uno de los 4 puestos (el primero, siempre; los demás, o nadie), cuál
+##     es el líder y si tiene el efecto de líder desbloqueado (en el juego aún no se puede desbloquear); se
+##     aplica con «Nuevo combate». Clic en una casilla de la
 ##     columna de la izquierda para poner al siguiente personaje; clic en uno ya puesto para elegirlo y
 ##     otro en una casilla libre para cambiarlo de sitio. «Empezar» pone donde haya hueco a los que falten
 ##     y empieza la cuenta atrás de 3 s.
@@ -21,15 +23,16 @@ extends Control
 ## Para revisarla sin abrirla a mano:
 ##     Godot --path . -- --captura=C:/ruta/imagen.png [--segundos=12] [--semilla=7] [--idioma=zh]
 ##             [--capitulo=第一章] [--piso=3] [--tipo=2] [--nivel=1] [--multiplicador=1]
-##             [--equipo=3] [--lider=1] [--efecto-lider] [--filas=1,2,4]
+##             [--clases=坦克,刺客,荆棘盾兵,战士] [--equipo=3] [--lider=1] [--efecto-lider] [--filas=1,2,4]
 ##     Godot --headless --path . -- --auto [lo mismo]
-## --captura juega sola (el jugador automático de las pruebas, PilotoATB) los segundos de juego que
-## diga --segundos, guarda la imagen, escribe el registro por la salida (líneas REGISTRO) y se cierra.
-## --auto juega sola hasta el final: sin pantalla, de golpe; con pantalla, a la velocidad del reloj.
-## --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo). --equipo: cuántos 战士 (1–4).
-## --lider: cuál es el líder (1–4; 0 = ninguno; de entrada, el 1). --efecto-lider: el líder tiene su
-## efecto desbloqueado. --filas: la fila de cada personaje en la columna de la izquierda (--fila, la del
-## primero); si no, las del medio.
+## --captura juega sola (el jugador automático de las pruebas, PilotoATB, que juega cualquier clase) los
+## segundos de juego que diga --segundos, guarda la imagen, escribe el registro por la salida (líneas
+## REGISTRO) y se cierra. --auto juega sola hasta el final: sin pantalla, de golpe; con pantalla, a la
+## velocidad del reloj. --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo). --clases:
+## la clase de cada puesto, por su nombre original o su posición en el Registro (0 战士, 1 坦克, 2 刺客,
+## 3 荆棘盾兵). --equipo=N: N 战士 (lo de la fase 8; --clases manda). --lider: cuál es el líder (1–4; 0 =
+## ninguno; de entrada, el 1). --efecto-lider: el líder tiene su efecto desbloqueado. --filas: la fila de
+## cada personaje en la columna de la izquierda (--fila, la del primero); si no, las del medio.
 
 const TAM_CASILLA := 64
 const MARGEN_TABLERO := 8
@@ -69,7 +72,7 @@ const TEXTOS := {
 		{"zh": "临时头目", "es": "jefe improvisado", "en": "surprise boss"},
 	],
 	"nivel": {"zh": "技能等级", "es": "Nivel de las habilidades", "en": "Skill level"},
-	"equipo": {"zh": "战士人数", "es": "Guerreros", "en": "Warriors"},
+	"equipo": {"zh": "队伍", "es": "Equipo", "en": "Team"},
 	"lider": {"zh": "队长", "es": "Líder", "en": "Leader"},
 	"ninguno": {"zh": "无", "es": "ninguno", "en": "none"},
 	"efecto_lider": {"zh": "队长效果已解锁", "es": "Efecto de líder desbloqueado", "en": "Leader effect unlocked"},
@@ -118,7 +121,8 @@ var _tipo_inicial: int = Encuentros.Tipo.NORMAL
 var _filas_iniciales: Array[int] = []
 var _nivel_inicial: int = 0
 var _multiplicador_inicial: float = -1.0
-var _equipo_inicial: int = 1
+## La clase de cada puesto que piden --clases o --equipo (de entrada, un 战士).
+var _clases_iniciales: Array[String] = [Jugador.CLASE_GUERRERO]
 var _lider_inicial: int = 1
 var _efecto_lider_inicial: bool = false
 
@@ -133,7 +137,8 @@ var _tipo: OptionButton
 var _etiqueta_nivel: Label
 var _nivel: SpinBox
 var _etiqueta_equipo: Label
-var _equipo: SpinBox
+## La clase de cada puesto del equipo: el primero, una de las del Registro; los demás, «—» (nadie) o una.
+var _puestos: Array[OptionButton] = []
 var _etiqueta_lider: Label
 var _lider: OptionButton
 var _efecto_lider: CheckBox
@@ -187,14 +192,17 @@ func _nuevo_combate() -> void:
 	_lineas_mostradas = -1
 	_elegido = null
 	_pendiente = NINGUNA
-	var cuantos := roundi(_equipo.value)
-	for i in cuantos:
-		var jugador := Jugador.crear(Jugador.CLASE_GUERRERO)
+	for puesto in _puestos.size():
+		var clase := _clase_del_puesto(puesto)
+		if clase.is_empty():
+			continue
+		var jugador := Jugador.crear(clase)
 		for ranura in jugador.niveles.size():
 			jugador.niveles[ranura] = roundi(_nivel.value)
 		jugador.actualizar_habilidades()
 		jugador.actualizar_stats_finales()
 		_combate.anadir_personaje(jugador)
+	var cuantos := _combate.personajes.size()
 	if _lider.selected >= 1 and _lider.selected <= cuantos:
 		_combate.elegir_lider(_combate.personajes[_lider.selected - 1])
 		_combate.lider.jugador.efecto_de_lider_desbloqueado = _efecto_lider.button_pressed
@@ -205,6 +213,13 @@ func _nuevo_combate() -> void:
 	_combate.multiplicador = float(_multiplicadores[_multiplicador.selected])
 	_piloto = PilotoATB.new(_combate, maxi(_semilla, 0)) if _auto or not _ruta_captura.is_empty() else null
 	_refrescar()
+
+
+## La clase elegida en el puesto `puesto` ("" = nadie). El primero no tiene «nadie».
+func _clase_del_puesto(puesto: int) -> String:
+	var posicion := _puestos[puesto].selected - (0 if puesto == 0 else 1)
+	var clases := Registro.clases()
+	return clases[posicion] if posicion >= 0 and posicion < clases.size() else ""
 
 
 ## Pone donde haya hueco a los que falten (en su fila de --filas o en las del medio) y empieza.
@@ -333,6 +348,13 @@ func _refrescar() -> void:
 		_tipo.set_item_text(i, TEXTOS["tipos"][i][Idioma.actual])
 	_etiqueta_nivel.text = _t("nivel")
 	_etiqueta_equipo.text = _t("equipo")
+	var clases := Registro.clases()
+	for puesto in _puestos.size():
+		var desde := 0 if puesto == 0 else 1
+		if puesto > 0:
+			_puestos[puesto].set_item_text(0, "—")
+		for i in clases.size():
+			_puestos[puesto].set_item_text(desde + i, Idioma.nombre(clases[i]))
 	_etiqueta_lider.text = _t("lider")
 	_lider.set_item_text(0, _t("ninguno"))
 	_efecto_lider.text = _t("efecto_lider")
@@ -380,7 +402,8 @@ func _lineas_del_registro() -> PackedStringArray:
 	return lineas
 
 
-## El nombre de una unidad para enseñar; con equipo, los personajes llevan su número (son todos 战士).
+## El nombre de una unidad para enseñar; con equipo, los personajes llevan su número (puede haber dos de
+## la misma clase).
 func _nombre(unidad: Unidad) -> String:
 	if unidad == null:
 		return "—"
@@ -552,16 +575,27 @@ func _construir_interfaz() -> void:
 	ajustes.add_child(_nivel)
 	_etiqueta_equipo = Label.new()
 	ajustes.add_child(_etiqueta_equipo)
-	_equipo = SpinBox.new()
-	_equipo.min_value = 1
-	_equipo.max_value = Datos.entero_atb(Datos.A_EQUIPO, "最多人数")
-	_equipo.value = _equipo_inicial
-	ajustes.add_child(_equipo)
+	var maximo := Datos.entero_atb(Datos.A_EQUIPO, "最多人数")
+	var clases := Registro.clases()
+	for puesto in maximo:
+		var opciones := OptionButton.new()
+		if puesto > 0:
+			opciones.add_item("—")
+		for clase in clases:
+			opciones.add_item(clase)
+		var pedida := _clases_iniciales[puesto] if puesto < _clases_iniciales.size() else ""
+		var posicion := clases.find(pedida)
+		if puesto == 0:
+			opciones.select(maxi(posicion, 0))
+		else:
+			opciones.select(posicion + 1 if posicion >= 0 else 0)
+		ajustes.add_child(opciones)
+		_puestos.append(opciones)
 	_etiqueta_lider = Label.new()
 	ajustes.add_child(_etiqueta_lider)
 	_lider = OptionButton.new()
 	_lider.add_item("—")
-	for i in roundi(_equipo.max_value):
+	for i in maximo:
 		_lider.add_item(str(i + 1))
 	_lider.select(clampi(_lider_inicial, 0, _lider.item_count - 1))
 	ajustes.add_child(_lider)
@@ -676,12 +710,33 @@ func _leer_argumentos() -> void:
 			_nivel_inicial = argumento.trim_prefix("--nivel=").to_int()
 		elif argumento.begins_with("--multiplicador="):
 			_multiplicador_inicial = argumento.trim_prefix("--multiplicador=").to_float()
-		elif argumento.begins_with("--equipo="):
-			_equipo_inicial = argumento.trim_prefix("--equipo=").to_int()
+		elif argumento.begins_with("--equipo=") and not _hay_argumento("--clases="):
+			_clases_iniciales.clear()
+			for i in clampi(argumento.trim_prefix("--equipo=").to_int(), 1, Datos.entero_atb(Datos.A_EQUIPO, "最多人数")):
+				_clases_iniciales.append(Jugador.CLASE_GUERRERO)
+		elif argumento.begins_with("--clases="):
+			_clases_iniciales.clear()
+			var registradas := Registro.clases()
+			for pedida in argumento.trim_prefix("--clases=").split(",", false):
+				var clase := pedida.strip_edges()
+				if clase.is_valid_int() and clase.to_int() >= 0 and clase.to_int() < registradas.size():
+					clase = registradas[clase.to_int()]
+				if registradas.has(clase):
+					_clases_iniciales.append(clase)
+				else:
+					push_error("escena_atb: --clases: no conozco la clase «%s»" % clase)
 		elif argumento.begins_with("--lider="):
 			_lider_inicial = argumento.trim_prefix("--lider=").to_int()
 		elif argumento == "--efecto-lider":
 			_efecto_lider_inicial = true
+
+
+## Si entre los argumentos hay uno que empieza por `prefijo`.
+static func _hay_argumento(prefijo: String) -> bool:
+	for argumento in OS.get_cmdline_user_args():
+		if argumento.begins_with(prefijo):
+			return true
+	return false
 
 
 ## Juega sola los segundos de juego de --segundos, deja elegido al primer personaje en pie (para que se
