@@ -36,6 +36,9 @@ var azar: Azar
 var segundos_por_turno: float = 0.0
 ## 玩家刚才暴击了: si el último ataque del personaje fue crítico.
 var ultimo_golpe_critico: bool = false
+## Tiempo real: con qué pedirle a CombateATB los duelos de este personaje con los enemigos de un área
+## alrededor de él (lado en casillas → Array[Duelo]). Por turnos, vacío: no hay campo.
+var alrededor: Callable
 
 
 func _init(jugador_del_duelo: Jugador, clase_del_duelo: ClaseJugador, enemigo_del_duelo: Enemigo, azar_del_duelo: Azar) -> void:
@@ -82,6 +85,18 @@ func definitiva_disponible() -> bool:
 	return clase.definitiva_disponible(self)
 
 
+## Los duelos de este personaje con los enemigos en pie del área de `lado` × `lado` casillas alrededor de
+## él (tiempo real; Campo.en_area()), en el orden en que salieron. Por turnos, este mismo, si su enemigo
+## sigue vivo: es el único que hay.
+func duelos_alrededor(lado: int) -> Array[Duelo]:
+	var duelos: Array[Duelo] = []
+	if alrededor.is_valid():
+		duelos.assign(alrededor.call(lado))
+	elif enemigo != null and enemigo.vida > 0.0:
+		duelos.append(self)
+	return duelos
+
+
 ## 玩家普攻(): golpe que puede ser crítico; si acierta da energía.
 func _ataque_basico() -> void:
 	decir("你使用了【{技能名(0)}】！")
@@ -105,8 +120,11 @@ func _usar_habilidad(accion: int) -> bool:
 ## enemigo → bonos/reducciones → escudo del enemigo → vida. Devuelve el daño final (0 si falla),
 ## contando lo que paró el escudo. Si el golpe podía ser crítico, al final (acierte o no) se lo
 ## cuenta a la clase (暴击判定以后(), ClaseJugador.tras_decidir_critico()).
+## `acierto_seguro` (solo tiempo real: los golpes que «no fallan» de la fase 9) acierta sin tirar el dado
+## del acierto y no toca el crítico; `critico_seguro` es el del original (acierto y crítico al 100 %,
+## tirando los dados como él).
 func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_criticar: bool = false,
-		critico_seguro: bool = false, dano_verdadero: bool = false) -> float:
+		critico_seguro: bool = false, dano_verdadero: bool = false, acierto_seguro: bool = false) -> float:
 	var dano_base := clase.ataque_en_combate(jugador) * multiplicador / 100.0 + dano_extra
 	var prob_critico := clase.prob_critico_en_combate(jugador) if puede_criticar else 0.0
 	var precision := jugador.precision
@@ -118,7 +136,7 @@ func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_critica
 	# 伤害计算公式(): primero el acierto; si falla, ni se tira el crítico.
 	ultimo_golpe_critico = false
 	var dano := 0.0
-	if Formulas.acierta(azar, precision):
+	if acierto_seguro or Formulas.acierta(azar, precision):
 		var factor_critico := 1.0
 		if Formulas.es_critico(azar, prob_critico):
 			ultimo_golpe_critico = true

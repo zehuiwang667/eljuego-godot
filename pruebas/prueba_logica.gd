@@ -192,6 +192,7 @@ func _ready() -> void:
 	_probar_efectos_en_segundos()
 	_probar_clases_en_segundos()
 	_probar_ia_en_segundos_contra_el_escudero()
+	_probar_areas_atb()
 	_probar_encuentros()
 	_probar_combates_atb_al_azar()
 	_probar_combates_atb_en_equipo()
@@ -4137,6 +4138,143 @@ func _probar_ia_en_segundos_contra_el_escudero() -> void:
 			_cierto(lineas.has("史莱姆使用了【平A】！"), "con la pasiva 1 lista, golpe normal en vez de la definitiva (%s)" % [lineas])
 			_igual(e.explicacion_contramedida.get(Idioma.ES, ""), "Slime tiene miedo de las espinas y ataca con cuidado...", "y lo explica")
 		_cierto(b.sin_tiradas_pendientes(), "las tiradas justas (pasiva 1 %s)" % ("enfriándose" if enfriandose else "lista"))
+
+
+## Fase 9: las áreas de 3×3 (la definitiva del 坦克 y el estallido del escudo del 荆棘盾兵).
+func _probar_areas_atb() -> void:
+	_empezar("Tiempo real: áreas de 3×3 (definitiva del 坦克, estallido del 荆棘盾兵)")
+	# El cuadrado de 3×3: las 9 casillas alrededor, diagonales incluidas; un 2×2 cuenta si alguna de sus
+	# casillas cae dentro.
+	var centro := _unidad_suelta()
+	centro.esquina = Vector2i(3, 3)
+	var otra := _unidad_suelta()
+	for caso: Array in [[Vector2i(4, 4), true, "la diagonal"], [Vector2i(3, 2), true, "la de arriba"], [Vector2i(5, 3), false, "a 2 en línea"],
+			[Vector2i(5, 5), false, "a 2 en diagonal"], [Vector2i(3, 3), true, "la suya"]]:
+		otra.esquina = caso[0]
+		_igual(Campo.en_area(centro, otra, 3), caso[1], "3×3: %s" % caso[2])
+	var grande := _unidad_suelta(10.0, 10.0, Vector2i(2, 2))
+	grande.esquina = Vector2i(4, 1)
+	_cierto(Campo.en_area(centro, grande, 3), "un 2×2 con una casilla en la diagonal, dentro")
+	grande.esquina = Vector2i(5, 1)
+	_cierto(not Campo.en_area(centro, grande, 3), "un 2×2 a 2 casillas, fuera")
+
+	# La definitiva del 坦克 en (0, 2): es sobre sí mismo y pega a los tres del área ((1, 1) en diagonal,
+	# (1, 2) y (0, 3)), no al de (2, 2). 20 de escudo × 100 % (nivel 0) × 0,75 = 15 a cada uno; no falla
+	# (solo se tira el crítico, imposible: 50).
+	var b := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS],
+			[Vector2i(1, 1), Vector2i(1, 2), Vector2i(0, 3), Vector2i(2, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	var tanque := b.guerrero
+	for unidad in b.enemigos:
+		unidad.velocidad = 5.0
+	b.arrancar()
+	b.jugador.energia = 100.0
+	b.esperar(5.6)
+	b.combate.ordenar(tanque, Duelo.Accion.HABILIDAD_1)
+	b.jugador.energia = 100.0
+	b.esperar(5.6)
+	_cierto(not b.combate.necesita_objetivo(tanque, Duelo.Accion.DEFINITIVA), "la definitiva del 坦克 es sobre sí mismo")
+	b.leer(Idioma.ES)
+	b.azar.guion([], [50.0, 50.0, 50.0])
+	_cierto(b.combate.ordenar(tanque, Duelo.Accion.DEFINITIVA), "护盾冲击")
+	var vidas: Array[float] = []
+	for unidad in b.enemigos:
+		vidas.append(unidad.enemigo.vida)
+	_igual(vidas, [185.0, 185.0, 185.0, 200.0] as Array[float], "15 a cada uno de los del área; al de fuera, nada")
+	_igual(b.leer(Idioma.ZH), ["你使用了【护盾冲击】！", "对史莱姆造成了15点伤害！", "对史莱姆造成了15点伤害！", "对史莱姆造成了15点伤害！", ">> 用掉了20点护盾。"] as Array[String],
+			"registro")
+	_cierto(b.jugador.escudo == 0.0 and b.jugador.energia == 0.0, "gasta el escudo y la energía")
+	var golpes: Array[int] = []
+	for unidad in b.enemigos:
+		golpes.append(b.combate.odio.golpes_seguidos(tanque, unidad))
+	_igual(golpes, [1, 1, 1, 0] as Array[int], "cada golpe sube su odio con ese enemigo")
+	_cierto(not tanque.lista(), "y gasta la acción")
+	_cierto(b.sin_tiradas_pendientes(), "definitiva en área: las tiradas justas")
+
+	# Sin nadie en el área se usa igual: gasta el escudo, la energía y la acción. Sin escudo, no se puede.
+	var v := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	v.enemigos[0].velocidad = 5.0
+	v.arrancar()
+	v.esperar(5.6)
+	v.jugador.escudo = 10.0
+	v.jugador.energia = 100.0
+	v.leer(Idioma.ES)
+	_cierto(v.combate.ordenar(v.guerrero, Duelo.Accion.DEFINITIVA), "sin nadie en el área, se usa")
+	_igual(v.leer(Idioma.ZH), ["你使用了【护盾冲击】！", ">> 周围3×3格内没有敌人。", ">> 用掉了10点护盾。"] as Array[String], "registro")
+	_cierto(v.jugador.escudo == 0.0 and v.jugador.energia == 0.0 and not v.guerrero.lista(), "y gasta el escudo, la energía y la acción")
+	v.esperar(5.6)
+	v.jugador.energia = 100.0
+	_cierto(not v.combate.ordenar(v.guerrero, Duelo.Accion.DEFINITIVA), "sin escudo no se puede usar")
+	_cierto(v.guerrero.lista() and v.jugador.energia == 100.0, "y no gasta nada")
+	_cierto(v.sin_tiradas_pendientes(), "definitiva sin nadie: sin tiradas")
+
+	# El escudo del 荆棘盾兵 que rompe un golpe estalla contra todos los del área. El slime de (1, 2) le pega a
+	# los 10 s (golpe normal 0, acierta 1, sin crítico 99: 9, que rompe 1 de escudo); el estallido (35 % de
+	# 100 de defensa × 0,75 = 26,25) le da a él y al de (1, 1), no al de (0, 4).
+	var e := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(1, 1), Vector2i(0, 4)] as Array[Vector2i],
+			Vector2i(0, 2), false, [] as Array[Vector2i], Jugador.CLASE_ESCUDERO_ESPINAS)
+	e.enemigos[1].velocidad = 5.0
+	e.enemigos[2].velocidad = 5.0
+	e.arrancar()
+	e.esperar(9.0)
+	e.jugador.escudo = 1.0
+	e.leer(Idioma.ES)
+	e.azar.guion([1], [0.0, 99.0])
+	e.esperar(1.0)
+	vidas.clear()
+	for unidad in e.enemigos:
+		vidas.append(unidad.enemigo.vida)
+	_igual(vidas, [173.75, 173.75, 200.0] as Array[float], "el estallido, a los dos del área")
+	_igual(e.leer(Idioma.ZH), ["史莱姆使用了【平A】！", "护盾抵消了1点伤害！", "你受到了8点伤害！", ">> 护盾碎了！碎片扎向了敌人！",
+			">> 玻璃脆盾·护盾碎了：对史莱姆造成了26点伤害！", ">> 玻璃脆盾·护盾碎了：对史莱姆造成了26点伤害！"] as Array[String], "registro")
+	_igual(e.combate.odio.golpes_seguidos(e.guerrero, e.enemigos[1]), 0, "el estallido no sube el odio")
+	_cierto(e.sin_tiradas_pendientes(), "estallido por un golpe: las tiradas justas")
+
+	# El que gasta su definitiva, también: 40 × 75 % + 100 × 35 % = 65 × 0,75 = 48,75 al de (1, 2), y el
+	# estallido (26,25) a él y al de (0, 1); al de (2, 2), nada. Acierta (1); el crítico, imposible (50).
+	var f := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(0, 1), Vector2i(2, 2)] as Array[Vector2i],
+			Vector2i(0, 2), false, [] as Array[Vector2i], Jugador.CLASE_ESCUDERO_ESPINAS)
+	for unidad in f.enemigos:
+		unidad.velocidad = 5.0
+	f.arrancar()
+	f.esperar(6.25)
+	f.jugador.escudo = 40.0
+	f.jugador.energia = 100.0
+	f.leer(Idioma.ES)
+	f.azar.guion([1], [50.0])
+	_cierto(f.combate.ordenar(f.guerrero, Duelo.Accion.DEFINITIVA, f.enemigos[0]), "自爆盾")
+	vidas.clear()
+	for unidad in f.enemigos:
+		vidas.append(unidad.enemigo.vida)
+	_igual(vidas, [125.0, 173.75, 200.0] as Array[float], "el golpe y el estallido al de delante; el estallido al de al lado")
+	_igual(f.leer(Idioma.ZH), ["你使用了【自爆盾】！", "对史莱姆造成了49点伤害！", ">> 用掉了40点护盾。", ">> 护盾碎了！碎片扎向了敌人！",
+			">> 玻璃脆盾·护盾碎了：对史莱姆造成了26点伤害！", ">> 玻璃脆盾·护盾碎了：对史莱姆造成了26点伤害！"] as Array[String], "registro")
+	_cierto(f.sin_tiradas_pendientes(), "estallido de la definitiva: las tiradas justas")
+
+	# Y el que se acaba por tiempo estalla a la mitad: 35 × 50 % = 17,5 × 0,75 = 13,125. El de (1, 2), con 10
+	# de vida, cae; el de (0, 1) se queda con 186,875; el de lejos, nada. El combate sigue.
+	var h := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(0, 1), Vector2i(7, 2)] as Array[Vector2i],
+			Vector2i(0, 2), false, [] as Array[Vector2i], Jugador.CLASE_ESCUDERO_ESPINAS)
+	for unidad in h.enemigos:
+		unidad.velocidad = 5.0
+	h.enemigos[0].enemigo.vida = 10.0
+	h.arrancar()
+	h.esperar(6.25)
+	h.jugador.energia = 100.0
+	h.combate.ordenar(h.guerrero, Duelo.Accion.HABILIDAD_1)
+	_igual(h.jugador.escudo, 25.0, "玻璃脆盾: 25 de escudo")
+	h.leer(Idioma.ES)
+	h.esperar(14.95)
+	_igual(h.jugador.escudo, 25.0, "a los 14,95 s sigue")
+	h.esperar(0.05)
+	_igual(h.leer(Idioma.ZH), [">> 护盾的时间到了，25点护盾消失了。", ">> 护盾碎了！碎片扎向了敌人！", ">> 玻璃脆盾·护盾碎了：对史莱姆造成了13点伤害！",
+			">> 玻璃脆盾·护盾碎了：对史莱姆造成了13点伤害！", "史莱姆倒下了！"] as Array[String], "a los 15 s se acaba, estalla a la mitad y uno cae")
+	_cierto(not h.enemigos[0].esta_en_el_campo(), "el que cae sale del campo")
+	_igual(h.enemigos[1].enemigo.vida, 200.0 - 13.125, "al otro del área, la mitad del estallido")
+	_igual(h.enemigos[2].enemigo.vida, 200.0, "al de lejos, nada")
+	_igual(h.combate.fase, CombateATB.Fase.EN_CURSO, "y el combate sigue")
+	_cierto(h.sin_tiradas_pendientes(), "estallido por tiempo: sin tiradas")
 
 
 func _probar_encuentros() -> void:

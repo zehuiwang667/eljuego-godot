@@ -101,6 +101,17 @@ static func distancia_entre(esquina_a: Vector2i, tamano_a: Vector2i, esquina_b: 
 	return dx + dy
 
 
+## Si alguna casilla de `otra` cae en el cuadrado de `lado` × `lado` casillas centrado en `centro`: para un
+## 1×1 y lado 3, sus 9 casillas, diagonales incluidas (las áreas de las habilidades: la definitiva del 坦克,
+## el estallido del escudo del 荆棘盾兵). Un centro de varias casillas se agranda lo mismo por cada lado.
+static func en_area(centro: Unidad, otra: Unidad, lado: int) -> bool:
+	@warning_ignore("integer_division")
+	var radio := (lado - 1) / 2
+	var dx := maxi(0, maxi(centro.esquina.x - (otra.esquina.x + otra.tamano.x - 1), otra.esquina.x - (centro.esquina.x + centro.tamano.x - 1)))
+	var dy := maxi(0, maxi(centro.esquina.y - (otra.esquina.y + otra.tamano.y - 1), otra.esquina.y - (centro.esquina.y + centro.tamano.y - 1)))
+	return dx <= radio and dy <= radio
+
+
 ## Si un golpe de `atacante` llega a `objetivo`: distancia × 每格距离 ≤ alcance.
 func alcanza(atacante: Unidad, objetivo: Unidad) -> bool:
 	return distancia(atacante, objetivo) * distancia_por_casilla <= atacante.alcance

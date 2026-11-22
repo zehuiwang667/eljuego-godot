@@ -14,8 +14,9 @@ extends ClaseJugador
 ## y la defensa del enemigo lo reduce. «Daño sufrido» = ClaseJugador.DanoRecibido.dano_sufrido().
 ##
 ## En tiempo real (descripciones_habilidades.json; números en 技能 de datos_atb.json): el escudo dura
-## 护盾持续秒数 desde la última vez que gana escudo (ClaseJugador.escudo_ganado()), y la habilidad 2 vale
-## 技能2持续秒数: la gasta el primer daño de cualquier enemigo y, si no llega, se pierde.
+## 护盾持续秒数 desde la última vez que gana escudo (ClaseJugador.escudo_ganado()), la habilidad 2 vale
+## 技能2持续秒数 (la gasta el primer daño de cualquier enemigo y, si no llega, se pierde) y la definitiva
+## pega en el área de 大招范围 × 大招范围 casillas alrededor de él.
 
 # Posiciones de Jugador.valores_habilidad para el Tanque (技能位置_坦克 = [0, 1, 1, 2, 3, 4, 5]).
 const V_BASICO := 0  ## % del ataque básico
@@ -70,9 +71,10 @@ func reduccion_dano_recibido(_duelo: Duelo) -> float:
 	return reduccion_proximo_golpe
 
 
-## Contra un enemigo van el básico y la definitiva (护盾冲击); lo demás es sobre sí mismo.
+## Contra un enemigo va el básico; lo demás es sobre sí mismo, también la definitiva (护盾冲击), que en
+## tiempo real pega en el área alrededor de él. (Por turnos esto no se usa: allí pega al único enemigo.)
 func accion_con_objetivo(accion: int) -> bool:
-	return accion == Duelo.Accion.BASICO or accion == Duelo.Accion.DEFINITIVA
+	return accion == Duelo.Accion.BASICO
 
 
 func usar_habilidad(duelo: Duelo, accion: int) -> bool:
@@ -146,6 +148,8 @@ func _embestida_de_escudo(duelo: Duelo) -> bool:
 	if jugador.escudo <= 0.0:
 		duelo.decir(">> 没有护盾，放【{技能名(3)}】也没有伤害!（先用【{技能名(1)}】攒点护盾）")
 		return false
+	if duelo.en_tiempo_real():
+		return _embestida_en_area(duelo)
 	duelo.decir("你使用了【{技能名(3)}】！")
 	var escudo := jugador.escudo
 	var dano := duelo.atacar_enemigo(0.0, escudo * jugador.valores_habilidad[V_DEFINITIVA] / 100.0)
@@ -155,6 +159,26 @@ func _embestida_de_escudo(duelo: Duelo) -> bool:
 		duelo.decir(">> 用掉了{上色(round(护盾), '护盾')}点护盾。", {"护盾": escudo})
 	else:
 		duelo.decir(">> 没打中，护盾还在。")
+	return true
+
+
+## La definitiva en tiempo real (descripción: «以自身为中心的3x3范围伤害»; respuestas del 2026-11-21): pega
+## escudo × % a cada enemigo de las 大招范围 × 大招范围 casillas alrededor de él; no falla ni es crítica; cada
+## golpe es suyo (sube su odio con ese enemigo). Siempre gasta el escudo y la energía, también si no hay
+## nadie en el área.
+func _embestida_en_area(duelo: Duelo) -> bool:
+	var jugador := duelo.jugador
+	duelo.decir("你使用了【{技能名(3)}】！")
+	var escudo := jugador.escudo
+	var lado := roundi(dato_de_tiempo_real(Jugador.CLASE_TANQUE, "大招范围"))
+	var en_el_area := duelo.duelos_alrededor(lado)
+	if en_el_area.is_empty():
+		duelo.decir(">> 周围{范围}×{范围}格内没有敌人。", {"范围": lado})
+	for con_uno in en_el_area:
+		con_uno.atacar_enemigo(0.0, escudo * jugador.valores_habilidad[V_DEFINITIVA] / 100.0, false, false, false, true)
+	jugador.escudo = 0.0
+	jugador.energia = 0.0
+	duelo.decir(">> 用掉了{上色(round(护盾), '护盾')}点护盾。", {"护盾": escudo})
 	return true
 
 

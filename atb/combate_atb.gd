@@ -629,6 +629,8 @@ func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
 	var posicion := personajes.find(personaje)
 	duelo.mensaje.connect(_al_decir_en_un_duelo.bind(posicion))
 	duelo.contramedida_ia.connect(contramedida_ia.emit)
+	# Un Callable a un método de este objeto no lo ata (solo guarda quién es): el duelo puede tenerlo.
+	duelo.alrededor = _duelos_alrededor.bind(posicion)
 	if enemigo != null:
 		duelo.golpe_acertado.connect(_al_acertar.bind(posicion, enemigos.find(enemigo)))
 	return duelo
@@ -636,6 +638,17 @@ func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
 
 func _al_decir_en_un_duelo(texto: Dictionary, posicion: int) -> void:
 	mensaje.emit(texto, personajes[posicion])
+
+
+## Duelo.duelos_alrededor(): los duelos del personaje de `posicion` con los enemigos en pie del cuadrado de
+## `lado` × `lado` casillas centrado en él, en el orden de `enemigos`.
+func _duelos_alrededor(lado: int, posicion: int) -> Array[Duelo]:
+	var personaje := personajes[posicion]
+	var duelos: Array[Duelo] = []
+	for enemigo in enemigos:
+		if enemigo.viva() and enemigo.esta_en_el_campo() and Campo.en_area(personaje, enemigo, lado):
+			duelos.append(duelo_entre(personaje, enemigo))
+	return duelos
 
 
 ## Un golpe de un personaje acertó a un enemigo: un golpe seguido más para el odio de esa pareja.

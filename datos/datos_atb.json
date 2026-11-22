@@ -157,6 +157,7 @@
 		{"函数": "TextoEstado.estados_enemigo", "zh": "{来源}:造成的伤害-{上色(数值文字(减少), '伤害')}%(还剩{剩余秒数}秒)", "es": "{来源}: hace un -{上色(数值文字(减少), '伤害')}% de daño (quedan {剩余秒数} s)", "en": "{来源}: deals -{上色(数值文字(减少), '伤害')}% damage ({剩余秒数} s left)"},
 		{"函数": "EscuderoDeEspinas._frente_en_alto", "zh": "你使用了【{技能名(2)}】！防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%（{荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数}层，接下来{持续秒数}秒有效）", "es": "¡Usas【{技能名(2)}】! Defensa +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数} capas, durante {持续秒数} s)", "en": "You use【{技能名(2)}】! Defense +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数} stacks, for {持续秒数} s)"},
 		{"函数": "EscuderoDeEspinas.textos_estado", "zh": "{技能名(2)}:防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%({荆棘盾兵_技能2层数}层,还剩{剩余秒数}秒)", "es": "{技能名(2)}: defensa +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数} capas, quedan {剩余秒数} s)", "en": "{技能名(2)}: defense +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数} stacks, {剩余秒数} s left)"},
-		{"函数": "EscuderoDeEspinas.textos_estado", "zh": "【{技能名(4)}】冷却中(还剩{剩余秒数}秒)", "es": "【{技能名(4)}】en enfriamiento (quedan {剩余秒数} s)", "en": "【{技能名(4)}】on cooldown ({剩余秒数} s left)"}
+		{"函数": "EscuderoDeEspinas.textos_estado", "zh": "【{技能名(4)}】冷却中(还剩{剩余秒数}秒)", "es": "【{技能名(4)}】en enfriamiento (quedan {剩余秒数} s)", "en": "【{技能名(4)}】on cooldown ({剩余秒数} s left)"},
+		{"函数": "Tanque._embestida_en_area", "zh": ">> 周围{范围}×{范围}格内没有敌人。", "es": ">> No hay ningún enemigo en las {范围}×{范围} casillas de tu alrededor.", "en": ">> There are no enemies in the {范围}×{范围} squares around you."}
 	]
 }

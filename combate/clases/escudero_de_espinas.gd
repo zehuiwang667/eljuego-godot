@@ -28,6 +28,9 @@ extends ClaseJugador
 ## avanzar_tiempo(): la habilidad 2 dura 技能2持续秒数 (usarla otra vez vuelve a empezar la cuenta), la
 ## pasiva 1 se enfría 被动1冷却秒数 y el escudo dura 护盾持续秒数 desde la última vez que gana escudo
 ## (también el de la pasiva 1). La IA decide justo antes de cada acción del enemigo, y entonces revisa.
+## Y el escudo, se rompa como se rompa, estalla contra todos los enemigos del área de 破盾范围 × 破盾范围
+## casillas alrededor de él; si se acaba por tiempo, al 护盾到时伤害比例 % (respuesta del 2026-11-21). El
+## contraataque de la pasiva avanzada sigue yendo solo al enemigo que pegó.
 
 # Posiciones de Jugador.valores_habilidad para el 荆棘盾兵 (技能位置_荆棘盾兵 = [0, 1, 1, 1, 2, 3, 3, 4, 5]).
 const V_BASICO := 0  ## % del ataque básico
@@ -157,11 +160,30 @@ func _escudo_explosivo(duelo: Duelo) -> bool:
 
 
 ## 荆棘盾兵护盾被打没(): el escudo estalla (roto por un golpe o gastado por la definitiva) y le hace al
-## enemigo dano_de_estallido(), que su defensa reduce.
-func _estallar(duelo: Duelo) -> void:
+## enemigo dano_de_estallido() × `factor`, que su defensa reduce. En tiempo real, a cada enemigo del área
+## alrededor de él. (Un factor y no un %: × 1,0 deja el número tal cual, como en el original.)
+func _estallar(duelo: Duelo, factor: float = 1.0) -> void:
 	duelo.decir(">> 护盾碎了！碎片扎向了敌人！")
-	duelo.dano_extra_al_enemigo(dano_de_estallido(duelo.jugador), false,
-			Idioma.formatear("{技能名(1)}·护盾碎了", duelo.entorno_texto()))
+	var dano := dano_de_estallido(duelo.jugador) * factor
+	for con_uno in _duelos_del_estallido(duelo):
+		con_uno.dano_extra_al_enemigo(dano, false, Idioma.formatear("{技能名(1)}·护盾碎了", con_uno.entorno_texto()))
+
+
+## A quién le hace daño el estallido: por turnos, al enemigo del duelo (el único); en tiempo real, a los del
+## área de 破盾范围 × 破盾范围 casillas alrededor de él.
+func _duelos_del_estallido(duelo: Duelo) -> Array[Duelo]:
+	if not duelo.en_tiempo_real():
+		var solo_el_suyo: Array[Duelo] = [duelo]
+		return solo_el_suyo
+	return duelo.duelos_alrededor(roundi(dato_de_tiempo_real(Jugador.CLASE_ESCUDERO_ESPINAS, "破盾范围")))
+
+
+## Tiempo real: el escudo se ha acabado por tiempo y estalla igual, al 护盾到时伤害比例 % (la mitad), contra los
+## enemigos del área. Si no hay ninguno, no hay nada que decir.
+func al_acabarse_el_escudo(duelo: Duelo, _perdido: float) -> void:
+	if _duelos_del_estallido(duelo).is_empty():
+		return
+	_estallar(duelo, dato_de_tiempo_real(Jugador.CLASE_ESCUDERO_ESPINAS, "护盾到时伤害比例") / 100.0)
 
 
 ## Rama 荆棘盾兵 de 坦克系受伤以后(), en el orden del original: si el golpe le rompió el escudo, este
