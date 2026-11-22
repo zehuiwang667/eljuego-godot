@@ -207,6 +207,7 @@ func _ready() -> void:
 	_probar_blindado_pasivas_y_lider()
 	_probar_ia_contra_el_blindado()
 	_probar_combates_atb_con_el_blindado()
+	_probar_revision_fase_10()
 	_probar_textos_sin_huecos()
 	_probar_claves_del_codigo()
 	print("")
@@ -5368,6 +5369,63 @@ func _probar_revision_fase_9() -> void:
 	_igual(jefe.enemigo.vida, 1.0, "y el jefe se queda en 1, no en 0,375")
 	_cierto(jefe.esta_en_el_campo() and b.combate.fase == CombateATB.Fase.EN_CURSO, "sigue en pie, y el combate")
 	_cierto(b.sin_tiradas_pendientes(), "jefe invencible y estallido por tiempo: sin tiradas")
+
+
+## Lo que encontró la revisión de la fase 10 (前线装甲).
+func _probar_revision_fase_10() -> void:
+	_empezar("Tiempo real: lo que encontró la revisión de la fase 10")
+	# Una orden contra un enemigo para una acción que ya no va contra nadie no se cumple: tras la definitiva la 1
+	# pega; si se acaban los 7 s mientras se elige el enemigo, la 1 vuelve a ser la de siempre (escudo, 25 de
+	# energía y empezar a cargar), que no es lo que se pidió.
+	var b := _banco_blindado()
+	var f := b.guerrero.clase as BlindadoDeVanguardia
+	b.combate.ordenar(b.guerrero, Duelo.Accion.DEFINITIVA)
+	_cierto(b.combate.necesita_objetivo(b.guerrero, Duelo.Accion.HABILIDAD_1), "tras la definitiva, la 1 va contra un enemigo")
+	b.esperar(7.0)
+	b.jugador.energia = 100.0
+	b.leer(Idioma.ES)
+	_cierto(not b.combate.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, b.enemigos[0]), "acabados los 7 s, la orden contra el slime no se cumple")
+	_igual(b.jugador.energia, 100.0, "no gasta energía")
+	_cierto(not f.golpe_pendiente and b.jugador.escudo == 20.0, "ni empieza a cargar ni gana escudo")
+	_igual(b.leer(Idioma.ES), [] as Array[String], "y no dice nada")
+	_cierto(b.combate.puede_actuar(b.guerrero), "sigue listo")
+	_cierto(b.combate.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1), "la 1 sin enemigo sí")
+	_cierto(f.golpe_pendiente, "y empieza a cargar")
+	# Lo mismo con el golpe pendiente perdido al moverse.
+	var m := _banco_blindado()
+	m.combate.ordenar(m.guerrero, Duelo.Accion.HABILIDAD_1)
+	m.esperar(5.6)
+	m.combate.mover_personaje(m.guerrero, Vector2i(0, 1))
+	m.esperar(5.6)
+	m.jugador.energia = 100.0
+	var vecino := m.enemigos[0]
+	m.combate.campo.quitar(vecino)
+	m.combate.campo.poner(vecino, Vector2i(1, 1))
+	_cierto(m.combate.campo.alcanza(m.guerrero, vecino), "el slime, al lado otra vez")
+	_cierto(not m.combate.ordenar(m.guerrero, Duelo.Accion.HABILIDAD_1, vecino), "sin el golpe pendiente, la orden contra él no se cumple")
+	_igual(m.jugador.energia, 100.0, "sin gastar nada")
+	# Las demás clases: una acción sobre sí mismo con un enemigo dado tampoco (nadie lo hacía: el piloto y la escena
+	# solo dan enemigo a las que lo necesitan).
+	var t := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), true,
+			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	t.jugador.energia = 100.0
+	t.esperar(5.6)
+	_cierto(not t.combate.ordenar(t.guerrero, Duelo.Accion.HABILIDAD_1, t.enemigos[0]), "el 举盾 del 坦克 con un enemigo dado, no")
+	_cierto(t.combate.ordenar(t.guerrero, Duelo.Accion.HABILIDAD_1), "sin él, sí")
+
+	# La pasiva pre-avanzada (sin la cual no hay 转职) no suma tras el 转职 salvo con 转职后保留准进阶加成 (False):
+	# el 前线装甲 tiene los 100 de defensa de la tabla.
+	var con_pre := Jugador.crear(Jugador.CLASE_TANQUE)
+	con_pre.pre_avanzada_desbloqueada = true
+	con_pre.actualizar_stats_finales()
+	_igual(con_pre.defensa, 104.0, "el 坦克 con la pre-avanzada: 80 × 1,3 = 104")
+	con_pre.evolucionar(Jugador.CLASE_BLINDADO)
+	_igual(con_pre.defensa, 100.0, "el 前线装甲, 100: la pre-avanzada ya no suma")
+	Datos.juego[Datos.S_CLASES]["转职后保留准进阶加成"] = true
+	con_pre.actualizar_stats_finales()
+	_igual(con_pre.defensa, 130.0, "con 转职后保留准进阶加成, 100 × 1,3 = 130")
+	Datos.juego[Datos.S_CLASES]["转职后保留准进阶加成"] = false
+	con_pre.actualizar_stats_finales()
 
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles

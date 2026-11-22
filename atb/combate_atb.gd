@@ -408,8 +408,11 @@ func destinos(personaje: Unidad) -> Array[Vector2i]:
 
 ## El jugador manda a `personaje` usar una acción (Duelo.Accion). Si va contra un enemigo
 ## (necesita_objetivo()), hay que dárselo en `objetivo`, vivo y a su alcance; si es sobre sí mismo,
-## `objetivo` no se mira. true si se hizo (y empieza el enfriamiento); false si no se pudo (no está
-## listo, no llega, falta energía, capas al máximo…): no gasta nada y puede mandar otra cosa.
+## `objetivo` tiene que ser null. true si se hizo (y empieza el enfriamiento); false si no se pudo (no
+## está listo, no llega, falta energía, capas al máximo…): no gasta nada y puede mandar otra cosa.
+## Una orden contra un enemigo para una acción que ya no va contra nadie no se cumple: la habilidad 1 del
+## 前线装甲 deja de pegar si mientras se elige el enemigo se acaban los 7 s de su definitiva, y entonces
+## haría otra cosa (gastar energía y empezar a cargar) que no es lo que se pidió.
 func ordenar(personaje: Unidad, accion: int, objetivo: Unidad = null) -> bool:
 	if not puede_actuar(personaje) or not Duelo.Accion.values().has(accion):
 		return false
@@ -418,6 +421,8 @@ func ordenar(personaje: Unidad, accion: int, objetivo: Unidad = null) -> bool:
 		if objetivo == null or not enemigos.has(objetivo) or not objetivo.viva() or not campo.alcanza(personaje, objetivo):
 			return false
 		duelo = duelo_entre(personaje, objetivo)
+	elif objetivo != null:
+		return false
 	else:
 		duelo = duelo_propio(personaje)
 	var hecha := duelo.usar(accion)

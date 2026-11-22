@@ -281,8 +281,10 @@ func _al_pulsar_accion(posicion: int) -> void:
 		if _combate.necesita_objetivo(_elegido, accion):
 			_pendiente = accion
 		elif _combate.ordenar(_elegido, accion):
-			_elegido = null
 			_pendiente = NINGUNA
+			# Sigue elegido si sigue listo (la definitiva del 前线装甲 no entra en enfriamiento).
+			if not _combate.puede_actuar(_elegido):
+				_elegido = null
 	_refrescar()
 
 
@@ -316,8 +318,9 @@ func _al_tocar_tablero(evento: InputEvent) -> void:
 					_pendiente = NINGUNA
 			elif _pendiente != NINGUNA and ocupante != null and not ocupante.es_personaje():
 				if _combate.ordenar(_elegido, _pendiente, ocupante):
-					_elegido = null
 					_pendiente = NINGUNA
+					if not _combate.puede_actuar(_elegido):
+						_elegido = null
 			elif ocupante != null and ocupante.es_personaje():
 				_elegido = ocupante
 				_pendiente = NINGUNA
@@ -339,6 +342,10 @@ func _siguiente_sin_colocar() -> Unidad:
 func _refrescar() -> void:
 	if _combate == null:
 		return
+	# Una acción que esperaba su enemigo y ya no va contra nadie (la habilidad 1 del 前线装甲 cuando se acaban los
+	# 7 s de su definitiva): se olvida, hay que volver a pulsarla.
+	if _pendiente != NINGUNA and _pendiente != MOVER and (_elegido == null or not _combate.necesita_objetivo(_elegido, _pendiente)):
+		_pendiente = NINGUNA
 	_etiqueta_capitulo.text = _t("capitulo")
 	for i in _capitulos.size():
 		_capitulo.set_item_text(i, Idioma.nombre(_capitulos[i]))
