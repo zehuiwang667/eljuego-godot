@@ -99,4 +99,5 @@ func _registrar_contenido_base() -> void:
 	registrar_clase(Jugador.CLASE_TANQUE, func() -> ClaseJugador: return Tanque.new())
 	registrar_clase(Jugador.CLASE_ASESINO, func() -> ClaseJugador: return Asesino.new())
 	registrar_clase(Jugador.CLASE_ESCUDERO_ESPINAS, func() -> ClaseJugador: return EscuderoDeEspinas.new())
+	registrar_clase(Jugador.CLASE_BLINDADO, func() -> ClaseJugador: return BlindadoDeVanguardia.new())
 	HabilidadesEnemigo.registrar_las_del_juego(self)

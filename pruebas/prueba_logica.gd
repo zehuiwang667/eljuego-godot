@@ -201,6 +201,12 @@ func _ready() -> void:
 	_probar_revision_atb()
 	_probar_revision_fase_8()
 	_probar_revision_fase_9()
+	_probar_blindado()
+	_probar_blindado_cargas()
+	_probar_blindado_definitiva()
+	_probar_blindado_pasivas_y_lider()
+	_probar_ia_contra_el_blindado()
+	_probar_combates_atb_con_el_blindado()
 	_probar_textos_sin_huecos()
 	_probar_claves_del_codigo()
 	print("")
@@ -2897,6 +2903,9 @@ func _sin_estado_de_clase(jugador: Jugador, clase: ClaseJugador) -> bool:
 	if clase is Asesino:
 		var asesino := clase as Asesino
 		return asesino.capas_pasiva_1 == 0 and asesino.bono_dano_critico == 0.0 and asesino.reduccion_pasiva_2 == 0.0
+	if clase is BlindadoDeVanguardia:
+		var blindado := clase as BlindadoDeVanguardia
+		return not blindado.golpe_pendiente and blindado.cargas == 0 and blindado.segundos_definitiva == 0.0 and blindado.capas_pasiva_1 == 0
 	if clase is EscuderoDeEspinas:
 		var escudero := clase as EscuderoDeEspinas
 		return escudero.capas_habilidad_2 == 0 and escudero.turnos_habilidad_2 == 0 and escudero.enfriamiento_pasiva_1 == 0 				and escudero.segundos_habilidad_2 == 0.0 and escudero.segundos_pasiva_1 == 0.0
@@ -2961,7 +2970,9 @@ func _probar_registro() -> void:
 	_cierto(Registro.crear_clase(Jugador.CLASE_TANQUE) is Tanque, "坦克 → Tanque")
 	_cierto(Registro.crear_clase(Jugador.CLASE_ASESINO) is Asesino, "刺客 → Asesino")
 	_cierto(Registro.crear_clase(Jugador.CLASE_ESCUDERO_ESPINAS) is EscuderoDeEspinas, "荆棘盾兵 → EscuderoDeEspinas")
-	_igual(Registro.clases(), [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS] as Array[String], "las cuatro clases portadas, en su orden")
+	_cierto(Registro.crear_clase(Jugador.CLASE_BLINDADO) is BlindadoDeVanguardia, "前线装甲 → BlindadoDeVanguardia")
+	_igual(Registro.clases(), [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
+			Jugador.CLASE_BLINDADO] as Array[String], "las cinco clases portadas, en su orden")
 	_cierto(Combate.new(Jugador.crear(Jugador.CLASE_ASESINO)).clase is Asesino, "el combate por turnos crea la clase con el registro")
 	# Una clase nueva, como la daría de alta un mod, se crea igual (sin tocar el núcleo).
 	Registro.registrar_clase("测试职业", func() -> ClaseJugador: return ClaseDePrueba.new())
@@ -4784,6 +4795,473 @@ func _probar_combates_atb_varias_clases() -> void:
 	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
 
 
+## Fase 10: un 前线装甲 en (0, 2) y un slime al lado, en (1, 2), tan lento que no actúa (100 s), con 100 de
+## energía y listo (velocidad 90: 5,556 s → 5,60).
+func _banco_blindado() -> BancoATB:
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_BLINDADO)
+	b.enemigos[0].velocidad = 5.0
+	b.arrancar()
+	b.jugador.energia = 100.0
+	b.esperar(5.6)
+	b.leer(Idioma.ES)
+	return b
+
+
+## Fase 10: el 前线装甲 (avanzada del 坦克) en tiempo real: el 转职 con los stats fijos, sus datos y la habilidad 1.
+func _probar_blindado() -> void:
+	_empezar("前线装甲: 转职, datos y la habilidad 1 (蓄力冲击)")
+	var fila := Datos.tabla_atb(Datos.A_HABILIDADES, Jugador.CLASE_BLINDADO)
+	_igual(fila["护盾持续秒数"], 15.0, "su escudo dura 15 s, como el del 坦克")
+	_igual(fila["大招选择秒数"], 7.0, "tras la definitiva, 7 s para la 1 o la 2")
+	_igual(fila["进阶防御力起点"], 150.0, "pasiva avanzada: por encima de 150 (el PDF)")
+	_igual(fila["进阶每多少防御力"], 15.0, "cada 15 (el PDF)")
+	var del_lider := Datos.tabla_atb(Datos.A_LIDER, Jugador.CLASE_BLINDADO)
+	_igual(del_lider["防御力起点"], 150.0, "efecto de líder: por encima de 150")
+	_igual(del_lider["每多少防御力"], 10.0, "cada 10")
+	_igual(del_lider["每次加成"], 1.0, "+1 de defensa")
+	_cierto((Datos.atb[Datos.A_LIDER]["出处"] as Dictionary).has(Jugador.CLASE_BLINDADO), "队长效果 / 前线装甲 tiene su referencia")
+	_cierto((Datos.atb[Datos.A_EVOLUCION]["出处"] as Dictionary).has(Jugador.CLASE_BLINDADO), "转职固定数值 / 前线装甲 tiene su referencia")
+	# El 转职: del 坦克 (120 / 40 / 80) a los fijos del PDF, 100 / 45 / 100 (no los % de 转职数值改动: 96 / 32 / 120).
+	var j := Jugador.crear(Jugador.CLASE_BLINDADO)
+	_igual(j.clase, Jugador.CLASE_BLINDADO, "se crea como 前线装甲")
+	_igual(j.vida_max_base, 100.0, "vida base fija: 100")
+	_igual(j.ataque_base, 45.0, "ataque base fijo: 45")
+	_igual(j.defensa_base, 100.0, "defensa base fija: 100")
+	_igual(j.ataque, 45.0, "el ataque, sin extras, igual")
+	_igual(j.defensa, 100.0, "la defensa, sin extras, igual")
+	_igual(j.vida, 100.0, "la vida baja lo mismo que la máxima (120 → 100)")
+	_igual(j.energia_por_basico, 20.0, "el básico da 20 de energía (进阶职业_普攻获得能量)")
+	_igual(j.valores_habilidad, [50.0, 25.0, 10.0, 20.0, 0.0, 0.0] as Array[float], "con la tabla de niveles del 前线装甲")
+	var con_extras := Jugador.crear(Jugador.CLASE_TANQUE)
+	con_extras.extra_defensa = 10.0
+	con_extras.vida = 60.0
+	con_extras.evolucionar(Jugador.CLASE_BLINDADO)
+	_igual(con_extras.defensa, 110.0, "los extras se quedan: 100 + 10")
+	_igual(con_extras.vida, 40.0, "con 60 de vida, 60 − 20 = 40")
+	var escudero := Jugador.crear(Jugador.CLASE_ESCUDERO_ESPINAS)
+	_igual(escudero.defensa_base, 100.0, "el 荆棘盾兵 sigue con sus % (80 × 1,25)")
+
+	# Sin nada: escudo (20 % de 100) y 25 de energía; el golpe queda pendiente para el turno siguiente.
+	var b := _banco_blindado()
+	var u := b.guerrero
+	var f := u.clase as BlindadoDeVanguardia
+	var slime := b.enemigos[0]
+	_cierto(not b.combate.necesita_objetivo(u, Duelo.Accion.HABILIDAD_1), "sin nada, la habilidad 1 es sobre sí mismo")
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "蓄力冲击")
+	_igual(b.jugador.escudo, 20.0, "20 de escudo")
+	_igual(b.jugador.energia, 75.0, "gasta 25 de energía")
+	_cierto(f.golpe_pendiente, "el golpe queda pendiente")
+	_igual(f.segundos_escudo, 15.0, "el escudo dura 15 s")
+	_igual(b.leer(Idioma.ZH), ["你使用了【蓄力冲击】！获得了20点护盾，开始蓄力（下个回合由你选一个敌人出手）"] as Array[String], "su aviso")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH],
+			"【蓄力冲击】蓄力中(下个回合由你选一个敌人出手;移动会失去蓄力) | 护盾:还剩15秒", "su estado")
+	_cierto(not b.combate.puede_actuar(u), "y se enfría")
+	for accion: int in [Duelo.Accion.BASICO, Duelo.Accion.HABILIDAD_2, Duelo.Accion.DEFINITIVA]:
+		_cierto(not b.combate.accion_disponible(u, accion), "con el golpe pendiente, la acción %d no se puede" % accion)
+	_cierto(b.combate.accion_disponible(u, Duelo.Accion.HABILIDAD_1) and b.combate.necesita_objetivo(u, Duelo.Accion.HABILIDAD_1),
+			"solo soltar el golpe, contra un enemigo")
+	b.esperar(5.6)
+	_cierto(b.combate.puede_actuar(u), "al acabar el enfriamiento queda listo")
+	_cierto(f.golpe_pendiente, "con el golpe pendiente: no sale solo")
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "no puede usar el básico")
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "ni soltarlo sin enemigo")
+	_cierto(b.sin_tiradas_pendientes(), "nada de eso tira dados")
+	# Lo suelta: 100 × 25 % × (1 + 20 × 1 %) = 30, que la defensa del slime deja en 22,5. No puede ser crítico.
+	b.azar.guion([1], [50.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, slime), "lo suelta contra el slime")
+	_igual(slime.enemigo.vida, 177.5, "30 × 0,75 = 22,5")
+	_igual(b.leer(Idioma.ZH), ["【蓄力冲击】出手！（护盾还有20点，伤害+20%）", "对史莱姆造成了22点伤害！"] as Array[String], "con el escudo que le queda")
+	_cierto(not f.golpe_pendiente and not b.combate.puede_actuar(u), "se gasta y vuelve a enfriarse")
+	_igual(b.jugador.energia, 75.0, "soltarlo no gasta energía")
+	_cierto(b.sin_tiradas_pendientes(), "golpe de la habilidad 1: las tiradas justas")
+
+	# Si falla, se pierde (como en eljuego.py).
+	var fa := _banco_blindado()
+	fa.combate.ordenar(fa.guerrero, Duelo.Accion.HABILIDAD_1)
+	fa.esperar(5.6)
+	fa.leer(Idioma.ES)
+	fa.azar.guion([100], [])
+	_cierto(fa.combate.ordenar(fa.guerrero, Duelo.Accion.HABILIDAD_1, fa.enemigos[0]), "lo suelta y falla (100 > 80)")
+	_cierto(not (fa.guerrero.clase as BlindadoDeVanguardia).golpe_pendiente, "y el golpe se pierde")
+	_igual(fa.enemigos[0].enemigo.vida, 200.0, "sin daño")
+	_cierto(fa.sin_tiradas_pendientes(), "fallo: las tiradas justas")
+
+	# Moverse con el golpe pendiente lo pierde; el escudo se queda.
+	var m := _banco_blindado()
+	m.combate.ordenar(m.guerrero, Duelo.Accion.HABILIDAD_1)
+	m.esperar(5.6)
+	m.leer(Idioma.ES)
+	_cierto(m.combate.destinos(m.guerrero).has(Vector2i(0, 1)), "con el golpe pendiente puede moverse")
+	_cierto(m.combate.mover_personaje(m.guerrero, Vector2i(0, 1)), "se mueve")
+	_cierto(not (m.guerrero.clase as BlindadoDeVanguardia).golpe_pendiente, "y pierde la carga")
+	_igual(m.leer(Idioma.ES), ["Vas a la columna 1, fila 2.", ">> Te has movido: pierdes la carga de【Impacto Cargado】."] as Array[String], "con su aviso")
+	_igual(m.jugador.escudo, 20.0, "el escudo se queda")
+	_cierto(not m.combate.puede_actuar(m.guerrero), "moverse gasta la acción")
+
+	# Sin los 25 de energía no se usa (ni gasta nada).
+	var sin := _banco_blindado()
+	sin.jugador.energia = 24.0
+	_cierto(not sin.combate.ordenar(sin.guerrero, Duelo.Accion.HABILIDAD_1), "con 24 de energía, no")
+	_igual(sin.leer(Idioma.ZH), [">> 能量不足!（需要25点）"] as Array[String], "con el aviso del original")
+	_cierto(sin.combate.puede_actuar(sin.guerrero) and sin.jugador.escudo == 0.0, "sin gastar la acción ni ganar escudo")
+
+
+## Fase 10: la habilidad 2 (勾践式, cargas) y el 格挡 de la pasiva 2.
+func _probar_blindado_cargas() -> void:
+	_empezar("前线装甲: la habilidad 2 (勾践式) y el 格挡")
+	var b := _banco_blindado()
+	var u := b.guerrero
+	var f := u.clase as BlindadoDeVanguardia
+	var slime := b.enemigos[0]
+	b.jugador.pasiva_2_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "勾践式")
+	_igual(f.cargas, 1, "una carga")
+	_igual(b.jugador.energia, 100.0, "sin gastar energía")
+	_igual(b.leer(Idioma.ZH), ["你使用了【勾践式】！蓄力（现在蓄了1次）。下个回合只能用【蓄力冲击】（放出去）或者【勾践式】（继续蓄力）"] as Array[String], "su aviso")
+	_cierto(b.combate.destinos(u).is_empty(), "cargando no puede moverse")
+	_cierto(not b.combate.mover_personaje(u, Vector2i(0, 1)), "ni aunque se lo manden")
+	_cierto(not b.combate.accion_disponible(u, Duelo.Accion.BASICO), "ni usar el básico")
+	_cierto(not b.combate.accion_disponible(u, Duelo.Accion.DEFINITIVA) and not b.combate.definitiva_disponible(u),
+			"ni la definitiva, aunque tenga 100 de energía")
+	_cierto(b.combate.accion_disponible(u, Duelo.Accion.HABILIDAD_1) and b.combate.necesita_objetivo(u, Duelo.Accion.HABILIDAD_1),
+			"la 1 suelta las cargas contra un enemigo")
+	_cierto(b.combate.accion_disponible(u, Duelo.Accion.HABILIDAD_2), "y la 2 sigue cargando")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "蓄力×1(只能用【蓄力冲击】放出去、【勾践式】继续蓄力) | 你打不动我你信吗?:格挡5点",
+			"su estado, con el 格挡 de la pasiva 2 a nivel 1")
+	# 格挡: el golpe de 20 deja 20 × 0,6 = 12 tras su defensa de 100; para 5 y le quita 7.
+	var duelo := b.combate.duelo_entre(u, slime)
+	b.azar.guion([1], [99.0])
+	_igual(duelo.atacar_jugador(20.0), 7.0, "格挡: 12 − 5 = 7")
+	_igual(b.jugador.vida, 93.0, "le quita 7")
+	_igual(b.leer(Idioma.ZH), ["格挡了5点伤害！", "你受到了7点伤害！"] as Array[String], "con el aviso del original, antes del daño")
+	b.azar.guion([1], [99.0])
+	_igual(duelo.atacar_jugador(5.0), 0.0, "un golpe de 3 se para entero")
+	_igual(b.jugador.vida, 93.0, "sin daño")
+	_igual(b.leer(Idioma.ZH), ["格挡了3点伤害！", "你受到了0点伤害！"] as Array[String], "para solo lo que hay")
+	var ia := IAEnemigo.new(duelo)
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.GOLPE), 4.0, "la IA cuenta el 格挡: 15 × 0,6 − 5 = 4")
+	# Otra carga y soltarlas: 100 × (10 + 15 × 2) % = 40, que la defensa del slime deja en 30. Si falla, se quedan.
+	b.esperar(5.6)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "otra carga")
+	_igual(f.cargas, 2, "dos")
+	b.esperar(5.6)
+	b.leer(Idioma.ES)
+	b.azar.guion([100], [])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, slime), "las suelta y falla")
+	_igual(f.cargas, 2, "y se quedan")
+	_igual(b.leer(Idioma.ZH), ["你使用了【蓄力冲击】！把蓄了2次的力放出去！", "……但是落空了！", ">> 没打中，蓄的力还在（下个回合还是只能用【蓄力冲击】、【勾践式】）。"] as Array[String],
+			"con los avisos del original")
+	b.esperar(5.6)
+	b.azar.guion([1], [50.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, slime), "las suelta otra vez")
+	_igual(slime.enemigo.vida, 170.0, "40 × 0,75 = 30")
+	_igual(f.cargas, 0, "y se gastan")
+	_igual(f.bloqueo(b.combate.duelo_propio(u)), 0.0, "sin carga, sin 格挡")
+	_igual(ia.dano_al_jugador(HabilidadesEnemigo.GOLPE), 15.0 * 0.6, "y la IA ya no lo cuenta")
+	_cierto(b.sin_tiradas_pendientes(), "cargas: las tiradas justas")
+	# Con el golpe de la 1 pendiente también para (a nivel 5, 10 puntos); sin la pasiva 2, nada.
+	var p := _banco_blindado()
+	p.jugador.pasiva_2_desbloqueada = true
+	p.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 5)
+	p.combate.ordenar(p.guerrero, Duelo.Accion.HABILIDAD_1)
+	_igual((p.guerrero.clase as BlindadoDeVanguardia).bloqueo(p.combate.duelo_propio(p.guerrero)), 10.0, "con el golpe pendiente, a nivel 5 para 10")
+	var sin_pasiva := _banco_blindado()
+	sin_pasiva.combate.ordenar(sin_pasiva.guerrero, Duelo.Accion.HABILIDAD_2)
+	_igual((sin_pasiva.guerrero.clase as BlindadoDeVanguardia).bloqueo(sin_pasiva.combate.duelo_propio(sin_pasiva.guerrero)), 0.0, "sin la pasiva 2, nada")
+
+
+## Fase 10: la definitiva (憋坨大的): sin enfriamiento, 7 s para la 1 o la 2, el escudo que sustituye al de antes.
+func _probar_blindado_definitiva() -> void:
+	_empezar("前线装甲: la definitiva (憋坨大的)")
+	var b := _banco_blindado()
+	var u := b.guerrero
+	var f := u.clase as BlindadoDeVanguardia
+	var slime := b.enemigos[0]
+	b.jugador.escudo = 30.0
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA), "憋坨大的")
+	_igual(b.jugador.escudo, 20.0, "el escudo pasa a ser el suyo (20 % de 100), no 30 + 20")
+	_igual(b.jugador.energia, 0.0, "gasta toda la energía")
+	_igual(f.segundos_definitiva, 7.0, "7 s para la 1 o la 2")
+	_igual(f.segundos_escudo, 15.0, "su escudo dura 15 s")
+	_cierto(b.combate.puede_actuar(u) and u.enfriamiento == 0.0, "sin enfriamiento: sigue listo")
+	_igual(b.leer(Idioma.ZH), ["你使用了【憋坨大的】！获得了20点护盾。接下来7秒内：【蓄力冲击】不用蓄力直接出手（不耗能量），【勾践式】一次蓄2次力",
+			">> 原来的30点护盾被新的护盾替换了。"] as Array[String], "sus avisos")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH],
+			"憋坨大的:还剩7秒,【蓄力冲击】直接出手、【勾践式】蓄2次 | 护盾:还剩15秒", "su estado")
+	_cierto(b.combate.necesita_objetivo(u, Duelo.Accion.HABILIDAD_1), "la 1 va contra un enemigo")
+	# A los 2 s, la 1: escudo de siempre (20 → 40) y golpe al momento: 100 × 25 % × 1,4 = 35, 26,25 tras la defensa.
+	b.esperar(2.0)
+	b.azar.guion([1], [50.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, slime), "蓄力冲击 al momento")
+	_igual(b.jugador.escudo, 40.0, "el escudo de la 1 sí se suma")
+	_igual(slime.enemigo.vida, 200.0 - 26.25, "35 × 0,75")
+	_igual(b.jugador.energia, 0.0, "sin gastar energía")
+	_cierto(not f.golpe_pendiente and f.segundos_definitiva == 0.0, "nada pendiente")
+	_cierto(not b.combate.puede_actuar(u), "y ahora sí se enfría")
+	_igual(b.leer(Idioma.ZH), ["你使用了【蓄力冲击】！获得了20点护盾。憋坨大的：不用蓄力，直接出手！", "【蓄力冲击】出手！（护盾还有40点，伤害+40%）",
+			"对史莱姆造成了26点伤害！"] as Array[String], "con los avisos del original")
+	_cierto(b.sin_tiradas_pendientes(), "definitiva y la 1: las tiradas justas")
+
+	# La 2: dos cargas de golpe.
+	var c := _banco_blindado()
+	var fc := c.guerrero.clase as BlindadoDeVanguardia
+	c.combate.ordenar(c.guerrero, Duelo.Accion.DEFINITIVA)
+	c.leer(Idioma.ES)
+	_cierto(c.combate.ordenar(c.guerrero, Duelo.Accion.HABILIDAD_2), "勾践式 tras la definitiva")
+	_igual(fc.cargas, 2, "2 cargas de golpe")
+	_igual(c.leer(Idioma.ZH), ["你使用了【勾践式】！憋坨大的：一次蓄了2次力（现在蓄了2次）"] as Array[String], "con su aviso")
+	_igual(fc.segundos_definitiva, 0.0, "y se gasta")
+
+	# Sin escudo de antes, sin el aviso de sustituirlo. Si pasan los 7 s, se pierde y sigue listo.
+	var t := _banco_blindado()
+	var ft := t.guerrero.clase as BlindadoDeVanguardia
+	t.combate.ordenar(t.guerrero, Duelo.Accion.DEFINITIVA)
+	_igual(t.leer(Idioma.ES).size(), 1, "sin escudo de antes, un solo aviso")
+	t.esperar(6.95)
+	_igual(ft.segundos_definitiva, 0.05, "a los 6,95 s sigue")
+	_igual(t.leer(Idioma.ES), [] as Array[String], "sin avisos")
+	t.esperar(0.05)
+	_igual(ft.segundos_definitiva, 0.0, "a los 7 s se pierde")
+	_igual(t.leer(Idioma.ZH), [">> 7秒内没有用【蓄力冲击】或【勾践式】，【憋坨大的】的效果没了。"] as Array[String], "con su aviso")
+	_cierto(t.combate.puede_actuar(t.guerrero), "y sigue listo")
+	_cierto(not t.combate.necesita_objetivo(t.guerrero, Duelo.Accion.HABILIDAD_1), "la 1 vuelve a ser la de siempre")
+	_igual(t.jugador.escudo, 20.0, "el escudo se queda")
+
+	# Hacer otra cosa en los 7 s (el básico, moverse) pierde el efecto.
+	var o := _banco_blindado()
+	var fo := o.guerrero.clase as BlindadoDeVanguardia
+	o.combate.ordenar(o.guerrero, Duelo.Accion.DEFINITIVA)
+	o.leer(Idioma.ES)
+	o.azar.guion([100], [])
+	_cierto(o.combate.ordenar(o.guerrero, Duelo.Accion.BASICO, o.enemigos[0]), "el básico en los 7 s")
+	_igual(o.leer(Idioma.ZH).back(), ">> 你没有用【蓄力冲击】或【勾践式】，【憋坨大的】的效果没了。", "pierde el efecto, con aviso")
+	_cierto(fo.segundos_definitiva == 0.0 and not o.combate.puede_actuar(o.guerrero), "y se enfría")
+	var mv := _banco_blindado()
+	mv.combate.ordenar(mv.guerrero, Duelo.Accion.DEFINITIVA)
+	_cierto(mv.combate.mover_personaje(mv.guerrero, Vector2i(0, 1)), "moverse en los 7 s")
+	_igual((mv.guerrero.clase as BlindadoDeVanguardia).segundos_definitiva, 0.0, "también lo pierde")
+
+
+## Fase 10: la pasiva 1 (capas de defensa), la pasiva avanzada (150 / 15) y el efecto de líder.
+func _probar_blindado_pasivas_y_lider() -> void:
+	_empezar("前线装甲: pasiva 1, pasiva avanzada y efecto de líder")
+	var b := _banco_blindado()
+	var u := b.guerrero
+	var f := u.clase as BlindadoDeVanguardia
+	var duelo := b.combate.duelo_entre(u, b.enemigos[0])
+	b.jugador.pasiva_1_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	b.azar.guion([1], [99.0])
+	duelo.atacar_jugador(20.0)
+	_igual(b.jugador.vida, 88.0, "un golpe de 20: 20 × 0,6 = 12")
+	_igual(f.capas_pasiva_1, 1, "una capa")
+	_igual(f.defensa_en_combate(b.jugador), 103.0, "defensa +3 %: 103")
+	_igual(b.leer(Idioma.ZH).back(), ">> 受：防御力+3%（1/5层）", "con el aviso del original")
+	b.azar.guion([1], [99.0])
+	duelo.atacar_jugador(20.0)
+	_igual(b.jugador.vida, 88.0 - 20.0 * 150.0 / 253.0, "el siguiente, con 103 de defensa")
+	_igual(f.defensa_en_combate(b.jugador), 106.0, "dos capas: 106")
+	f.capas_pasiva_1 = 5
+	b.leer(Idioma.ES)
+	b.azar.guion([1], [99.0])
+	duelo.atacar_jugador(20.0)
+	_igual(f.capas_pasiva_1, 5, "hasta 5 capas")
+	_cierto(not b.leer(Idioma.ZH).back().begins_with(">> 受"), "en el tope, sin aviso")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "受:防御力+15%(5/5层)", "su estado")
+	b.jugador.vida = 1.0
+	f.capas_pasiva_1 = 2
+	b.azar.guion([1], [99.0])
+	duelo.atacar_jugador(20.0)
+	_igual(f.capas_pasiva_1, 2, "el golpe que lo tumba no le da capa")
+	b.jugador.vida = 50.0
+	f.capas_pasiva_1 = 0
+	b.jugador.pasiva_1_desbloqueada = false
+	b.azar.guion([1], [99.0])
+	duelo.atacar_jugador(20.0)
+	_igual(f.capas_pasiva_1, 0, "sin la pasiva 1, nada")
+
+	# Pasiva avanzada (el PDF): por cada 15 completos por encima de 150, +1 % de daño hecho.
+	var defensas: Array[float] = [150.0, 164.0, 165.0, 183.0, 225.0]
+	var bonos: Array[float] = [0.0, 0.0, 1.0, 2.0, 5.0]
+	for i in defensas.size():
+		b.jugador.extra_defensa = defensas[i] - 100.0
+		b.jugador.actualizar_stats_finales()
+		_igual(f.bono_de_la_pasiva_avanzada(b.jugador), bonos[i], "defensa %s → +%s %%" % [defensas[i], bonos[i]])
+	b.jugador.extra_defensa = 83.0
+	b.jugador.actualizar_stats_finales()
+	_igual(duelo.bono_dano_hecho(), 2.0, "entra en el daño hecho")
+	_cierto(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH].contains("进阶被动:造成的伤害+2%"), "y en su estado")
+	b.jugador.extra_defensa = 50.0
+	b.jugador.actualizar_stats_finales()
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 5)
+	f.capas_pasiva_1 = 1
+	_igual(f.bono_de_la_pasiva_avanzada(b.jugador), 0.0, "cuenta la defensa de combate: 150 × 1,08 = 162 → 12 de más, aún nada")
+	f.capas_pasiva_1 = 2
+	_igual(f.bono_de_la_pasiva_avanzada(b.jugador), 1.0, "150 × 1,16 = 174 → +1 %")
+	# Soltar las cargas con +2 %: 183 × 40 % × 1,02 = 74,664, que la defensa del slime deja en 55,998.
+	b.jugador.extra_defensa = 83.0
+	b.jugador.actualizar_stats_finales()
+	f.capas_pasiva_1 = 0
+	f.cargas = 2
+	b.enemigos[0].enemigo.vida = 200.0
+	b.azar.guion([1], [50.0])
+	duelo.usar(Duelo.Accion.HABILIDAD_1)
+	_igual(b.enemigos[0].enemigo.vida, 200.0 - 183.0 * 0.4 * 1.02 * 0.75, "su golpe lleva el +2 %")
+	_cierto(b.sin_tiradas_pendientes(), "pasivas: las tiradas justas")
+
+	# Efecto de líder: por cada 10 completos de su defensa de combate por encima de 150, +1 a cada compañero.
+	var l := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 3)] as Array[Vector2i], Jugador.CLASE_BLINDADO)
+	var lider := l.guerrero
+	var fl := lider.clase as BlindadoDeVanguardia
+	var companero := l.personajes[1]
+	l.combate.elegir_lider(lider)
+	l.jugador.efecto_de_lider_desbloqueado = true
+	var defensas_lider: Array[float] = [149.0, 150.0, 159.0, 160.0, 168.0, 195.0]
+	var da: Array[float] = [0.0, 0.0, 0.0, 1.0, 1.0, 4.0]
+	for i in defensas_lider.size():
+		l.jugador.extra_defensa = defensas_lider[i] - 100.0
+		l.jugador.actualizar_stats_finales()
+		_igual(fl.defensa_para_companeros(l.jugador), da[i], "defensa %s → +%s a cada compañero" % [defensas_lider[i], da[i]])
+	l.jugador.extra_defensa = 68.0
+	l.jugador.actualizar_stats_finales()
+	l.arrancar()
+	_igual(companero.clase.defensa_de_equipo, 1.0, "con 168, el compañero gana +1")
+	_igual(lider.clase.defensa_de_equipo, 0.0, "a él, nada")
+	_igual(Idioma.unir(l.combate.textos_estado(companero), " | ")[Idioma.ES], "Efecto de líder: defensa +1", "el estado del compañero lo dice")
+	# Con capas de la pasiva 1 (nivel 5: 8 %) sube durante el combate: 168 × 1,16 = 194,88 → +4.
+	l.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 5)
+	fl.capas_pasiva_1 = 2
+	l.jugador.actualizar_stats_finales()
+	_igual(companero.clase.defensa_de_equipo, 4.0, "con 2 capas (194,88), +4")
+	_igual(companero.clase.defensa_en_combate(companero.jugador), 45.0 + 4.0, "que cuenta en su defensa")
+	l.jugador.efecto_de_lider_desbloqueado = false
+	l.jugador.actualizar_stats_finales()
+	_igual(companero.clase.defensa_de_equipo, 0.0, "sin desbloquear, nada")
+
+
+## Fase 10: lo que sabe del 前线装甲 la IA de nivel 5 (玩家最强一击 y 主动对策, ramas 前线装甲).
+func _probar_ia_contra_el_blindado() -> void:
+	_empezar("IA de nivel 5 contra el 前线装甲")
+	var banco := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 50.0, Jugador.CLASE_BLINDADO)
+	var f := banco.combate.clase as BlindadoDeVanguardia
+	var j := banco.jugador
+	var e := banco.enemigo
+	var ia := IAEnemigo.new(banco.combate.duelo)
+	# Sin nada: el básico, 45 × 50 % × 1,025 (crítico medio: 5 %, 150) × 0,75.
+	var basico := 45.0 * 0.5 * 1.025 * 0.75
+	_igual(f.golpes_previstos(ia), [basico] as Array[float], "sin nada, el básico")
+	_cierto(f.contramedida_activa(ia, 30.0) == null, "sin carga, nada que contrarrestar")
+	# Con el golpe de la 1 pendiente y 20 de escudo: solo ese, 100 × 25 % × 1,2 × 0,75 = 22,5 (no es crítico).
+	j.escudo = 20.0
+	f.golpe_pendiente = true
+	_igual(f.golpes_previstos(ia), [22.5] as Array[float], "con el golpe pendiente, solo ese")
+	f.golpe_pendiente = false
+	# Con 2 cargas: soltarlas, 100 × 40 % × 0,75 = 30; sin básico.
+	f.cargas = 2
+	_igual(f.golpes_previstos(ia), [30.0] as Array[float], "con cargas, soltarlas (sin básico)")
+	# Tras la definitiva: el básico y el golpe al momento con el escudo que ganaría (20 + 20): 25 × 1,4 × 0,75.
+	f.cargas = 0
+	f.segundos_definitiva = 7.0
+	_igual(f.golpes_previstos(ia), [basico, 26.25] as Array[float], "tras la definitiva, el básico y el golpe al momento")
+	f.segundos_definitiva = 0.0
+
+	# 主动对策: cargando, su ataque más doloroso (el golpe fuerte); con la frase del original.
+	f.cargas = 1
+	var contramedida := f.contramedida_activa(ia, 30.0)
+	_igual(contramedida.casilla, C_FUERTE, "cargando, el golpe fuerte")
+	_igual(contramedida.explicacion, {
+		"zh": "史莱姆发现你在蓄力……",
+		"es": "Slime se da cuenta de que estás cargando...",
+		"en": "Slime notices you're charging...",
+	}, "explica por qué, en los tres idiomas")
+	f.cargas = 0
+	f.golpe_pendiente = true
+	_igual(f.contramedida_activa(ia, 30.0).casilla, C_FUERTE, "con el golpe pendiente, igual")
+	_decide(banco, [NO_FALLA], [], C_FUERTE, "en su decisión, el golpe fuerte")
+	_igual(e.explicacion_contramedida[Idioma.ZH], "史莱姆发现你在蓄力……", "y lo apunta")
+	# Con 变硬 y una amenaza que pide parar: se endurece.
+	var dura := _banco_ia(5, CON_ENDURECERSE, 200.0, 50.0, Jugador.CLASE_BLINDADO)
+	var fd := dura.combate.clase as BlindadoDeVanguardia
+	fd.cargas = 1
+	var ia_dura := IAEnemigo.new(dura.combate.duelo)
+	_igual(fd.contramedida_activa(ia_dura, 100.0).casilla, C_RECUPERACION, "con 变硬 y 100 de amenaza (≥ 30 % de 200), 变硬")
+	# Si lo más doloroso es el golpe normal y puede esperar, espera.
+	var floja := _banco_ia(5, CON_SED_DE_SANGRE, 200.0, 50.0, Jugador.CLASE_BLINDADO)
+	var ff := floja.combate.clase as BlindadoDeVanguardia
+	ff.cargas = 1
+	var ia_floja := IAEnemigo.new(floja.combate.duelo)
+	_igual(ia_floja.ataque_mas_doloroso(30.0), C_GOLPE, "sin energía para la definitiva, lo más doloroso es el golpe normal")
+	_igual(ff.contramedida_activa(ia_floja, 30.0).casilla, C_FUERTE, "y espera con 嗜血")
+
+
+## Fase 10: combates enteros con un 前线装甲 en el equipo (2 a 4, con las otras clases al azar; uno de ellos de
+## líder). Lo suyo tiene que salir en el registro y nada puede quedar en un estado imposible.
+func _probar_combates_atb_con_el_blindado() -> void:
+	_empezar("Tiempo real: combates enteros con el 前线装甲 en el equipo")
+	var capitulos: Array = Datos.lista(Datos.S_CAPITULOS, "章节列表")
+	var tipos: Array[int] = [Encuentros.Tipo.NORMAL, Encuentros.Tipo.ELITE, Encuentros.Tipo.JEFE, Encuentros.Tipo.JEFE_IMPROVISADO]
+	var multiplicadores: Array = Datos.lista_atb(Datos.A_TIEMPO, "时间倍率")
+	var clases: Array[String] = [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
+			Jugador.CLASE_BLINDADO]
+	var cuentas := {"combates": 0, "victorias": 0, "derrotas": 0, "mensajes": 0, "huecos": 0, "ordenes": 0, "de_lider": 0}
+	var problemas: Array[String] = []
+	var marcas := {
+		"la habilidad 1 empieza a cargar": "开始蓄力（下个回合由你选一个敌人出手）",
+		"el golpe de la habilidad 1 sale": "【蓄力冲击】出手！",
+		"la habilidad 2 carga": "你使用了【勾践式】！",
+		"las cargas se sueltan": "次的力放出去！",
+		"la definitiva": "你使用了【憋坨大的】！",
+		"la definitiva se pierde": "【憋坨大的】的效果没了。",
+		"moverse pierde la carga": "蓄的力没了。",
+		"格挡": "格挡了",
+		"la pasiva 1": ">> 受：",
+		"un escudo se acaba por tiempo": "护盾的时间到了",
+	}
+	var vistas := {}
+	var azar_de_clases := Azar.new(91)
+	for i in 120:
+		var semilla := 3000 + i
+		var equipo := 2 + i % 3
+		var de_este: Array[String] = []
+		for j in equipo:
+			de_este.append(clases[azar_de_clases.entero(0, clases.size() - 1)])
+		de_este[azar_de_clases.entero(0, equipo - 1)] = Jugador.CLASE_BLINDADO
+		var registro := _combate_atb_simulado(semilla, capitulos[i % capitulos.size()], tipos[i % tipos.size()],
+				float(multiplicadores[i % multiplicadores.size()]), 0.5, equipo, de_este)
+		cuentas["combates"] += 1
+		cuentas["mensajes"] += registro["mensajes"].size()
+		cuentas["ordenes"] += registro["ordenes"]
+		if registro["lider_activo"] == Jugador.CLASE_BLINDADO:
+			cuentas["de_lider"] += 1
+		for texto: Dictionary in registro["mensajes"]:
+			for codigo in Idioma.CODIGOS:
+				if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+					cuentas["huecos"] += 1
+			for nombre: String in marcas:
+				if (texto[Idioma.ZH] as String).contains(marcas[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+		problemas.append_array(registro["problemas"])
+		cuentas["victorias" if registro["victoria"] else "derrotas"] += 1
+	_igual(problemas, [] as Array[String], "120 combates con el 前线装甲: terminan, sin estados imposibles")
+	_cierto(cuentas["victorias"] > 0 and cuentas["derrotas"] > 0, "hubo victorias y derrotas (%d / %d)" % [cuentas["victorias"], cuentas["derrotas"]])
+	_igual(cuentas["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % cuentas["mensajes"])
+	_cierto(cuentas["de_lider"] > 0, "el 前线装甲 fue líder con su efecto (%d)" % cuentas["de_lider"])
+	for nombre: String in marcas:
+		_cierto(vistas.get(nombre, 0) > 0, "se vio: %s (%d)" % [nombre, vistas.get(nombre, 0)])
+	print("    %d combates con el 前线装甲, %d victorias, %d órdenes, %d mensajes; vistos: %s" % [cuentas["combates"], cuentas["victorias"],
+			cuentas["ordenes"], cuentas["mensajes"], vistas])
+	# La misma semilla da el mismo combate, vaya el reloj como vaya.
+	var equipo_fijo: Array[String] = [Jugador.CLASE_BLINDADO, Jugador.CLASE_ASESINO, Jugador.CLASE_TANQUE]
+	var lento := _combate_atb_simulado(3007, "第二章", Encuentros.Tipo.NORMAL, 1.0, 1.0 / 60.0, 3, equipo_fijo)
+	var rapido := _combate_atb_simulado(3007, "第二章", Encuentros.Tipo.NORMAL, 3.0, 1.0, 3, equipo_fijo)
+	_cierto(lento["mensajes"].size() > 5, "el combate de la semilla 3007 tiene algo que contar")
+	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate con el 前线装甲 (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
+	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
+
 ## Lo que encontró la revisión de la fase 7.
 func _probar_revision_atb() -> void:
 	_empezar("Tiempo real: lo que encontró la revisión")
@@ -5013,6 +5491,15 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 				return "%s: energía %s, escudo %s" % [e.nombre, e.energia, e.escudo]
 		elif unidad.jugador.energia < 0.0 or unidad.jugador.energia > unidad.jugador.energia_max:
 			return "energía del personaje %s" % unidad.jugador.energia
+	# El 前线装甲: o el golpe de la 1 pendiente, o cargas, o la definitiva preparada (nunca dos a la vez).
+	for personaje in combate.personajes:
+		var blindado := personaje.clase as BlindadoDeVanguardia
+		if blindado == null:
+			continue
+		var a_la_vez := int(blindado.golpe_pendiente) + int(blindado.cargas > 0) + int(blindado.segundos_definitiva > 0.0)
+		if a_la_vez > 1 or blindado.cargas < 0 or blindado.capas_pasiva_1 > Datos.entero(Datos.S_CLASES, "前线装甲_被动1最多层数"):
+			return "前线装甲 imposible: pendiente %s, cargas %d, definitiva %s, capas %d" % [blindado.golpe_pendiente, blindado.cargas,
+					blindado.segundos_definitiva, blindado.capas_pasiva_1]
 	# El efecto de líder: cada compañero en pie, justo lo que da el líder ahora (si sigue en pie y lo
 	# tiene desbloqueado); el líder y los caídos, nada.
 	var lider := combate.lider

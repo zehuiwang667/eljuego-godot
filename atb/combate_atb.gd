@@ -648,7 +648,9 @@ func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 	var clase := personaje.clase
 	if clase.segundos_escudo > 0.0 and personaje.jugador.escudo > 0.0:
 		textos.append(Idioma.formatear("护盾:还剩{剩余秒数}秒", {"剩余秒数": TextoEstado.segundos_que_quedan(clase.segundos_escudo)}))
-	if clase.ataque_de_equipo > 0.0 or clase.defensa_de_equipo > 0.0:
+	if clase.ataque_de_equipo <= 0.0 and clase.defensa_de_equipo > 0.0:
+		textos.append(Idioma.formatear("队长效果:防御力+{上色(数值文字(队长防御力), '防御')}", {"队长防御力": clase.defensa_de_equipo}))
+	elif clase.ataque_de_equipo > 0.0 or clase.defensa_de_equipo > 0.0:
 		textos.append(Idioma.formatear("队长效果:攻击力+{上色(round(队长攻击力, 1), '伤害')},防御力+{上色(round(队长防御力, 1), '防御')}", {
 			"队长攻击力": clase.ataque_de_equipo,
 			"队长防御力": clase.defensa_de_equipo,

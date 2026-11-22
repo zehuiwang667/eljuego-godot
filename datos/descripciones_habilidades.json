@@ -1211,7 +1211,7 @@
 	"获得(20%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
 	"每次受到伤害,防御力+0%,最多叠加5层(这场战斗一直有效)",
 	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少0点(格挡)",
-    "防御力超过200的部分,每10点使造成的伤害+1%"
+    "防御力超过150的部分,每15点使造成的伤害+1%"
    ],
    [
 	"造成(60%攻击力)点伤害并获得20点能量",
@@ -1220,7 +1220,7 @@
 	"获得(24%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
 	"每次受到伤害,防御力+3%,最多叠加5层(这场战斗一直有效)",
 	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少5点(格挡)",
-    "防御力超过200的部分,每10点使造成的伤害+1%"
+    "防御力超过150的部分,每15点使造成的伤害+1%"
    ],
    [
 	"造成(70%攻击力)点伤害并获得20点能量",
@@ -1229,7 +1229,7 @@
 	"获得(28%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
 	"每次受到伤害,防御力+4.25%,最多叠加5层(这场战斗一直有效)",
 	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少6.25点(格挡)",
-    "防御力超过200的部分,每10点使造成的伤害+1%"
+    "防御力超过150的部分,每15点使造成的伤害+1%"
    ],
    [
 	"造成(80%攻击力)点伤害并获得20点能量",
@@ -1238,7 +1238,7 @@
 	"获得(32%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
 	"每次受到伤害,防御力+5.5%,最多叠加5层(这场战斗一直有效)",
 	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少7.5点(格挡)",
-    "防御力超过200的部分,每10点使造成的伤害+1%"
+    "防御力超过150的部分,每15点使造成的伤害+1%"
    ],
    [
 	"造成(90%攻击力)点伤害并获得20点能量",
@@ -1247,7 +1247,7 @@
 	"获得(36%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
 	"每次受到伤害,防御力+6.75%,最多叠加5层(这场战斗一直有效)",
 	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少8.75点(格挡)",
-    "防御力超过200的部分,每10点使造成的伤害+1%"
+    "防御力超过150的部分,每15点使造成的伤害+1%"
    ],
    [
 	"造成(100%攻击力)点伤害并获得20点能量",
@@ -1256,7 +1256,7 @@
 	"获得(40%防御力)点护盾。下次用【蓄力冲击】不用蓄力直接出手(不耗能量),用【勾践式】一次蓄2次力,消耗100点能量,护盾不叠加,重新使用会覆盖之前的护盾",
 	"每次受到伤害,防御力+8%,最多叠加5层(这场战斗一直有效)",
 	"蓄力的时候(【蓄力冲击】、【勾践式】的蓄力都算),每次受到的伤害少10点(格挡)",
-    "防御力超过200的部分,每10点使造成的伤害+1%"
+    "防御力超过150的部分,每15点使造成的伤害+1%"
    ]
   ],
   "西班牙语": [
@@ -1267,7 +1267,7 @@
 	"Ganas (20% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
 	"Cada vez que recibes daño, defensa +0%, hasta 5 capas (dura todo el combate)",
 	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 0 (bloqueo)",
-    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+    "Cada 15 puntos de defensa por encima de 150 te dan +1% de daño causado"
    ],
    [
 	"Hace (60% del ataque) de daño y te da 20 de energía",
@@ -1276,7 +1276,7 @@
 	"Ganas (24% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
 	"Cada vez que recibes daño, defensa +3%, hasta 5 capas (dura todo el combate)",
 	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 5 (bloqueo)",
-    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+    "Cada 15 puntos de defensa por encima de 150 te dan +1% de daño causado"
    ],
    [
 	"Hace (70% del ataque) de daño y te da 20 de energía",
@@ -1285,7 +1285,7 @@
 	"Ganas (28% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
 	"Cada vez que recibes daño, defensa +4.25%, hasta 5 capas (dura todo el combate)",
 	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 6.25 (bloqueo)",
-    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+    "Cada 15 puntos de defensa por encima de 150 te dan +1% de daño causado"
    ],
    [
 	"Hace (80% del ataque) de daño y te da 20 de energía",
@@ -1294,7 +1294,7 @@
 	"Ganas (32% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
 	"Cada vez que recibes daño, defensa +5.5%, hasta 5 capas (dura todo el combate)",
 	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 7.5 (bloqueo)",
-    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+    "Cada 15 puntos de defensa por encima de 150 te dan +1% de daño causado"
    ],
    [
 	"Hace (90% del ataque) de daño y te da 20 de energía",
@@ -1303,7 +1303,7 @@
 	"Ganas (36% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
 	"Cada vez que recibes daño, defensa +6.75%, hasta 5 capas (dura todo el combate)",
 	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 8.75 (bloqueo)",
-    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+    "Cada 15 puntos de defensa por encima de 150 te dan +1% de daño causado"
    ],
    [
 	"Hace (100% del ataque) de daño y te da 20 de energía",
@@ -1312,7 +1312,7 @@
 	"Ganas (40% de la defensa) de escudo. La próxima vez, usar【Impacto Cargado】golpea sin cargar (no gasta energía) y usar【Paciencia de Goujian】carga 2 veces de golpe. Gasta 100 de energía. El escudo no se acumula: si lo vuelves a usar, reemplaza al anterior",
 	"Cada vez que recibes daño, defensa +8%, hasta 5 capas (dura todo el combate)",
 	"Mientras cargas (vale la carga de【Impacto Cargado】y la de【Paciencia de Goujian】), cada golpe que recibes baja 10 (bloqueo)",
-    "Cada 10 puntos de defensa por encima de 200 te dan +1% de daño causado"
+    "Cada 15 puntos de defensa por encima de 150 te dan +1% de daño causado"
    ]
   ],
   "英语": [
@@ -1323,7 +1323,7 @@
 	"Gain (20% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
 	"Every time you take damage, defense +0%, up to 5 stacks (lasts the whole fight)",
 	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 0 (block)",
-    "Every 10 defense above 200 gives you +1% damage dealt"
+    "Every 15 defense above 150 gives you +1% damage dealt"
    ],
    [
 	"Deals (60% of attack) damage and gives you 20 energy",
@@ -1332,7 +1332,7 @@
 	"Gain (24% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
 	"Every time you take damage, defense +3%, up to 5 stacks (lasts the whole fight)",
 	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 5 (block)",
-    "Every 10 defense above 200 gives you +1% damage dealt"
+    "Every 15 defense above 150 gives you +1% damage dealt"
    ],
    [
 	"Deals (70% of attack) damage and gives you 20 energy",
@@ -1341,7 +1341,7 @@
 	"Gain (28% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
 	"Every time you take damage, defense +4.25%, up to 5 stacks (lasts the whole fight)",
 	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 6.25 (block)",
-    "Every 10 defense above 200 gives you +1% damage dealt"
+    "Every 15 defense above 150 gives you +1% damage dealt"
    ],
    [
 	"Deals (80% of attack) damage and gives you 20 energy",
@@ -1350,7 +1350,7 @@
 	"Gain (32% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
 	"Every time you take damage, defense +5.5%, up to 5 stacks (lasts the whole fight)",
 	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 7.5 (block)",
-    "Every 10 defense above 200 gives you +1% damage dealt"
+    "Every 15 defense above 150 gives you +1% damage dealt"
    ],
    [
 	"Deals (90% of attack) damage and gives you 20 energy",
@@ -1359,7 +1359,7 @@
 	"Gain (36% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
 	"Every time you take damage, defense +6.75%, up to 5 stacks (lasts the whole fight)",
 	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 8.75 (block)",
-    "Every 10 defense above 200 gives you +1% damage dealt"
+    "Every 15 defense above 150 gives you +1% damage dealt"
    ],
    [
 	"Deals (100% of attack) damage and gives you 20 energy",
@@ -1368,7 +1368,7 @@
 	"Gain (40% of defense) shield. Next time you use【Charged Impact】it strikes right away without charging (costs no energy), and【Goujian's Patience】charges 2 times at once. Costs 100 energy. The shield doesn't stack; using it again replaces the previous shield",
 	"Every time you take damage, defense +8%, up to 5 stacks (lasts the whole fight)",
 	"While charging (the charge of both【Charged Impact】and【Goujian's Patience】counts), each hit you take is reduced by 10 (block)",
-    "Every 10 defense above 200 gives you +1% damage dealt"
+    "Every 15 defense above 150 gives you +1% damage dealt"
    ]
   ]
  },

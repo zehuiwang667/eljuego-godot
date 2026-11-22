@@ -35,6 +35,8 @@ func actuar(personaje: Unidad) -> void:
 	var opciones: Array[Callable] = []
 	var pesos: Array[float] = []
 	for accion: int in Duelo.Accion.values():
+		if not personaje.clase.accion_disponible(combate.duelo_propio(personaje), accion):
+			continue
 		var peso := 50.0 if accion == Duelo.Accion.BASICO else 15.0
 		if combate.necesita_objetivo(personaje, accion):
 			if al_alcance.is_empty():
