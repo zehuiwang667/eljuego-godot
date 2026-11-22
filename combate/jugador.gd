@@ -19,8 +19,9 @@ const CLASE_ASESINO := "刺客"
 ## Las dos avanzadas del Asesino; su 突破 apunta cuál le toca (comprobar_evolucion_asesino()).
 const CLASE_IDATORI := "虎杖悠仁"
 const CLASE_ARTISTA_MARCIAL := "拳脚武师"
-## Avanzada del Tanque.
+## Las dos avanzadas del Tanque.
 const CLASE_ESCUDERO_ESPINAS := "荆棘盾兵"
+const CLASE_BLINDADO := "前线装甲"
 
 ## Nombre original de la clase ("战士"…). Es 行动详情_角色.
 var clase: String = ""
@@ -160,6 +161,8 @@ static func clase_original(clase_zh: String) -> String:
 ## números y los nombres (actualizar_habilidades()).
 ##   · 虎杖悠仁 y 拳脚武师 (las del Asesino): vida máxima, ataque, defensa, crítico y daño crítico base
 ##     pasan a valer sus 虎杖悠仁_X / 拳脚武师_X. 拳脚武师 se queda además sin energía (no la usa).
+##   · Las que tienen fila en 转职固定数值 de datos_atb.json (cambio del usuario, respuesta S1 del 2026-11-22;
+##     hoy el 前线装甲): vida máxima, ataque y defensa base pasan a valer los de esa fila.
 ##   · Las demás (转职数值改动()): vida máxima, ataque y defensa base cambian el % de sus
 ##     X_生命值改动 / X_攻击力改动 / X_防御力改动. Lo que suman los amuletos (los extras) no cambia.
 ##   · El básico pasa a dar la energía de 进阶职业_普攻获得能量.
@@ -181,6 +184,11 @@ func evolucionar(nueva_clase: String) -> void:
 		dano_critico_base = Datos.num(Datos.S_CLASES, nueva_clase + "_基础暴击伤害")
 		if nueva_clase == CLASE_ARTISTA_MARCIAL:
 			energia = 0.0
+	elif Datos.hay_atb(Datos.A_EVOLUCION, nueva_clase):
+		var fijos := Datos.tabla_atb(Datos.A_EVOLUCION, nueva_clase)
+		vida_max_base = float(fijos["最大生命值"])
+		ataque_base = float(fijos["基础攻击力"])
+		defensa_base = float(fijos["基础防御力"])
 	else:
 		vida_max_base = vida_max_base * (1.0 + Datos.num(Datos.S_CLASES, nueva_clase + "_生命值改动") / 100.0)
 		ataque_base = ataque_base * (1.0 + Datos.num(Datos.S_CLASES, nueva_clase + "_攻击力改动") / 100.0)

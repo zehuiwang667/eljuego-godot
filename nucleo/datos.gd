@@ -35,6 +35,7 @@ const A_ODIO := "嘲讽"  ## Odio: subida por golpes, su bajada con el tiempo, d
 const A_EQUIPO := "队伍"  ## El equipo del jugador: cuántos personajes como mucho.
 const A_LIDER := "队长效果"  ## Los números del efecto de líder de cada clase (una fila por clase).
 const A_HABILIDADES := "技能"  ## Lo que duran en segundos y el área de las habilidades de cada clase (una fila por clase).
+const A_EVOLUCION := "转职固定数值"  ## Vida, ataque y defensa base fijos que da el 转职 a una avanzada (una fila por clase).
 const A_TEXTOS := "文本"  ## Textos nuevos {zh, es, en} (los lee Idioma junto con textos.json).
 
 var juego: Dictionary = {}

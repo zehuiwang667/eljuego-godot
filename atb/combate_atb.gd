@@ -378,6 +378,16 @@ func definitiva_disponible(personaje: Unidad) -> bool:
 	return duelo_propio(personaje).definitiva_disponible()
 
 
+## Si `personaje` puede usar ahora la acción (Duelo.Accion), por su clase (更新可选行动(): el 前线装甲 cargando
+## no tiene básico…) y, la definitiva, si está disponible. Para que la interfaz sepa qué ofrecer; no mira si
+## está listo ni si tiene a alguien al alcance.
+func accion_disponible(personaje: Unidad, accion: int) -> bool:
+	var propio := duelo_propio(personaje)
+	if not personaje.clase.accion_disponible(propio, accion):
+		return false
+	return accion != Duelo.Accion.DEFINITIVA or propio.definitiva_disponible()
+
+
 ## Los enemigos vivos a los que llega un golpe de `personaje`.
 func objetivos_al_alcance(personaje: Unidad) -> Array[Unidad]:
 	var al_alcance: Array[Unidad] = []
@@ -387,10 +397,12 @@ func objetivos_al_alcance(personaje: Unidad) -> Array[Unidad]:
 	return al_alcance
 
 
-## Las casillas a las que puede moverse `personaje` en una acción.
+## Las casillas a las que puede moverse `personaje` en una acción (ninguna si su clase no le deja moverse
+## ahora: ClaseJugador.puede_moverse()).
 func destinos(personaje: Unidad) -> Array[Vector2i]:
 	var lista: Array[Vector2i] = []
-	lista.assign(campo.destinos(personaje).keys())
+	if personaje.clase.puede_moverse(duelo_propio(personaje)):
+		lista.assign(campo.destinos(personaje).keys())
 	return lista
 
 
@@ -410,16 +422,23 @@ func ordenar(personaje: Unidad, accion: int, objetivo: Unidad = null) -> bool:
 		duelo = duelo_propio(personaje)
 	var hecha := duelo.usar(accion)
 	if hecha:
-		_gastar_accion(personaje)
+		personaje.clase.al_gastar_la_accion(duelo_propio(personaje), accion)
+		if personaje.clase.sigue_lista_tras(duelo_propio(personaje), accion):
+			# Sin enfriamiento (la definitiva del 前线装甲): lo demás se mira como tras cualquier acción.
+			_responder_a_los_criticos()
+			_tras_accion(personaje)
+		else:
+			_gastar_accion(personaje)
 	estado_cambiado.emit()
 	return hecha
 
 
 ## El jugador manda a `personaje` moverse a `destino` (una de destinos()). Moverse gasta la acción.
 func mover_personaje(personaje: Unidad, destino: Vector2i) -> bool:
-	if not puede_actuar(personaje) or not campo.destinos(personaje).has(destino):
+	if not puede_actuar(personaje) or not destinos(personaje).has(destino):
 		return false
 	mover_unidad(personaje, destino)
+	personaje.clase.al_gastar_la_accion(duelo_propio(personaje), ClaseJugador.MOVERSE)
 	_gastar_accion(personaje)
 	estado_cambiado.emit()
 	return true

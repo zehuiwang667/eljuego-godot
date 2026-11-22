@@ -14,6 +14,9 @@ extends RefCounted
 ## Y rellenar los tres ganchos de la IA enemiga de nivel 5 (lo que sabe de la clase) y, para el combate
 ## en equipo, los del efecto de líder (los dos del final).
 
+## Para al_gastar_la_accion(): la acción gastada fue moverse (las demás son las de Duelo.Accion, de 1 a 4).
+const MOVERSE := 0
+
 ## Lo que le da el líder de su equipo en el combate en tiempo real (su efecto de líder, 队长效果):
 ## ataque y defensa de combate de más. Lo pone CombateATB tras cada acción; por turnos no hay equipo y
 ## es siempre 0. Se quita con 清空战斗状态 (Duelo.limpiar_estado()).
@@ -168,6 +171,36 @@ func dano_critico_en_combate(jugador: Jugador) -> float:
 ## 普攻能暴击()
 func basico_puede_criticar() -> bool:
 	return true
+
+
+## Parte de clase de 更新可选行动(): si ahora se puede usar la acción (Duelo.Accion). Lo que no se puede
+## no se ofrece (Duelo.usar() lo rechaza sin decir nada, como el original, que no lo enseña). La
+## definitiva tiene además su propia condición (definitiva_disponible(), con su aviso). Por defecto, todas.
+func accion_disponible(_duelo: Duelo, _accion: int) -> bool:
+	return true
+
+
+## 前线装甲格挡(): puntos que el personaje para de cada golpe que recibe, después de las reducciones y
+## antes del escudo (Duelo._danar_jugador()); lo mira también la IA (IAEnemigo). Por defecto, 0.
+func bloqueo(_duelo: Duelo) -> float:
+	return 0.0
+
+
+## Tiempo real: si el personaje puede moverse ahora (CombateATB.destinos()). Por defecto, sí.
+func puede_moverse(_duelo: Duelo) -> bool:
+	return true
+
+
+## Tiempo real: tras usar la acción (Duelo.Accion) el personaje sigue listo, sin enfriamiento (la definitiva
+## del 前线装甲). Por defecto, no: toda acción gasta el turno.
+func sigue_lista_tras(_duelo: Duelo, _accion: int) -> bool:
+	return false
+
+
+## Tiempo real: el personaje acaba de gastar una acción que salió (`accion`: una de Duelo.Accion, o MOVERSE).
+## CombateATB lo llama justo después de la acción y antes de su enfriamiento. Por defecto, nada.
+func al_gastar_la_accion(_duelo: Duelo, _accion: int) -> void:
+	pass
 
 
 ## Daño que el ataque básico suma al del ataque (坦克普攻额外伤害()).

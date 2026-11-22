@@ -75,6 +75,8 @@ static func limpiar_estado(jugador_a_limpiar: Jugador, su_clase: ClaseJugador) -
 ## El personaje usa una Accion. Devuelve true si la hizo; false si no se pudo (falta energía, capas
 ## al máximo…): en el original eso no gasta el turno y se elige otra cosa.
 func usar(accion: int) -> bool:
+	if Duelo.Accion.values().has(accion) and not clase.accion_disponible(self, accion):
+		return false
 	match accion:
 		Accion.BASICO:
 			_ataque_basico()
@@ -288,14 +290,19 @@ func atacar_jugador(dano_base: float, puede_criticar: bool = false, acierto_segu
 	return dano + del_lider.recibir_parte_de_un_golpe(parte, jugador)
 
 
-## 敌人对玩家造成伤害(): bonos/reducciones del personaje → escudo → vida → lo que hace su clase al
-## recibir daño (ClaseJugador.al_recibir_dano()). Devuelve el daño tras las reducciones, contando
-## lo que paró el escudo («汲取» cura según este número).
+## 敌人对玩家造成伤害(): bonos/reducciones del personaje → lo que para su clase (格挡, ClaseJugador.bloqueo())
+## → escudo → vida → lo que hace su clase al recibir daño (ClaseJugador.al_recibir_dano()). Devuelve el daño
+## tras las reducciones y el bloqueo, contando lo que paró el escudo («汲取» cura según este número).
 func _danar_jugador(dano: float) -> float:
 	var vida_antes := jugador.vida
 	dano *= Formulas.factor_bono_reduccion(bono_dano_recibido(), reduccion_dano_recibido())
+	var bloqueo := clase.bloqueo(self)
+	if bloqueo > 0.0 and dano > 0.0:
+		var parado_al_bloquear := minf(bloqueo, dano)
+		dano -= parado_al_bloquear
+		decir("格挡了{上色(round(挡住), '伤害')}点伤害！", {"挡住": parado_al_bloquear})
 	var dano_final := dano
-	# Solo cuenta como «recibir daño» si queda algo tras las reducciones (aunque lo pare el escudo).
+	# Solo cuenta como «recibir daño» si queda algo tras las reducciones y el bloqueo (aunque lo pare el escudo).
 	var recibe_dano := dano > 0.0
 	var tenia_escudo := jugador.escudo > 0.0
 	var parado := _quitar_escudo_y_vida(dano)

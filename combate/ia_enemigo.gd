@@ -22,8 +22,8 @@ extends RefCounted
 ## Lo que en el original son ramas `if 职业 == "…"` dentro de 玩家最强一击(), 主动对策() y 对策检查()
 ## aquí son tres ganchos de ClaseJugador: golpes_previstos(), contramedida_activa() y
 ## contramedida_al_revisar(). Portar una clase es rellenarlos; este archivo no cambia.
-## Quedan dos lecturas de clase sin gancho, porque dependen de mecánicas que el Duelo todavía no
-## tiene: _esquiva_del_jugador() (虎杖悠仁) y _bloqueo_del_jugador() (前线装甲).
+## Queda una lectura de clase sin gancho, porque depende de una mecánica que el Duelo todavía no
+## tiene: _esquiva_del_jugador() (虎杖悠仁). El bloqueo (前线装甲) ya lo dice la clase (ClaseJugador.bloqueo()).
 ##
 ## Las funciones sin guion bajo no cambian nada (son cálculos y preguntas): las usan los ganchos
 ## de clase y las pruebas. Dos de ellas, toca_endurecerse() y toca_absorber(), tiran un dado.
@@ -619,11 +619,10 @@ func _esquiva_del_jugador() -> float:
 	return 0.0
 
 
-## 前线装甲格挡(): puntos de daño que el jugador bloquea de cada golpe.
-## PUNTO DE EXTENSIÓN: solo bloquea 前线装甲 mientras carga (pasiva 2). Al portar esa clase, con el
-## bloqueo de verdad en Duelo._danar_jugador(), esto pasa a preguntárselo a la clase.
+## 前线装甲格挡(): puntos de daño que el jugador bloquea de cada golpe (ClaseJugador.bloqueo(); hoy solo el
+## 前线装甲 mientras carga, con su pasiva 2).
 func _bloqueo_del_jugador() -> float:
-	return 0.0
+	return clase.bloqueo(duelo)
 
 
 # ---------------------------------------------------------------------------------------------
