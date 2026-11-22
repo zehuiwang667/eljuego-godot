@@ -7,7 +7,8 @@
 - Material preparado: `...\juego\godot_datos\` (REGLAS.md + 3 JSON + los scripts que los generan).
 - **Desde el 2026-11-20 el combate pasa a ATB** (tiempo real, equipo, odio): ver «Cambio de rumbo», «Plan» y
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
-  la 7 (núcleo ATB) y la 8 (equipo y odio) están hechas.
+  la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
+  están hechas.
 
 ## Estructura del proyecto
 
@@ -31,7 +32,8 @@ res://
 │   ├─ combate.gd              el combate por turnos: máquina de turnos + señales, montada sobre el Duelo
 │   ├─ texto_estado.gd         barra de estado en texto (状态栏), para las escenas de prueba
 │   └─ clases/
-│       ├─ clase_jugador.gd    base con los «ganchos» de clase (combate y lo que la IA sabe de la clase)
+│       ├─ clase_jugador.gd    base con los «ganchos» de clase (combate, lo que dura segundos en tiempo real,
+│       │                      efecto de líder y lo que la IA sabe de la clase)
 │       ├─ guerrero.gd         战士
 │       ├─ tanque.gd           坦克
 │       ├─ asesino.gd          刺客
@@ -97,10 +99,28 @@ res://
   `defensa_en_combate()`: estas suman lo que da el líder del equipo (`ClaseJugador.ataque_de_equipo`,
   `defensa_de_equipo`; por turnos, 0) y son las que usan el daño, la IA y los textos. Un % de una habilidad
   sobre la defensa (la habilidad 2 del 荆棘盾兵) no multiplica lo del líder.
-- Efectos de líder (para mods, sin `match` por clase): cada clase dice lo que da a cada compañero si es el
-  líder (`ClaseJugador.ataque_para_companeros()` / `defensa_para_companeros()`, sus números en 队长效果 de
-  datos_atb.json) y `CombateATB` lo reparte tras cada acción. Los efectos de líder que no son ataque o
-  defensa (los de las fases 9 y 10) necesitarán ganchos nuevos ahí.
+- Efectos de líder (para mods, sin `match` por clase): cada clase dice lo que hace si es el líder, con sus
+  números en 队长效果 de datos_atb.json (`ClaseJugador.dato_de_lider()`). Los de valores los reparte `CombateATB`
+  tras cada acción a cada compañero en pie: `ataque_para_companeros()` / `defensa_para_companeros()` (战士) y
+  `odio_para_companeros()` (荆棘盾兵, % del odio base: `Unidad.odio_de_equipo`, `odio_base_actual()`). Los otros
+  dos se miran en el momento: `parte_de_dano_de_companeros()` (坦克: `Duelo.atacar_jugador()` parte el golpe y
+  el líder recibe lo suyo con `Duelo.recibir_parte_de_un_golpe()`, pidiéndoselo a `CombateATB` por el Callable
+  `Duelo.lider_que_reparte`) y `tras_critico_de_companero()` (刺客: `CombateATB` apunta los críticos de los
+  compañeros —`Duelo.golpe_acertado` dice si fue crítico— y el líder responde al acabar la acción, en
+  `_gastar_accion()`). Los efectos de la fase 10 que no encajen en estos necesitarán ganchos nuevos.
+- Tiempo real en las clases (fase 9): lo que por turnos cuenta `fin_de_turno()` cuenta segundos en
+  `ClaseJugador.avanzar_tiempo(duelo, segundos)`, que `CombateATB._paso()` llama en cada paso para cada personaje
+  en pie (con su duelo sin enemigo). Cada clase guarda sus segundos junto a sus turnos (`segundos_habilidad_2`
+  junto a `turnos_habilidad_2`…) y elige con `duelo.en_tiempo_real()`; los textos en segundos son nuevos
+  (datos_atb.json). El escudo que dura lo lleva la base: `duracion_escudo()` (0 = no se acaba, como en eljuego.py),
+  `escudo_ganado()` (llamarlo al ganar escudo: vuelve a empezar la cuenta) y `al_acabarse_el_escudo()`. Sus
+  números, en la sección 技能 de datos_atb.json (`ClaseJugador.dato_de_tiempo_real()`), sacados de
+  descripciones_habilidades.json.
+- Áreas (fase 9): `Campo.en_area(centro, otra, lado)` (el cuadrado de lado × lado casillas, diagonales incluidas;
+  un 2×2 cuenta si alguna casilla cae dentro) y `Duelo.duelos_alrededor(lado)`, que pide a `CombateATB` (Callable
+  `Duelo.alrededor`) los duelos del personaje con los enemigos del área; por turnos devuelve el propio duelo.
+- Golpes que «no fallan» en tiempo real (fase 9): `Duelo.atacar_enemigo(…, acierto_seguro = true)` acierta sin
+  tirar el dado del acierto y deja el crítico como esté (el `critico_seguro` del original tira los dos dados).
 - Con equipo, `CombateATB.mensaje(texto, personaje)` dice de qué personaje es cada línea: el del duelo del que
   sale (lo que hace él, lo que le hace un enemigo y lo que hace con una habilidad un enemigo que va a por él,
   aunque sea sobre sí mismo, como 嗜血); null en las generales y en las que solo hablan de un enemigo (se
@@ -116,16 +136,20 @@ Godot --path . -- --captura=C:/ruta/imagen.png --segundos=12 --semilla=7 --idiom
 Godot --headless --path . -- --auto --semilla=7 --idioma=es                     (escena_atb jugada sola hasta el final)
         opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
         2 jefe, 3 jefe improvisado)  --nivel=1  --multiplicador=2
-        equipo: --equipo=4 (cuántos 战士)  --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
+        equipo: --clases=坦克,刺客,荆棘盾兵,战士 (la clase de cada puesto, por nombre o posición en el Registro:
+        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
+        --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
         --filas=1,2,4 (fila de cada uno en la columna de la izquierda; --fila=2, la del primero)
         ejemplo de la fase 8: --segundos=32 --semilla=1 --equipo=4 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
+        ejemplo de la fase 9: --segundos=24 --semilla=1 --clases=荆棘盾兵,坦克,刺客,战士 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
 Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
         opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
 ```
 
 Ojo: si un script no compila, la escena de pruebas no llega a su `quit()` y el código de salida es 0 igual:
-mirar siempre la línea `RESULTADO` (y que no haya `SCRIPT ERROR`; estas cuatro líneas `ERROR:` sí tienen que
+mirar siempre la línea `RESULTADO` (y que no haya `SCRIPT ERROR`: un error a mitad de una sección la corta sin
+que falle nada —sus comprobaciones no llegan a contar y sale «TODO BIEN» igual—; estas cuatro líneas `ERROR:` sí tienen que
 salir, son pruebas de errores de uso: `CombateATB.anadir_personaje(): el equipo ya tiene 4 personajes…`,
 `…anadir_personaje(): ese personaje ya está en el equipo`, `CombateATB.anadir_enemigos()…` y
 `CombateATB.forzar_derrota()…`). Por eso el `--quit-after`, que con los
@@ -456,12 +480,10 @@ Lo que estaba anotado por clase:
 - **Combate y enemigo** — **hecho en la fase 7**: el bucle 战斗事件 pasa a `CombateATB`; las cuentas atrás de
   变硬 y 嗜血, a segundos (`Enemigo.segundos_*`); la IA decide una vez por acción del enemigo (敌人_忍住大招
   cuenta esas decisiones hasta la IA nueva).
-- **Tanque**: la habilidad 2 vale para el turno siguiente del enemigo y se pierde si en él no le hacen daño.
-- **Asesino**: la pasiva 2 dura hasta el final del turno siguiente del enemigo.
-- **荆棘盾兵**: la habilidad 2 dura 荆棘盾兵_技能2持续 turnos del enemigo; la pasiva 1 se enfría
-  荆棘盾兵_被动1冷却回合 turnos (los dos en `fin_de_turno()`); y la revisión de su IA de nivel 5
-  (`contramedida_al_revisar()`) se hace antes de cada turno del enemigo. El estallido, las espinas, el
-  contraataque y la definitiva dependen solo de cada golpe.
+- **Tanque**, **Asesino** y **荆棘盾兵** — **hechos en la fase 9** (sección «Fase 9 — … — hecha»): la habilidad 2
+  del Tanque vale 10 s; la pasiva 2 del Asesino, 5 s en el enemigo del crítico; la habilidad 2 del 荆棘盾兵, 15 s,
+  y su pasiva 1 se enfría 20 s; los escudos de los dos duran 15 s; la revisión de la IA de nivel 5 va en cada
+  decisión, justo antes de cada acción del enemigo.
 
 ## Cambios del usuario respecto a eljuego.py
 
@@ -534,7 +556,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 6 | El PDF por escrito en los DISENO_*.md — **hecha (2026-11-20)** | — |
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
-| 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder | L1–L3 |
+| 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder — **hecha (2026-11-22)**: sección «Fase 9 — … — hecha» | L1–L3 |
 | 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 | S1–S5 |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
@@ -543,8 +565,16 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 
 Para la fase 10, de lo anotado antes: lo que la IA de nivel 5 sabe de cada clase (tabla de la fase 2) solo
 sirve si la IA de ahora se queda (duda A1); los ganchos `al_recibir_dano()` y `tras_decidir_critico()` siguen
-valiendo; `fin_de_turno()` pasa a tiempo; las avanzadas se crean con `Jugador.evolucionar()` mientras no
-cambie el 转职 (duda S1); las del Asesino salen de su 突破 (`Jugador.asesino_evolucion`).
+valiendo; lo que cuenta turnos en `fin_de_turno()` se cuenta en segundos en `avanzar_tiempo()` (fase 9: ver
+«Convenciones»), con las duraciones de descripciones_habilidades.json en la sección 技能 de datos_atb.json; un
+escudo que dura usa `duracion_escudo()` / `escudo_ganado()` (商人 10 s, 重装骑士 15 s); un área, `duelos_alrededor()`;
+las avanzadas se crean con `Jugador.evolucionar()` mientras no cambie el 转职 (duda S1); las del Asesino salen de
+su 突破 (`Jugador.asesino_evolucion`). Efectos de líder que faltan y qué gancho podrían usar (a decidir con cada
+clase): 前线装甲 (+defensa a los compañeros: `defensa_para_companeros()`, ya existe); 重装骑士 (+15 % de daño hecho o
+−15 % de daño recibido a los compañeros, según la forma: ganchos nuevos de bono/reducción para los compañeros);
+狂战士 y 虎杖悠仁 (se mejoran a sí mismos según los compañeros heridos o caídos: gancho nuevo sobre el propio líder);
+拳脚武师 (cada ataque del equipo baja la defensa del objetivo, por capas con duración: como la pasiva 2 del 刺客, en
+el `Enemigo`); 商人 (revivir pagando oro en 3 s: depende de las monedas y de cómo se revive).
 
 Sigue pendiente de antes (irá en la fase que toque):
 - Del 转职: lo del entrenamiento (锻炼) que lleva a él —找突破, 能转职, 满级再升级 (condiciones secretas, tres
@@ -865,6 +895,73 @@ Decisiones mías, para que el usuario las corrija:
 Partes (un commit cada una): (1) datos y duraciones en segundos; (2) áreas de 3×3; (3) efectos de líder; (4) escena,
 combates simulados con varias clases y captura; (5) arreglos de la revisión; (6) docs.
 
+## Fase 9 — 坦克, 刺客 y 荆棘盾兵 en tiempo real — hecha (2026-11-22)
+
+Los 8 puntos de la estructura, tal cual, en cuatro commits (6acc88e, 45561a2, 8d82bcc, b367446) más el de la
+revisión (e8f76db). El usuario la aprobó sin cambios («Sí, adelante»). Sus respuestas (L1–L3 y las de seguimiento) están en
+`DISENO_ATB.md`, «Efectos de líder y tiempo real de 坦克, 荆棘盾兵 y 刺客 (fase 9)». Lo que se ve en el código no
+se repite aquí; las decisiones que no venían escritas:
+
+- **Cuándo corre el tiempo de las clases**: en cada paso del reloj, después de lo de los enemigos (嗜血, 变硬, la
+  pasiva 2 del 刺客) y antes de los enfriamientos. Si eso tumba a alguien (el escudo del 荆棘盾兵 que estalla al
+  acabarse), se mira en el acto, como tras una acción (`_tras_accion(null)`).
+- **Avisos**: se acaban con aviso el escudo (dice lo que se pierde), la habilidad 2 del 坦克 y la del 荆棘盾兵; la
+  pasiva 2 del 刺客 se acaba sin aviso, como en el original. Los estados dicen los segundos que quedan, redondeados
+  hacia arriba (`TextoEstado.segundos_que_quedan()`, ahora pública).
+- **La pasiva 2 del 刺客 en el enemigo** entra como reducción del daño que recibe el personaje golpeado
+  (`Duelo.reduccion_del_enemigo()`), con el tope de siempre: para el 刺客 es lo mismo que por turnos. Otro crítico
+  al mismo enemigo vuelve a empezar los 5 s; a otro enemigo, se le pone a él. La IA de nivel 5 que la lleva se
+  guarda los golpes pesados cuando va a por el 刺客 (su rama de 对策检查).
+- **La definitiva del 坦克 en área**: sin nadie en el área, un aviso nuevo («周围3×3格内没有敌人。»). Cada golpe tira
+  su dado de crítico (con probabilidad 0), como cualquier golpe que no puede ser crítico; el del acierto, no.
+- **El estallido por tiempo del 荆棘盾兵** sin nadie en el área: solo el aviso del escudo que se acaba.
+- **El reparto del 坦克**: primero lo del compañero (con su reacción, p. ej. las espinas) y luego lo del 坦克
+  («你替…挡下了这一下的25%！» y sus avisos de escudo y daño). Lo que devuelve el golpe es lo de los dos (lo que cura
+  汲取). Se reparten todos los golpes que pasan por `Duelo.atacar_jugador()` (también 自爆 y 俱焚); el 剧情杀, no.
+- **La respuesta del 刺客**: al acabar la acción del compañero (no a mitad de su golpe), una por crítico y si el
+  enemigo sigue en pie; no da energía. Su propio crítico no hace responder a nadie.
+- **La IA de ahora** no sabe del reparto del 坦克, de las áreas ni de la pasiva 2 del 刺客 cuando el enemigo va a por
+  otro personaje (irá con la IA nueva, fase 11). La revisión de nivel 5 va en cada decisión, que en tiempo real es
+  justo antes de cada acción; si un enemigo espera con la jugada guardada, la hace sin volver a pensarla (fases 7 y 8).
+- **Escena**: la clase de cada puesto (las del Registro; se pueden repetir). `PilotoATB` no ha cambiado: ya juega
+  cualquier clase con los ganchos de siempre.
+- **Verificación**: `prueba_logica` 26.103 comprobaciones (secciones «lo que duran las habilidades del 坦克, el 刺客
+  y el 荆棘盾兵», «la IA de nivel 5 revisa su jugada contra el 荆棘盾兵 antes de cada acción», «áreas de 3×3», «los
+  efectos de líder del 坦克, el 荆棘盾兵 y el 刺客» y «combates enteros con equipos de varias clases»), con los
+  números a mano: escudo de 20 que dura 15 s y vuelve a empezar al ganar más; habilidad 2 del 坦克 perdida a los
+  10 s o gastada por el primero de dos enemigos (−35 % y el 75 % devuelto: 15 × 0,652 × 0,65); 15 × 0,769 × 0,85
+  del enemigo con el ritmo roto a un 战士; defensa del 荆棘盾兵 115 y 130, y 100 a los 15 s; su pasiva 1 (12,5 de
+  escudo) enfriándose 20 s; definitiva en área (15 a cada uno de los tres del área, nada al de fuera, y tumbando a
+  varios); estallidos de 26,25 (y 13,125 por tiempo); reparto 11,25 × 0,769 / 3,75 × 0,652 (y 15 / 5 de un golpe de
+  20); odio 65, 40 y 225 con el 荆棘盾兵 de líder (85, 50 y 285 sin él, 280 al caer); respuesta del 刺客 de 15,75 y,
+  crítica, 31,5. 160 combates simulados con equipos de 2–4 de las cuatro clases y semilla, sin estados imposibles
+  y sin «resources still in use», en los que sale todo lo nuevo (escudos que se acaban 177 veces, reparto del 坦克
+  129, estallidos 135…) menos la definitiva en área: el jugador al azar casi nunca junta 100 de energía y un escudo
+  de menos de 15 s (la prueban las áreas, a mano). Las pruebas nuevas se vieron en rojo estropeando a propósito el
+  área, el escudo y los tres efectos de líder (25 y 31 fallos). Diferencial sin ninguna diferencia tras cada parte
+  que tocó lo compartido: semilla 5 × 3.000 tras la parte 1 (5.513.036 valores), semilla 6 × 3.000 tras la 2
+  (5.505.233) y semilla 7 × 3.000 tras la 3 (5.624.448). `--auto` con las cuatro clases y cada una de líder, y
+  captura con `--captura` (ejemplo de la fase 9 en «Cómo probar»), sin errores. Tras la revisión, `prueba_logica`
+  26.107 comprobaciones (sección «lo que encontró la revisión de la fase 9»).
+- **Revisión** (code-reviewer sobre 3c9dc68..b367446): ningún error crítico ni ninguna diferencia posible por
+  turnos (repasó también el orden de las cuentas y de las tiradas). Arreglado en «Fase 9: arreglos de la revisión»:
+  - El jefe de una derrota de guion (一定输) podía quedarse por debajo de 1 tras el estallido por tiempo del
+    荆棘盾兵 si no llegaba a 0 (con 13,5 de vida, 0,375): lo que pasa con el tiempo se mira como tras una acción
+    también entonces. Prueba vista primero en rojo.
+  - La respuesta del 刺客 líder a los críticos no sigue si una orden dada desde una señal ha acabado el combate.
+    Hoy no se puede dar (para acabar el combate con una orden hay que tumbar a todos los enemigos, también al del
+    crítico): es una guarda, sin prueba.
+- **Se queda como está, con su motivo**:
+  - Si el crítico de un compañero deja al jefe de una derrota de guion a 0, el 刺客 no responde (ese enemigo ya «no
+    está en pie»), aunque justo después vuelva a 1. Lo vio la revisión; es inocuo.
+  - Un enemigo que se tumba a sí mismo con su acción (las espinas, el reparto…) avisa con `unidad_actuo` y recibe
+    enfriamiento antes de que `_tras_accion()` lo saque del campo: ya pasaba antes de esta fase, sin efecto.
+  - La definitiva en área no sale en los combates simulados (ver «Verificación»); la prueban las áreas, a mano.
+  - El jugador automático y la escena dejan repetir clase: es para probar (uno por linaje, al elegir equipo).
+- **Pendiente, para la fase que toque**: la IA nueva (fase 11) tendrá que saber del reparto del 坦克, de las áreas y
+  de la pasiva 2 del 刺客 en otros personajes; cómo se desbloquea el efecto de líder (lo dirá el usuario); las 6
+  clases que faltan, con sus efectos de líder y sus escudos que duran (fase 10: ver la nota tras el «Plan»).
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
@@ -882,8 +979,10 @@ combates simulados con varias clases y captura; (5) arreglos de la revisión; (6
   provisional solo si el usuario lo pide, y marcado como tal.
 - **Dudas**: por tandas, en los DISENO_*.md, con la fase que bloquean.
 - **Al acabar cada fase**: MIGRACION.md al día y el prompt para la conversación siguiente.
-- **Git**: repositorio local desde el 2026-11-20 (rama `main`, sin remoto; `wallpapers/` fuera, no es del
-  juego). Un commit al acabar cada fase y cada encargo de un agente, para poder deshacerlo.
+- **Git**: repositorio desde el 2026-11-20 (rama `main`; `wallpapers/` fuera, no es del juego). Un commit al acabar
+  cada parte de una fase y cada encargo de un agente, para poder deshacerlo. Desde el 2026-11-22 tiene remoto
+  (`origin`, en GitHub) y la autoría con el correo «noreply» de GitHub: lo hizo el usuario (reescribió los commits
+  y dejó la rama `backup-antes-de-noreply`). Subir (`push`) solo si él lo pide.
 - **Código pensado para mods** (petición opcional del usuario, 2026-11-20): el contenido (clases, enemigos,
   habilidades) se da de alta en un registro y sus números van en datos, sin listas cerradas en el código, para
   que en el futuro se puedan añadir personajes y enemigos sin tocar el núcleo.
