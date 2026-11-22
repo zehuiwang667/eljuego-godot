@@ -55,6 +55,7 @@ static func limpiar_estado(jugador_a_limpiar: Jugador, su_clase: ClaseJugador) -
 	su_clase.limpiar_estado()
 	su_clase.ataque_de_equipo = 0.0
 	su_clase.defensa_de_equipo = 0.0
+	su_clase.segundos_escudo = 0.0
 	jugador_a_limpiar.escudo = 0.0
 	jugador_a_limpiar.actualizar_stats_finales()
 
@@ -191,9 +192,17 @@ func bono_dano_recibido() -> float:
 	return jugador.bono_dano_recibido
 
 
-## 玩家受到伤害减免(), en %.
+## 玩家受到伤害减免(), en %. En tiempo real suma lo que el enemigo de este duelo hace de menos a
+## cualquiera (reduccion_del_enemigo()); por turnos eso es siempre 0.
 func reduccion_dano_recibido() -> float:
-	return minf(jugador.reduccion_dano_recibido + clase.reduccion_dano_recibido(self), Formulas.reduccion_maxima())
+	return minf(jugador.reduccion_dano_recibido + clase.reduccion_dano_recibido(self) + reduccion_del_enemigo(),
+			Formulas.reduccion_maxima())
+
+
+## Tiempo real: el % de daño que hace de menos el enemigo de este duelo (Enemigo.reduccion_de_su_dano, la
+## pasiva 2 del 刺客). 0 sin enemigo y siempre por turnos.
+func reduccion_del_enemigo() -> float:
+	return enemigo.reduccion_de_su_dano if enemigo != null else 0.0
 
 
 # ---------------------------------------------------------------------------------------------

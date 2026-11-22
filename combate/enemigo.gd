@@ -89,6 +89,14 @@ var enfriamiento_endurecerse: int = 0  ## 敌人_变硬冷却 (0 = puede usarla)
 ## Lo mismo en el combate en tiempo real, donde cuenta segundos (5 por cada turno del original):
 var segundos_sed_de_sangre: float = 0.0  ## Segundos que le quedan a «嗜血» (0 = sin efecto).
 var segundos_endurecerse: float = 0.0  ## Segundos de enfriamiento que le quedan a «变硬» (0 = puede usarla).
+## Solo en tiempo real: el % de daño que este enemigo hace de menos, a cualquier personaje (la pasiva 2
+## del 刺客, 扰乱: respuesta del usuario del 2026-11-21). Entra como reducción del daño que recibe el
+## personaje al que pega (Duelo.reduccion_dano_recibido()). Por turnos, siempre 0 (allí la pasiva 2 es
+## del 刺客).
+var reduccion_de_su_dano: float = 0.0
+var segundos_reduccion_de_su_dano: float = 0.0  ## Los segundos que le quedan (0 = nada).
+## De qué habilidad sale ({zh, es, en}), para su línea de estado.
+var origen_reduccion_de_su_dano: Dictionary = {}
 var definitiva_aguantada: int = 0  ## 敌人_忍住大招: turnos seguidos pudiendo usar la definitiva sin usarla
 
 # Lo que piensa la IA en cada decisión.

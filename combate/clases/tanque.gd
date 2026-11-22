@@ -12,6 +12,10 @@ extends ClaseJugador
 ##   · Pasiva pre-avanzada: defensa base +%; no es de combate, está en Jugador.actualizar_stats_finales().
 ## El daño devuelto va por Duelo.dano_extra_al_enemigo() (玩家额外伤害()): no falla, no es crítico
 ## y la defensa del enemigo lo reduce. «Daño sufrido» = ClaseJugador.DanoRecibido.dano_sufrido().
+##
+## En tiempo real (descripciones_habilidades.json; números en 技能 de datos_atb.json): el escudo dura
+## 护盾持续秒数 desde la última vez que gana escudo (ClaseJugador.escudo_ganado()), y la habilidad 2 vale
+## 技能2持续秒数: la gasta el primer daño de cualquier enemigo y, si no llega, se pierde.
 
 # Posiciones de Jugador.valores_habilidad para el Tanque (技能位置_坦克 = [0, 1, 1, 2, 3, 4, 5]).
 const V_BASICO := 0  ## % del ataque básico
@@ -39,10 +43,18 @@ const FRASE_HABILIDAD_2_VISTA := {
 }
 
 var reduccion_proximo_golpe: float = 0.0  ## 坦克_下次受伤减免: % que quita la habilidad 2 (0 = no está preparada)
+## Tiempo real: los segundos que le quedan a la habilidad 2 preparada (0 = no está, o es por turnos).
+var segundos_habilidad_2: float = 0.0
 
 
 func limpiar_estado() -> void:
 	reduccion_proximo_golpe = 0.0
+	segundos_habilidad_2 = 0.0
+
+
+## Tiempo real: el escudo dura 护盾持续秒数 (15 s).
+func duracion_escudo() -> float:
+	return dato_de_tiempo_real(Jugador.CLASE_TANQUE, "护盾持续秒数")
 
 
 ## 坦克普攻额外伤害(): con la pasiva 1, el básico suma un % de la defensa de combate.
@@ -89,6 +101,7 @@ static func ganar_escudo(duelo: Duelo, porcentaje: float, porcentaje_tope: float
 		return false
 	var ganado := minf(defensa * porcentaje / 100.0, tope - jugador.escudo)
 	jugador.escudo += ganado
+	duelo.clase.escudo_ganado(duelo)
 	jugador.energia -= coste
 	duelo.decir("你使用了【{技能名(1)}】！获得了{上色(round(获得), '护盾')}点护盾（{上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）", {
 		"获得": ganado,
@@ -116,8 +129,13 @@ func _escudo_de_contraataque(duelo: Duelo) -> bool:
 		return false
 	reduccion_proximo_golpe = Datos.num(Datos.S_CLASES, "坦克_技能2减伤")
 	duelo.jugador.energia -= coste
-	duelo.decir("你使用了【{技能名(2)}】！敌人下一回合的伤害减少{上色(坦克_下次受伤减免, '伤害')}%，受到伤害以后把{上色(当前技能等级[3], '伤害')}%回敬给它（没受到伤害就取消）",
-			_entorno_habilidad_2(duelo.jugador))
+	if duelo.en_tiempo_real():
+		segundos_habilidad_2 = dato_de_tiempo_real(Jugador.CLASE_TANQUE, "技能2持续秒数")
+		duelo.decir("你使用了【{技能名(2)}】！{持续秒数}秒内敌人下一次对你造成的伤害减少{上色(坦克_下次受伤减免, '伤害')}%，受到伤害以后把{上色(当前技能等级[3], '伤害')}%回敬给它（没受到伤害就取消）",
+				_entorno_habilidad_2(duelo.jugador))
+	else:
+		duelo.decir("你使用了【{技能名(2)}】！敌人下一回合的伤害减少{上色(坦克_下次受伤减免, '伤害')}%，受到伤害以后把{上色(当前技能等级[3], '伤害')}%回敬给它（没受到伤害就取消）",
+				_entorno_habilidad_2(duelo.jugador))
 	return true
 
 
@@ -146,6 +164,7 @@ func _embestida_de_escudo(duelo: Duelo) -> bool:
 func al_recibir_dano(duelo: Duelo, golpe: ClaseJugador.DanoRecibido) -> void:
 	var lo_paro_la_habilidad_2 := reduccion_proximo_golpe > 0.0
 	reduccion_proximo_golpe = 0.0
+	segundos_habilidad_2 = 0.0
 	var jugador := duelo.jugador
 	if jugador.vida <= 0.0:
 		return
@@ -165,9 +184,26 @@ func fin_de_turno(duelo: Duelo, quien: StringName) -> void:
 		duelo.decir(">> 这回合没有受到伤害，【{技能名(2)}】的效果取消了。")
 
 
+## Tiempo real: el escudo (en la base) y la habilidad 2, que si en sus 技能2持续秒数 no le hacen daño
+## se pierde (es la rama 坦克 de 回合结束() en segundos).
+func avanzar_tiempo(duelo: Duelo, segundos: float) -> void:
+	super(duelo, segundos)
+	if segundos_habilidad_2 <= 0.0:
+		return
+	segundos_habilidad_2 = segundos_tras(segundos_habilidad_2, segundos)
+	if segundos_habilidad_2 == 0.0 and reduccion_proximo_golpe > 0.0:
+		reduccion_proximo_golpe = 0.0
+		duelo.decir(">> {持续秒数}秒内没有受到伤害，【{技能名(2)}】的效果取消了。", _entorno_habilidad_2(duelo.jugador))
+
+
 func textos_estado(duelo: Duelo) -> Array[Dictionary]:
 	var textos: Array[Dictionary] = []
-	if reduccion_proximo_golpe > 0.0:
+	if reduccion_proximo_golpe > 0.0 and segundos_habilidad_2 > 0.0:
+		var entorno := _entorno_habilidad_2(duelo.jugador)
+		entorno["剩余秒数"] = TextoEstado.segundos_que_quedan(segundos_habilidad_2)
+		textos.append(Idioma.formatear("{技能名(2)}:下次受到的伤害-{上色(坦克_下次受伤减免, '伤害')}%,回敬{上色(当前技能等级[3], '伤害')}%(还剩{剩余秒数}秒)",
+				duelo.entorno_texto(entorno)))
+	elif reduccion_proximo_golpe > 0.0:
 		textos.append(Idioma.formatear("{技能名(2)}:下次受到的伤害-{上色(坦克_下次受伤减免, '伤害')}%,回敬{上色(当前技能等级[3], '伤害')}%",
 				duelo.entorno_texto(_entorno_habilidad_2(duelo.jugador))))
 	return textos
@@ -208,4 +244,5 @@ func _entorno_habilidad_2(jugador: Jugador) -> Dictionary:
 	return {
 		"坦克_下次受伤减免": reduccion_proximo_golpe,
 		"当前技能等级[3]": jugador.valores_habilidad[V_DEVOLVER],
+		"持续秒数": Idioma.texto_valor(dato_de_tiempo_real(Jugador.CLASE_TANQUE, "技能2持续秒数")),
 	}

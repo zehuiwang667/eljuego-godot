@@ -190,6 +190,8 @@ func _ready() -> void:
 	_probar_final_atb()
 	_probar_derrota_forzada_atb()
 	_probar_efectos_en_segundos()
+	_probar_clases_en_segundos()
+	_probar_ia_en_segundos_contra_el_escudero()
 	_probar_encuentros()
 	_probar_combates_atb_al_azar()
 	_probar_combates_atb_en_equipo()
@@ -3229,17 +3231,18 @@ func _probar_odio() -> void:
 # Combate en tiempo real (ATB): el bucle, la IA, los encuentros y combates enteros
 # ---------------------------------------------------------------------------------------------
 
-## Un combate en tiempo real de prueba: un 战士 de nivel 0 contra enemigos de stats fijos
-## (Banco.enemigo_de_prueba: 200 de vida, 50 de ataque, defensa y precisión, IA de nivel 1), cada uno
-## en la casilla que se le diga, con movimiento 10 y del piso 0 (tardan 10 s en actuar). Con
-## `companeros`, el equipo lleva además otros 战士 de nivel 0 en esas casillas (fuera de la columna de la
-## izquierda se ponen a mano, para probar).
+## Un combate en tiempo real de prueba: un 战士 de nivel 0 (u otra clase, con `clase_zh`) contra enemigos
+## de stats fijos (Banco.enemigo_de_prueba: 200 de vida, 50 de ataque, defensa y precisión, IA de nivel
+## 1), cada uno en la casilla que se le diga, con movimiento 10 y del piso 0 (tardan 10 s en actuar). Con
+## `companeros`, el equipo lleva además otros personajes de nivel 0 en esas casillas (fuera de la columna
+## de la izquierda se ponen a mano, para probar): 战士, o las clases de `clases_companeros`.
 class BancoATB extends RefCounted:
 	var azar := AzarGuion.new()
 	var combate: CombateATB
 	var jugador: Jugador
+	## El primer personaje (un 战士 si no se pidió otra clase).
 	var guerrero: Unidad
-	var clase: Guerrero
+	var clase: Guerrero  ## null si el primero es de otra clase
 	## El equipo: el 战士 de siempre y, detrás, los compañeros, en el orden pedido.
 	var personajes: Array[Unidad] = []
 	var enemigos: Array[Unidad] = []
@@ -3254,7 +3257,7 @@ class BancoATB extends RefCounted:
 	var al_ordenar: Dictionary = {}
 
 	func _init(habilidades: Array, esquinas: Array[Vector2i], esquina_guerrero: Vector2i = Vector2i(0, 2), empezar_ya: bool = true,
-			companeros: Array[Vector2i] = []) -> void:
+			companeros: Array[Vector2i] = [], clase_zh: String = Jugador.CLASE_GUERRERO, clases_companeros: Array[String] = []) -> void:
 		combate = CombateATB.new(azar)
 		# Con métodos y no con lambdas: una lambda que usa los miembros del banco lo guardaría dentro de
 		# las señales de su propio combate, y no se liberaría nunca.
@@ -3264,12 +3267,13 @@ class BancoATB extends RefCounted:
 		combate.unidad_lista.connect(_al_estar_lista)
 		combate.unidad_caida.connect(_al_caer)
 		combate.combate_terminado.connect(_al_terminar)
-		jugador = Jugador.crear(Jugador.CLASE_GUERRERO)
+		jugador = Jugador.crear(clase_zh)
 		guerrero = combate.anadir_personaje(jugador)
 		clase = guerrero.clase as Guerrero
 		personajes.append(guerrero)
 		for i in companeros.size():
-			personajes.append(combate.anadir_personaje(Jugador.crear(Jugador.CLASE_GUERRERO)))
+			var de_clase := clases_companeros[i] if i < clases_companeros.size() else Jugador.CLASE_GUERRERO
+			personajes.append(combate.anadir_personaje(Jugador.crear(de_clase)))
 		for i in esquinas.size():
 			var de_este: Array[String] = []
 			de_este.assign(habilidades[i])
@@ -3859,6 +3863,280 @@ func _probar_efectos_en_segundos() -> void:
 	_cierto(not duro.enemigo.puede_usar(HabilidadesEnemigo.ENDURECERSE), "a los 14,95 s, aún no")
 	d.esperar(0.05)
 	_cierto(duro.enemigo.puede_usar(HabilidadesEnemigo.ENDURECERSE), "a los 15 s, ya")
+
+
+## Fase 9: lo que en las clases contaba turnos cuenta segundos (descripciones_habilidades.json).
+func _probar_clases_en_segundos() -> void:
+	_empezar("Tiempo real: lo que duran las habilidades del 坦克, el 刺客 y el 荆棘盾兵")
+	var del_tanque := Datos.tabla_atb(Datos.A_HABILIDADES, Jugador.CLASE_TANQUE)
+	_igual(del_tanque["护盾持续秒数"], 15.0, "el escudo del 坦克 dura 15 s")
+	_igual(del_tanque["技能2持续秒数"], 10.0, "su habilidad 2 vale 10 s")
+	_igual(del_tanque["大招范围"], 3.0, "su definitiva, en 3×3")
+	_igual(Datos.tabla_atb(Datos.A_HABILIDADES, Jugador.CLASE_ASESINO)["被动2持续秒数"], 5.0, "la pasiva 2 del 刺客 dura 5 s")
+	var del_escudero := Datos.tabla_atb(Datos.A_HABILIDADES, Jugador.CLASE_ESCUDERO_ESPINAS)
+	_igual(del_escudero["护盾持续秒数"], 15.0, "el escudo del 荆棘盾兵 dura 15 s")
+	_igual(del_escudero["技能2持续秒数"], 15.0, "su habilidad 2, 15 s (la descripción; con 5 s por turno serían 10)")
+	_igual(del_escudero["被动1冷却秒数"], 20.0, "su pasiva 1 se enfría 20 s (la descripción; con 5 s por turno serían 15)")
+	_igual(del_escudero["护盾到时伤害比例"], 50.0, "si el escudo se acaba por tiempo, estalla a la mitad")
+	_igual(del_escudero["破盾范围"], 3.0, "y estalla en 3×3")
+	var referencias: Dictionary = Datos.atb[Datos.A_HABILIDADES]["出处"]
+	for clase: String in Datos.atb[Datos.A_HABILIDADES]:
+		if clase != "出处":
+			_cierto(referencias.has(clase), "技能 / %s tiene su referencia" % clase)
+
+	# El escudo del 坦克 dura 15 s desde la última vez que gana escudo. El slime, lejos y lento: no actúa.
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	var tanque := b.guerrero
+	var t := tanque.clase as Tanque
+	b.enemigos[0].velocidad = 5.0
+	b.arrancar()
+	b.jugador.energia = 100.0
+	b.esperar(5.6)
+	_cierto(tanque.lista(), "el 坦克 (velocidad 90: 5,556 s) está listo a los 5,6 s")
+	_cierto(b.combate.ordenar(tanque, Duelo.Accion.HABILIDAD_1), "举盾")
+	_igual(b.jugador.escudo, 20.0, "20 de escudo (25 % de 80)")
+	_igual(t.segundos_escudo, 15.0, "que dura 15 s")
+	_igual(Idioma.unir(b.combate.textos_estado(tanque), " | ")[Idioma.ES], "Escudo: quedan 15 s", "su estado lo dice")
+	b.esperar(5.6)
+	_igual(t.segundos_escudo, 9.4, "5,6 s después le quedan 9,4")
+	_cierto(b.combate.ordenar(tanque, Duelo.Accion.HABILIDAD_1), "举盾 otra vez")
+	_igual(b.jugador.escudo, 40.0, "el escudo se suma hasta el tope (50 % de 80)")
+	_igual(t.segundos_escudo, 15.0, "y vuelve a empezar los 15 s")
+	b.leer(Idioma.ES)
+	b.esperar(14.95)
+	_igual(b.jugador.escudo, 40.0, "a los 14,95 s sigue entero")
+	_igual(Idioma.unir(b.combate.textos_estado(tanque), " | ")[Idioma.ES], "Escudo: quedan 1 s", "con 0,05 s se enseña 1")
+	b.esperar(0.05)
+	_igual(b.jugador.escudo, 0.0, "a los 15 s se va entero")
+	_igual(b.leer(Idioma.ES), [">> Se acaba el tiempo del escudo: pierdes 40 de escudo."] as Array[String], "con su aviso")
+	_igual(b.leer(Idioma.ZH), [] as Array[String], "una sola vez")
+	_cierto(b.combate.textos_estado(tanque).is_empty(), "y su estado ya no dice nada")
+	_cierto(b.sin_tiradas_pendientes(), "escudo de 15 s: sin tiradas")
+
+	# Un escudo roto por un golpe ya no se acaba por tiempo. Con 1 de escudo, el golpe del slime a los 10 s
+	# (golpe normal 0, acierta 1, sin crítico 99: 15 × lo que deja la defensa de 80) se lo rompe.
+	var r := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), true,
+			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	r.jugador.energia = 100.0
+	r.esperar(5.6)
+	r.combate.ordenar(r.guerrero, Duelo.Accion.HABILIDAD_1)
+	r.jugador.escudo = 1.0
+	r.azar.guion([1], [0.0, 99.0])
+	r.esperar(4.45)
+	_igual(r.jugador.escudo, 0.0, "el golpe le rompe el escudo")
+	_igual(r.jugador.vida, 120.0 - (15.0 * RESTO_TANQUE - 1.0), "y le quita el resto")
+	_igual((r.guerrero.clase as Tanque).segundos_escudo, 0.0, "y la cuenta del escudo se para")
+	r.enemigos[0].enfriamiento = 1000.0
+	r.leer(Idioma.ES)
+	r.esperar(15.0)
+	_igual(r.leer(Idioma.ES), [] as Array[String], "y no hay aviso de que se acabe")
+	_cierto(r.sin_tiradas_pendientes(), "escudo roto: las tiradas justas")
+
+	# La habilidad 2 del 坦克 vale 10 s: si en ese tiempo no le hacen daño, se pierde.
+	var d := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	var td := d.guerrero.clase as Tanque
+	d.enemigos[0].velocidad = 5.0
+	d.arrancar()
+	d.jugador.energia = 100.0
+	d.esperar(5.6)
+	d.leer(Idioma.ES)
+	_cierto(d.combate.ordenar(d.guerrero, Duelo.Accion.HABILIDAD_2), "反击之盾")
+	_igual(d.leer(Idioma.ZH), ["你使用了【反击之盾】！10秒内敌人下一次对你造成的伤害减少35%，受到伤害以后把75%回敬给它（没受到伤害就取消）"] as Array[String],
+			"aviso, en segundos")
+	_igual(td.segundos_habilidad_2, 10.0, "vale 10 s")
+	_igual(Idioma.unir(d.combate.textos_estado(d.guerrero), " | ")[Idioma.ZH], "反击之盾:下次受到的伤害-35%,回敬75%(还剩10秒)", "su estado")
+	d.esperar(9.95)
+	_igual(td.reduccion_proximo_golpe, 35.0, "a los 9,95 s sigue preparada")
+	_igual(Idioma.unir(d.combate.textos_estado(d.guerrero), " | ")[Idioma.ZH], "反击之盾:下次受到的伤害-35%,回敬75%(还剩1秒)", "con 0,05 s se enseña 1")
+	d.esperar(0.05)
+	_igual(td.reduccion_proximo_golpe, 0.0, "a los 10 s se pierde")
+	_igual(d.leer(Idioma.ZH), [">> 10秒内没有受到伤害，【反击之盾】的效果取消了。"] as Array[String], "con su aviso")
+	_cierto(d.combate.textos_estado(d.guerrero).is_empty(), "y ya no sale en su estado")
+	_cierto(d.sin_tiradas_pendientes(), "habilidad 2 perdida: sin tiradas")
+
+	# La gasta el primer daño de cualquier enemigo. Dos slimes al lado; a los 10 s actúan, por orden (golpe
+	# normal 0, acierta 1, sin crítico 99 los dos): el primero se lleva el −35 % y el 75 % devuelto (su
+	# defensa de 50 deja el 75 %); el segundo pega normal.
+	var g := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(0, 1)] as Array[Vector2i], Vector2i(0, 2), true,
+			[] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	var tg := g.guerrero.clase as Tanque
+	g.jugador.energia = 100.0
+	g.esperar(5.6)
+	g.combate.ordenar(g.guerrero, Duelo.Accion.HABILIDAD_2)
+	g.azar.guion([1, 1], [0.0, 99.0, 0.0, 99.0])
+	g.esperar(4.4)
+	var reducido := 15.0 * RESTO_TANQUE * 0.65
+	_igual(g.jugador.vida, 120.0 - reducido - 15.0 * RESTO_TANQUE, "el primer golpe, −35 %; el segundo, entero")
+	_igual(g.enemigos[0].enemigo.vida, 200.0 - reducido * 0.75 * 0.75, "al primero le devuelve el 75 %")
+	_igual(g.enemigos[1].enemigo.vida, 200.0, "al segundo, nada")
+	_cierto(tg.reduccion_proximo_golpe == 0.0 and tg.segundos_habilidad_2 == 0.0, "la habilidad 2 se ha gastado")
+	_cierto(g.sin_tiradas_pendientes(), "habilidad 2 gastada: las tiradas justas")
+
+	# La pasiva 2 del 刺客 se la lleva el enemigo del crítico: durante 5 s hace un 15 % menos de daño a
+	# cualquiera. El 刺客 en (0, 2) y un 战士 en (1, 3); el slime A en (1, 2), al lado de los dos, y el B en
+	# (2, 3), al lado del 战士.
+	var a := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(2, 3)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(1, 3)] as Array[Vector2i], Jugador.CLASE_ASESINO)
+	var asesino := a.guerrero
+	var guerrero := a.personajes[1]
+	var slime_a := a.enemigos[0].enemigo
+	var slime_b := a.enemigos[1].enemigo
+	a.jugador.pasiva_2_desbloqueada = true
+	a.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	a.arrancar()
+	a.esperar(6.0)
+	a.leer(Idioma.ES)
+	# A los 6 s el 刺客 pega a A: acierta (1) y es crítico (0 < 20).
+	a.azar.guion([1], [0.0])
+	_cierto(a.combate.ordenar(asesino, Duelo.Accion.BASICO, a.enemigos[0]), "el 刺客 pega a A")
+	_igual(slime_a.reduccion_de_su_dano, 15.0, "A hace un 15 % menos de daño")
+	_igual(slime_a.segundos_reduccion_de_su_dano, 5.0, "durante 5 s")
+	_igual((asesino.clase as Asesino).reduccion_pasiva_2, 0.0, "en tiempo real la pasiva 2 no es del 刺客")
+	_igual(a.leer(Idioma.ZH).back(), ">> 扰乱：这一下打乱了史莱姆的节奏！它5秒内造成的伤害-15%", "aviso, en segundos")
+	_igual(Idioma.unir(TextoEstado.estados_enemigo(slime_a), " | ")[Idioma.ZH], "扰乱:造成的伤害-15%(还剩5秒)", "sale en el estado de A")
+	_cierto(TextoEstado.estados_enemigo(slime_b).is_empty(), "B, nada")
+	# A los 10 s los dos van a por el 战士. A sortea entre el 刺客 (80 + 10 de su golpe − 5) y el 战士 (100 − 5):
+	# tirada 100 de 180, el 战士; B, entre el 刺客 (80 − 15) y el 战士 (95): 100 de 160, el 战士. Golpe normal
+	# (0), aciertan (1) y sin crítico (99): el de A, un 15 % menos.
+	a.azar.guion([1, 1], [100.0, 0.0, 99.0, 100.0, 0.0, 99.0])
+	a.esperar(4.0)
+	_igual(guerrero.jugador.vida, 100.0 - 15.0 * RESTO_GUERRERO * 0.85 - 15.0 * RESTO_GUERRERO, "A le hace al 战士 un 15 % menos; B, lo de siempre")
+	# A los 10,5 s otro crítico a A vuelve a empezar los 5 s (no se acumula).
+	a.esperar(0.5)
+	a.azar.guion([1], [0.0])
+	a.combate.ordenar(asesino, Duelo.Accion.BASICO, a.enemigos[0])
+	_igual(slime_a.segundos_reduccion_de_su_dano, 5.0, "otro crítico vuelve a empezar los 5 s")
+	_igual(slime_a.reduccion_de_su_dano, 15.0, "sin acumularse")
+	a.leer(Idioma.ES)
+	a.esperar(4.95)
+	_igual(slime_a.reduccion_de_su_dano, 15.0, "a los 4,95 s sigue")
+	a.esperar(0.05)
+	_igual(slime_a.reduccion_de_su_dano, 0.0, "a los 5 s se acaba")
+	_igual(a.leer(Idioma.ES), [] as Array[String], "sin aviso, como en el original")
+	_cierto(TextoEstado.estados_enemigo(slime_a).is_empty(), "y ya no sale en su estado")
+	_cierto(a.sin_tiradas_pendientes(), "pasiva 2 del 刺客: las tiradas justas")
+
+	# La reducción del enemigo entra como reducción del daño que recibe quien pega, con el tope de siempre.
+	var j := Jugador.crear(Jugador.CLASE_GUERRERO)
+	var e := Banco.enemigo_de_prueba(HABILIDADES_BASICAS)
+	var duelo := Duelo.new(j, Guerrero.new(), e, AzarGuion.new())
+	_igual(duelo.reduccion_dano_recibido(), 0.0, "sin nada, 0")
+	e.reduccion_de_su_dano = 15.0
+	_igual(duelo.reduccion_dano_recibido(), 15.0, "la del enemigo cuenta")
+	j.reduccion_dano_recibido = 90.0
+	_igual(duelo.reduccion_dano_recibido(), Formulas.reduccion_maxima(), "con el tope (伤害减免上限)")
+	# La IA de nivel 5 del enemigo con el ritmo roto se guarda los golpes pesados (rama 刺客 de 对策检查).
+	var ja := Jugador.crear(Jugador.CLASE_ASESINO)
+	var ea := Banco.enemigo_de_prueba(HABILIDADES_BASICAS)
+	var clase_a := Asesino.new()
+	var duelo_a := Duelo.new(ja, clase_a, ea, AzarGuion.new())
+	var ia := IAEnemigo.new(duelo_a)
+	_cierto(clase_a.contramedida_al_revisar(ia, C_FUERTE, 0.0) == null, "sin la pasiva 2 en el enemigo, nada que revisar")
+	ea.reduccion_de_su_dano = 15.0
+	var contramedida := clase_a.contramedida_al_revisar(ia, C_FUERTE, 0.0)
+	_cierto(contramedida != null and contramedida.casilla == C_GOLPE, "con el ritmo roto, en vez del golpe fuerte, el normal")
+
+	# El 荆棘盾兵: su habilidad 2 dura 15 s y usarla otra vez vuelve a empezar la cuenta.
+	var s := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_ESCUDERO_ESPINAS)
+	var escudero := s.guerrero
+	var se := escudero.clase as EscuderoDeEspinas
+	s.enemigos[0].velocidad = 5.0
+	s.arrancar()
+	s.esperar(6.25)
+	_cierto(escudero.lista(), "el 荆棘盾兵 (velocidad 80) está listo a los 6,25 s")
+	s.leer(Idioma.ES)
+	_cierto(s.combate.ordenar(escudero, Duelo.Accion.HABILIDAD_2), "昂首挺胸")
+	_igual(se.defensa_en_combate(s.jugador), 115.0, "defensa 100 × 1,15")
+	_igual(se.segundos_habilidad_2, 15.0, "durante 15 s")
+	_igual(se.turnos_habilidad_2, 0, "no cuenta turnos")
+	_igual(s.leer(Idioma.ZH), ["你使用了【昂首挺胸】！防御力+15%（1/2层，接下来15秒有效）"] as Array[String], "aviso, en segundos")
+	_igual(Idioma.unir(s.combate.textos_estado(escudero), " | ")[Idioma.ZH], "昂首挺胸:防御力+15%(1层,还剩15秒)", "su estado")
+	s.esperar(6.25)
+	s.combate.ordenar(escudero, Duelo.Accion.HABILIDAD_2)
+	_igual(se.defensa_en_combate(s.jugador), 130.0, "segunda capa: × 1,30")
+	_igual(se.segundos_habilidad_2, 15.0, "y la cuenta vuelve a empezar")
+	s.leer(Idioma.ES)
+	s.esperar(14.95)
+	_igual(se.defensa_en_combate(s.jugador), 130.0, "a los 14,95 s sigue")
+	_igual(Idioma.unir(s.combate.textos_estado(escudero), " | ")[Idioma.ZH], "昂首挺胸:防御力+30%(2层,还剩1秒)", "con 0,05 s se enseña 1")
+	s.esperar(0.05)
+	_igual(se.capas_habilidad_2, 0, "a los 15 s se acaba y se pierden las capas")
+	_igual(se.defensa_en_combate(s.jugador), 100.0, "la defensa vuelve a 100")
+	_igual(s.leer(Idioma.ZH), [">> 【昂首挺胸】的防御力加成结束了。"] as Array[String], "con su aviso")
+	_cierto(s.sin_tiradas_pendientes(), "habilidad 2 del 荆棘盾兵: sin tiradas")
+
+	# Su pasiva 1 se enfría 20 s, y su escudo dura 15 s (también el de la pasiva 1). Con 40 de vida, el golpe
+	# del slime a los 10 s (golpe normal 0, acierta 1, sin crítico 99: 15 × 0,6 = 9) pasa del 20 % (8) y no del
+	# 30 % (12): gana 12,5 de escudo (100 × 25 % × 50 %, la pasiva 1 a nivel 1), sin contraataque.
+	var p := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), true,
+			[] as Array[Vector2i], Jugador.CLASE_ESCUDERO_ESPINAS)
+	var pe := p.guerrero.clase as EscuderoDeEspinas
+	p.jugador.vida = 40.0
+	p.jugador.pasiva_1_desbloqueada = true
+	p.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	p.azar.guion([1], [0.0, 99.0])
+	p.esperar(10.0)
+	_igual(p.jugador.vida, 31.0, "recibe 9")
+	_igual(p.jugador.escudo, 12.5, "la pasiva 1 le da 12,5 de escudo")
+	_igual(pe.segundos_pasiva_1, 20.0, "y se enfría 20 s")
+	_igual(pe.enfriamiento_pasiva_1, 0, "sin contar turnos")
+	_cierto(not pe.pasiva_1_lista(), "mientras, no puede saltar")
+	_igual(pe.segundos_escudo, 15.0, "su escudo dura 15 s")
+	_igual(Idioma.unir(p.combate.textos_estado(p.guerrero), " | ")[Idioma.ZH], "【应激】冷却中(还剩20秒) | 护盾:还剩15秒", "su estado")
+	# El slime, lejos y quieto: que no le pegue más.
+	var slime := p.enemigos[0]
+	p.combate.campo.mover(slime, Vector2i(7, 2))
+	slime.enfriamiento = 1000.0
+	p.leer(Idioma.ES)
+	p.esperar(14.95)
+	_igual(p.jugador.escudo, 12.5, "a los 14,95 s sigue el escudo")
+	p.esperar(0.05)
+	_igual(p.jugador.escudo, 0.0, "a los 15 s se acaba")
+	_igual(p.leer(Idioma.ES), [">> Se acaba el tiempo del escudo: pierdes 12 de escudo."] as Array[String], "con su aviso (sin nadie al lado al que estallarle)")
+	p.esperar(4.95)
+	_cierto(not pe.pasiva_1_lista(), "a los 19,95 s la pasiva 1 sigue enfriándose")
+	_igual(Idioma.unir(p.combate.textos_estado(p.guerrero), " | ")[Idioma.ZH], "【应激】冷却中(还剩1秒)", "con 0,05 s se enseña 1")
+	p.esperar(0.05)
+	_cierto(pe.pasiva_1_lista(), "a los 20 s ya puede saltar")
+	_cierto(p.sin_tiradas_pendientes(), "pasiva 1 del 荆棘盾兵: las tiradas justas")
+
+
+## Fase 9: la IA de nivel 5 revisa su jugada contra el 荆棘盾兵 justo antes de cada acción, con su pasiva 1
+## en segundos. Es la escena de «IA de nivel 5 contra el 荆棘盾兵» del combate por turnos: el enemigo (2000
+## de vida, la energía llena) quiere su definitiva; con 45 de vida y la pasiva 1 lista, el 荆棘盾兵 se la
+## castigaría, así que da el golpe normal (y lo falla, 100 > 50).
+func _probar_ia_en_segundos_contra_el_escudero() -> void:
+	_empezar("Tiempo real: la IA de nivel 5 revisa su jugada contra el 荆棘盾兵 antes de cada acción")
+	for enfriandose: bool in [false, true]:
+		var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), true,
+				[] as Array[Vector2i], Jugador.CLASE_ESCUDERO_ESPINAS)
+		var e := b.enemigos[0].enemigo
+		e.nivel_ia = 5
+		e.vida_max = 2000.0
+		e.vida = 2000.0
+		e.energia = 100.0
+		b.jugador.vida = 45.0
+		b.jugador.pasiva_1_desbloqueada = true
+		b.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+		var s := b.guerrero.clase as EscuderoDeEspinas
+		b.esperar(9.0)
+		if enfriandose:
+			s.segundos_pasiva_1 = 5.0
+		b.leer(Idioma.ZH)
+		b.azar.guion([NO_FALLA, 100], [])
+		b.esperar(1.0)
+		var lineas := b.leer(Idioma.ZH)
+		if enfriandose:
+			# Con la pasiva 1 enfriándose, al 大招 (30 × 50 % = 15) solo le cuesta el contraataque (6,5625): compensa.
+			_cierto(lineas.has("史莱姆使用了【大招】！"), "con la pasiva 1 enfriándose (en segundos), se queda con la definitiva (%s)" % [lineas])
+			_cierto(e.explicacion_contramedida.is_empty(), "sin nada que explicar")
+		else:
+			_cierto(lineas.has("史莱姆使用了【平A】！"), "con la pasiva 1 lista, golpe normal en vez de la definitiva (%s)" % [lineas])
+			_igual(e.explicacion_contramedida.get(Idioma.ES, ""), "Slime tiene miedo de las espinas y ataca con cuidado...", "y lo explica")
+		_cierto(b.sin_tiradas_pendientes(), "las tiradas justas (pasiva 1 %s)" % ("enfriándose" if enfriandose else "lista"))
 
 
 func _probar_encuentros() -> void:

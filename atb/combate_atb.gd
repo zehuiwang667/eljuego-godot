@@ -34,12 +34,13 @@ extends RefCounted
 ## tras cada acción (usar una habilidad o moverse). Lo que en el original dura turnos dura 5 s por
 ## turno (嗜血, el enfriamiento de 变硬); el 剧情杀 de una derrota de guion llega a los 30 s.
 ##
-## En cada paso: corren los efectos con duración y los enfriamientos (quien acaba el suyo avisa con
-## unidad_lista); llega el 剧情杀 si toca; actúan, por orden, los enemigos que estén listos; y se avisa
-## con reloj_avanzado. Un personaje listo espera órdenes (el tiempo sigue corriendo).
+## En cada paso: corren los efectos con duración (los de los enemigos y los de las clases de los
+## personajes, ClaseJugador.avanzar_tiempo(): lo que por turnos cuenta fin_de_turno(), que aquí no se
+## llama) y los enfriamientos (quien acaba el suyo avisa con unidad_lista); llega el 剧情杀 si toca;
+## actúan, por orden, los enemigos que estén listos; y se avisa con reloj_avanzado. Un personaje listo
+## espera órdenes (el tiempo sigue corriendo).
 ##
-## En tiempo real solo está preparado el 战士. PENDIENTE: las cuentas atrás de las otras clases (fase 9:
-## su fin_de_turno() no se llama aquí) y sus efectos de líder, IA nueva (fase 11), pociones (fase 12).
+## PENDIENTE: la IA nueva (fase 11), las pociones (fase 12).
 
 ## Una línea del registro del combate, en los tres idiomas: {zh, es, en}. `personaje` es el del duelo del
 ## que sale la línea, para que la pantalla diga de quién es con un equipo: lo que hace él, lo que le hace
@@ -293,7 +294,8 @@ func _empezar_batalla() -> void:
 func _paso() -> void:
 	_pasos += 1
 	tiempo = _pasos * PASO
-	# Lo que dura segundos: los golpes seguidos del odio (bajan 1 cada 7,5 s), 嗜血 y el enfriamiento de 变硬.
+	# Lo que dura segundos: los golpes seguidos del odio (bajan 1 cada 7,5 s), 嗜血, el enfriamiento de 变硬
+	# y lo que un enemigo hace de menos por la pasiva 2 de un 刺客 (se acaba sin aviso, como en el original).
 	odio.avanzar(PASO)
 	for unidad in _vivas(enemigos):
 		var enemigo := unidad.enemigo
@@ -303,6 +305,18 @@ func _paso() -> void:
 			enemigo.segundos_sed_de_sangre = _menos_un_paso(enemigo.segundos_sed_de_sangre)
 			if enemigo.segundos_sed_de_sangre == 0.0:
 				_decir_del_enemigo(unidad, ">> {敌人名字}冷静下来了（嗜血结束了）。")
+		if enemigo.segundos_reduccion_de_su_dano > 0.0:
+			enemigo.segundos_reduccion_de_su_dano = _menos_un_paso(enemigo.segundos_reduccion_de_su_dano)
+			if enemigo.segundos_reduccion_de_su_dano == 0.0:
+				enemigo.reduccion_de_su_dano = 0.0
+	# Lo que dura segundos en las clases de los personajes (escudos, habilidades, enfriamientos de pasivas).
+	for personaje in _vivas(personajes):
+		personaje.clase.avanzar_tiempo(duelo_propio(personaje), PASO)
+	# Lo que pasa con el tiempo puede tumbar a alguien (el escudo del 荆棘盾兵 estalla al acabarse).
+	if _hay_caidos_en_el_campo():
+		_tras_accion(null)
+		if fase != Fase.EN_CURSO:
+			return
 	# Los enfriamientos.
 	for unidad in _vivas(personajes) + _vivas(enemigos):
 		if fase != Fase.EN_CURSO:
@@ -331,6 +345,14 @@ func _paso() -> void:
 static func _menos_un_paso(segundos: float) -> float:
 	var quedan := segundos - PASO
 	return 0.0 if quedan <= MARGEN else quedan
+
+
+## Si hay en el campo alguien sin vida (aún sin contar como caído: eso lo hace _tras_accion()).
+func _hay_caidos_en_el_campo() -> bool:
+	for unidad in personajes + enemigos:
+		if unidad.esta_en_el_campo() and not unidad.viva():
+			return true
+	return false
 
 
 # ---------------------------------------------------------------------------------------------
@@ -555,11 +577,13 @@ func probabilidades_de_objetivo(enemigo: Unidad) -> Array[float]:
 	return odio.probabilidades(enemigo, personajes_en_pie())
 
 
-## Para la pantalla: la línea de estado de un personaje, {zh, es, en} por efecto: los de su clase y, si
-## el líder le da algo, el efecto de líder.
+## Para la pantalla: la línea de estado de un personaje, {zh, es, en} por efecto: los de su clase, lo que
+## le queda a su escudo si se acaba con el tiempo y, si el líder le da algo, el efecto de líder.
 func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 	var textos := personaje.clase.textos_estado(duelo_propio(personaje))
 	var clase := personaje.clase
+	if clase.segundos_escudo > 0.0 and personaje.jugador.escudo > 0.0:
+		textos.append(Idioma.formatear("护盾:还剩{剩余秒数}秒", {"剩余秒数": TextoEstado.segundos_que_quedan(clase.segundos_escudo)}))
 	if clase.ataque_de_equipo > 0.0 or clase.defensa_de_equipo > 0.0:
 		textos.append(Idioma.formatear("队长效果:攻击力+{上色(round(队长攻击力, 1), '伤害')},防御力+{上色(round(队长防御力, 1), '防御')}", {
 			"队长攻击力": clase.ataque_de_equipo,

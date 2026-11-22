@@ -82,16 +82,25 @@ static func estados_enemigo(e: Enemigo) -> Array[Dictionary]:
 	elif e.segundos_sed_de_sangre > 0.0:
 		estados.append(Idioma.formatear("嗜血:攻击力+{上色(加了, '伤害')}(还剩{剩余秒数}秒)", {
 			"加了": Idioma.redondear(e.ataque_en_combate() - e.ataque),
-			"剩余秒数": _segundos_que_quedan(e.segundos_sed_de_sangre),
+			"剩余秒数": segundos_que_quedan(e.segundos_sed_de_sangre),
 		}))
 	if e.enfriamiento_endurecerse > 0:
 		estados.append(Idioma.formatear("变硬冷却中(还要等{敌人_变硬冷却}回合)", {"敌人_变硬冷却": e.enfriamiento_endurecerse}))
 	elif e.segundos_endurecerse > 0.0:
-		estados.append(Idioma.formatear("变硬冷却中(还要等{剩余秒数}秒)", {"剩余秒数": _segundos_que_quedan(e.segundos_endurecerse)}))
+		estados.append(Idioma.formatear("变硬冷却中(还要等{剩余秒数}秒)", {"剩余秒数": segundos_que_quedan(e.segundos_endurecerse)}))
+	# Tiempo real: lo que hace de menos por la pasiva 2 de un 刺客 (扰乱).
+	if e.reduccion_de_su_dano > 0.0 and e.segundos_reduccion_de_su_dano > 0.0:
+		estados.append(Idioma.formatear("{来源}:造成的伤害-{上色(数值文字(减少), '伤害')}%(还剩{剩余秒数}秒)", {
+			"来源": e.origen_reduccion_de_su_dano,
+			"减少": e.reduccion_de_su_dano,
+			"剩余秒数": segundos_que_quedan(e.segundos_reduccion_de_su_dano),
+		}))
 	return estados
 
 
-static func _segundos_que_quedan(segundos: float) -> int:
+## Los segundos que quedan de una cuenta atrás, para enseñarlos: enteros, redondeados hacia arriba
+## (con 0,05 s se enseña 1).
+static func segundos_que_quedan(segundos: float) -> int:
 	return ceili(segundos - 0.000001)
 
 

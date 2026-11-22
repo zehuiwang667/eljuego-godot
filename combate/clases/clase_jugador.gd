@@ -19,6 +19,9 @@ extends RefCounted
 ## es siempre 0. Se quita con 清空战斗状态 (Duelo.limpiar_estado()).
 var ataque_de_equipo: float = 0.0
 var defensa_de_equipo: float = 0.0
+## Tiempo real: los segundos que le quedan al escudo del personaje (0 = no tiene, o es de una clase cuyo
+## escudo no se acaba). Lo pone escudo_ganado() y lo baja avanzar_tiempo(). Se quita con 清空战斗状态.
+var segundos_escudo: float = 0.0
 
 
 ## Lo que sabe la clase de un golpe enemigo que le acaba de hacer daño (al_recibir_dano()): son los
@@ -69,8 +72,65 @@ func tras_decidir_critico(_duelo: Duelo, _fue_critico: bool) -> void:
 ## Parte de clase de 回合结束(): al acabar el turno de `quien` (Combate.JUGADOR / Combate.ENEMIGO).
 ## Va antes de las cuentas atrás del enemigo (变硬, 嗜血), como en el original. (Al portar 重装骑士:
 ## su definitiva y su habilidad 2 se cuentan DESPUÉS de las del enemigo; necesitará otro gancho.)
+## Solo por turnos: en tiempo real lo que cuenta turnos cuenta segundos, en avanzar_tiempo().
 func fin_de_turno(_duelo: Duelo, _quien: StringName) -> void:
 	pass
+
+
+# ---------------------------------------------------------------------------------------------
+# Tiempo real: lo que dura segundos (las duraciones de descripciones_habilidades.json, sus números en
+# la sección 技能 de datos_atb.json). Por turnos nada de esto se usa.
+# ---------------------------------------------------------------------------------------------
+
+## Pasan `segundos` de juego. CombateATB lo llama en cada paso del reloj para cada personaje en pie, con
+## su duelo sin enemigo: es lo que por turnos hace fin_de_turno(). Cada clase baja aquí sus cuentas
+## (llamando a super()); la base lleva la del escudo, que al acabarse se va entero.
+func avanzar_tiempo(duelo: Duelo, segundos: float) -> void:
+	if segundos_escudo <= 0.0:
+		return
+	var jugador := duelo.jugador
+	if jugador.escudo <= 0.0:
+		# Se lo han roto o lo ha gastado: ya no hay nada que se acabe.
+		segundos_escudo = 0.0
+		return
+	segundos_escudo = segundos_tras(segundos_escudo, segundos)
+	if segundos_escudo > 0.0:
+		return
+	var perdido := jugador.escudo
+	jugador.escudo = 0.0
+	duelo.decir(">> 护盾的时间到了，{上色(round(护盾), '护盾')}点护盾消失了。", {"护盾": perdido})
+	al_acabarse_el_escudo(duelo, perdido)
+
+
+## Lo que dura el escudo de esta clase desde la última vez que gana escudo, en segundos (0 = no se acaba,
+## como todos en eljuego.py). Las clases cuyo escudo dura lo sobrescriben con su número de 技能.
+func duracion_escudo() -> float:
+	return 0.0
+
+
+## El personaje acaba de ganar escudo: en tiempo real, cualquier escudo que gane vuelve a empezar la
+## duración de todo el escudo (respuesta del usuario del 2026-11-21). Por turnos, nada.
+func escudo_ganado(duelo: Duelo) -> void:
+	if duelo.en_tiempo_real() and duracion_escudo() > 0.0:
+		segundos_escudo = duracion_escudo()
+
+
+## El escudo se acaba de ir por tiempo (`perdido`: lo que tenía). Por defecto, nada más (lo usa el
+## 荆棘盾兵, que estalla).
+func al_acabarse_el_escudo(_duelo: Duelo, _perdido: float) -> void:
+	pass
+
+
+## Lo que queda de una cuenta de `quedan` segundos al pasar `pasan`: lo que queda a menos de
+## CombateATB.MARGEN cuenta como acabado (0), como los enfriamientos.
+static func segundos_tras(quedan: float, pasan: float) -> float:
+	var resto := quedan - pasan
+	return 0.0 if resto <= CombateATB.MARGEN else resto
+
+
+## Un número de la fila de `clase` en la sección 技能 de datos_atb.json.
+static func dato_de_tiempo_real(clase: String, clave: String) -> float:
+	return float(Datos.tabla_atb(Datos.A_HABILIDADES, clase)[clave])
 
 
 ## 战斗攻击力(): ataque que cuenta para el daño dentro del combate: el de la clase más lo que le dé el

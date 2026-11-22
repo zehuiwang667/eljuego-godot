@@ -17,6 +17,10 @@ extends ClaseJugador
 ## es 刺客攻击以后() = tras_decidir_critico(); ahí se lleva también la cuenta del 突破 del Asesino
 ## (Jugador.asesino_criticos_seguidos / asesino_evolucion), que dura toda la partida.
 ## La subida de la habilidad 2 y las capas de la pasiva 1 se pierden al acabar el combate.
+##
+## En tiempo real la pasiva 2 no es suya: se la pone al enemigo del crítico (Enemigo.reduccion_de_su_dano),
+## que durante 被动2持续秒数 (技能 de datos_atb.json) hace ese % menos de daño a cualquier personaje
+## (respuesta del usuario del 2026-11-21). Lo baja CombateATB, como el 嗜血.
 
 # Posiciones de Jugador.valores_habilidad para el Asesino (技能位置_刺客 = [0, 1, 2, 3, 4, 5]).
 const V_BASICO := 0  ## % del ataque básico
@@ -152,7 +156,9 @@ func tras_decidir_critico(duelo: Duelo, fue_critico: bool) -> void:
 		if capas_pasiva_1 > 0:
 			capas_pasiva_1 = 0
 			duelo.decir(">> 【{技能名(4)}】的暴击率提升清掉了。")
-		if jugador.pasiva_2_desbloqueada:
+		if jugador.pasiva_2_desbloqueada and duelo.en_tiempo_real():
+			_romper_el_ritmo(duelo)
+		elif jugador.pasiva_2_desbloqueada:
 			reduccion_pasiva_2 = jugador.valores_habilidad[V_PASIVA_2]
 			duelo.decir(">> {技能名(5)}：这一下打乱了敌人的节奏！敌人下一回合造成的伤害-{上色(数值文字(刺客_被动2减伤), '伤害')}%",
 					{"刺客_被动2减伤": reduccion_pasiva_2})
@@ -167,6 +173,21 @@ func tras_decidir_critico(duelo: Duelo, fue_critico: bool) -> void:
 				"战斗暴击率()": prob_critico_en_combate(jugador),
 			})
 	jugador.comprobar_evolucion_asesino(prob_critico_en_combate(jugador))
+
+
+## La pasiva 2 en tiempo real: el enemigo de este duelo hace ese % menos de daño a cualquiera durante
+## 被动2持续秒数. Como por turnos, no se acumula: otro crítico al mismo enemigo la vuelve a poner igual (y
+## vuelve a empezar la cuenta).
+func _romper_el_ritmo(duelo: Duelo) -> void:
+	var enemigo := duelo.enemigo
+	var segundos := dato_de_tiempo_real(Jugador.CLASE_ASESINO, "被动2持续秒数")
+	enemigo.reduccion_de_su_dano = duelo.jugador.valores_habilidad[V_PASIVA_2]
+	enemigo.segundos_reduccion_de_su_dano = segundos
+	enemigo.origen_reduccion_de_su_dano = Idioma.nombre_tres(duelo.jugador.nombre_habilidad(5))
+	duelo.decir(">> {技能名(5)}：这一下打乱了{敌人名字}的节奏！它{持续秒数}秒内造成的伤害-{上色(数值文字(刺客_被动2减伤), '伤害')}%", {
+		"刺客_被动2减伤": enemigo.reduccion_de_su_dano,
+		"持续秒数": Idioma.texto_valor(segundos),
+	})
 
 
 ## Rama 刺客 de 回合结束(): la pasiva 2 solo vale para el próximo turno del enemigo; al acabar ese
@@ -210,8 +231,10 @@ func golpes_previstos(ia: IAEnemigo) -> Array[float]:
 
 ## Rama 刺客 de 对策检查(): mientras dura la pasiva 2 (el jugador acaba de hacer un crítico y este
 ## turno le quita daño), la IA se guarda los golpes pesados: espera con algo útil o da el golpe normal.
+## En tiempo real la pasiva 2 la lleva el enemigo: cuenta si es el que decide.
 func contramedida_al_revisar(ia: IAEnemigo, casilla: Enemigo.Casilla, _amenaza: float) -> IAEnemigo.Contramedida:
-	if reduccion_pasiva_2 <= 0.0 or not ia.es_golpe_pesado(ia.enemigo.habilidad_de(casilla)):
+	var ritmo_roto := reduccion_pasiva_2 > 0.0 or ia.enemigo.reduccion_de_su_dano > 0.0
+	if not ritmo_roto or not ia.es_golpe_pesado(ia.enemigo.habilidad_de(casilla)):
 		return null
 	var explicacion := Idioma.formatear_tres(FRASE_RITMO_ROTO["zh"], FRASE_RITMO_ROTO["es"], FRASE_RITMO_ROTO["en"],
 			ia.duelo.entorno_texto())

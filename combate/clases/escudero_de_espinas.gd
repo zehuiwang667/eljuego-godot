@@ -21,10 +21,13 @@ extends ClaseJugador
 ## El daño que no es un golpe suyo (estallido, espinas, contraataque) va por
 ## Duelo.dano_extra_al_enemigo() (玩家额外伤害()): no falla y no es crítico.
 ##
-## Atado a los turnos (por si el combate pasa a ser en tiempo real, ver docs/MIGRACION.md): la
-## duración de la habilidad 2 y el enfriamiento de la pasiva 1 (los dos cuentan turnos del enemigo,
-## en fin_de_turno()) y la revisión de la IA de nivel 5 antes de cada turno suyo
+## Atado a los turnos: la duración de la habilidad 2 y el enfriamiento de la pasiva 1 (los dos cuentan
+## turnos del enemigo, en fin_de_turno()) y la revisión de la IA de nivel 5 antes de cada turno suyo
 ## (contramedida_al_revisar()). Lo demás solo depende de cada golpe.
+## En tiempo real (descripciones_habilidades.json; números en 技能 de datos_atb.json) cuentan segundos, en
+## avanzar_tiempo(): la habilidad 2 dura 技能2持续秒数 (usarla otra vez vuelve a empezar la cuenta), la
+## pasiva 1 se enfría 被动1冷却秒数 y el escudo dura 护盾持续秒数 desde la última vez que gana escudo
+## (también el de la pasiva 1). La IA decide justo antes de cada acción del enemigo, y entonces revisa.
 
 # Posiciones de Jugador.valores_habilidad para el 荆棘盾兵 (技能位置_荆棘盾兵 = [0, 1, 1, 1, 2, 3, 3, 4, 5]).
 const V_BASICO := 0  ## % del ataque básico
@@ -51,19 +54,39 @@ var capas_habilidad_2: int = 0  ## 荆棘盾兵_技能2层数
 var turnos_habilidad_2: int = 0
 ## 荆棘盾兵_被动1冷却: turnos del enemigo que faltan para que la pasiva 1 pueda volver a saltar (0 = puede).
 var enfriamiento_pasiva_1: int = 0
+## Lo mismo en tiempo real, en segundos (0 = no está puesta / puede saltar):
+var segundos_habilidad_2: float = 0.0
+var segundos_pasiva_1: float = 0.0
 
 
 func limpiar_estado() -> void:
 	capas_habilidad_2 = 0
 	turnos_habilidad_2 = 0
 	enfriamiento_pasiva_1 = 0
+	segundos_habilidad_2 = 0.0
+	segundos_pasiva_1 = 0.0
+
+
+## Si la habilidad 2 está puesta (por turnos o en tiempo real).
+func habilidad_2_puesta() -> bool:
+	return turnos_habilidad_2 > 0 or segundos_habilidad_2 > 0.0
+
+
+## Si la pasiva 1 puede saltar (no se está enfriando, ni por turnos ni en tiempo real).
+func pasiva_1_lista() -> bool:
+	return enfriamiento_pasiva_1 == 0 and segundos_pasiva_1 <= 0.0
+
+
+## Tiempo real: el escudo dura 护盾持续秒数 (15 s).
+func duracion_escudo() -> float:
+	return dato_de_tiempo_real(Jugador.CLASE_ESCUDERO_ESPINAS, "护盾持续秒数")
 
 
 ## Rama 荆棘盾兵 de 计算防御力(): con la habilidad 2 puesta, defensa × (1 + capas × %). (Lo que le dé el
 ## líder en un combate en equipo se suma después, en defensa_en_combate(): el % no lo multiplica.)
 func defensa_de_la_clase(jugador: Jugador) -> float:
 	var defensa := jugador.defensa
-	if turnos_habilidad_2 > 0:
+	if habilidad_2_puesta():
 		defensa = defensa * (1.0 + capas_habilidad_2 * jugador.valores_habilidad[V_DEFENSA_CAPA] / 100.0)
 	return defensa
 
@@ -96,10 +119,16 @@ func _escudo_de_cristal(duelo: Duelo) -> bool:
 	return Tanque.ganar_escudo(duelo, valores[V_ESCUDO], valores[V_ESCUDO_TOPE], Datos.num(Datos.S_CLASES, "荆棘盾兵_技能1消耗能量"))
 
 
-## 荆棘盾兵技能2(): una capa más (si no está en el tope) y la cuenta de turnos empieza de nuevo.
+## 荆棘盾兵技能2(): una capa más (si no está en el tope) y la cuenta de turnos (en tiempo real, de
+## segundos) empieza de nuevo.
 func _frente_en_alto(duelo: Duelo) -> bool:
 	if capas_habilidad_2 < Datos.entero(Datos.S_CLASES, "荆棘盾兵_技能2最多层数"):
 		capas_habilidad_2 += 1
+	if duelo.en_tiempo_real():
+		segundos_habilidad_2 = dato_de_tiempo_real(Jugador.CLASE_ESCUDERO_ESPINAS, "技能2持续秒数")
+		duelo.decir("你使用了【{技能名(2)}】！防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%（{荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数}层，接下来{持续秒数}秒有效）",
+				_entorno_habilidad_2(duelo.jugador))
+		return true
 	turnos_habilidad_2 = Datos.entero(Datos.S_CLASES, "荆棘盾兵_技能2持续")
 	duelo.decir("你使用了【{技能名(2)}】！防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%（{荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数}层，接下来敌人的{荆棘盾兵_技能2持续}个回合有效）",
 			_entorno_habilidad_2(duelo.jugador))
@@ -149,7 +178,7 @@ func al_recibir_dano(duelo: Duelo, golpe: ClaseJugador.DanoRecibido) -> void:
 	if jugador.pasiva_2_desbloqueada:
 		duelo.dano_extra_al_enemigo(sufrido * jugador.valores_habilidad[V_PASIVA_2] / 100.0, true,
 				Idioma.formatear("{技能名(5)}·回敬", duelo.entorno_texto()))
-	if jugador.pasiva_1_desbloqueada and enfriamiento_pasiva_1 == 0 \
+	if jugador.pasiva_1_desbloqueada and pasiva_1_lista() \
 			and sufrido > golpe.vida_antes * Datos.num(Datos.S_CLASES, "荆棘盾兵_被动1触发线") / 100.0:
 		_reaccion_al_estres(duelo)
 	if sufrido > golpe.vida_antes * Datos.num(Datos.S_CLASES, "荆棘盾兵_进阶触发线") / 100.0:
@@ -168,7 +197,11 @@ func _reaccion_al_estres(duelo: Duelo) -> void:
 	if ganado <= 0.0:
 		return
 	jugador.escudo += ganado
-	enfriamiento_pasiva_1 = Datos.entero(Datos.S_CLASES, "荆棘盾兵_被动1冷却回合")
+	escudo_ganado(duelo)
+	if duelo.en_tiempo_real():
+		segundos_pasiva_1 = dato_de_tiempo_real(Jugador.CLASE_ESCUDERO_ESPINAS, "被动1冷却秒数")
+	else:
+		enfriamiento_pasiva_1 = Datos.entero(Datos.S_CLASES, "荆棘盾兵_被动1冷却回合")
 	duelo.decir(">> {技能名(4)}：这一下太痛了！获得了{上色(round(获得), '护盾')}点护盾（护盾: {上色(round(当前护盾), '护盾')}/{上色(round(护盾上限), '护盾')}）", {
 		"获得": ganado,
 		"当前护盾": jugador.escudo,
@@ -190,15 +223,36 @@ func fin_de_turno(duelo: Duelo, quien: StringName) -> void:
 		enfriamiento_pasiva_1 -= 1
 
 
+## Tiempo real: el escudo (en la base), la habilidad 2 (al acabarse se pierden sus capas, como por turnos)
+## y el enfriamiento de la pasiva 1, en segundos.
+func avanzar_tiempo(duelo: Duelo, segundos: float) -> void:
+	super(duelo, segundos)
+	if segundos_habilidad_2 > 0.0:
+		segundos_habilidad_2 = segundos_tras(segundos_habilidad_2, segundos)
+		if segundos_habilidad_2 == 0.0:
+			capas_habilidad_2 = 0
+			duelo.decir(">> 【{技能名(2)}】的防御力加成结束了。")
+	if segundos_pasiva_1 > 0.0:
+		segundos_pasiva_1 = segundos_tras(segundos_pasiva_1, segundos)
+
+
 func textos_estado(duelo: Duelo) -> Array[Dictionary]:
 	var jugador := duelo.jugador
 	var textos: Array[Dictionary] = []
-	if turnos_habilidad_2 > 0:
+	if segundos_habilidad_2 > 0.0:
+		var entorno := _entorno_habilidad_2(jugador)
+		entorno["剩余秒数"] = TextoEstado.segundos_que_quedan(segundos_habilidad_2)
+		textos.append(Idioma.formatear("{技能名(2)}:防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%({荆棘盾兵_技能2层数}层,还剩{剩余秒数}秒)",
+				duelo.entorno_texto(entorno)))
+	elif turnos_habilidad_2 > 0:
 		var entorno := _entorno_habilidad_2(jugador)
 		entorno["荆棘盾兵_技能2剩余回合"] = turnos_habilidad_2
 		textos.append(Idioma.formatear("{技能名(2)}:防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%({荆棘盾兵_技能2层数}层,还剩{荆棘盾兵_技能2剩余回合}回合)",
 				duelo.entorno_texto(entorno)))
-	if jugador.pasiva_1_desbloqueada and enfriamiento_pasiva_1 > 0:
+	if jugador.pasiva_1_desbloqueada and segundos_pasiva_1 > 0.0:
+		textos.append(Idioma.formatear("【{技能名(4)}】冷却中(还剩{剩余秒数}秒)",
+				duelo.entorno_texto({"剩余秒数": TextoEstado.segundos_que_quedan(segundos_pasiva_1)})))
+	elif jugador.pasiva_1_desbloqueada and enfriamiento_pasiva_1 > 0:
 		textos.append(Idioma.formatear("【{技能名(4)}】冷却中(还剩{荆棘盾兵_被动1冷却}回合)",
 				duelo.entorno_texto({"荆棘盾兵_被动1冷却": enfriamiento_pasiva_1})))
 	return textos
@@ -210,6 +264,7 @@ func _entorno_habilidad_2(jugador: Jugador) -> Dictionary:
 		"荆棘盾兵_技能2层数": capas_habilidad_2,
 		"荆棘盾兵_技能2最多层数": Datos.entero(Datos.S_CLASES, "荆棘盾兵_技能2最多层数"),
 		"荆棘盾兵_技能2持续": Datos.entero(Datos.S_CLASES, "荆棘盾兵_技能2持续"),
+		"持续秒数": Idioma.texto_valor(dato_de_tiempo_real(Jugador.CLASE_ESCUDERO_ESPINAS, "技能2持续秒数")),
 	}
 
 
@@ -267,7 +322,7 @@ func coste_de_espinas(ia: IAEnemigo, habilidad: String) -> float:
 	var coste := 0.0
 	if sufrido > jugador.vida * Datos.num(Datos.S_CLASES, "荆棘盾兵_进阶触发线") / 100.0:
 		coste += _dano_extra_previsto(ia, dano_de_estallido(jugador) * Datos.num(Datos.S_CLASES, "荆棘盾兵_进阶伤害比例") / 100.0)
-	if jugador.pasiva_1_desbloqueada and enfriamiento_pasiva_1 == 0 \
+	if jugador.pasiva_1_desbloqueada and pasiva_1_lista() \
 			and sufrido > jugador.vida * Datos.num(Datos.S_CLASES, "荆棘盾兵_被动1触发线") / 100.0:
 		var valores := jugador.valores_habilidad
 		var defensa := defensa_en_combate(jugador)
