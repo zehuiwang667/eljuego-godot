@@ -105,6 +105,9 @@ var odio := Odio.new()
 var _pasos: int = 0
 var _acumulado: float = 0.0
 var _derrota_forzada_lanzada: bool = false
+## Los críticos de los compañeros del líder en la acción de ahora, [posición del personaje, posición del
+## enemigo], para que el líder responda cuando acabe (ClaseJugador.tras_critico_de_companero()).
+var _criticos_de_companeros: Array[Array] = []
 var _duelos: Dictionary = {}  # Unidad personaje → {Unidad enemigo → Duelo}
 var _duelos_propios: Dictionary = {}  # Unidad personaje → Duelo sin enemigo
 var _conexiones: Array[Array] = []  # [Signal, Callable] que se sueltan al acabar
@@ -439,7 +442,22 @@ func mover_unidad(unidad: Unidad, destino: Vector2i) -> void:
 func _gastar_accion(unidad: Unidad) -> void:
 	unidad.enfriamiento = unidad.enfriamiento_completo()
 	unidad_actuo.emit(unidad)
+	_responder_a_los_criticos()
 	_tras_accion(unidad)
+
+
+## El efecto de líder que reacciona a los críticos (el del 刺客): acabada la acción de un compañero, el líder
+## responde a cada crítico que hizo, si ese enemigo sigue en pie. No es una acción suya: no gasta la suya.
+func _responder_a_los_criticos() -> void:
+	var criticos := _criticos_de_companeros
+	_criticos_de_companeros = []
+	if not _lider_activo():
+		return
+	for critico in criticos:
+		var quien: Unidad = personajes[critico[0]]
+		var enemigo: Unidad = enemigos[critico[1]]
+		if quien != lider and enemigo.viva() and enemigo.esta_en_el_campo():
+			lider.clase.tras_critico_de_companero(duelo_entre(lider, enemigo), quien.jugador)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -497,18 +515,43 @@ func _tras_accion(actor: Unidad) -> void:
 
 
 ## El efecto de líder, al día: lo que da el líder (si sigue en pie y lo tiene desbloqueado) a cada
-## compañero en pie; a él y a los caídos, nada. Se llama tras cada acción (también al empezar la batalla)
-## y cuando cambian los stats de alguien.
+## compañero en pie (ataque, defensa y odio); a él y a los caídos, nada. Se llama tras cada acción (también
+## al empezar la batalla) y cuando cambian los stats de alguien. (El reparto de los golpes del 坦克 y la
+## respuesta a los críticos del 刺客 se miran en el momento: _lider_que_reparte(), _responder_a_los_criticos().)
 func _repartir_efecto_de_lider() -> void:
 	var ataque := 0.0
 	var defensa := 0.0
-	if lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado:
+	var cambio_de_odio := 0.0
+	if _lider_activo():
 		ataque = lider.clase.ataque_para_companeros(lider.jugador)
 		defensa = lider.clase.defensa_para_companeros(lider.jugador)
+		cambio_de_odio = lider.clase.odio_para_companeros(lider.jugador)
 	for personaje in personajes:
 		var recibe := personaje != lider and personaje.viva()
 		personaje.clase.ataque_de_equipo = ataque if recibe else 0.0
 		personaje.clase.defensa_de_equipo = defensa if recibe else 0.0
+		personaje.odio_de_equipo = cambio_de_odio if recibe else 0.0
+
+
+## Si el efecto de líder vale ahora: hay líder, sigue en pie y lo tiene desbloqueado.
+func _lider_activo() -> bool:
+	return lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado
+
+
+## Duelo.lider_que_reparte: el duelo del líder con el enemigo de `posicion_enemigo` si el líder se queda ahora
+## una parte de los golpes al personaje de `posicion_personaje` (el efecto está activo, no es él y su clase
+## reparte: ClaseJugador.parte_de_dano_de_companeros()); null si no.
+func _lider_que_reparte(posicion_personaje: int, posicion_enemigo: int) -> Duelo:
+	if _parte_que_se_queda_el_lider(personajes[posicion_personaje]) <= 0.0:
+		return null
+	return duelo_entre(lider, enemigos[posicion_enemigo])
+
+
+## El % de los golpes a `personaje` que se queda ahora el líder (0 si ninguno).
+func _parte_que_se_queda_el_lider(personaje: Unidad) -> float:
+	if not _lider_activo() or personaje == lider or not personaje.viva():
+		return 0.0
+	return lider.clase.parte_de_dano_de_companeros(lider.jugador)
 
 
 ## 放剧情杀(): el jefe de una derrota de guion deja a los personajes a 0 sin mirar acierto, defensa,
@@ -589,6 +632,14 @@ func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 			"队长攻击力": clase.ataque_de_equipo,
 			"队长防御力": clase.defensa_de_equipo,
 		}))
+	if personaje.odio_de_equipo != 0.0:
+		textos.append(Idioma.formatear("队长效果:嘲讽值{数值文字(队长嘲讽)}%", {"队长嘲讽": personaje.odio_de_equipo}))
+	var parte_del_lider := _parte_que_se_queda_el_lider(personaje)
+	if parte_del_lider > 0.0:
+		textos.append(Idioma.formatear("队长效果:{队长}替你承受{数值文字(承受比例)}%的伤害", {
+			"队长": Idioma.nombre_tres(lider.jugador.clase),
+			"承受比例": parte_del_lider,
+		}))
 	return textos
 
 
@@ -632,7 +683,9 @@ func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
 	# Un Callable a un método de este objeto no lo ata (solo guarda quién es): el duelo puede tenerlo.
 	duelo.alrededor = _duelos_alrededor.bind(posicion)
 	if enemigo != null:
-		duelo.golpe_acertado.connect(_al_acertar.bind(posicion, enemigos.find(enemigo)))
+		var posicion_enemigo := enemigos.find(enemigo)
+		duelo.golpe_acertado.connect(_al_acertar.bind(posicion, posicion_enemigo))
+		duelo.lider_que_reparte = _lider_que_reparte.bind(posicion, posicion_enemigo)
 	return duelo
 
 
@@ -651,9 +704,12 @@ func _duelos_alrededor(lado: int, posicion: int) -> Array[Duelo]:
 	return duelos
 
 
-## Un golpe de un personaje acertó a un enemigo: un golpe seguido más para el odio de esa pareja.
-func _al_acertar(_dano: float, posicion_personaje: int, posicion_enemigo: int) -> void:
+## Un golpe de un personaje acertó a un enemigo: un golpe seguido más para el odio de esa pareja; si fue
+## crítico de un compañero del líder, se apunta para que el líder responda al acabar la acción.
+func _al_acertar(_dano: float, critico: bool, posicion_personaje: int, posicion_enemigo: int) -> void:
 	odio.registrar_golpe(personajes[posicion_personaje], enemigos[posicion_enemigo])
+	if critico and personajes[posicion_personaje] != lider:
+		_criticos_de_companeros.append([posicion_personaje, posicion_enemigo])
 
 
 static func _vivas(unidades: Array[Unidad]) -> Array[Unidad]:

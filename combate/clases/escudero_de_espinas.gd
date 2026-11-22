@@ -85,6 +85,12 @@ func duracion_escudo() -> float:
 	return dato_de_tiempo_real(Jugador.CLASE_ESCUDERO_ESPINAS, "护盾持续秒数")
 
 
+## Efecto de líder (DISENO_ATB.md y respuesta L2 del 2026-11-21): el odio base de cada compañero baja el
+## 嘲讽降低 % (20), y con él su tope y su mínimo.
+func odio_para_companeros(_jugador: Jugador) -> float:
+	return -dato_de_lider(Jugador.CLASE_ESCUDERO_ESPINAS, "嘲讽降低")
+
+
 ## Rama 荆棘盾兵 de 计算防御力(): con la habilidad 2 puesta, defensa × (1 + capas × %). (Lo que le dé el
 ## líder en un combate en equipo se suma después, en defensa_en_combate(): el % no lo multiplica.)
 func defensa_de_la_clase(jugador: Jugador) -> float:

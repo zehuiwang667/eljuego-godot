@@ -25,6 +25,9 @@ var movimiento: float = 0.0  ## 移动距离: cada 每格距离 (10), una casill
 var alcance: float = 0.0  ## 攻击距离: cada 每格距离 (10), una casilla.
 ## 嘲讽值: el odio base de un personaje (tabla 角色; ver Odio). Los enemigos no tienen.
 var odio_base: float = 0.0
+## En cuánto cambia ahora su odio base por el efecto de líder, en % (el del 荆棘盾兵: −20). Lo pone
+## CombateATB al repartir el efecto de líder; 0 = nada.
+var odio_de_equipo: float = 0.0
 ## Segundos de juego que le faltan para poder actuar (0 = lista).
 var enfriamiento: float = 0.0
 ## Lo que un enemigo decidió hacer y aún no ha podido (ver IAATB): una Enemigo.Casilla o SIN_JUGADA.
@@ -94,6 +97,11 @@ func vida() -> float:
 
 func vida_maxima() -> float:
 	return jugador.vida_maxima() if es_personaje() else enemigo.vida_max
+
+
+## El odio base con el que cuenta ahora el odio (Odio): el de su clase con lo que le cambia el líder.
+func odio_base_actual() -> float:
+	return odio_base * (1.0 + odio_de_equipo / 100.0)
 
 
 ## Lo que tarda en volver a estar lista tras actuar: 基础冷却 / (速度 / 速度基准).

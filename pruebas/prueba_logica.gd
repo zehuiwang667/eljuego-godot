@@ -193,6 +193,7 @@ func _ready() -> void:
 	_probar_clases_en_segundos()
 	_probar_ia_en_segundos_contra_el_escudero()
 	_probar_areas_atb()
+	_probar_lideres_fase_9()
 	_probar_encuentros()
 	_probar_combates_atb_al_azar()
 	_probar_combates_atb_en_equipo()
@@ -4277,6 +4278,197 @@ func _probar_areas_atb() -> void:
 	_cierto(h.sin_tiradas_pendientes(), "estallido por tiempo: sin tiradas")
 
 
+## Fase 9: los efectos de líder del 坦克, el 荆棘盾兵 y el 刺客 (respuestas L1–L3), con los números a mano.
+func _probar_lideres_fase_9() -> void:
+	_empezar("Tiempo real: los efectos de líder del 坦克, el 荆棘盾兵 y el 刺客")
+	var jt := Jugador.crear(Jugador.CLASE_TANQUE)
+	_igual(Tanque.new().parte_de_dano_de_companeros(jt), 25.0, "el 坦克 se queda el 25 % de los golpes a sus compañeros")
+	_igual(EscuderoDeEspinas.new().odio_para_companeros(jt), -20.0, "el 荆棘盾兵 les baja el odio base un 20 %")
+	_igual(ClaseJugador.dato_de_lider(Jugador.CLASE_ASESINO, "攻击力比例"), 30.0, "el 刺客 responde con un 30 % de su ataque")
+	for clase: ClaseJugador in [ClaseJugador.new(), Guerrero.new(), Asesino.new()]:
+		_cierto(clase.parte_de_dano_de_companeros(jt) == 0.0 and clase.odio_para_companeros(jt) == 0.0, "las demás, ni reparto ni odio")
+
+	# 坦克 de líder en (0, 5), lejos; su compañero 战士 en (1, 3), al lado del slime (1, 2). El 坦克 tiene la
+	# habilidad 2 preparada, la pasiva 2 (devolvería un 5 %) y 1 de escudo. A los 10 s el slime sortea entre
+	# el 坦克 (150 − 5 × 4 = 130) y el 战士 (100 − 5 = 95): tirada 200 de 225, el 战士. Golpe normal (0),
+	# acierta (1), sin crítico (99): 15. El 战士 recibe 11,25 × lo que deja su defensa (45); el 坦克, 3,75 ×
+	# lo que deja la suya (80), menos 1 que le para el escudo, sin el −35 % de su habilidad 2, que sigue
+	# preparada, y sin devolver nada.
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 5), false,
+			[Vector2i(1, 3)] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	var tanque := b.guerrero
+	var companero := b.personajes[1]
+	var slime := b.enemigos[0]
+	var tt := tanque.clase as Tanque
+	b.combate.elegir_lider(tanque)
+	b.jugador.efecto_de_lider_desbloqueado = true
+	b.jugador.pasiva_2_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	b.arrancar()
+	b.jugador.energia = 100.0
+	b.esperar(5.6)
+	b.combate.ordenar(tanque, Duelo.Accion.HABILIDAD_2)
+	b.jugador.escudo = 1.0
+	b.leer(Idioma.ES)
+	b.azar.guion([1], [200.0, 0.0, 99.0])
+	b.esperar(4.4)
+	_igual(companero.jugador.vida, 100.0 - 11.25 * RESTO_GUERRERO, "el compañero recibe su 75 %")
+	_igual(b.jugador.vida, 120.0 - (3.75 * RESTO_TANQUE - 1.0), "el 坦克, su 25 %, por su defensa y su escudo")
+	_igual(b.jugador.escudo, 0.0, "que le para 1")
+	_cierto(tt.reduccion_proximo_golpe == 35.0 and tt.segundos_habilidad_2 > 0.0, "su habilidad 2 ni se gasta ni se le aplica")
+	_igual(slime.enemigo.vida, 200.0, "y no devuelve nada (ni la habilidad 2 ni la pasiva 2)")
+	_igual(b.leer(Idioma.ES), ["¡Slime usa【Golpe】!", "¡Recibes 9 de daño!", ">> Efecto de líder: te quedas el 25% del golpe a Guerrero.",
+			"¡Tu escudo bloquea 1 de daño!", "¡Recibes 1 de daño!"] as Array[String], "registro")
+	_igual(Idioma.unir(b.combate.textos_estado(companero), " | ")[Idioma.ES], "Efecto de líder: Tanque se queda el 25% del daño que recibes",
+			"el estado del compañero lo dice")
+	_cierto(not (Idioma.unir(b.combate.textos_estado(tanque), " | ")[Idioma.ES] as String).contains("líder"), "el del líder, no")
+	# Lo que devuelve el golpe (lo que cura 汲取) es lo de los dos: 20 → 15 al 战士 y 5 al 坦克.
+	b.azar.guion([1], [99.0])
+	var vida_companero := companero.jugador.vida
+	var vida_tanque := b.jugador.vida
+	var hecho := b.combate.duelo_entre(companero, slime).atacar_jugador(20.0)
+	_igual(hecho, 15.0 * RESTO_GUERRERO + 5.0 * RESTO_TANQUE, "el golpe devuelve lo que hizo a los dos")
+	_igual(vida_companero - companero.jugador.vida, 15.0 * RESTO_GUERRERO, "15 al compañero")
+	_igual(vida_tanque - b.jugador.vida, 5.0 * RESTO_TANQUE, "5 al 坦克")
+	_cierto(b.sin_tiradas_pendientes(), "reparto del 坦克: las tiradas justas")
+
+	# Si su parte lo deja a 0, cae como con cualquier golpe y su efecto se acaba: a los 20 s el 战士, solo,
+	# recibe el golpe entero (sin sorteo).
+	var m := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 5), false,
+			[Vector2i(1, 3)] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	var otro := m.personajes[1]
+	m.combate.elegir_lider(m.guerrero)
+	m.jugador.efecto_de_lider_desbloqueado = true
+	m.arrancar()
+	m.jugador.vida = 1.0
+	m.azar.guion([1, 1], [200.0, 0.0, 99.0, 0.0, 99.0])
+	m.esperar(10.0)
+	_cierto(not m.guerrero.esta_en_el_campo(), "su parte (2,45) lo tumba")
+	_igual(otro.jugador.vida, 100.0 - 11.25 * RESTO_GUERRERO, "el compañero recibe solo su 75 %")
+	var lineas := m.leer(Idioma.ES)
+	_cierto(lineas.has("Has caído..."), "la caída se dice (%s)" % [lineas])
+	_igual(m.combate.fase, CombateATB.Fase.EN_CURSO, "y el combate sigue")
+	m.esperar(10.0)
+	_igual(otro.jugador.vida, 100.0 - 11.25 * RESTO_GUERRERO - 15.0 * RESTO_GUERRERO, "sin líder, el golpe entero")
+	_cierto(m.sin_tiradas_pendientes(), "el 坦克 cae: las tiradas justas")
+	# Sin el efecto desbloqueado, no reparte.
+	var n := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 5), false,
+			[Vector2i(1, 3)] as Array[Vector2i], Jugador.CLASE_TANQUE)
+	n.combate.elegir_lider(n.guerrero)
+	n.arrancar()
+	n.azar.guion([1], [200.0, 0.0, 99.0])
+	n.esperar(10.0)
+	_igual(n.personajes[1].jugador.vida, 100.0 - 15.0 * RESTO_GUERRERO, "sin el efecto desbloqueado, el compañero recibe todo")
+	_igual(n.jugador.vida, 120.0, "y el 坦克, nada")
+
+	# 荆棘盾兵 de líder en (0, 2) y un 战士 en (0, 0); slimes en (3, 0) y (7, 5), quietos. El odio base del 战士
+	# pasa a 80: a 3 casillas, 80 − 15 = 65 (sin líder, 85); a 12, el mínimo, 50 % de 80 = 40 (sin líder, 50);
+	# con 16 golpes, el tope, 3 × 80 = 240, − 15 = 225 (sin líder, 285). El del líder, el suyo.
+	var s := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(3, 0), Vector2i(7, 5)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 0)] as Array[Vector2i], Jugador.CLASE_ESCUDERO_ESPINAS)
+	var escudero := s.guerrero
+	var guerrero := s.personajes[1]
+	var cerca := s.enemigos[0]
+	var lejos := s.enemigos[1]
+	for unidad in s.enemigos:
+		unidad.velocidad = 5.0
+	s.combate.elegir_lider(escudero)
+	s.jugador.efecto_de_lider_desbloqueado = true
+	s.arrancar()
+	_igual(guerrero.odio_de_equipo, -20.0, "el compañero lleva −20 % de odio base")
+	_igual(guerrero.odio_base_actual(), 80.0, "100 → 80")
+	_igual(s.combate.odio_de(guerrero, cerca), 65.0, "a 3 casillas: 65")
+	_igual(s.combate.odio_de(guerrero, lejos), 40.0, "a 12 casillas, el mínimo con la base del líder: 40")
+	_igual(s.combate.odio_de(escudero, cerca), 175.0, "el del líder, sin cambiar: 200 − 25")
+	for i in 16:
+		s.combate.odio.registrar_golpe(guerrero, cerca)
+	_igual(s.combate.odio_de(guerrero, cerca), 225.0, "con 16 golpes, el tope con la base del líder: 240 − 15")
+	_igual(Idioma.unir(s.combate.textos_estado(guerrero), " | ")[Idioma.ES], "Efecto de líder: odio -20%", "el estado del compañero lo dice")
+	_igual(Idioma.unir(s.combate.textos_estado(guerrero), " | ")[Idioma.ZH], "队长效果:嘲讽值-20%", "también en chino")
+	_cierto(s.combate.textos_estado(escudero).is_empty(), "el del líder, nada")
+	# Si cae el líder, se acaba: el 战士 se mueve a (0, 1) y, a 4 casillas, con sus 16 golpes vuelve al tope de
+	# siempre: 300 − 20 = 280.
+	s.esperar(5.0)
+	s.jugador.vida = 0.0
+	_cierto(s.combate.mover_personaje(guerrero, Vector2i(0, 1)), "el 战士 se mueve")
+	_cierto(not escudero.esta_en_el_campo(), "el líder ha caído")
+	_igual(guerrero.odio_de_equipo, 0.0, "y su efecto se acaba")
+	_igual(s.combate.odio_de(guerrero, cerca), 280.0, "el odio vuelve a ser el de siempre")
+
+	# 刺客 de líder, lejos (0, 5), con la pasiva 1 (+10 de crítico por capa) y luego la 2; un 战士 en (1, 3), al
+	# lado del slime (1, 2), que no actúa. A los 5 s el 战士 pega: acierta (1) y es crítico (0 < 5): 60 × 50 % ×
+	# 170 % × 0,75 = 38,25. El 刺客 responde sin tirar el acierto: 70 × 30 % = 21, sin crítico (99), × 0,75 =
+	# 15,75; su pasiva 1 gana una capa; sube su odio; no gasta su acción ni gana energía.
+	var a := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 5), false,
+			[Vector2i(1, 3)] as Array[Vector2i], Jugador.CLASE_ASESINO)
+	var asesino := a.guerrero
+	var ca := asesino.clase as Asesino
+	var amigo := a.personajes[1]
+	var objetivo := a.enemigos[0]
+	objetivo.velocidad = 5.0
+	a.combate.elegir_lider(asesino)
+	a.jugador.efecto_de_lider_desbloqueado = true
+	a.jugador.pasiva_1_desbloqueada = true
+	a.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	a.arrancar()
+	a.esperar(5.0)
+	a.leer(Idioma.ES)
+	a.azar.guion([1], [0.0, 99.0])
+	_cierto(a.combate.ordenar(amigo, Duelo.Accion.BASICO, objetivo), "el 战士 pega")
+	_igual(objetivo.enemigo.vida, 200.0 - 38.25 - 15.75, "su crítico y la respuesta del 刺客")
+	lineas = a.leer(Idioma.ES)
+	_cierto(lineas.has(">> Efecto de líder: ¡Guerrero hace un crítico y tú rematas!") and lineas.has("¡Le haces 16 de daño a Slime!"),
+			"registro (%s)" % [lineas])
+	_igual(ca.capas_pasiva_1, 1, "cuenta para su pasiva 1")
+	_igual(a.combate.odio.golpes_seguidos(asesino, objetivo), 1, "y para su odio")
+	_cierto(asesino.lista(), "no gasta su acción")
+	_igual(a.jugador.energia, 0.0, "ni le da energía")
+	# A los 10 s, otra vez; ahora el 刺客 hace crítico (0 < 30, con la capa): 21 × 200 % × 0,75 = 31,5. Cuenta para
+	# su 突破, pone su pasiva 2 en el slime y le quita la capa; y su crítico no hace responder a nadie.
+	a.jugador.pasiva_2_desbloqueada = true
+	a.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	a.esperar(5.0)
+	a.azar.guion([1], [0.0, 0.0])
+	a.combate.ordenar(amigo, Duelo.Accion.BASICO, objetivo)
+	_igual(objetivo.enemigo.vida, 146.0 - 38.25 - 31.5, "su respuesta, crítica")
+	_igual(a.jugador.asesino_criticos_seguidos, 1, "cuenta para su 突破")
+	_igual(objetivo.enemigo.reduccion_de_su_dano, 15.0, "y para su pasiva 2")
+	_igual(ca.capas_pasiva_1, 0, "el crítico le quita la capa")
+	var respuestas := 0
+	for linea in a.leer(Idioma.ES):
+		if linea.begins_with(">> Efecto de líder"):
+			respuestas += 1
+	_igual(respuestas, 1, "una sola respuesta: su propio crítico no hace responder a nadie")
+	_cierto(a.sin_tiradas_pendientes(), "respuesta del 刺客: las tiradas justas")
+	# Si el crítico del compañero tumba al enemigo, no hay nada a lo que responder.
+	var k := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(7, 0)] as Array[Vector2i], Vector2i(0, 5), false,
+			[Vector2i(1, 3)] as Array[Vector2i], Jugador.CLASE_ASESINO)
+	for unidad in k.enemigos:
+		unidad.velocidad = 5.0
+	k.combate.elegir_lider(k.guerrero)
+	k.jugador.efecto_de_lider_desbloqueado = true
+	k.arrancar()
+	k.enemigos[0].enemigo.vida = 1.0
+	k.esperar(5.0)
+	k.leer(Idioma.ES)
+	k.azar.guion([1], [0.0])
+	k.combate.ordenar(k.personajes[1], Duelo.Accion.BASICO, k.enemigos[0])
+	_cierto(not k.enemigos[0].esta_en_el_campo(), "el crítico lo tumba")
+	_cierto(not "\n".join(k.leer(Idioma.ES)).contains("Efecto de líder"), "y el 刺客 no responde")
+	_cierto(k.sin_tiradas_pendientes(), "enemigo tumbado: las tiradas justas")
+	# Sin el efecto desbloqueado, tampoco.
+	var q := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 5), false,
+			[Vector2i(1, 3)] as Array[Vector2i], Jugador.CLASE_ASESINO)
+	q.enemigos[0].velocidad = 5.0
+	q.combate.elegir_lider(q.guerrero)
+	q.arrancar()
+	q.esperar(5.0)
+	q.azar.guion([1], [0.0])
+	q.combate.ordenar(q.personajes[1], Duelo.Accion.BASICO, q.enemigos[0])
+	_igual(q.enemigos[0].enemigo.vida, 200.0 - 38.25, "sin el efecto desbloqueado, solo el golpe del 战士")
+	_cierto(q.sin_tiradas_pendientes(), "sin desbloquear: las tiradas justas")
+
+
 func _probar_encuentros() -> void:
 	_empezar("Encuentros por piso")
 	_igual(Encuentros.avance("第一章", 0), 0.0, "primer piso: t = 0")
@@ -4685,16 +4877,20 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 	var lider := combate.lider
 	var da_ataque := 0.0
 	var da_defensa := 0.0
+	var da_odio := 0.0
 	if lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado:
 		da_ataque = lider.clase.ataque_para_companeros(lider.jugador)
 		da_defensa = lider.clase.defensa_para_companeros(lider.jugador)
+		da_odio = lider.clase.odio_para_companeros(lider.jugador)
 	for personaje in combate.personajes:
 		var recibe := personaje != lider and personaje.viva()
 		if absf(personaje.clase.ataque_de_equipo - (da_ataque if recibe else 0.0)) > TOLERANCIA \
-				or absf(personaje.clase.defensa_de_equipo - (da_defensa if recibe else 0.0)) > TOLERANCIA:
-			return "efecto de líder mal repartido: %s / %s (el líder da %s / %s)" % [personaje.clase.ataque_de_equipo,
-					personaje.clase.defensa_de_equipo, da_ataque, da_defensa]
-	# El odio, entre el mínimo (50 % de la base) y el tope (3 × base); cada enemigo va a por uno del combate.
+				or absf(personaje.clase.defensa_de_equipo - (da_defensa if recibe else 0.0)) > TOLERANCIA \
+				or absf(personaje.odio_de_equipo - (da_odio if recibe else 0.0)) > TOLERANCIA:
+			return "efecto de líder mal repartido: %s / %s / %s (el líder da %s / %s / %s)" % [personaje.clase.ataque_de_equipo,
+					personaje.clase.defensa_de_equipo, personaje.odio_de_equipo, da_ataque, da_defensa, da_odio]
+	# El odio, entre el mínimo (50 % de la base) y el tope (3 × base), con la base que le deja el líder; cada
+	# enemigo va a por uno del combate.
 	var minimo := Datos.num_atb(Datos.A_ODIO, "下限比例") / 100.0
 	var tope := Datos.num_atb(Datos.A_ODIO, "上限倍数")
 	for unidad in combate.enemigos:
@@ -4702,7 +4898,8 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 			continue
 		for personaje in combate.personajes_en_pie():
 			var valor := combate.odio_de(personaje, unidad)
-			if valor < personaje.odio_base * minimo - TOLERANCIA or valor > personaje.odio_base * tope + TOLERANCIA:
+			var base := personaje.odio_base_actual()
+			if valor < base * minimo - TOLERANCIA or valor > base * tope + TOLERANCIA:
 				return "odio %s de un personaje para %s" % [valor, unidad.enemigo.nombre]
 		if unidad.objetivo != null and not combate.personajes.has(unidad.objetivo):
 			return "%s va a por alguien que no es del combate" % unidad.enemigo.nombre

@@ -250,9 +250,11 @@ func contramedida_al_revisar(_ia: IAEnemigo, _casilla: Enemigo.Casilla, _amenaza
 
 # ---------------------------------------------------------------------------------------------
 # Efecto de líder (队长效果, DISENO_ATB.md): lo que da la clase cuando su personaje es el líder del equipo
-# en el combate en tiempo real. Sus números van en 队长效果 de datos_atb.json. CombateATB lo pide tras
-# cada acción, mientras el líder siga en pie y lo tenga desbloqueado (Jugador.efecto_de_lider_desbloqueado),
-# y se lo da a cada compañero (ataque_de_equipo, defensa_de_equipo). Al líder no le suma nada.
+# en el combate en tiempo real. Sus números van en 队长效果 de datos_atb.json. Valen mientras el líder siga
+# en pie y lo tenga desbloqueado (Jugador.efecto_de_lider_desbloqueado), y solo para sus compañeros: al
+# líder no le hacen nada. Los de valores (ataque, defensa, odio) los reparte CombateATB tras cada acción
+# (ataque_de_equipo, defensa_de_equipo, Unidad.odio_de_equipo); los otros dos, en el momento: el reparto
+# de cada golpe a un compañero (Duelo.atacar_jugador()) y la reacción a sus críticos.
 # ---------------------------------------------------------------------------------------------
 
 ## Ataque de combate que da a cada compañero. `jugador` es el del líder. Por defecto, nada.
@@ -263,3 +265,27 @@ func ataque_para_companeros(_jugador: Jugador) -> float:
 ## Defensa de combate que da a cada compañero. Por defecto, nada.
 func defensa_para_companeros(_jugador: Jugador) -> float:
 	return 0.0
+
+
+## En cuánto cambia el odio base de cada compañero, en % (−20 = un 20 % menos; con él cambian su tope y su
+## mínimo). Por defecto, nada.
+func odio_para_companeros(_jugador: Jugador) -> float:
+	return 0.0
+
+
+## El % de cada golpe de un enemigo a un compañero que se queda el líder: se parte tras el acierto y el
+## crítico, y su parte la recibe él con Duelo.recibir_parte_de_un_golpe(). Por defecto, nada.
+func parte_de_dano_de_companeros(_jugador: Jugador) -> float:
+	return 0.0
+
+
+## Lo que hace el líder cuando un compañero (`companero`) hace un crítico al enemigo de `duelo` (el duelo
+## del líder con ese enemigo, que sigue vivo). CombateATB lo llama cuando acaba la acción del compañero,
+## una vez por crítico. Por defecto, nada.
+func tras_critico_de_companero(_duelo: Duelo, _companero: Jugador) -> void:
+	pass
+
+
+## Un número de la fila de `clase` en 队长效果 de datos_atb.json.
+static func dato_de_lider(clase: String, clave: String) -> float:
+	return float(Datos.tabla_atb(Datos.A_LIDER, clase)[clave])

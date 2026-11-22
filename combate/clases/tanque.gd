@@ -58,6 +58,12 @@ func duracion_escudo() -> float:
 	return dato_de_tiempo_real(Jugador.CLASE_TANQUE, "护盾持续秒数")
 
 
+## Efecto de líder (DISENO_ATB.md y respuestas L1 del 2026-11-21): se queda el 承受比例 % (25) de cada golpe a
+## un compañero, esté donde esté. Su parte es solo daño (Duelo.recibir_parte_de_un_golpe()).
+func parte_de_dano_de_companeros(_jugador: Jugador) -> float:
+	return dato_de_lider(Jugador.CLASE_TANQUE, "承受比例")
+
+
 ## 坦克普攻额外伤害(): con la pasiva 1, el básico suma un % de la defensa de combate.
 func dano_extra_basico(duelo: Duelo) -> float:
 	var jugador := duelo.jugador

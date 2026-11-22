@@ -158,6 +158,10 @@
 		{"函数": "EscuderoDeEspinas._frente_en_alto", "zh": "你使用了【{技能名(2)}】！防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%（{荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数}层，接下来{持续秒数}秒有效）", "es": "¡Usas【{技能名(2)}】! Defensa +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数} capas, durante {持续秒数} s)", "en": "You use【{技能名(2)}】! Defense +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数}/{荆棘盾兵_技能2最多层数} stacks, for {持续秒数} s)"},
 		{"函数": "EscuderoDeEspinas.textos_estado", "zh": "{技能名(2)}:防御力+{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}%({荆棘盾兵_技能2层数}层,还剩{剩余秒数}秒)", "es": "{技能名(2)}: defensa +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数} capas, quedan {剩余秒数} s)", "en": "{技能名(2)}: defense +{上色(数值文字(荆棘盾兵_技能2层数 * 当前技能等级[4]), '防御')}% ({荆棘盾兵_技能2层数} stacks, {剩余秒数} s left)"},
 		{"函数": "EscuderoDeEspinas.textos_estado", "zh": "【{技能名(4)}】冷却中(还剩{剩余秒数}秒)", "es": "【{技能名(4)}】en enfriamiento (quedan {剩余秒数} s)", "en": "【{技能名(4)}】on cooldown ({剩余秒数} s left)"},
-		{"函数": "Tanque._embestida_en_area", "zh": ">> 周围{范围}×{范围}格内没有敌人。", "es": ">> No hay ningún enemigo en las {范围}×{范围} casillas de tu alrededor.", "en": ">> There are no enemies in the {范围}×{范围} squares around you."}
+		{"函数": "Tanque._embestida_en_area", "zh": ">> 周围{范围}×{范围}格内没有敌人。", "es": ">> No hay ningún enemigo en las {范围}×{范围} casillas de tu alrededor.", "en": ">> There are no enemies in the {范围}×{范围} squares around you."},
+		{"函数": "Duelo.recibir_parte_de_un_golpe", "zh": ">> 队长效果：你替{队友}挡下了这一下的{上色(数值文字(承受比例), '伤害')}%！", "es": ">> Efecto de líder: te quedas el {上色(数值文字(承受比例), '伤害')}% del golpe a {队友}.", "en": ">> Leader effect: you take {上色(数值文字(承受比例), '伤害')}% of the hit on {队友}."},
+		{"函数": "Asesino.tras_critico_de_companero", "zh": ">> 队长效果：{队友}打出了暴击，你跟上一击！", "es": ">> Efecto de líder: ¡{队友} hace un crítico y tú rematas!", "en": ">> Leader effect: {队友} lands a crit, and you follow up!"},
+		{"函数": "CombateATB.textos_estado", "zh": "队长效果:嘲讽值{数值文字(队长嘲讽)}%", "es": "Efecto de líder: odio {数值文字(队长嘲讽)}%", "en": "Leader effect: aggro {数值文字(队长嘲讽)}%"},
+		{"函数": "CombateATB.textos_estado", "zh": "队长效果:{队长}替你承受{数值文字(承受比例)}%的伤害", "es": "Efecto de líder: {队长} se queda el {数值文字(承受比例)}% del daño que recibes", "en": "Leader effect: {队长} takes {数值文字(承受比例)}% of the damage you receive"}
 	]
 }

@@ -18,9 +18,10 @@ signal mensaje(texto: Dictionary)
 ## se imprime con 敌人智能_显示对策, que está apagado). Cada frase sale una vez por enemigo y combate.
 signal contramedida_ia(texto: Dictionary)
 ## Un golpe del personaje (atacar_enemigo()) acertó: le hizo `dano` al enemigo, aunque se lo parase su
-## escudo. Lo usa el combate en tiempo real para el odio (solo cuentan los golpes que aciertan); el daño
-## sin golpe (dano_extra_al_enemigo()) no lo avisa.
-signal golpe_acertado(dano: float)
+## escudo, y `critico` dice si fue crítico. Lo usa el combate en tiempo real para el odio (solo cuentan los
+## golpes que aciertan) y para el efecto de líder del 刺客; el daño sin golpe (dano_extra_al_enemigo()) no
+## lo avisa.
+signal golpe_acertado(dano: float, critico: bool)
 
 ## Lo que puede hacer el personaje con sus habilidades. Los valores son las teclas [1]–[4] del original.
 enum Accion { BASICO = 1, HABILIDAD_1 = 2, HABILIDAD_2 = 3, DEFINITIVA = 4 }
@@ -39,6 +40,10 @@ var ultimo_golpe_critico: bool = false
 ## Tiempo real: con qué pedirle a CombateATB los duelos de este personaje con los enemigos de un área
 ## alrededor de él (lado en casillas → Array[Duelo]). Por turnos, vacío: no hay campo.
 var alrededor: Callable
+## Tiempo real: con qué pedirle a CombateATB el duelo del líder con este enemigo cuando el líder se queda
+## una parte de cada golpe a este personaje (el efecto de líder del 坦克; → Duelo, o null si ahora no hay
+## reparto). Por turnos, vacío.
+var lider_que_reparte: Callable
 
 
 func _init(jugador_del_duelo: Jugador, clase_del_duelo: ClaseJugador, enemigo_del_duelo: Enemigo, azar_del_duelo: Azar) -> void:
@@ -156,7 +161,7 @@ func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_critica
 			decir("{敌人名字}的护盾挡住了{上色(round(护盾抵消), '护盾')}点伤害！", {"护盾抵消": parado})
 		enemigo.vida -= a_la_vida
 		decir("对{敌人名字}造成了{上色(round(扣生命值), '伤害')}点伤害！", {"扣生命值": a_la_vida})
-		golpe_acertado.emit(dano)
+		golpe_acertado.emit(dano, ultimo_golpe_critico)
 	# (Al portar 狂战士: su 狂战士攻击了一次() va aquí, antes de lo del crítico.)
 	if puede_criticar or critico_seguro:
 		clase.tras_decidir_critico(self, ultimo_golpe_critico)
@@ -261,6 +266,9 @@ func _avisar_contramedida() -> void:
 
 ## 敌人攻击玩家(): todo golpe del enemigo pasa por aquí.
 ## Acierto → crítico → defensa del personaje → _danar_jugador(). Devuelve el daño final (0 si falla).
+## En tiempo real, si el líder del equipo se queda una parte de los golpes a este personaje (efecto de líder
+## del 坦克), el golpe se parte tras el acierto y el crítico: este personaje recibe lo suyo como siempre y el
+## líder lo suyo (recibir_parte_de_un_golpe()); devuelve lo de los dos (lo que el enemigo ha hecho en total).
 func atacar_jugador(dano_base: float, puede_criticar: bool = false, acierto_seguro: bool = false) -> float:
 	var precision := 100.0 if acierto_seguro else enemigo.precision
 	var prob_critico := enemigo.prob_critico if puede_criticar else 0.0
@@ -271,7 +279,13 @@ func atacar_jugador(dano_base: float, puede_criticar: bool = false, acierto_segu
 	if Formulas.es_critico(azar, prob_critico):
 		decir("暴击！")
 		factor_critico = enemigo.dano_critico / 100.0
-	return _danar_jugador(dano_base * factor_critico * Formulas.resto_tras_defensa(clase.defensa_en_combate(jugador)))
+	var golpe := dano_base * factor_critico
+	var del_lider: Duelo = lider_que_reparte.call() if lider_que_reparte.is_valid() else null
+	if del_lider == null:
+		return _danar_jugador(golpe * Formulas.resto_tras_defensa(clase.defensa_en_combate(jugador)))
+	var parte := golpe * del_lider.clase.parte_de_dano_de_companeros(del_lider.jugador) / 100.0
+	var dano := _danar_jugador((golpe - parte) * Formulas.resto_tras_defensa(clase.defensa_en_combate(jugador)))
+	return dano + del_lider.recibir_parte_de_un_golpe(parte, jugador)
 
 
 ## 敌人对玩家造成伤害(): bonos/reducciones del personaje → escudo → vida → lo que hace su clase al
@@ -284,6 +298,32 @@ func _danar_jugador(dano: float) -> float:
 	# Solo cuenta como «recibir daño» si queda algo tras las reducciones (aunque lo pare el escudo).
 	var recibe_dano := dano > 0.0
 	var tenia_escudo := jugador.escudo > 0.0
+	var parado := _quitar_escudo_y_vida(dano)
+	if recibe_dano:
+		var escudo_roto := tenia_escudo and jugador.escudo <= 0.0
+		clase.al_recibir_dano(self, ClaseJugador.DanoRecibido.new(dano - parado, parado, escudo_roto, vida_antes))
+	return dano_final
+
+
+## Tiempo real: el líder de este duelo recibe `parte` de un golpe del enemigo a `companero` (efecto de líder
+## del 坦克, respuestas L1 del 2026-11-21). Pasa por su defensa, sus reducciones generales (no las de su
+## clase: su habilidad 2 ni la reduce ni se gasta) y su escudo, y es solo daño: no es un golpe que recibe él
+## (no llama a ClaseJugador.al_recibir_dano()). Si lo deja a 0, cae como con cualquier golpe. Devuelve lo que
+## le hizo tras las reducciones, contando lo que paró el escudo.
+func recibir_parte_de_un_golpe(parte: float, companero: Jugador) -> float:
+	decir(">> 队长效果：你替{队友}挡下了这一下的{上色(数值文字(承受比例), '伤害')}%！", {
+		"队友": Idioma.nombre_tres(companero.clase),
+		"承受比例": clase.parte_de_dano_de_companeros(jugador),
+	})
+	var dano := parte * Formulas.resto_tras_defensa(clase.defensa_en_combate(jugador))
+	dano *= Formulas.factor_bono_reduccion(bono_dano_recibido(), _reduccion_sin_la_de_la_clase())
+	_quitar_escudo_y_vida(dano)
+	return dano
+
+
+## Lo que queda de un golpe al personaje tras las reducciones: primero lo para su escudo y luego le quita
+## vida, con sus avisos. Devuelve lo que paró el escudo.
+func _quitar_escudo_y_vida(dano: float) -> float:
 	var parado := 0.0
 	if jugador.escudo > 0.0 and dano > 0.0:
 		parado = minf(jugador.escudo, dano)
@@ -292,10 +332,13 @@ func _danar_jugador(dano: float) -> float:
 		decir("护盾抵消了{上色(round(护盾抵消), '护盾')}点伤害！", {"护盾抵消": parado})
 	jugador.vida -= dano
 	decir("你受到了{上色(round(造成的伤害), '伤害')}点伤害！", {"造成的伤害": dano})
-	if recibe_dano:
-		var escudo_roto := tenia_escudo and jugador.escudo <= 0.0
-		clase.al_recibir_dano(self, ClaseJugador.DanoRecibido.new(dano, parado, escudo_roto, vida_antes))
-	return dano_final
+	return parado
+
+
+## La reducción del daño recibido sin la de la clase (la de los golpes que recibe él, como la habilidad 2
+## del 坦克): las generales del personaje y lo que el enemigo hace de menos, con el tope de siempre.
+func _reduccion_sin_la_de_la_clase() -> float:
+	return minf(jugador.reduccion_dano_recibido + reduccion_del_enemigo(), Formulas.reduccion_maxima())
 
 
 # ---------------------------------------------------------------------------------------------

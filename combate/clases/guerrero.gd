@@ -88,7 +88,7 @@ func defensa_para_companeros(jugador: Jugador) -> float:
 
 
 static func _parte_compartida() -> float:
-	return float(Datos.tabla_atb(Datos.A_LIDER, Jugador.CLASE_GUERRERO)["共享比例"]) / 100.0
+	return dato_de_lider(Jugador.CLASE_GUERRERO, "共享比例") / 100.0
 
 
 ## Contra un enemigo van el básico y la habilidad 2 (自信一击); lo demás es sobre sí mismo.

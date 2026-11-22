@@ -190,6 +190,15 @@ func _romper_el_ritmo(duelo: Duelo) -> void:
 	})
 
 
+## Efecto de líder (DISENO_ATB.md y respuestas L3 del 2026-11-21): cuando un compañero hace un crítico, le
+## hace a ese enemigo un 攻击力比例 % (30) de su ataque, esté donde esté y esté listo o no (no gasta su
+## acción). No falla y puede ser crítico; es un golpe suyo: sube su odio y cuenta para sus pasivas y su 突破
+## (tras_decidir_critico()). No da energía (no es el básico).
+func tras_critico_de_companero(duelo: Duelo, companero: Jugador) -> void:
+	duelo.decir(">> 队长效果：{队友}打出了暴击，你跟上一击！", {"队友": Idioma.nombre_tres(companero.clase)})
+	duelo.atacar_enemigo(dato_de_lider(Jugador.CLASE_ASESINO, "攻击力比例"), 0.0, true, false, false, true)
+
+
 ## Rama 刺客 de 回合结束(): la pasiva 2 solo vale para el próximo turno del enemigo; al acabar ese
 ## turno se pierde, le haya dado o no. Sin aviso, como en el original.
 func fin_de_turno(_duelo: Duelo, quien: StringName) -> void:

@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ## El odio de un personaje para un enemigo:
 ##     odio = max(min(base + 10 · x^1.1, 3 · base) − 5 · casillas, 50 % · base)
-##   · base: su 嘲讽值 (tabla 角色 de datos_atb.json; Unidad.odio_base).
+##   · base: su 嘲讽值 (tabla 角色 de datos_atb.json; Unidad.odio_base), con lo que le cambie el efecto de
+##     líder (el del 荆棘盾兵, −20 %: respuesta L2; Unidad.odio_base_actual()).
 ##   · x: los golpes seguidos que le lleva dados ahora a ese enemigo. Solo cuentan los que aciertan. x baja 1
 ##     cada 7,5 s; un golpe nuevo suma 1 y vuelve a empezar la cuenta. El bono es el de los golpes de ahora
 ##     (T1): con 3 golpes, +33,5; al bajar a 2, +21,4.
@@ -131,7 +132,7 @@ func segundos_para_bajar(personaje: Unidad, enemigo: Unidad) -> float:
 
 ## El odio de `personaje` para `enemigo` ahora (los dos en el campo).
 func odio(personaje: Unidad, enemigo: Unidad) -> float:
-	return valor(personaje.odio_base, golpes_seguidos(personaje, enemigo), Campo.distancia(personaje, enemigo))
+	return valor(personaje.odio_base_actual(), golpes_seguidos(personaje, enemigo), Campo.distancia(personaje, enemigo))
 
 
 ## El odio de cada uno de `candidatos` para `enemigo`, en el mismo orden.
