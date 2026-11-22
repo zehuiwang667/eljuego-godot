@@ -239,6 +239,36 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
   para probar** (escena y pruebas, hasta 4), aunque en el juego no se podrá: la regla de uno por linaje (E2) se
   aplicará al elegir el equipo (fase 13), no en el combate.
 
+### Efectos de líder y tiempo real de 坦克, 荆棘盾兵 y 刺客 (fase 9), respuestas del 2026-11-21
+
+- **坦克, efecto de líder** (L1): el golpe a un compañero se parte **tras el acierto y el crítico**; luego cada parte
+  pasa por la defensa, las reducciones y el escudo de quien la recibe (el 75 % por los del compañero, el 25 % por los
+  del 坦克), como en el ejemplo del PDF. Su parte es **solo daño**: no cuenta como un golpe que recibe él (ni gasta
+  su habilidad 2 preparada ni hace saltar su pasiva 2). Si su parte lo deja a 0, **cae como con cualquier golpe** (se
+  acaba su efecto de líder; el compañero solo recibe su 75 %). Vale **esté donde esté** en el campo. La reducción de
+  su habilidad 2 preparada (−35 %) **no se aplica** a su parte (ni la reduce ni se gasta: sigue esperando a un golpe
+  de verdad).
+- **荆棘盾兵, efecto de líder** (L2): el −20 % es **sobre el odio base** de cada compañero (el 嘲讽值 de la tabla): su
+  base pasa a ser el 80 %, así que bajan con ella su tope (×3) y su mínimo (50 %); los golpes suman lo de siempre.
+  Ejemplo: un 战士 (100) a 3 casillas y sin golpes, 80 − 15 = 65.
+- **刺客, efecto de líder** (L3): lo hace **siempre**, esté donde esté, listo o enfriándose; no gasta su acción ni
+  cambia su enfriamiento. Ese golpe del 30 % **no falla** (acierta siempre), **sube su odio** con ese enemigo (cuenta
+  como un golpe suyo que acierta), **cuenta para sus pasivas** (capas de la pasiva 1, la pasiva 2 y gastar la subida
+  de la habilidad 2) y **para su 突破** (la racha de críticos seguidos).
+- **Pasiva 2 del 刺客 en tiempo real** («触发暴击时,敌人5秒内造成的伤害-15%»): **el enemigo al que le hizo el crítico**
+  hace ese % menos de daño **a cualquier personaje** durante 5 s.
+- **Estallido del escudo del 荆棘盾兵** (玻璃脆盾): «de cualquier manera que se rompa el escudo, hace daño a todos los
+  enemigos cercanos de un área de 3×3, con centro en el personaje». Vale cuando se lo rompe un golpe, cuando lo gasta
+  la definitiva y cuando se acaba por tiempo (entonces, a la mitad, como dice la descripción).
+- **Escudos de 15 s** (坦克 y 荆棘盾兵): **cualquier escudo que ganen** (también el de la pasiva 1 del 荆棘盾兵, 应激)
+  vuelve a empezar los 15 s de todo el escudo, como volver a usar la habilidad 1.
+- **Definitiva del 坦克** (护盾冲击): **en área de 3×3** alrededor de él ya en esta fase, como dice la descripción
+  («以自身为中心的3x3范围伤害»). **No falla** (acierta a todos los del área); **siempre gasta** el escudo y la energía;
+  si no hay ningún enemigo en esas 9 casillas, **se usa igual** y gasta el escudo, la energía y la acción. (Es sobre
+  sí mismo: no hay que elegir enemigo.)
+- **Contraataque de la pasiva avanzada del 荆棘盾兵** (golpe de más del 30 % de la vida): **solo al enemigo que pegó**
+  (no es un estallido del escudo).
+
 ## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
 
 Lo que dijo el usuario va tal cual. Lo que pasa entre el primer piso y el último lo dejó decidir a Claude
@@ -286,7 +316,8 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 **Para el odio y el equipo**
 - T1–T4 y E1–E3: contestadas el 2026-11-21 (ver «Respuestas del usuario»).
 
-**Para los efectos de líder de la fase 9 (las clases que pasan a tiempo real: 坦克, 荆棘盾兵, 刺客)**
+**Para los efectos de líder de la fase 9 (las clases que pasan a tiempo real: 坦克, 荆棘盾兵, 刺客)**: contestadas el
+2026-11-21 (ver «Respuestas del usuario», «Efectos de líder y tiempo real… (fase 9)»).
 - L1. 坦克 (se queda el 25 % del daño que reciben los compañeros; ejemplo del PDF: el enemigo hace 100 → el
   compañero recibe 75 − defensa y el 坦克 25 − defensa): ¿se reparte después del acierto y del crítico, y cada
   parte pasa por la defensa, las reducciones y el escudo de quien la recibe? ¿Su parte cuenta como «recibir

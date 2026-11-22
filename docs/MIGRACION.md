@@ -797,6 +797,74 @@ Las respuestas del usuario (T1–T4, E1–E3 y las de seguimiento) están en `DI
   (daño recibido del 坦克, odio del 荆棘盾兵, golpe extra del 刺客). Cómo se desbloquea el efecto de líder lo dirá el
   usuario. Uno por linaje, al elegir el equipo (fase 13). Cuánto influye el odio según el nivel de IA (fase 11).
 
+## Fase 9 — 坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder: estructura propuesta (2026-11-22)
+
+Con las respuestas a L1–L3 y a las de seguimiento (todas en `DISENO_ATB.md`, «Efectos de líder y tiempo real de
+坦克, 荆棘盾兵 y 刺客 (fase 9)»). El combate por turnos no cambia: lo nuevo solo pasa en tiempo real
+(`Duelo.en_tiempo_real()`), y la diferencial lo vigila.
+
+1. **`datos/datos_atb.json`**, cada número con su 出处:
+   - sección nueva 技能, por clase: 坦克 (护盾持续秒数 15, 技能2持续秒数 10, 大招范围 3), 刺客 (被动2持续秒数 5),
+     荆棘盾兵 (护盾持续秒数 15, 技能2持续秒数 15, 被动1冷却秒数 20, 护盾到时伤害比例 50, 破盾范围 3). La habilidad 2 y
+     la pasiva 1 del 荆棘盾兵 salen de la descripción, no de la regla de 5 s por turno (con ella serían 10 s y 15 s);
+   - 队长效果: 坦克 (承受比例 25), 荆棘盾兵 (嘲讽降低 20), 刺客 (攻击力比例 30);
+   - textos nuevos en zh/es/en: la versión en segundos de los avisos y las líneas de estado que hoy dicen turnos, el
+     escudo que se acaba, el estallido por tiempo y los de los tres efectos de líder.
+2. **El tiempo en las clases**: gancho nuevo `ClaseJugador.avanzar_tiempo(duelo, segundos)`, que `CombateATB` llama en
+   cada paso del reloj para cada personaje en pie (`fin_de_turno()` sigue sin llamarse en tiempo real). Cada clase
+   lleva sus segundos junto a sus turnos, como `Enemigo.segundos_*`:
+   - escudo con duración, en la base (sirve para toda clase cuyo escudo dure: hoy 坦克 y 荆棘盾兵): cualquier escudo
+     que ganen vuelve a empezar los 15 s; al acabarse se va entero, con aviso, y llama a `al_acabarse_el_escudo()`
+     (lo usa el 荆棘盾兵); su estado dice los segundos que le quedan;
+   - 坦克: la habilidad 2 vale 10 s; la gasta el primer daño de cualquier enemigo y, si no llega, se pierde con aviso;
+   - 刺客: la pasiva 2 se le pone al enemigo del crítico (en `Enemigo`, 5 s): hace ese % menos de daño a cualquiera
+     (entra como reducción del daño que recibe cada uno, con el tope de siempre, como en el original); otro crítico al
+     mismo enemigo vuelve a empezar los 5 s (no se acumula) y se acaba sin aviso, como en el original; sale en el
+     estado del enemigo;
+   - 荆棘盾兵: la habilidad 2 dura 15 s (usarla otra vez vuelve a empezar la cuenta) y la pasiva 1 se enfría 20 s.
+3. **Áreas de 3×3** (`Campo`: las 9 casillas alrededor, diagonales incluidas; un 2×2 cuenta si alguna de sus casillas
+   cae dentro). El duelo le pide a `CombateATB` los duelos del personaje con los enemigos del área
+   (`Duelo.duelos_alrededor()`, con un Callable que no ata los objetos; por turnos, el único enemigo):
+   - definitiva del 坦克: en tiempo real es sobre sí mismo; pega escudo × % a cada enemigo del área, no falla ni es
+     crítica y siempre gasta escudo y energía (también sin nadie en el área); cada golpe sube su odio con ese enemigo;
+   - estallido del escudo del 荆棘盾兵: a todos los del área, se lo rompa un golpe, lo gaste la definitiva o se acabe
+     por tiempo (entonces, al 50 %). El contraataque de la pasiva avanzada sigue yendo solo al que pegó.
+4. **Efectos de líder**: ganchos nuevos en `ClaseJugador`, neutros por defecto (nada de `match` por clase):
+   - `parte_de_dano_de_companeros()` (坦克, 25 %): el golpe a un compañero se parte tras el acierto y el crítico; el
+     compañero recibe su 75 % como siempre, y el 坦克 su 25 % por su defensa, sus reducciones generales (no las de su
+     clase: la habilidad 2 ni la reduce ni se gasta) y su escudo, sin `al_recibir_dano()`. Puede tumbarlo. Esté donde
+     esté;
+   - `odio_para_companeros()` (荆棘盾兵, −20 %): el odio base de cada compañero, al 80 % (con él bajan el tope y el
+     mínimo);
+   - `tras_critico_de_companero(duelo)` (刺客): golpe del 30 % de su ataque, que no falla, puede ser crítico y cuenta
+     para su odio, sus pasivas y su 突破; no gasta su acción;
+   - `CombateATB` los reparte y los quita como los de ataque y defensa (si cae el líder, se acaban). El estado de cada
+     compañero dice lo que le da el líder.
+5. **Lo compartido con el combate por turnos** (`Duelo`, las tres clases, `Enemigo`): solo se añade lo que usa el
+   tiempo real (un acierto seguro que no fuerza el crítico, que el aviso de golpe acertado diga si fue crítico, los
+   duelos del área, el reparto del 坦克, la reducción que el 刺客 le pone al enemigo). Por turnos sale lo mismo.
+6. **IA de nivel 5**: la revisión (`contramedida_al_revisar()`) va en cada decisión, que en tiempo real se toma justo
+   antes de cada acción del enemigo. El 荆棘盾兵 mira su pasiva 1 en segundos; el 刺客, si el enemigo que decide lleva su
+   pasiva 2. Si un enemigo espera con la jugada guardada (no puede ni moverse ni pegar), la hace sin volver a
+   pensarla, como en las fases 7 y 8.
+7. **Escena y piloto**: `escena_atb` deja elegir la clase de cada uno de los 4 puestos (战士, 坦克, 刺客, 荆棘盾兵 o
+   nadie; se pueden repetir para probar; uno por linaje irá al elegir equipo, fase 13): `--clases=坦克,刺客,荆棘盾兵,战士`
+   (o sus posiciones); `--equipo=N` sigue valiendo (N 战士). `PilotoATB` no necesita cambios: ya juega cualquier clase
+   con los ganchos de siempre.
+8. **Pruebas**: las duraciones en segundos y cada efecto de líder con números a mano; las áreas; combates enteros con
+   equipos de varias clases y semilla; la diferencial; una captura de `escena_atb` con un equipo de varias clases.
+
+Decisiones mías, para que el usuario las corrija:
+- el golpe del 刺客 líder sale cuando acaba la acción del compañero (no a mitad de ella), no da energía y no sale si el
+  enemigo ya cayó;
+- con el reparto del 坦克, primero se dice el daño del compañero y luego el suyo; 汲取 cura de los dos; también se
+  parten 自爆 y 俱焚 (el 剧情杀, no);
+- la IA de ahora no sabe del reparto, de las áreas ni de la pasiva 2 del 刺客 cuando el enemigo va a por otro (irá con
+  la IA nueva, fase 11).
+
+Partes (un commit cada una): (1) datos y duraciones en segundos; (2) áreas de 3×3; (3) efectos de líder; (4) escena,
+combates simulados con varias clases y captura; (5) arreglos de la revisión; (6) docs.
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
