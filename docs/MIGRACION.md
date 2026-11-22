@@ -962,6 +962,55 @@ se repite aquí; las decisiones que no venían escritas:
   de la pasiva 2 del 刺客 en otros personajes; cómo se desbloquea el efecto de líder (lo dirá el usuario); las 6
   clases que faltan, con sus efectos de líder y sus escudos que duran (fase 10: ver la nota tras el «Plan»).
 
+## Fase 10, 前线装甲: estructura propuesta (2026-11-22)
+
+Con las respuestas del usuario (S1, S3 y las del tiempo real, en `DISENO_ATB.md`, «前线装甲 en tiempo real (fase
+10)»). Solo en tiempo real: no hace falta que funcione por turnos (no entra en `escena_prueba` ni en la diferencial).
+
+1. **Datos** (`datos_atb.json`, cada número con su 出处): sección nueva **转职** con los stats fijos del 前线装甲
+   (vida 100, ataque 45, defensa 100); en **技能**, 前线装甲: 护盾持续秒数 15, 大招选择秒数 7, 进阶防御力起点 150,
+   进阶每多少防御力 15; en **队长效果**, 前线装甲: 起点 150, 每多少防御力 10, 每次加成 1. Textos nuevos en zh/es/en
+   (los que hoy dicen «下个回合», los 7 s, perder la carga al moverse…). Y el texto de la pasiva avanzada de
+   descripciones_habilidades.json, a 150 / 15 (cambio del usuario).
+2. **El 转职 con stats fijos** (`Jugador.evolucionar()`, compartido): si la clase nueva tiene fila en 转职 de
+   datos_atb.json, vida, ataque y defensa base pasan a ser esos (sin `match`: lo dicen los datos). Hoy solo el 前线装甲.
+3. **Ganchos nuevos en `ClaseJugador`**, neutros por defecto:
+   - `bloqueo(duelo)` (前线装甲格挡()): `Duelo._danar_jugador()` lo resta tras las reducciones y antes del escudo, con
+     su aviso; si deja el golpe a 0 no cuenta como recibir daño. `IAEnemigo._bloqueo_del_jugador()` pasa a preguntarlo;
+   - `accion_disponible(duelo, accion)` (更新可选行动()): qué botones se pueden usar ahora; lo miran `CombateATB.ordenar()`,
+     la escena y el piloto;
+   - `puede_moverse(duelo)`: con cargas de la habilidad 2, no; `CombateATB.destinos()` y `mover_personaje()` lo miran;
+   - `sigue_lista_tras(duelo, accion)`: la definitiva no entra en enfriamiento;
+   - `al_gastar_la_accion(duelo, accion)` (con una constante para «moverse»): moverse con el golpe de la habilidad 1
+     pendiente lo pierde; usar otra cosa en los 7 s de la definitiva pierde su efecto.
+4. **`combate/clases/blindado_de_vanguardia.gd`** (`BlindadoDeVanguardia extends ClaseJugador`), dado de alta en el
+   Registro: habilidad 1 en sus tres formas (sin nada: escudo + 25 de energía + golpe pendiente; con cargas: soltarlas;
+   en los 7 s de la definitiva: escudo y golpe al momento sin energía), habilidad 2 (cargas; 2 de golpe tras la
+   definitiva), definitiva (escudo que sustituye al que hubiera, energía a 0, 7 s), pasiva 1 (capas de defensa todo
+   el combate), pasiva 2 (格挡 mientras hay carga), pasiva avanzada (150 / 15), escudo de 15 s, efecto de líder
+   (`defensa_para_companeros()`: decenas completas de su defensa de combate por encima de 150), estado y textos.
+5. **IA de nivel 5**: `golpes_previstos()` (玩家最强一击: con el golpe pendiente, solo ese; con cargas, soltarlas, sin
+   básico; en los 7 s, el golpe al momento con el escudo que ganaría), `contramedida_activa()` (主动对策: si carga,
+   变硬 si conviene parar, si no el ataque más doloroso, y si ese es el golpe normal, esperar si puede; frase copiada
+   del Python) y el 格挡 en lo que calcula de cada golpe.
+6. **`CombateATB`**: `ordenar()` mira `accion_disponible()`; sin enfriamiento tras la definitiva (sí se mira quién cae
+   y el efecto de líder); `accion_disponible(personaje, accion)` pública para la pantalla.
+7. **Escena y piloto**: el 前线装甲 en `--clases=` (posición 4) y en los botones (los que no se pueden usar, apagados);
+   el piloto prueba solo lo disponible.
+8. **Pruebas** (`prueba_logica`, vistas en rojo antes): cada habilidad, pasiva, duración (15 s, 7 s) y el efecto de
+   líder con números a mano; el 转职 a 100 / 45 / 100; combates simulados de varias clases con el 前线装甲; la
+   diferencial (se toca Duelo, ClaseJugador, IAEnemigo, Jugador y CombateATB); captura con `--captura`.
+
+Decisiones mías, para que el usuario las corrija:
+- con el golpe de la habilidad 1 pendiente se puede mover haya o no enemigos al alcance (y pierde la carga y su 格挡;
+  el escudo se queda);
+- como en eljuego.py: si el golpe de la habilidad 1 falla, se pierde; si soltar las cargas falla, se quedan;
+- el escudo de la definitiva también dura 15 s; si pasan los 7 s sin usar nada, un aviso;
+- 不能喝药水: no hay pociones todavía; el gancho `accion_disponible()` servirá cuando lleguen (fase 12).
+
+Partes (un commit cada una): (1) datos, 转职 y ganchos compartidos (diferencial); (2) la clase y su IA; (3) CombateATB,
+escena, piloto, combates simulados y captura; (4) arreglos de la revisión; (5) docs.
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):

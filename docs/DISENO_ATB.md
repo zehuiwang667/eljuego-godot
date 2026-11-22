@@ -269,6 +269,33 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
 - **Contraataque de la pasiva avanzada del 荆棘盾兵** (golpe de más del 30 % de la vida): **solo al enemigo que pegó**
   (no es un estallido del escudo).
 
+### 前线装甲 en tiempo real (fase 10), respuestas del 2026-11-22
+
+- **Stats** (S1, solo para el 前线装甲): **fijos, los del PDF**: al hacer el 转职, vida, ataque y defensa base pasan a
+  ser **100 / 45 / 100** (como 虎杖 y 拳脚武师), en vez de los % de 转职数值改动 (−20 / −20 / +50 %). Los extras
+  (amuletos…) se quedan. El 荆棘盾兵 y los demás, cuando toque cada uno.
+- **Pasiva avanzada** (S3): **manda el PDF**: por encima de **150** de defensa, **cada 15** → +1 % de daño hecho
+  (en eljuego.py y descripciones_habilidades.json, 200 / 10).
+- **Efecto de líder**: cuenta **su defensa de combate** en ese momento (con las capas de su pasiva 1), así que sube y
+  baja durante el combate; solo las decenas completas por encima de 150.
+- **Escudo**: **15 s, como el 坦克**: cualquier escudo que gane vuelve a empezar los 15 s; al acabarse se va entero
+  (en eljuego.py no se acaba).
+- **Habilidad 1 sin carga** (蓄力冲击: escudo, 25 de energía y el golpe «el turno siguiente»): el turno siguiente es
+  **al acabar su enfriamiento** («等冷却好了就算一回合»). Entonces queda listo y **el golpe se suelta eligiendo un
+  enemigo al alcance** (no es automático; no gasta energía); soltarlo gasta la acción y empieza otro enfriamiento.
+  Mientras no lo suelta, **puede dejarlo cargado** (esperar sin límite) **o moverse, y entonces pierde la carga**. No
+  puede hacer otra cosa (ni básico, ni habilidad 2, ni definitiva, ni pociones).
+- **Con cargas de la habilidad 2** (勾践式): solo la 1 (soltarlas contra un enemigo al alcance) o la 2 (seguir
+  cargando), como en eljuego.py: ni básico, ni definitiva, ni pociones, y **tampoco moverse**.
+- **Definitiva** (憋坨大的): **no entra en enfriamiento**; durante **7 s** la habilidad 1 golpea al momento sin gastar
+  energía y la 2 carga 2 veces de golpe (después de cualquiera de las dos, enfriamiento). En esos 7 s **puede hacer
+  cualquier cosa** (básico, moverse…), pero entonces **pierde el efecto**. Si pasan los 7 s sin usar nada, **se pierde
+  el efecto y sigue listo** (sin enfriamiento).
+- **Escudo de la definitiva**: **sustituye al que tenga** (descripción nueva: «护盾不叠加,重新使用会覆盖之前的护盾»; en
+  eljuego.py se suma). El de la habilidad 1 sí se suma.
+- **格挡** (pasiva 2): vale **mientras haya carga**: desde que usa la habilidad 1 hasta que suelta (o pierde) su golpe
+  —enfriamiento y espera incluidos— y mientras tenga cargas de la 2. No durante los 7 s de la definitiva.
+
 ## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
 
 Lo que dijo el usuario va tal cual. Lo que pasa entre el primer piso y el último lo dejó decidir a Claude
