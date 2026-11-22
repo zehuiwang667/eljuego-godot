@@ -315,8 +315,9 @@ func _paso() -> void:
 	# Lo que dura segundos en las clases de los personajes (escudos, habilidades, enfriamientos de pasivas).
 	for personaje in _vivas(personajes):
 		personaje.clase.avanzar_tiempo(duelo_propio(personaje), PASO)
-	# Lo que pasa con el tiempo puede tumbar a alguien (el escudo del 荆棘盾兵 estalla al acabarse).
-	if _hay_caidos_en_el_campo():
+	# Lo que pasa con el tiempo puede tumbar a alguien (el escudo del 荆棘盾兵 estalla al acabarse), o dejar por
+	# debajo de 1 al jefe de una derrota de guion: se mira como tras una acción.
+	if _hay_caidos_en_el_campo() or (jefe_invencible != null and jefe_invencible.enemigo.vida < 1.0):
 		_tras_accion(null)
 		if fase != Fase.EN_CURSO:
 			return
@@ -447,13 +448,14 @@ func _gastar_accion(unidad: Unidad) -> void:
 
 
 ## El efecto de líder que reacciona a los críticos (el del 刺客): acabada la acción de un compañero, el líder
-## responde a cada crítico que hizo, si ese enemigo sigue en pie. No es una acción suya: no gasta la suya.
+## responde a cada crítico que hizo, si ese enemigo sigue en pie. No es una acción suya: no gasta la suya. Si
+## el combate ya ha acabado (una orden dada desde una señal en medio), nada.
 func _responder_a_los_criticos() -> void:
 	var criticos := _criticos_de_companeros
 	_criticos_de_companeros = []
-	if not _lider_activo():
-		return
 	for critico in criticos:
+		if fase != Fase.EN_CURSO or not _lider_activo():
+			return
 		var quien: Unidad = personajes[critico[0]]
 		var enemigo: Unidad = enemigos[critico[1]]
 		if quien != lider and enemigo.viva() and enemigo.esta_en_el_campo():

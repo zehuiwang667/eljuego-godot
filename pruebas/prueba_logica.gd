@@ -200,6 +200,7 @@ func _ready() -> void:
 	_probar_combates_atb_varias_clases()
 	_probar_revision_atb()
 	_probar_revision_fase_8()
+	_probar_revision_fase_9()
 	_probar_textos_sin_huecos()
 	_probar_claves_del_codigo()
 	print("")
@@ -4867,6 +4868,28 @@ func _probar_revision_fase_8() -> void:
 	_cierto(lineas.has("¡Le haces 22 de daño a Slime!"), "y el golpe del compañero va sin el efecto de líder (22, no 26)")
 	_igual(b.eventos.count("fin victoria"), 1, "victoria, una sola vez")
 	_cierto(b.sin_tiradas_pendientes(), "las tiradas justas")
+
+
+## Lo que encontró la revisión de la fase 9.
+func _probar_revision_fase_9() -> void:
+	_empezar("Tiempo real: lo que encontró la revisión de la fase 9")
+	# El jefe de una derrota de guion no baja de 1 tampoco con lo que pasa con el tiempo, aunque no llegue a 0:
+	# con 13,5 de vida, el estallido por tiempo del escudo del 荆棘盾兵 (13,125) lo deja en 0,375.
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_ESCUDERO_ESPINAS)
+	var jefe := b.enemigos[0]
+	jefe.velocidad = 5.0
+	b.combate.forzar_derrota(jefe)
+	b.arrancar()
+	jefe.enemigo.vida = 13.5
+	b.esperar(6.25)
+	b.jugador.energia = 100.0
+	b.combate.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1)
+	b.esperar(15.0)
+	_igual(b.jugador.escudo, 0.0, "a los 15 s el escudo se acaba y estalla")
+	_igual(jefe.enemigo.vida, 1.0, "y el jefe se queda en 1, no en 0,375")
+	_cierto(jefe.esta_en_el_campo() and b.combate.fase == CombateATB.Fase.EN_CURSO, "sigue en pie, y el combate")
+	_cierto(b.sin_tiradas_pendientes(), "jefe invencible y estallido por tiempo: sin tiradas")
 
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
