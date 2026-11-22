@@ -358,10 +358,12 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 
 **Para los personajes**
 - S1. Vida, ataque y defensa nuevos de 狂战士, 重装骑士, 荆棘盾兵, 前线装甲 y 虎杖悠仁: ¿son valores fijos
-  (como hoy 虎杖 y 拳脚武师) que sustituyen a los porcentajes de 转职数值改动?
+  (como hoy 虎杖 y 拳脚武师) que sustituyen a los porcentajes de 转职数值改动? **Contestada para el 前线装甲**
+  (2026-11-22): sí, fijos. Para las demás, preguntar con cada una.
 - S2. 虎杖悠仁: vida 125 (PDF) frente a 100 (datos_juego.json, cambiado el 2026-11-16). ¿Manda el PDF?
 - S3. 前线装甲 (150 / 15) y 重装骑士 (defensa +75 %) contradicen a descripciones_habilidades.json (200 / 10,
-  +50 %). ¿Manda el PDF y se corrige el JSON?
+  +50 %). ¿Manda el PDF y se corrige el JSON? **Contestada para el 前线装甲** (2026-11-22): manda el PDF (JSON corregido).
+  Falta el 重装骑士.
 - S4. ¿Los enemigos tienen también velocidad y la usa alguna habilidad enemiga?
 - S5. Ralentizar el tiempo (definitiva del 虎杖, combos del 拳脚武师): ¿a qué velocidad? (Se pregunta al
   portar esas clases.)

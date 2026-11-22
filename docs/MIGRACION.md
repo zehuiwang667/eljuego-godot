@@ -8,7 +8,8 @@
 - **Desde el 2026-11-20 el combate pasa a ATB** (tiempo real, equipo, odio): ver «Cambio de rumbo», «Plan» y
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
-  están hechas.
+  están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) está hecho el
+  前线装甲 (2026-11-22); la siguiente es el 狂战士.
 
 ## Estructura del proyecto
 
@@ -37,7 +38,8 @@ res://
 │       ├─ guerrero.gd         战士
 │       ├─ tanque.gd           坦克
 │       ├─ asesino.gd          刺客
-│       └─ escudero_de_espinas.gd  荆棘盾兵 (avanzada del Tanque)
+│       ├─ escudero_de_espinas.gd  荆棘盾兵 (avanzada del Tanque)
+│       └─ blindado_de_vanguardia.gd  前线装甲 (avanzada del Tanque; solo en tiempo real)
 ├─ atb/        el combate en tiempo real (fases 7 y 8), sin nodos de UI
 │   ├─ campo.gd        rejilla 8×6: casillas, distancias, alcance, movimiento, colocación
 │   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad, movimiento, alcance, odio base, enfriamiento
@@ -125,6 +127,16 @@ res://
   sale (lo que hace él, lo que le hace un enemigo y lo que hace con una habilidad un enemigo que va a por él,
   aunque sea sobre sí mismo, como 嗜血); null en las generales y en las que solo hablan de un enemigo (se
   mueve, se le acaba el 嗜血, cae). La pantalla pone el nombre.
+- Ganchos de la fase 10 (前线装甲), neutros por defecto: `ClaseJugador.accion_disponible()` (更新可选行动(): lo que no se
+  puede no se ofrece; `Duelo.usar()` lo rechaza sin aviso y `CombateATB.accion_disponible()` se lo dice a la pantalla),
+  `bloqueo()` (格挡: `Duelo._danar_jugador()` lo resta tras las reducciones y antes del escudo; lo ve la IA),
+  `puede_moverse()` (`CombateATB.destinos()`), `sigue_lista_tras()` (una acción sin enfriamiento) y
+  `al_gastar_la_accion()` (justo después de cada acción del personaje en tiempo real; `ClaseJugador.MOVERSE` para
+  moverse). `accion_con_objetivo()` puede depender del estado de la clase; `CombateATB.ordenar()` no cumple una orden con
+  enemigo para una acción que ya no va contra nadie.
+- Clases nuevas solo en tiempo real (fase 10 en adelante): no hace falta que funcionen por turnos (no entran en
+  `escena_prueba` ni en la diferencial). El 转职 con stats fijos lo dicen los datos: sección 转职固定数值 de datos_atb.json,
+  que `Jugador.evolucionar()` usa si la clase tiene fila.
 - El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
 
 ## Cómo probar
@@ -137,11 +149,12 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
         2 jefe, 3 jefe improvisado)  --nivel=1  --multiplicador=2
         equipo: --clases=坦克,刺客,荆棘盾兵,战士 (la clase de cada puesto, por nombre o posición en el Registro:
-        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
+        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
         --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
         --filas=1,2,4 (fila de cada uno en la columna de la izquierda; --fila=2, la del primero)
         ejemplo de la fase 8: --segundos=32 --semilla=1 --equipo=4 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
         ejemplo de la fase 9: --segundos=24 --semilla=1 --clases=荆棘盾兵,坦克,刺客,战士 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
+        ejemplo del 前线装甲 (fase 10): --segundos=24 --semilla=1 --clases=前线装甲,坦克,刺客,荆棘盾兵 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
 Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
         opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
@@ -264,13 +277,13 @@ Asesino ya están):
 
 | Dónde (original) | Clases que faltan | Qué hacer al portarlas |
 |---|---|---|
-| 玩家最强一击() | las 6 que faltan | sobrescribir `golpes_previstos()` (前线装甲 cargando no tiene básico; 拳脚武师 usa 拳脚武师一回合伤害()) |
-| 主动对策() | 狂战士, 重装骑士, 前线装甲, 拳脚武师 | sobrescribir `contramedida_activa()` |
+| 玩家最强一击() | las 5 que faltan (前线装甲, hecho en la fase 10) | sobrescribir `golpes_previstos()` (拳脚武师 usa 拳脚武师一回合伤害()) |
+| 主动对策() | 狂战士, 重装骑士, 拳脚武师 (前线装甲, hecho) | sobrescribir `contramedida_activa()` |
 | 对策检查() | 重装骑士, 虎杖悠仁, 商人 | sobrescribir `contramedida_al_revisar()`. La frase de 重装骑士 es la misma que la del Tanque (`Tanque.FRASE_HABILIDAD_2_VISTA`, con 技能名(2, 形态="防御形态")) |
 | 更新最终数值(), rama 虎杖悠仁 | 虎杖悠仁 | su crítico y su daño crítico finales son solo los base (ni amuletos, ni pociones, ni talentos): añadirlo a `Jugador.actualizar_stats_finales()`. Sin eso, `Jugador.evolucionar()` ya le pone bien los stats base |
 | 玩家闪避概率() | 虎杖悠仁 | `IAEnemigo._esquiva_del_jugador()` devuelve 0: pasarlo a un gancho junto con la esquiva real en `Combate.atacar_jugador()` |
-| 前线装甲格挡() | 前线装甲 | `IAEnemigo._bloqueo_del_jugador()` devuelve 0: pasarlo a un gancho junto con el bloqueo real en `Combate._danar_jugador()` (va después de las reducciones y antes del escudo, y cuenta para «recibir daño») |
-| 大招能用() / 大招要多少能量() | 拳脚武师, 前线装甲 | ya son ganchos (`definitiva_disponible()`, `coste_definitiva()`; el Asesino ya usa el segundo) |
+| 前线装甲格挡() | — | **hecho en la fase 10**: gancho `ClaseJugador.bloqueo()`, en `Duelo._danar_jugador()` y en `IAEnemigo._bloqueo_del_jugador()` |
+| 大招能用() / 大招要多少能量() | 拳脚武师 (前线装甲, hecho) | ya son ganchos (`definitiva_disponible()`, `coste_definitiva()`; el Asesino ya usa el segundo) |
 | 普攻能暴击() | 拳脚武师 | ya es gancho (`basico_puede_criticar()`) |
 | 暴击判定以后() | 虎杖悠仁 (虎杖悠仁暴击了()) | ya es gancho (`tras_decidir_critico()`, lo usa el Asesino) |
 
@@ -480,6 +493,7 @@ Lo que estaba anotado por clase:
 - **Combate y enemigo** — **hecho en la fase 7**: el bucle 战斗事件 pasa a `CombateATB`; las cuentas atrás de
   变硬 y 嗜血, a segundos (`Enemigo.segundos_*`); la IA decide una vez por acción del enemigo (敌人_忍住大招
   cuenta esas decisiones hasta la IA nueva).
+- **前线装甲** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 前线装甲 — hecho»).
 - **Tanque**, **Asesino** y **荆棘盾兵** — **hechos en la fase 9** (sección «Fase 9 — … — hecha»): la habilidad 2
   del Tanque vale 10 s; la pasiva 2 del Asesino, 5 s en el enemigo del crítico; la habilidad 2 del 荆棘盾兵, 15 s,
   y su pasiva 1 se enfría 20 s; los escudos de los dos duran 15 s; la revisión de la IA de nivel 5 va en cada
@@ -528,6 +542,16 @@ queda para siempre.
   fuera la nota «看 更新最终数值()», fuera «转职的时候:» (荆棘盾兵 6, 前线装甲 6), y frases partidas o
   aclaradas (坦克 5, 荆棘盾兵 1/5, 重装骑士 4, 虎杖 3, 拳脚武师 1/2/6 con «姿势/postura/stance»).
 
+- **2026-11-22 — 前线装甲 en tiempo real** (respuestas del usuario, `DISENO_ATB.md`, «前线装甲 en tiempo real (fase 10)»;
+  solo existe en el combate en tiempo real, así que no se parchea nada en `comparar.py`):
+  - stats fijos al hacer el 转职 (S1): 100 / 45 / 100 (en eljuego.py, los % de 转职数值改动); sección 转职固定数值 de
+    datos_atb.json. Solo el 前线装甲: el 荆棘盾兵 y los demás, cuando toque cada uno;
+  - pasiva avanzada del PDF (S3): por encima de 150, cada 15 → +1 % (en eljuego.py, 200 / 10). **descripciones_habilidades.json
+    corregido** en los tres idiomas (la frase de la pasiva avanzada, en los 6 niveles);
+  - escudo de 15 s; el de la definitiva sustituye al que tuviera (en eljuego.py se suma);
+  - las reglas del tiempo real: el golpe de la habilidad 1 se suelta eligiendo enemigo al acabar el enfriamiento
+    (moverse lo pierde); con cargas no se mueve; la definitiva sin enfriamiento y con 7 s para la 1 o la 2.
+
 ## Diseño nuevo anotado, sin implementar
 
 Origen de casi todo: `docs/diseno/2026-11-20_角色故事和更多内容.pdf` (copia del PDF del usuario).
@@ -557,20 +581,21 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder — **hecha (2026-11-22)**: sección «Fase 9 — … — hecha» | L1–L3 |
-| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 | S1–S5 |
+| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho» | S1–S5 (S1 y S3 contestadas para el 前线装甲) |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
 | 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
 | 14 | Interfaz definitiva (boceto de la p. 5 del PDF) con los retratos ya hechos | — |
 
-Para la fase 10, de lo anotado antes: lo que la IA de nivel 5 sabe de cada clase (tabla de la fase 2) solo
+Para la fase 10, de lo anotado antes (el 前线装甲 ya está; para las demás valen además los ganchos que añadió: ver
+«Convenciones», «Ganchos de la fase 10», y la sección «Fase 10, 前线装甲 — hecho»): lo que la IA de nivel 5 sabe de cada clase (tabla de la fase 2) solo
 sirve si la IA de ahora se queda (duda A1); los ganchos `al_recibir_dano()` y `tras_decidir_critico()` siguen
 valiendo; lo que cuenta turnos en `fin_de_turno()` se cuenta en segundos en `avanzar_tiempo()` (fase 9: ver
 «Convenciones»), con las duraciones de descripciones_habilidades.json en la sección 技能 de datos_atb.json; un
 escudo que dura usa `duracion_escudo()` / `escudo_ganado()` (商人 10 s, 重装骑士 15 s); un área, `duelos_alrededor()`;
 las avanzadas se crean con `Jugador.evolucionar()` mientras no cambie el 转职 (duda S1); las del Asesino salen de
 su 突破 (`Jugador.asesino_evolucion`). Efectos de líder que faltan y qué gancho podrían usar (a decidir con cada
-clase): 前线装甲 (+defensa a los compañeros: `defensa_para_companeros()`, ya existe); 重装骑士 (+15 % de daño hecho o
+clase): 前线装甲 (hecho: `defensa_para_companeros()`); 重装骑士 (+15 % de daño hecho o
 −15 % de daño recibido a los compañeros, según la forma: ganchos nuevos de bono/reducción para los compañeros);
 狂战士 y 虎杖悠仁 (se mejoran a sí mismos según los compañeros heridos o caídos: gancho nuevo sobre el propio líder);
 拳脚武师 (cada ataque del equipo baja la defensa del objetivo, por capas con duración: como la pasiva 2 del 刺客, en
@@ -1010,6 +1035,60 @@ Decisiones mías, para que el usuario las corrija:
 
 Partes (un commit cada una): (1) datos, 转职 y ganchos compartidos (diferencial); (2) la clase y su IA; (3) CombateATB,
 escena, piloto, combates simulados y captura; (4) arreglos de la revisión; (5) docs.
+
+## Fase 10, 前线装甲 — hecho (2026-11-22)
+
+Los 8 puntos de la estructura, tal cual (el usuario la aprobó sin cambios: «Sí, adelante»), en dos commits (9d14f48,
+29ada81) más el de la revisión (3ed81ae). Sus respuestas están en `DISENO_ATB.md`, «前线装甲 en tiempo real (fase 10)».
+Lo que se ve en el código no se repite aquí; las decisiones que no venían escritas:
+
+- **Solo en tiempo real.** `BlindadoDeVanguardia` no está preparado para el combate por turnos (allí nadie soltaría el
+  golpe pendiente): no está en `escena_prueba` ni en la diferencial, y sus duraciones solo cuentan segundos.
+- **El 转职 con stats fijos** lo dicen los datos (sección 转职固定数值 de datos_atb.json): `Jugador.evolucionar()` usa esa
+  fila si la clase la tiene, sin `match`. La pre-avanzada del 坦克 (sin la cual no hay 转职) no suma después, salvo con
+  转职后保留准进阶加成 (hoy `False`): el 前线装甲 tiene los 100 de defensa de la tabla.
+- **Ganchos nuevos de `ClaseJugador`** (ver «Convenciones»). Ya no queda `_bloqueo_del_jugador()` como punto de
+  extensión en `IAEnemigo` (solo `_esquiva_del_jugador()`, para 虎杖悠仁).
+- **La habilidad 1** depende del estado: sin nada es sobre sí mismo (escudo, 25 de energía, golpe pendiente); con el golpe
+  pendiente, con cargas o tras la definitiva va contra un enemigo (`accion_con_objetivo()` mira el estado).
+- **Avisos**: los del original que dicen «下个回合» se quedan tal cual (con la regla «等冷却好了就算一回合» siguen siendo
+  ciertos), salvo el de la habilidad 1 y su estado («由你选一个敌人出手»: ya no sale solo). Nuevos en datos_atb.json: la
+  definitiva con sus 7 s, el escudo sustituido, el efecto perdido (por tiempo o por hacer otra cosa) y la carga perdida
+  al moverse; y el estado de un compañero que solo recibe defensa del líder («队长效果:防御力+N», con 数值文字).
+- **IA de nivel 5**: `golpes_previstos()` (玩家最强一击) y `contramedida_activa()` (主动对策, con la frase del original,
+  `FRASE_CARGANDO`); el 格挡 entra en lo que calcula de cada golpe. Sin 对策检查, como el original.
+- **Piloto y escena**: el piloto prueba solo lo que la clase deja (`accion_disponible()` de la clase, sin la condición de la
+  definitiva, para no cambiar los combates de las otras clases); la escena apaga los botones que no se pueden usar y el de
+  moverse si no hay adónde, y deja elegido al personaje que sigue listo tras actuar (la definitiva).
+- **Revisión** (code-reviewer sobre 31c4db8..29ada81): nada de confianza alta; comprobó que por turnos no cambia nada ni
+  ninguna tirada. Arreglado en «Fase 10 (前线装甲): arreglos de la revisión», con su comprobación en «lo que encontró la
+  revisión de la fase 10» (vista primero en rojo: 10 fallos sin el arreglo):
+  - una orden con enemigo para una acción que ya no va contra nadie se cumplía como la acción sobre sí mismo: si los 7 s
+    de la definitiva se acababan mientras se elegía el enemigo, la habilidad 1 gastaba 25 de energía y empezaba a cargar.
+    Ahora `CombateATB.ordenar()` no la cumple y la escena olvida la acción pendiente;
+  - su duda sobre la pre-avanzada no era un fallo (ver arriba); queda una comprobación que lo dice.
+- **Se queda como está, con su motivo**:
+  - Con cargas y nadie al alcance solo puede seguir cargando, sin tope (lo vio la revisión): es la regla del usuario (no
+    se mueve con cargas) y en eljuego.py las cargas tampoco tienen tope.
+  - El efecto de líder no sale en los combates simulados: hace falta más de 150 de defensa de combate y el 前线装甲 tiene
+    100 sin amuletos (140 con las 5 capas de su pasiva 1 a nivel 5). Lo prueban los números a mano.
+  - 不能喝药水 (cargando no bebe pociones): no hay pociones todavía; con ellas (fase 12), mirar `accion_disponible()`.
+- **Verificación**: `prueba_logica` 26.382 comprobaciones (secciones «前线装甲: 转职, datos y la habilidad 1», «la habilidad 2
+  y el 格挡», «la definitiva», «pasiva 1, pasiva avanzada y efecto de líder», «IA de nivel 5 contra el 前线装甲», «combates
+  enteros con el 前线装甲 en el equipo» y «lo que encontró la revisión de la fase 10»), con los números a mano: 转职 100 /
+  45 / 100 (vida 120 → 100; con 60, 40; con la pre-avanzada, 100, y 130 con 转职后保留准进阶加成); escudo de 20 y 25 de
+  energía; el golpe pendiente 100 × 25 % × 1,2 × 0,75 = 22,5; cargas 100 × 40 % × 0,75 = 30; 格挡 12 − 5 = 7 y un golpe de 3
+  parado entero (la IA, 15 × 0,6 − 5 = 4); la definitiva con un escudo de 20 que sustituye a 30, y luego 35 × 0,75 = 26,25
+  con el escudo a 40; los 7 s; la pasiva 1, 103 y 106; la pasiva avanzada 150 → 0, 165 → 1, 183 → 2, 225 → 5 (y el golpe con
+  +2 %); el líder 159 → 0, 160 → 1, 168 → 1, 194,88 → 4. Vistas en rojo estropeando la clase a propósito (33 y 68 fallos).
+  120 combates simulados con el 前线装甲 en equipos de 2–4, sin estados imposibles ni «resources still in use», en los que
+  sale todo lo suyo (cargas 684 veces, golpes de la habilidad 1 57, definitiva 11, 格挡 34…). Diferencial sin ninguna
+  diferencia: semilla 8 × 3.000 tras la parte 1 (5.400.068 valores) y semilla 9 × 3.000 tras la 2 (5.597.002); la revisión
+  no tocó nada del combate por turnos. `--auto` con el 前线装甲 de líder en equipos de 2, 3 y 4, y captura con `--captura`
+  (ejemplo en «Cómo probar»), sin errores.
+- **Pendiente, para la fase que toque**: las otras 5 clases (siguiente, 狂战士); S1 para las otras avanzadas (¿también stats
+  fijos?) y S3 para el 重装骑士; la IA nueva (fase 11) tendrá que saber de las cargas en tiempo real (hoy la de nivel 5
+  piensa como por turnos); pociones (fase 12).
 
 ## Forma de trabajar (desde el 2026-11-20)
 
