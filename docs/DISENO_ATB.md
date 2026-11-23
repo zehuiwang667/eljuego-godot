@@ -296,6 +296,23 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
 - **格挡** (pasiva 2): vale **mientras haya carga**: desde que usa la habilidad 1 hasta que suelta (o pierde) su golpe
   —enfriamiento y espera incluidos— y mientras tenga cargas de la 2. No durante los 7 s de la definitiva.
 
+### 狂战士 en tiempo real (fase 10), respuestas del 2026-11-23
+
+- **Stats** (S1, para el 狂战士): **fijos, los del PDF**: al hacer el 转职, vida, ataque y defensa base pasan a ser
+  **200 / 50 / 30** (como el 前线装甲), en vez de los % de 转职数值改动 (+100 / +25 / −50 %: 200 / 75 / 22,5). Los extras
+  (amuletos…) se quedan y la vida actual sube lo mismo que la máxima.
+- **Pasiva avanzada**: **manda el PDF**: por cada **10 completos** de vida que le falten, **+1 de ataque y +1 de
+  velocidad** (en eljuego.py y descripciones_habilidades.json, solo ataque: se corrige el JSON en los tres idiomas).
+- **Habilidad 1** (燃起来了！): el +ataque dura **15 s** desde que la usa, con todos los ataques que quepan (manda la
+  descripción, «持续15秒»; en eljuego.py, sus 2 ataques siguientes). Usarla otra vez **recalcula el bono y vuelve a
+  empezar los 15 s** (no se acumula, como en eljuego.py).
+- **Velocidad que cambia en pleno combate**: el enfriamiento que está corriendo **cambia al momento**: lo que le falta
+  se ajusta a la velocidad nueva, como una barra que se llena más deprisa (con 2,5 s por delante a velocidad 100, si
+  pasa a 125 le quedan 2 s).
+- **Efecto de líder** («+1 de ataque y +1 de velocidad por cada 20 de vida que les falte a sus compañeros»): **cada
+  compañero por separado**, en veintenas completas de lo que le falta ahora (15 y 15 → nada; 25 y 25 → +2 y +2), y
+  **solo los que siguen en pie** (al caer, deja de contar). Sube y baja durante el combate.
+
 ## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
 
 Lo que dijo el usuario va tal cual. Lo que pasa entre el primer piso y el último lo dejó decidir a Claude
@@ -359,7 +376,7 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 **Para los personajes**
 - S1. Vida, ataque y defensa nuevos de 狂战士, 重装骑士, 荆棘盾兵, 前线装甲 y 虎杖悠仁: ¿son valores fijos
   (como hoy 虎杖 y 拳脚武师) que sustituyen a los porcentajes de 转职数值改动? **Contestada para el 前线装甲**
-  (2026-11-22): sí, fijos. Para las demás, preguntar con cada una.
+  (2026-11-22) **y el 狂战士** (2026-11-23): sí, fijos. Para las demás, preguntar con cada una.
 - S2. 虎杖悠仁: vida 125 (PDF) frente a 100 (datos_juego.json, cambiado el 2026-11-16). ¿Manda el PDF?
 - S3. 前线装甲 (150 / 15) y 重装骑士 (defensa +75 %) contradicen a descripciones_habilidades.json (200 / 10,
   +50 %). ¿Manda el PDF y se corrige el JSON? **Contestada para el 前线装甲** (2026-11-22): manda el PDF (JSON corregido).

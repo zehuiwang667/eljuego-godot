@@ -1090,6 +1090,80 @@ Lo que se ve en el código no se repite aquí; las decisiones que no venían esc
   fijos?) y S3 para el 重装骑士; la IA nueva (fase 11) tendrá que saber de las cargas en tiempo real (hoy la de nivel 5
   piensa como por turnos); pociones (fase 12).
 
+## Fase 10, 狂战士: estructura propuesta (2026-11-23)
+
+Con las respuestas del usuario (`DISENO_ATB.md`, «狂战士 en tiempo real (fase 10)»). Solo en tiempo real, como el 前线装甲:
+no hace falta que funcione por turnos (no entra en `escena_prueba` ni en la diferencial).
+
+1. **Datos** (`datos_atb.json`, cada número con su 出处): en **转职固定数值**, 狂战士: vida 200, ataque 50, defensa 30; en
+   **技能**, 狂战士: 技能1持续秒数 15, 进阶增加速度 1 (el «cada 10 de vida» y el +1 de ataque ya están en datos_juego.json:
+   狂战士_进阶每缺少生命值, 狂战士_进阶增加攻击力); en **队长效果**, 狂战士: 每缺少生命值 20, 增加攻击力 1, 增加速度 1. Textos
+   nuevos en zh/es/en: la habilidad 1 con sus 15 s y su estado en segundos, la pasiva avanzada con la velocidad y el
+   estado del líder («队长效果:攻击力+N,速度+N»). Y la frase de la pasiva avanzada de descripciones_habilidades.json, con
+   la velocidad, en los tres idiomas y los 6 niveles (cambio del usuario).
+2. **La velocidad que cambia** (solo tiempo real; nada de esto lo usa el combate por turnos):
+   - gancho nuevo en `ClaseJugador`, neutro: `velocidad_de_la_clase(jugador, base)` (la pasiva avanzada del 狂战士);
+   - en `Unidad`: `velocidad_de_equipo` (lo que le da el efecto de líder; junto a `odio_de_equipo`, lo pone `CombateATB`),
+     `velocidad_actual()` (la de la tabla 角色 con lo de la clase y lo del líder; la de los enemigos no cambia) y
+     `velocidad_del_enfriamiento` (con qué velocidad se está contando lo que le queda: se apunta en los dos sitios que
+     llenan el enfriamiento, al empezar la batalla y tras cada acción, nunca al crear la unidad);
+   - «cambia al momento»: en cada paso, justo antes de bajar los enfriamientos, si la velocidad de una unidad no es la
+     apuntada, lo que le queda se multiplica por apuntada / actual (2,5 s a 100 → 2 s a 125) y se apunta la nueva. Las
+     unidades de hoy no cambian de velocidad: no hacen ni una multiplicación. La barra de la escena usa la velocidad
+     apuntada (`Unidad.enfriamiento_total()`), para no saltar entre el golpe que la cambia y el paso siguiente.
+3. **El efecto de líder sobre el propio líder**: ganchos nuevos en `ClaseJugador`, neutros,
+   `ataque_del_propio_lider(jugador, companeros)` y `velocidad_del_propio_lider(jugador, companeros)` (reciben los Jugador
+   de todos sus compañeros, en pie o caídos: cada clase decide; el 狂战士 cuenta solo los que siguen en pie).
+   `CombateATB` los reparte con los demás (tras cada acción, al cambiar stats y, ahora también, antes de los primeros
+   enfriamientos): al líder le van a su `ataque_de_equipo` (que ya entra en el daño, la IA y los textos) y a su
+   `Unidad.velocidad_de_equipo`; a los compañeros, lo de siempre. El texto del estado lo decide `CombateATB` según quién
+   es el líder: al líder, solo «队长效果:攻击力+N,速度+N»; a los compañeros, los de hoy. (Las vidas solo cambian dentro
+   de una acción, así que tras cada acción está al día; cuando cambien con el tiempo —pociones de la fase 12— habrá que
+   repartir también entonces.)
+4. **`combate/clases/berserker.gd`** (`Berserker extends ClaseJugador`), dado de alta en el Registro (posición 5):
+   - habilidad 1 (燃起来了！): gasta el 30 % de la vida actual y gana de ataque un % de la vida máxima durante 15 s; otra
+     vez, recalcula y vuelve a empezar; al acabarse, el aviso del original («…的攻击力加成结束了。»);
+   - habilidad 2 (破釜沉舟): ataque × % + vida perdida × %; gasta 30 de energía solo si acierta; sin ella, el aviso del
+     original y no gasta la acción;
+   - definitiva (虐待狂): ataque × % + vida perdida × %; si acierta, energía a 0 y se cura un % del daño del golpe (más
+     lo de la pasiva 2; el daño es el del golpe entero, también lo que pare el escudo del enemigo y aunque lo remate, como
+     en eljuego.py), sin pasar de la vida máxima; si falla, la energía se queda;
+   - pasiva 1 (你惹到我了！: por debajo del 50 % de vida, +% de daño), pasiva 2 (身体健康: gancho nuevo
+     `bono_curacion(jugador)`, el 治疗加成() del original, neutro; depende solo del Jugador, para que también lo puedan
+     preguntar el descanso y las aguas termales fuera del combate, fase 13; hoy solo lo usa el robo de vida), pasiva
+     avanzada (+1 de ataque y +1 de velocidad por cada 10 completos de vida perdida), efecto de líder (las veintenas
+     completas de cada compañero en pie, por separado), estado y textos;
+   - con los 15 s, 狂战士攻击了一次() no hace falta (los ataques no gastan nada): se quita la nota de
+     `Duelo.atacar_enemigo()`.
+5. **IA de nivel 5**: `golpes_previstos()` (玩家最强一击: el básico, la 2 si tiene 30 de energía y la definitiva si está
+   lista, con la vida perdida de ahora) y `contramedida_activa()` (主动对策: por debajo del 50 % de vida, su ataque más
+   doloroso; frase copiada del Python). Sin 对策检查, como el original.
+6. **Escena y piloto**: el 狂战士 en `--clases=` (posición 5) y en el selector de cada puesto (lo da el Registro); la escena
+   enseña la velocidad de ahora. El piloto no cambia.
+7. **Pruebas** (`prueba_logica`, vistas en rojo antes): el 转职 a 200 / 50 / 30; cada habilidad, pasiva y duración y el
+   efecto de líder con números a mano (también el estado del 狂战士 líder y el de un 狂战士 compañero de un 战士 líder);
+   el robo de vida contra un enemigo con escudo y con el golpe que lo remata; la velocidad y el enfriamiento que se
+   ajusta al momento; las comprobaciones de los combates simulados al día (lo que gana el propio líder, la velocidad,
+   lo que no puede quedar al acabar un combate del 狂战士, las seis clases del Registro); combates simulados de varias
+   clases con el 狂战士, y el de «misma semilla, mismo combate» con uno en que el 狂战士 líder cambia de velocidad
+   mientras se enfría; la diferencial (se tocan `ClaseJugador` y una nota de `Duelo`); captura con `--captura`.
+
+Decisiones mías, para que el usuario las corrija:
+- la velocidad nueva cuenta desde el paso siguiente del reloj (0,05 s después de lo que la cambia);
+- la habilidad 1 se puede usar con cualquier vida y no le tumba (gasta el 30 % de lo que tenga);
+- el aviso del robo de vida sale aunque esté a tope («吸血恢复了0点生命值！»), como en eljuego.py;
+- la IA de nivel 5 cuenta el +ataque de la habilidad 1 mientras duren los 15 s, aunque se acabe antes de que el 狂战士
+  vuelva a estar listo (en eljuego.py el bono siempre llega a su ataque siguiente); la IA de ahora tampoco sabe de la
+  velocidad: las dos cosas irán con la IA nueva (fase 11).
+
+Revisada antes de mandarla por dos críticos (fidelidad a eljuego.py y a las respuestas; integración con el port): de ahí
+salen la velocidad de líder en `Unidad`, el texto del líder decidido por `CombateATB`, el bono de curación que no depende
+del combate y las comprobaciones de las pruebas que había que poner al día.
+
+Partes (un commit cada una): (1) datos, ganchos compartidos (velocidad, líder sobre sí mismo, curación), las
+comprobaciones de las pruebas al día y la diferencial; (2) la clase, su IA y sus pruebas; (3) escena, combates simulados
+y captura; (4) arreglos de la revisión; (5) docs.
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
