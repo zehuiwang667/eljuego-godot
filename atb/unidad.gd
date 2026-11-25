@@ -28,8 +28,14 @@ var odio_base: float = 0.0
 ## En cuánto cambia ahora su odio base por el efecto de líder, en % (el del 荆棘盾兵: −20). Lo pone
 ## CombateATB al repartir el efecto de líder; 0 = nada.
 var odio_de_equipo: float = 0.0
+## Lo que le da ahora el efecto de líder a la velocidad (hoy, al propio 狂战士 líder, por la vida que les falta a sus
+## compañeros). Lo pone CombateATB al repartir el efecto de líder; 0 = nada.
+var velocidad_de_equipo: float = 0.0
 ## Segundos de juego que le faltan para poder actuar (0 = lista).
 var enfriamiento: float = 0.0
+## La velocidad con la que se está contando lo que le queda de enfriamiento: la apunta empezar_enfriamiento() y la
+## cambia ajustar_enfriamiento_a_la_velocidad() (0 = aún no ha empezado ninguno).
+var velocidad_del_enfriamiento: float = 0.0
 ## Lo que un enemigo decidió hacer y aún no ha podido (ver IAATB): una Enemigo.Casilla o SIN_JUGADA.
 var jugada_pendiente: int = SIN_JUGADA
 ## Solo los enemigos: el personaje al que va (lo sortea por odio cada vez que va a actuar; ver IAATB).
@@ -104,9 +110,48 @@ func odio_base_actual() -> float:
 	return odio_base * (1.0 + odio_de_equipo / 100.0)
 
 
-## Lo que tarda en volver a estar lista tras actuar: 基础冷却 / (速度 / 速度基准).
+## La velocidad de ahora: la de la tabla con lo que le cambian su clase (ClaseJugador.velocidad_de_la_clase(): la
+## pasiva avanzada del 狂战士) y el efecto de líder (velocidad_de_equipo). La de los enemigos no cambia.
+func velocidad_actual() -> float:
+	if not es_personaje():
+		return velocidad
+	return clase.velocidad_de_la_clase(jugador, velocidad) + velocidad_de_equipo
+
+
+## Lo que tardaría en volver a estar lista si actuara ahora: 基础冷却 / (速度 / 速度基准), con la velocidad de ahora.
 func enfriamiento_completo() -> float:
-	return Datos.num_atb(Datos.A_TIEMPO, "基础冷却") / (velocidad / Datos.num_atb(Datos.A_TIEMPO, "速度基准"))
+	return _enfriamiento_con(velocidad_actual())
+
+
+## El enfriamiento entero que está corriendo, con la velocidad con la que se cuenta (para la barra de la pantalla: no
+## salta entre lo que cambia la velocidad y el paso siguiente, en que se ajusta lo que le queda).
+func enfriamiento_total() -> float:
+	if velocidad_del_enfriamiento <= 0.0:
+		return enfriamiento_completo()
+	return _enfriamiento_con(velocidad_del_enfriamiento)
+
+
+## Acaba de actuar (o empieza la batalla): el enfriamiento entero, con la velocidad de ahora, que se apunta.
+func empezar_enfriamiento() -> void:
+	velocidad_del_enfriamiento = velocidad_actual()
+	enfriamiento = _enfriamiento_con(velocidad_del_enfriamiento)
+
+
+## «Cambia al momento» (respuesta del usuario del 2026-11-23): si su velocidad ya no es con la que se cuenta lo que le
+## queda de enfriamiento, lo que le queda se ajusta a la nueva, como una barra que se llena más deprisa o más despacio
+## (2,5 s a velocidad 100 → 2 s a 125). CombateATB lo llama en cada paso, antes de bajar los enfriamientos. Si la
+## velocidad no ha cambiado, no hace nada.
+func ajustar_enfriamiento_a_la_velocidad() -> void:
+	var actual := velocidad_actual()
+	if actual == velocidad_del_enfriamiento:
+		return
+	if enfriamiento > 0.0 and velocidad_del_enfriamiento > 0.0:
+		enfriamiento *= velocidad_del_enfriamiento / actual
+	velocidad_del_enfriamiento = actual
+
+
+func _enfriamiento_con(una_velocidad: float) -> float:
+	return Datos.num_atb(Datos.A_TIEMPO, "基础冷却") / (una_velocidad / Datos.num_atb(Datos.A_TIEMPO, "速度基准"))
 
 
 func lista() -> bool:

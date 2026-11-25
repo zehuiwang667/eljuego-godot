@@ -146,75 +146,85 @@ class Banco extends RefCounted:
 
 func _ready() -> void:
 	Idioma.marcar_colores = false
-	_probar_datos()
-	_probar_formulas()
-	_probar_azar()
-	_probar_textos()
-	_probar_jugador()
-	_probar_generacion_de_enemigos()
-	_probar_golpe_basico()
-	_probar_duelo()
-	_probar_guerrero()
-	_probar_tanque()
-	_probar_asesino()
-	_probar_evolucion_del_asesino()
-	_probar_evolucion()
-	_probar_escudero()
-	_probar_dano_extra()
-	_probar_ia()
-	_probar_ia_nivel_2()
-	_probar_ia_nivel_3()
-	_probar_ia_calculos()
-	_probar_ia_nivel_4()
-	_probar_ia_nivel_5()
-	_probar_ia_en_combate()
-	_probar_ia_contra_el_tanque()
-	_probar_ia_contra_el_asesino()
-	_probar_ia_contra_el_escudero()
-	_probar_habilidades_enemigas()
-	_probar_flujo()
-	_probar_texto_de_estado()
-	_probar_combates_al_azar()
-	_probar_datos_atb()
-	_probar_registro()
-	_probar_campo()
-	_probar_unidades()
-	_probar_odio()
-	_probar_combate_atb()
-	_probar_movimiento_atb()
-	_probar_espera_atb()
-	_probar_equipo_atb()
-	_probar_objetivo_atb()
-	_probar_caidas_en_equipo_atb()
-	_probar_lider_atb()
-	_probar_final_atb()
-	_probar_derrota_forzada_atb()
-	_probar_efectos_en_segundos()
-	_probar_clases_en_segundos()
-	_probar_ia_en_segundos_contra_el_escudero()
-	_probar_areas_atb()
-	_probar_lideres_fase_9()
-	_probar_encuentros()
-	_probar_combates_atb_al_azar()
-	_probar_combates_atb_en_equipo()
-	_probar_combates_atb_varias_clases()
-	_probar_revision_atb()
-	_probar_revision_fase_8()
-	_probar_revision_fase_9()
-	_probar_blindado()
-	_probar_blindado_cargas()
-	_probar_blindado_definitiva()
-	_probar_blindado_pasivas_y_lider()
-	_probar_ia_contra_el_blindado()
-	_probar_combates_atb_con_el_blindado()
-	_probar_revision_fase_10()
+	# Con `-- --solo=texto1,texto2` solo se pasan las secciones cuyo nombre de función contiene alguno (para
+	# ir más deprisa mientras se programa; la pasada que vale es la entera). Las dos de los textos van siempre.
+	var solo := _secciones_pedidas()
+	var secciones: Array[Callable] = [
+		_probar_datos,
+		_probar_formulas,
+		_probar_azar,
+		_probar_textos,
+		_probar_jugador,
+		_probar_generacion_de_enemigos,
+		_probar_golpe_basico,
+		_probar_duelo,
+		_probar_guerrero,
+		_probar_tanque,
+		_probar_asesino,
+		_probar_evolucion_del_asesino,
+		_probar_evolucion,
+		_probar_escudero,
+		_probar_dano_extra,
+		_probar_ia,
+		_probar_ia_nivel_2,
+		_probar_ia_nivel_3,
+		_probar_ia_calculos,
+		_probar_ia_nivel_4,
+		_probar_ia_nivel_5,
+		_probar_ia_en_combate,
+		_probar_ia_contra_el_tanque,
+		_probar_ia_contra_el_asesino,
+		_probar_ia_contra_el_escudero,
+		_probar_habilidades_enemigas,
+		_probar_flujo,
+		_probar_texto_de_estado,
+		_probar_combates_al_azar,
+		_probar_datos_atb,
+		_probar_registro,
+		_probar_campo,
+		_probar_unidades,
+		_probar_odio,
+		_probar_combate_atb,
+		_probar_movimiento_atb,
+		_probar_espera_atb,
+		_probar_equipo_atb,
+		_probar_objetivo_atb,
+		_probar_caidas_en_equipo_atb,
+		_probar_lider_atb,
+		_probar_final_atb,
+		_probar_derrota_forzada_atb,
+		_probar_efectos_en_segundos,
+		_probar_clases_en_segundos,
+		_probar_ia_en_segundos_contra_el_escudero,
+		_probar_areas_atb,
+		_probar_lideres_fase_9,
+		_probar_encuentros,
+		_probar_combates_atb_al_azar,
+		_probar_combates_atb_en_equipo,
+		_probar_combates_atb_varias_clases,
+		_probar_revision_atb,
+		_probar_revision_fase_8,
+		_probar_revision_fase_9,
+		_probar_blindado,
+		_probar_blindado_cargas,
+		_probar_blindado_definitiva,
+		_probar_blindado_pasivas_y_lider,
+		_probar_ia_contra_el_blindado,
+		_probar_combates_atb_con_el_blindado,
+		_probar_revision_fase_10,
+		_probar_velocidad_que_cambia,
+	]
+	for seccion in secciones:
+		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
+			seccion.call()
 	_probar_textos_sin_huecos()
 	_probar_claves_del_codigo()
 	print("")
+	var parcial := "" if solo.is_empty() else " (SOLO %s)" % ",".join(PackedStringArray(solo))
 	if _fallos.is_empty():
-		print("RESULTADO: TODO BIEN (%d comprobaciones)" % _comprobaciones)
+		print("RESULTADO%s: TODO BIEN (%d comprobaciones)" % [parcial, _comprobaciones])
 	else:
-		print("RESULTADO: %d FALLOS de %d comprobaciones" % [_fallos.size(), _comprobaciones])
+		print("RESULTADO%s: %d FALLOS de %d comprobaciones" % [parcial, _fallos.size(), _comprobaciones])
 		for fallo in _fallos:
 			print("  FALLO  " + fallo)
 	get_tree().quit(0 if _fallos.is_empty() else 1)
@@ -223,6 +233,15 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------------------------
 # Utilidades
 # ---------------------------------------------------------------------------------------------
+
+## Las secciones pedidas con `--solo=` (después de `--` en la línea de órdenes); vacío = todas.
+func _secciones_pedidas() -> Array[String]:
+	var pedidas: Array[String] = []
+	for argumento in OS.get_cmdline_user_args():
+		if argumento.begins_with("--solo="):
+			pedidas.assign(argumento.trim_prefix("--solo=").split(",", false))
+	return pedidas
+
 
 func _empezar(seccion: String) -> void:
 	_seccion = seccion
@@ -2922,6 +2941,28 @@ class ClaseDePrueba extends ClaseJugador:
 	pass
 
 
+## Fase 10 (狂战士), para probar lo compartido sin el 狂战士: un 战士 que va `de_mas` más deprisa por su clase y que, de
+## líder, gana 2 de ataque y 5 de velocidad por cada compañero en pie.
+class GuerreroVeloz extends Guerrero:
+	var de_mas: float = 0.0
+
+	func velocidad_de_la_clase(_jugador: Jugador, base: float) -> float:
+		return base + de_mas
+
+	func ataque_del_propio_lider(_jugador: Jugador, companeros: Array[Jugador]) -> float:
+		return 2.0 * _en_pie(companeros)
+
+	func velocidad_del_propio_lider(_jugador: Jugador, companeros: Array[Jugador]) -> float:
+		return 5.0 * _en_pie(companeros)
+
+	static func _en_pie(companeros: Array[Jugador]) -> int:
+		var cuantos := 0
+		for companero in companeros:
+			if companero.vida > 0.0:
+				cuantos += 1
+		return cuantos
+
+
 func _probar_datos_atb() -> void:
 	_empezar("Datos del combate en tiempo real (datos_atb.json)")
 	_cierto(not Datos.atb.is_empty(), "datos_atb.json cargado")
@@ -3277,6 +3318,9 @@ class BancoATB extends RefCounted:
 	var orden_al_caer: Array = []
 	## Lo que se vio al dar la orden de `orden_al_caer`: el ataque de equipo de quien la recibe.
 	var al_ordenar: Dictionary = {}
+	## Los avisos de depuración (CombateATB.depuracion), aparte del registro, y de quién es cada uno.
+	var depuraciones: Array[Dictionary] = []
+	var depuraciones_de: Array[Unidad] = []
 
 	func _init(habilidades: Array, esquinas: Array[Vector2i], esquina_guerrero: Vector2i = Vector2i(0, 2), empezar_ya: bool = true,
 			companeros: Array[Vector2i] = [], clase_zh: String = Jugador.CLASE_GUERRERO, clases_companeros: Array[String] = []) -> void:
@@ -3284,6 +3328,7 @@ class BancoATB extends RefCounted:
 		# Con métodos y no con lambdas: una lambda que usa los miembros del banco lo guardaría dentro de
 		# las señales de su propio combate, y no se liberaría nunca.
 		combate.mensaje.connect(_al_mensaje)
+		combate.depuracion.connect(_al_depurar)
 		combate.cuenta_atras_cambiada.connect(_al_contar)
 		combate.batalla_empezada.connect(_al_empezar)
 		combate.unidad_lista.connect(_al_estar_lista)
@@ -3319,6 +3364,19 @@ class BancoATB extends RefCounted:
 	func _al_mensaje(texto: Dictionary, personaje: Unidad) -> void:
 		mensajes.append(texto)
 		de_quien.append(personaje)
+
+	func _al_depurar(texto: Dictionary, personaje: Unidad) -> void:
+		depuraciones.append(texto)
+		depuraciones_de.append(personaje)
+
+	## Los avisos de depuración que hay ahora, en un idioma (y se olvidan).
+	func leer_depuracion(codigo: String) -> Array[String]:
+		var textos: Array[String] = []
+		for texto in depuraciones:
+			textos.append(texto[codigo])
+		depuraciones.clear()
+		depuraciones_de.clear()
+		return textos
 
 	func _al_contar(segundos: int) -> void:
 		eventos.append("cuenta %d" % segundos)
@@ -5428,6 +5486,121 @@ func _probar_revision_fase_10() -> void:
 	con_pre.actualizar_stats_finales()
 
 
+## Fase 10 (狂战士), lo compartido: la velocidad que cambia en pleno combate («cambia al momento»: lo que le queda del
+## enfriamiento se ajusta a la velocidad nueva), lo que gana el propio líder y la señal de depuración. Con un 战士 de
+## prueba (GuerreroVeloz), sin el 狂战士.
+func _probar_velocidad_que_cambia() -> void:
+	_empezar("Tiempo real: la velocidad que cambia, lo que gana el propio líder y la depuración")
+	# En la unidad: la velocidad de ahora y el enfriamiento.
+	var veloz := GuerreroVeloz.new()
+	var u := Unidad.de_personaje(Jugador.crear(Jugador.CLASE_GUERRERO), veloz)
+	_igual(u.velocidad_actual(), 100.0, "sin nada, la de la tabla")
+	veloz.de_mas = 10.0
+	_igual(u.velocidad_actual(), 110.0, "con lo de su clase: 100 + 10")
+	u.velocidad_de_equipo = 5.0
+	_igual(u.velocidad_actual(), 115.0, "y con lo del líder: + 5")
+	u.velocidad_de_equipo = 0.0
+	_igual(u.enfriamiento_completo(), 5.0 / 1.1, "el enfriamiento, con la velocidad de ahora: 5 / 1,1")
+	u.empezar_enfriamiento()
+	_igual(u.enfriamiento, 5.0 / 1.1, "al actuar, entero")
+	_igual(u.velocidad_del_enfriamiento, 110.0, "y se apunta con qué velocidad se cuenta")
+	# El ejemplo de la pregunta: con 2,5 s por delante a 100, si pasa a 125 le quedan 2 s.
+	veloz.de_mas = 0.0
+	u.empezar_enfriamiento()
+	u.enfriamiento = 2.5
+	veloz.de_mas = 25.0
+	_igual(u.enfriamiento_total(), 5.0, "hasta que se ajusta, el total es el de la velocidad apuntada (100)")
+	u.ajustar_enfriamiento_a_la_velocidad()
+	_igual(u.enfriamiento, 2.0, "2,5 s a 100 → 2 s a 125")
+	_igual(u.velocidad_del_enfriamiento, 125.0, "y se apunta la nueva")
+	_igual(u.enfriamiento_total(), 4.0, "el total ya es el de 125: 5 / 1,25")
+	veloz.de_mas = 0.0
+	u.ajustar_enfriamiento_a_la_velocidad()
+	_igual(u.enfriamiento, 2.5, "y al revés: 2 s a 125 → 2,5 s a 100")
+	u.enfriamiento = 1.234
+	u.ajustar_enfriamiento_a_la_velocidad()
+	_igual(u.enfriamiento, 1.234, "si la velocidad no cambia, nada")
+	var slime_suelto := Unidad.de_enemigo(Banco.enemigo_de_prueba(HABILIDADES_BASICAS), 0, Azar.new(1))
+	_igual(slime_suelto.velocidad_actual(), 50.0, "la de un enemigo, la suya")
+
+	# En combate: lejos de un slime que no actúa, un 战士 de prueba que va a 125.
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false)
+	b.enemigos[0].velocidad = 5.0
+	var rapido := GuerreroVeloz.new()
+	rapido.de_mas = 25.0
+	b.guerrero.clase = rapido
+	b.arrancar()
+	_igual(b.guerrero.enfriamiento, 4.0, "empieza con el enfriamiento a 125: 5 / 1,25 = 4 s")
+	b.esperar(3.95)
+	_cierto(not b.guerrero.lista(), "a los 3,95 s, aún no está lista")
+	b.esperar(0.05)
+	_cierto(b.guerrero.lista(), "a los 4 s, sí")
+	_cierto(b.combate.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1), "gana una capa")
+	_igual(b.guerrero.enfriamiento, 4.0, "y otra vez 4 s")
+	b.esperar(1.0)
+	_igual(b.guerrero.enfriamiento, 3.0, "al cabo de 1 s le quedan 3")
+	rapido.de_mas = 0.0
+	_igual(b.guerrero.enfriamiento, 3.0, "si le baja la velocidad, hasta el paso siguiente sigue igual")
+	b.esperar(0.05)
+	_igual(b.guerrero.enfriamiento, 3.75 - 0.05, "en el paso siguiente, 3 s a 125 → 3,75 s a 100, menos ese paso")
+	_igual(b.guerrero.velocidad_del_enfriamiento, 100.0, "contados ya a 100")
+	b.esperar(3.65)
+	_cierto(not b.guerrero.lista(), "3,7 s después del cambio, aún no")
+	b.esperar(0.05)
+	_cierto(b.guerrero.lista(), "a los 3,75 s, lista")
+	_cierto(b.sin_tiradas_pendientes(), "velocidad que cambia: sin tiradas")
+
+	# Lo que gana el propio líder: 2 de ataque y 5 de velocidad por cada compañero en pie. Con dos, +4 y +10, ya en su
+	# primer enfriamiento (5 / 1,1); a los compañeros no les da nada (sin capas, el 战士 no da nada).
+	var l := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 3), Vector2i(0, 4)] as Array[Vector2i])
+	l.enemigos[0].velocidad = 5.0
+	l.guerrero.clase = GuerreroVeloz.new()
+	l.combate.elegir_lider(l.guerrero)
+	l.jugador.efecto_de_lider_desbloqueado = true
+	l.arrancar()
+	var lider := l.guerrero
+	_igual(lider.clase.ataque_de_equipo, 4.0, "el líder gana +4 de ataque (2 por cada compañero en pie)")
+	_igual(lider.velocidad_de_equipo, 10.0, "y +10 de velocidad")
+	_igual(lider.velocidad_actual(), 110.0, "va a 110")
+	_igual(lider.enfriamiento, 5.0 / 1.1, "ya en su primer enfriamiento: 5 / 1,1")
+	_igual(lider.clase.ataque_en_combate(l.jugador), 64.0, "su ataque de combate: 60 + 4")
+	for companero: Unidad in [l.personajes[1], l.personajes[2]]:
+		_igual(companero.clase.ataque_de_equipo, 0.0, "a los compañeros, nada de ataque")
+		_igual(companero.velocidad_de_equipo, 0.0, "ni de velocidad")
+		_igual(companero.enfriamiento, 5.0, "su enfriamiento, el de siempre")
+	_igual(Idioma.unir(l.combate.textos_estado(lider), " | ")[Idioma.ZH], "队长效果:攻击力+4,速度+10", "el estado del líder lo dice")
+	_igual(Idioma.unir(l.combate.textos_estado(lider), " | ")[Idioma.ES], "Efecto de líder: ataque +4, velocidad +10", "también en español")
+	_cierto(not (Idioma.unir(l.combate.textos_estado(l.personajes[1]), " | ")[Idioma.ES] as String).contains("líder"),
+			"el de un compañero no habla del efecto de líder")
+	# Al cabo de 1 s cae uno: en ese mismo paso pasa a +2 y +5, y lo que le queda al líder se ajusta a 105.
+	l.esperar(1.0)
+	var quedaba := lider.enfriamiento
+	l.personajes[2].jugador.vida = 0.0
+	l.esperar(0.05)
+	_igual(lider.clase.ataque_de_equipo, 2.0, "con uno caído, +2")
+	_igual(lider.velocidad_de_equipo, 5.0, "y +5")
+	_igual(lider.enfriamiento, quedaba * 110.0 / 105.0 - 0.05, "lo que le quedaba, contado a 105, menos ese paso")
+	_igual(Idioma.unir(l.combate.textos_estado(lider), " | ")[Idioma.ZH], "队长效果:攻击力+2,速度+5", "y su estado")
+	# Sin el efecto desbloqueado, nada.
+	var sin := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 3)] as Array[Vector2i])
+	sin.guerrero.clase = GuerreroVeloz.new()
+	sin.combate.elegir_lider(sin.guerrero)
+	sin.arrancar()
+	_igual(sin.guerrero.clase.ataque_de_equipo, 0.0, "sin el efecto desbloqueado, el líder no gana nada")
+	_igual(sin.guerrero.velocidad_de_equipo, 0.0, "ni velocidad")
+	_igual(sin.guerrero.enfriamiento, 5.0, "y su enfriamiento es el de siempre")
+
+	# La señal de depuración: sale con el personaje del duelo y no va al registro del jugador.
+	var d := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i])
+	d.leer(Idioma.ES)
+	d.combate.duelo_propio(d.guerrero).depurar(">> 吸血恢复了{上色(round(恢复量), '生命')}点生命值！", {"恢复量": 9.7875})
+	_igual(d.depuraciones_de, [d.guerrero] as Array[Unidad], "sale por la señal de depuración, con su personaje")
+	_igual(d.leer_depuracion(Idioma.ES), [">> ¡Con el robo de vida recuperas 10 de vida!"] as Array[String], "en los tres idiomas")
+	_igual(d.leer(Idioma.ES), [] as Array[String], "y no por el registro del jugador")
+
+
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
 ## además otros personajes (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre),
@@ -5472,6 +5645,11 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var siguio_con_caidos := false
 	var bono_de_lider := 0.0
 	var odio_de_equipo := 0.0
+	# Lo que gana el propio líder (el 狂战士), cuánto subió la velocidad de alguien y cuántas veces quedó pendiente de
+	# ajustar un enfriamiento que corría (se ajusta en el paso siguiente).
+	var propio_del_lider := 0.0
+	var velocidad_de_mas := 0.0
+	var ajustes := 0
 	var objetivos := {}
 	var lider_activo := ""
 	if combate.lider != null and combate.lider.jugador.efecto_de_lider_desbloqueado:
@@ -5490,8 +5668,16 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 		if combate.fase == CombateATB.Fase.EN_CURSO and combate.personajes_en_pie().size() < equipo:
 			siguio_con_caidos = true
 		for personaje in combate.personajes:
-			bono_de_lider = maxf(bono_de_lider, personaje.clase.ataque_de_equipo)
+			if personaje == combate.lider:
+				propio_del_lider = maxf(propio_del_lider, personaje.clase.ataque_de_equipo)
+			else:
+				bono_de_lider = maxf(bono_de_lider, personaje.clase.ataque_de_equipo)
 			odio_de_equipo = minf(odio_de_equipo, personaje.odio_de_equipo)
+			if personaje.viva():
+				velocidad_de_mas = maxf(velocidad_de_mas, personaje.velocidad_actual() - personaje.velocidad)
+		for unidad in combate.personajes + combate.enemigos:
+			if unidad.viva() and unidad.enfriamiento > 0.0 and unidad.velocidad_actual() != unidad.velocidad_del_enfriamiento:
+				ajustes += 1
 		for unidad in combate.enemigos:
 			if combate.objetivo_de(unidad) != null:
 				objetivos[unidad.objetivo] = true
@@ -5513,7 +5699,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var hasta_el_final := forzada and absf(combate.tiempo - Datos.num_atb(Datos.A_TIEMPO, "剧情杀秒数")) <= 0.06
 	return {"mensajes": mensajes, "problemas": problemas, "victoria": combate.victoria, "forzada": hasta_el_final,
 			"tiempo": combate.tiempo, "ordenes": piloto.ordenes, "niveles": niveles, "siguio_con_caidos": siguio_con_caidos,
-			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size(), "odio_de_equipo": odio_de_equipo, "lider_activo": lider_activo}
+			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size(), "odio_de_equipo": odio_de_equipo, "lider_activo": lider_activo,
+			"propio_del_lider": propio_del_lider, "velocidad_de_mas": velocidad_de_mas, "ajustes": ajustes}
 
 
 ## Un personaje de `clase` con pasivas, niveles y energía al azar (siete tiradas), como los de los combates
@@ -5558,23 +5745,39 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 		if a_la_vez > 1 or blindado.cargas < 0 or blindado.capas_pasiva_1 > Datos.entero(Datos.S_CLASES, "前线装甲_被动1最多层数"):
 			return "前线装甲 imposible: pendiente %s, cargas %d, definitiva %s, capas %d" % [blindado.golpe_pendiente, blindado.cargas,
 					blindado.segundos_definitiva, blindado.capas_pasiva_1]
-	# El efecto de líder: cada compañero en pie, justo lo que da el líder ahora (si sigue en pie y lo
-	# tiene desbloqueado); el líder y los caídos, nada.
+	# El efecto de líder (si el líder sigue en pie y lo tiene desbloqueado): cada compañero en pie, justo lo que da el
+	# líder ahora; el líder, lo que gana él por cómo están sus compañeros (el 狂战士: ataque y velocidad); los caídos, y
+	# todos sin líder activo, nada.
 	var lider := combate.lider
 	var da_ataque := 0.0
 	var da_defensa := 0.0
 	var da_odio := 0.0
+	var gana_ataque := 0.0
+	var gana_velocidad := 0.0
 	if lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado:
 		da_ataque = lider.clase.ataque_para_companeros(lider.jugador)
 		da_defensa = lider.clase.defensa_para_companeros(lider.jugador)
 		da_odio = lider.clase.odio_para_companeros(lider.jugador)
+		var companeros := combate.companeros_del_lider()
+		gana_ataque = lider.clase.ataque_del_propio_lider(lider.jugador, companeros)
+		gana_velocidad = lider.clase.velocidad_del_propio_lider(lider.jugador, companeros)
 	for personaje in combate.personajes:
-		var recibe := personaje != lider and personaje.viva()
-		if absf(personaje.clase.ataque_de_equipo - (da_ataque if recibe else 0.0)) > TOLERANCIA \
-				or absf(personaje.clase.defensa_de_equipo - (da_defensa if recibe else 0.0)) > TOLERANCIA \
-				or absf(personaje.odio_de_equipo - (da_odio if recibe else 0.0)) > TOLERANCIA:
-			return "efecto de líder mal repartido: %s / %s / %s (el líder da %s / %s / %s)" % [personaje.clase.ataque_de_equipo,
-					personaje.clase.defensa_de_equipo, personaje.odio_de_equipo, da_ataque, da_defensa, da_odio]
+		var es_lider := personaje == lider
+		var recibe := not es_lider and personaje.viva()
+		var ataque := gana_ataque if es_lider else (da_ataque if recibe else 0.0)
+		var defensa := da_defensa if recibe else 0.0
+		var odio := da_odio if recibe else 0.0
+		var velocidad := gana_velocidad if es_lider else 0.0
+		if absf(personaje.clase.ataque_de_equipo - ataque) > TOLERANCIA or absf(personaje.clase.defensa_de_equipo - defensa) > TOLERANCIA \
+				or absf(personaje.odio_de_equipo - odio) > TOLERANCIA or absf(personaje.velocidad_de_equipo - velocidad) > TOLERANCIA:
+			return "efecto de líder mal repartido a un %s%s: %s / %s / %s / %s (le toca %s / %s / %s / %s)" % [personaje.jugador.clase,
+					" (el líder)" if es_lider else "", personaje.clase.ataque_de_equipo, personaje.clase.defensa_de_equipo,
+					personaje.odio_de_equipo, personaje.velocidad_de_equipo, ataque, defensa, odio, velocidad]
+	# El enfriamiento que le queda a cada uno nunca pasa del entero con la velocidad con la que se cuenta (si cambia la
+	# velocidad, lo que queda se ajusta en el paso siguiente).
+	for unidad in todas:
+		if unidad.viva() and unidad.enfriamiento > unidad.enfriamiento_total() + TOLERANCIA:
+			return "%s: le quedan %s s de un enfriamiento de %s" % [unidad.nombre_original(), unidad.enfriamiento, unidad.enfriamiento_total()]
 	# El odio, entre el mínimo (50 % de la base) y el tope (3 × base), con la base que le deja el líder; cada
 	# enemigo va a por uno del combate.
 	var minimo := Datos.num_atb(Datos.A_ODIO, "下限比例") / 100.0
@@ -5605,7 +5808,7 @@ func _probar_textos_sin_huecos() -> void:
 func _probar_claves_del_codigo() -> void:
 	_empezar("Claves de texto escritas en el código")
 	var llamada := RegEx.new()
-	llamada.compile("(?:decir|formatear)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+	llamada.compile("(?:decir|depurar|formatear)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
 	# CombateATB._decir_del_enemigo(unidad, "clave", …): la clave es el segundo argumento.
 	var del_enemigo := RegEx.new()
 	del_enemigo.compile("_decir_del_enemigo\\([^,\"]*,\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")

@@ -1151,7 +1151,10 @@ no hace falta que funcione por turnos (no entra en `escena_prueba` ni en la dife
 Decisiones mías, para que el usuario las corrija:
 - la velocidad nueva cuenta desde el paso siguiente del reloj (0,05 s después de lo que la cambia);
 - la habilidad 1 se puede usar con cualquier vida y no le tumba (gasta el 30 % de lo que tenga);
-- el aviso del robo de vida sale aunque esté a tope («吸血恢复了0点生命值！»), como en eljuego.py;
+- ~~el aviso del robo de vida sale aunque esté a tope, como en eljuego.py~~ → **corregido por el usuario**: el aviso del
+  robo de vida no sale nunca en la interfaz del jugador, solo en modo de prueba (desarrollador). Va por una señal de
+  depuración nueva (`Duelo.depuracion` → `CombateATB.depuracion`, como `contramedida_ia`), que `escena_atb` enseña solo
+  con `--depuracion` (o su casilla) y que las pruebas leen para comprobar lo que cura;
 - la IA de nivel 5 cuenta el +ataque de la habilidad 1 mientras duren los 15 s, aunque se acabe antes de que el 狂战士
   vuelva a estar listo (en eljuego.py el bono siempre llega a su ataque siguiente); la IA de ahora tampoco sabe de la
   velocidad: las dos cosas irán con la IA nueva (fase 11).

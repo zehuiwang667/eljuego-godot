@@ -43,7 +43,7 @@
 		"虎杖悠仁": {"速度": 110, "移动距离": 20, "攻击距离": 10, "嘲讽值": 100},
 		"拳脚武师": {"速度": 120, "移动距离": 10, "攻击距离": 10, "嘲讽值": 90},
 		"商人": {"速度": 90, "移动距离": 10, "攻击距离": 20, "嘲讽值": 110},
-		"出处": "DISENO_ATB.md «Personajes»: la tabla del PDF (速度, 移动距离, 攻击距离, 嘲讽值). La vida, el ataque y la defensa nuevos de esa tabla no están aquí: esperan a la duda S1."
+		"出处": "DISENO_ATB.md «Personajes»: la tabla del PDF (速度, 移动距离, 攻击距离, 嘲讽值). La vida, el ataque y la defensa nuevos de esa tabla no están aquí: los de las avanzadas que ya tienen respuesta a la duda S1 van en 转职固定数值."
 	},
 	"嘲讽": {
 		"受击提升值": 10,
@@ -73,12 +73,14 @@
 		"荆棘盾兵": {"嘲讽降低": 20},
 		"刺客": {"攻击力比例": 30},
 		"前线装甲": {"防御力起点": 150, "每多少防御力": 10, "每次加成": 1},
+		"狂战士": {"每缺少生命值": 20, "增加攻击力": 1, "增加速度": 1},
 		"出处": {
 			"战士": "DISENO_ATB.md «Efectos de líder» (战士: los efectos de mejora de sus habilidades se comparten con todo el equipo al 50 %) y respuestas del 2026-11-21: cuentan las capas de【增益】 (ataque y defensa por capa, con las pasivas 1 y 2) y los puntos de la definitiva, no la pasiva pre-avanzada; cada compañero recibe la mitad de lo que gana él, en puntos; a él no le suma nada.",
 			"坦克": "DISENO_ATB.md «Efectos de líder» (坦克: se queda el 25 % del daño que reciben los compañeros; el enemigo hace 100 → el compañero recibe 75 − defensa y el 坦克 25 − defensa) y respuestas del 2026-11-21 (L1): el golpe se parte tras el acierto y el crítico; cada parte pasa por la defensa, las reducciones y el escudo de quien la recibe; la suya es solo daño (ni gasta ni le aplica su habilidad 2, ni hace saltar su pasiva 2); puede tumbarlo; esté donde esté.",
 			"荆棘盾兵": "DISENO_ATB.md «Efectos de líder» (荆棘盾兵: odio del equipo, menos él, −20 %) y respuesta del 2026-11-21 (L2): sobre el odio base de cada compañero (con él bajan su tope y su mínimo).",
 			"刺客": "DISENO_ATB.md «Efectos de líder» (刺客: cuando un compañero hace un crítico, el 刺客 le hace a ese enemigo un 30 % de su ataque, que puede ser crítico, sin enfriamiento) y respuestas del 2026-11-21 (L3): siempre (esté donde esté, listo o enfriándose, sin gastar su acción); no falla; sube su odio y cuenta para sus pasivas y su 突破.",
-			"前线装甲": "DISENO_ATB.md «Efectos de líder» (前线装甲: por cada 10 de defensa por encima de 150, el equipo, menos él, gana +1 de defensa) y respuesta del 2026-11-22: cuenta su defensa de combate en ese momento (con las capas de su pasiva 1); solo las decenas completas."
+			"前线装甲": "DISENO_ATB.md «Efectos de líder» (前线装甲: por cada 10 de defensa por encima de 150, el equipo, menos él, gana +1 de defensa) y respuesta del 2026-11-22: cuenta su defensa de combate en ese momento (con las capas de su pasiva 1); solo las decenas completas.",
+			"狂战士": "DISENO_ATB.md «Efectos de líder» (狂战士: por cada 20 de vida que les falte a sus compañeros, el 狂战士 gana 1 de ataque y 1 de velocidad) y respuestas del 2026-11-23: cada compañero por separado (las veintenas completas de lo que le falta ahora a cada uno: 15 y 15 → nada; 25 y 25 → +2) y solo los que siguen en pie; lo gana él, no los compañeros; sube y baja durante el combate."
 		}
 	},
 	"技能": {
@@ -86,17 +88,21 @@
 		"刺客": {"被动2持续秒数": 5},
 		"荆棘盾兵": {"护盾持续秒数": 15, "技能2持续秒数": 15, "被动1冷却秒数": 20, "护盾到时伤害比例": 50, "破盾范围": 3},
 		"前线装甲": {"护盾持续秒数": 15, "大招选择秒数": 7, "进阶防御力起点": 150, "进阶每多少防御力": 15},
+		"狂战士": {"技能1持续秒数": 15, "进阶增加速度": 1},
 		"出处": {
 			"坦克": "descripciones_habilidades.json (坦克): habilidad 1 «持续15秒,重新使用将叠加护盾并刷新持续时间» (护盾持续秒数; en eljuego.py el escudo no se acaba); habilidad 2 «10秒内敌人下一次对你造成的伤害减少…» (技能2持续秒数); definitiva «以自身为中心的3x3范围伤害» (大招范围: el lado del cuadrado, en casillas). Respuestas del 2026-11-21 (DISENO_ATB.md, fase 9): cualquier escudo que gane vuelve a empezar los 15 s; la definitiva en área no falla, siempre gasta el escudo y la energía y se puede usar sin nadie en el área.",
 			"刺客": "descripciones_habilidades.json (刺客): pasiva 2 «触发暴击时,敌人5秒内造成的伤害-X%» (被动2持续秒数). Respuesta del 2026-11-21: es el enemigo del crítico el que hace ese % menos de daño, a cualquier personaje.",
 			"荆棘盾兵": "descripciones_habilidades.json (荆棘盾兵): habilidad 1 «持续15秒…重新使用将叠加护盾并刷新持续时间…如果护盾是因为持续时间结束而消失的,这个伤害减半» (护盾持续秒数; 护盾到时伤害比例: la mitad, en %); habilidad 2 «持续15秒…重新使用将刷新持续时间» (技能2持续秒数; en datos_juego.json son 2 turnos, 10 s con la regla de 5 s por turno: manda la descripción); pasiva 1 «冷却20秒» (被动1冷却秒数; en datos_juego.json, 3 turnos). Respuestas del 2026-11-21: cualquier escudo que gane (también el de la pasiva 1) vuelve a empezar los 15 s; el escudo estalla en un área de 3×3 centrada en él de cualquier manera que se rompa (破盾范围: el lado del cuadrado, en casillas).",
-			"前线装甲": "Respuestas del 2026-11-22 (DISENO_ATB.md, «前线装甲 en tiempo real»): el escudo dura 15 s como el del 坦克, y cualquier escudo que gane vuelve a empezar la cuenta (护盾持续秒数; en eljuego.py no se acaba); tras la definitiva, 7 s para usar la habilidad 1 o la 2 con su efecto (大招选择秒数); la pasiva avanzada, la del PDF (S3): por encima de 150 de defensa, cada 15 → +1 % de daño (进阶防御力起点, 进阶每多少防御力; en eljuego.py, 前线装甲_进阶防御力起点 200 y 前线装甲_进阶每多少防御力 10; el +1 % sigue siendo 前线装甲_进阶每次加成)."
+			"前线装甲": "Respuestas del 2026-11-22 (DISENO_ATB.md, «前线装甲 en tiempo real»): el escudo dura 15 s como el del 坦克, y cualquier escudo que gane vuelve a empezar la cuenta (护盾持续秒数; en eljuego.py no se acaba); tras la definitiva, 7 s para usar la habilidad 1 o la 2 con su efecto (大招选择秒数); la pasiva avanzada, la del PDF (S3): por encima de 150 de defensa, cada 15 → +1 % de daño (进阶防御力起点, 进阶每多少防御力; en eljuego.py, 前线装甲_进阶防御力起点 200 y 前线装甲_进阶每多少防御力 10; el +1 % sigue siendo 前线装甲_进阶每次加成).",
+			"狂战士": "descripciones_habilidades.json (狂战士): habilidad 1 «消耗当前30%的生命值,攻击力+(X%最大生命值),持续15秒。» (技能1持续秒数; en eljuego.py, 狂战士_技能1持续回合 = 3: el turno en que se usa y sus 2 ataques siguientes). Respuestas del 2026-11-23 (DISENO_ATB.md, «狂战士 en tiempo real»): 15 s desde que la usa, con todos los ataques que quepan; usarla otra vez recalcula el bono y vuelve a empezar los 15 s (no se acumula). Pasiva avanzada, la del PDF (DISENO_ATB.md «Pasivas avanzadas que cambian»: «每缺少10点生命值增加1点攻击力和1点速度»): por cada 狂战士_进阶每缺少生命值 (10) completos de vida que le falten, además de los 狂战士_进阶增加攻击力 de ataque, 进阶增加速度 de velocidad (en eljuego.py y descripciones_habilidades.json, solo ataque)."
 		}
 	},
 	"转职固定数值": {
 		"前线装甲": {"最大生命值": 100, "基础攻击力": 45, "基础防御力": 100},
+		"狂战士": {"最大生命值": 200, "基础攻击力": 50, "基础防御力": 30},
 		"出处": {
-			"前线装甲": "DISENO_ATB.md «Personajes» (la tabla del PDF: vida 100, ataque 45, defensa 100) y respuesta S1 del 2026-11-22: al hacer el 转职 son valores fijos, como los de 虎杖悠仁 y 拳脚武师, en vez de los % de 转职数值改动 (前线装甲_生命值改动, _攻击力改动, _防御力改动)."
+			"前线装甲": "DISENO_ATB.md «Personajes» (la tabla del PDF: vida 100, ataque 45, defensa 100) y respuesta S1 del 2026-11-22: al hacer el 转职 son valores fijos, como los de 虎杖悠仁 y 拳脚武师, en vez de los % de 转职数值改动 (前线装甲_生命值改动, _攻击力改动, _防御力改动).",
+			"狂战士": "DISENO_ATB.md «Personajes» (la tabla del PDF: vida 200, ataque 50, defensa 30) y respuesta S1 del 2026-11-23: valores fijos, como los del 前线装甲, en vez de los % de 转职数值改动 (狂战士_生命值改动 +100, 狂战士_攻击力改动 +25, 狂战士_防御力改动 −50: 200 / 75 / 22,5 desde el 战士)."
 		}
 	},
 	"敌人": {
@@ -181,6 +187,10 @@
 		{"函数": "BlindadoDeVanguardia._definitiva", "zh": ">> 原来的{上色(round(护盾), '护盾')}点护盾被新的护盾替换了。", "es": ">> El escudo nuevo sustituye a los {上色(round(护盾), '护盾')} que tenías.", "en": ">> The new shield replaces the {上色(round(护盾), '护盾')} you had."},
 		{"函数": "BlindadoDeVanguardia.avanzar_tiempo", "zh": ">> {持续秒数}秒内没有用【{技能名(1)}】或【{技能名(2)}】，【{技能名(3)}】的效果没了。", "es": ">> En {持续秒数} s no has usado【{技能名(1)}】ni【{技能名(2)}】: se pierde el efecto de【{技能名(3)}】.", "en": ">> You didn't use【{技能名(1)}】or【{技能名(2)}】within {持续秒数} s: the effect of【{技能名(3)}】is lost."},
 		{"函数": "BlindadoDeVanguardia.textos_estado", "zh": "【{技能名(1)}】蓄力中(下个回合由你选一个敌人出手;移动会失去蓄力)", "es": "【{技能名(1)}】cargando (el turno siguiente eliges a qué enemigo golpea; si te mueves, pierdes la carga)", "en": "【{技能名(1)}】charging (next turn you choose which enemy it strikes; moving loses the charge)"},
-		{"函数": "BlindadoDeVanguardia.textos_estado", "zh": "{技能名(3)}:还剩{剩余秒数}秒,【{技能名(1)}】直接出手、【{技能名(2)}】蓄{前线装甲_大招蓄力次数}次", "es": "{技能名(3)}: quedan {剩余秒数} s;【{技能名(1)}】golpea al momento y【{技能名(2)}】carga {前线装甲_大招蓄力次数} veces", "en": "{技能名(3)}: {剩余秒数} s left;【{技能名(1)}】strikes right away and【{技能名(2)}】charges {前线装甲_大招蓄力次数} times"}
+		{"函数": "BlindadoDeVanguardia.textos_estado", "zh": "{技能名(3)}:还剩{剩余秒数}秒,【{技能名(1)}】直接出手、【{技能名(2)}】蓄{前线装甲_大招蓄力次数}次", "es": "{技能名(3)}: quedan {剩余秒数} s;【{技能名(1)}】golpea al momento y【{技能名(2)}】carga {前线装甲_大招蓄力次数} veces", "en": "{技能名(3)}: {剩余秒数} s left;【{技能名(1)}】strikes right away and【{技能名(2)}】charges {前线装甲_大招蓄力次数} times"},
+		{"函数": "Berserker._que_arda", "zh": "你使用了【{技能名(1)}】！消耗了{上色(round(消耗), '生命')}点生命值，攻击力+{上色(round(狂战士_技能1攻击力), '伤害')}（接下来{持续秒数}秒有效）", "es": "¡Usas【{技能名(1)}】! Gastas {上色(round(消耗), '生命')} de vida, ataque +{上色(round(狂战士_技能1攻击力), '伤害')} (durante {持续秒数} s)", "en": "You use【{技能名(1)}】! You spend {上色(round(消耗), '生命')} HP, attack +{上色(round(狂战士_技能1攻击力), '伤害')} (for {持续秒数} s)"},
+		{"函数": "Berserker.textos_estado", "zh": "{技能名(1)}:攻击力+{上色(round(狂战士_技能1攻击力), '伤害')}(还剩{剩余秒数}秒)", "es": "{技能名(1)}: ataque +{上色(round(狂战士_技能1攻击力), '伤害')} (quedan {剩余秒数} s)", "en": "{技能名(1)}: attack +{上色(round(狂战士_技能1攻击力), '伤害')} ({剩余秒数} s left)"},
+		{"函数": "Berserker.textos_estado", "zh": "进阶被动:攻击力+{上色(狂战士进阶攻击力(), '伤害')},速度+{狂战士进阶速度()}", "es": "Pasiva avanzada: ataque +{上色(狂战士进阶攻击力(), '伤害')}, velocidad +{狂战士进阶速度()}", "en": "Advanced passive: attack +{上色(狂战士进阶攻击力(), '伤害')}, speed +{狂战士进阶速度()}"},
+		{"函数": "CombateATB.textos_estado", "zh": "队长效果:攻击力+{上色(数值文字(队长攻击力), '伤害')},速度+{数值文字(队长速度)}", "es": "Efecto de líder: ataque +{上色(数值文字(队长攻击力), '伤害')}, velocidad +{数值文字(队长速度)}", "en": "Leader effect: attack +{上色(数值文字(队长攻击力), '伤害')}, speed +{数值文字(队长速度)}"}
 	]
 }

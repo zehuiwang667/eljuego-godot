@@ -312,6 +312,9 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
 - **Efecto de líder** («+1 de ataque y +1 de velocidad por cada 20 de vida que les falte a sus compañeros»): **cada
   compañero por separado**, en veintenas completas de lo que le falta ahora (15 y 15 → nada; 25 y 25 → +2 y +2), y
   **solo los que siguen en pie** (al caer, deja de contar). Sube y baja durante el combate.
+- **Aviso del robo de vida** (definitiva, «>> 吸血恢复了X点生命值！»): «nunca saltará en la interfaz de usuario»; si se
+  hace, **solo en modo de prueba (desarrollador)**, para comprobar que ha robado bien. Va por una señal de depuración,
+  como la frase de contramedida de la IA, no por el registro del jugador.
 
 ## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
 

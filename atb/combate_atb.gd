@@ -31,7 +31,9 @@ extends RefCounted
 ## pasos sale el mismo combate, vaya el reloj a la velocidad que vaya. La cuenta atrás del principio
 ## es en tiempo real: sirve para mirar el campo y el multiplicador no la acorta (decisión mía). Al
 ## acabar, todos empiezan con el enfriamiento lleno: enfriamiento = 5 s / (velocidad / 100), y lo mismo
-## tras cada acción (usar una habilidad o moverse). Lo que en el original dura turnos dura 5 s por
+## tras cada acción (usar una habilidad o moverse), con la velocidad de ahora (Unidad.velocidad_actual(): la pasiva
+## avanzada del 狂战士, lo que da el líder); si cambia mientras se enfría, lo que le queda se ajusta en el paso
+## siguiente («cambia al momento», respuesta del usuario del 2026-11-23). Lo que en el original dura turnos dura 5 s por
 ## turno (嗜血, el enfriamiento de 变硬); el 剧情杀 de una derrota de guion llega a los 30 s.
 ##
 ## En cada paso: corren los efectos con duración (los de los enemigos y los de las clases de los
@@ -50,6 +52,9 @@ extends RefCounted
 signal mensaje(texto: Dictionary, personaje: Unidad)
 ## Depuración: ver Duelo.contramedida_ia.
 signal contramedida_ia(texto: Dictionary)
+## Depuración: un aviso para quien prueba el juego, que no es del registro del jugador (ver Duelo.depuracion; hoy, lo
+## que cura el robo de vida del 狂战士). `personaje` es el del duelo del que sale, como en `mensaje`.
+signal depuracion(texto: Dictionary, personaje: Unidad)
 ## Segundos enteros que quedan de la cuenta atrás (3, 2, 1), cada vez que cambian.
 signal cuenta_atras_cambiada(segundos: int)
 ## Acabó la cuenta atrás: empieza a correr el reloj de juego.
@@ -286,8 +291,10 @@ func _empezar_batalla() -> void:
 	tiempo = 0.0
 	_pasos = 0
 	_acumulado = 0.0
+	# Lo que da el líder, ya antes de los primeros enfriamientos: puede cambiar una velocidad (el 狂战士 líder).
+	_repartir_efecto_de_lider()
 	for unidad in _vivas(personajes) + _vivas(enemigos):
-		unidad.enfriamiento = unidad.enfriamiento_completo()
+		unidad.empezar_enfriamiento()
 	mensaje.emit(Idioma.formatear("战斗开始！"), null)
 	batalla_empezada.emit()
 	# Como el bucle del original, solo sigue si hay alguien vivo en cada lado.
@@ -321,7 +328,11 @@ func _paso() -> void:
 		_tras_accion(null)
 		if fase != Fase.EN_CURSO:
 			return
-	# Los enfriamientos.
+	# Los enfriamientos, con la velocidad de ahora: a quien le ha cambiado (la vida del 狂战士, lo que le da el líder) se
+	# le ajusta antes lo que le queda («cambia al momento», respuesta del usuario del 2026-11-23). Todo lo que la cambia
+	# pasa antes que esto o en el paso anterior, así que es como ajustarlo en el acto.
+	for unidad in _vivas(personajes) + _vivas(enemigos):
+		unidad.ajustar_enfriamiento_a_la_velocidad()
 	for unidad in _vivas(personajes) + _vivas(enemigos):
 		if fase != Fase.EN_CURSO:
 			return
@@ -465,7 +476,7 @@ func mover_unidad(unidad: Unidad, destino: Vector2i) -> void:
 
 
 func _gastar_accion(unidad: Unidad) -> void:
-	unidad.enfriamiento = unidad.enfriamiento_completo()
+	unidad.empezar_enfriamiento()
 	unidad_actuo.emit(unidad)
 	_responder_a_los_criticos()
 	_tras_accion(unidad)
@@ -540,28 +551,52 @@ func _tras_accion(actor: Unidad) -> void:
 		_terminar(true)
 
 
-## El efecto de líder, al día: lo que da el líder (si sigue en pie y lo tiene desbloqueado) a cada
-## compañero en pie (ataque, defensa y odio); a él y a los caídos, nada. Se llama tras cada acción (también
-## al empezar la batalla) y cuando cambian los stats de alguien. (El reparto de los golpes del 坦克 y la
-## respuesta a los críticos del 刺客 se miran en el momento: _lider_que_reparte(), _responder_a_los_criticos().)
+## El efecto de líder, al día (si el líder sigue en pie y lo tiene desbloqueado): lo que da a cada compañero en
+## pie (ataque, defensa y odio) y lo que gana él por cómo están sus compañeros (ataque y velocidad: el 狂战士); a los
+## caídos, nada. Se llama tras cada acción (también al empezar la batalla, antes de los primeros enfriamientos) y
+## cuando cambian los stats de alguien. Las vidas solo cambian dentro de una acción, así que tras cada una está al
+## día. (El reparto de los golpes del 坦克 y la respuesta a los críticos del 刺客 se miran en el momento:
+## _lider_que_reparte(), _responder_a_los_criticos().)
 func _repartir_efecto_de_lider() -> void:
 	var ataque := 0.0
 	var defensa := 0.0
 	var cambio_de_odio := 0.0
+	var ataque_propio := 0.0
+	var velocidad_propia := 0.0
 	if _lider_activo():
 		ataque = lider.clase.ataque_para_companeros(lider.jugador)
 		defensa = lider.clase.defensa_para_companeros(lider.jugador)
 		cambio_de_odio = lider.clase.odio_para_companeros(lider.jugador)
+		var companeros := companeros_del_lider()
+		ataque_propio = lider.clase.ataque_del_propio_lider(lider.jugador, companeros)
+		velocidad_propia = lider.clase.velocidad_del_propio_lider(lider.jugador, companeros)
 	for personaje in personajes:
-		var recibe := personaje != lider and personaje.viva()
+		if personaje == lider:
+			personaje.clase.ataque_de_equipo = ataque_propio
+			personaje.clase.defensa_de_equipo = 0.0
+			personaje.odio_de_equipo = 0.0
+			personaje.velocidad_de_equipo = velocidad_propia
+			continue
+		var recibe := personaje.viva()
 		personaje.clase.ataque_de_equipo = ataque if recibe else 0.0
 		personaje.clase.defensa_de_equipo = defensa if recibe else 0.0
 		personaje.odio_de_equipo = cambio_de_odio if recibe else 0.0
+		personaje.velocidad_de_equipo = 0.0
 
 
 ## Si el efecto de líder vale ahora: hay líder, sigue en pie y lo tiene desbloqueado.
 func _lider_activo() -> bool:
 	return lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado
+
+
+## Los Jugador de los compañeros del líder (todos los demás del equipo, en pie o caídos), en el orden del equipo: lo que
+## miran ClaseJugador.ataque_del_propio_lider() y velocidad_del_propio_lider(). Sin líder, todos.
+func companeros_del_lider() -> Array[Jugador]:
+	var companeros: Array[Jugador] = []
+	for personaje in personajes:
+		if personaje != lider:
+			companeros.append(personaje.jugador)
+	return companeros
 
 
 ## Duelo.lider_que_reparte: el duelo del líder con el enemigo de `posicion_enemigo` si el líder se queda ahora
@@ -647,13 +682,20 @@ func probabilidades_de_objetivo(enemigo: Unidad) -> Array[float]:
 
 
 ## Para la pantalla: la línea de estado de un personaje, {zh, es, en} por efecto: los de su clase, lo que
-## le queda a su escudo si se acaba con el tiempo y, si el líder le da algo, el efecto de líder.
+## le queda a su escudo si se acaba con el tiempo y el efecto de líder: a un compañero, si el líder le da algo; al
+## líder, si gana algo él (el 狂战士).
 func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 	var textos := personaje.clase.textos_estado(duelo_propio(personaje))
 	var clase := personaje.clase
 	if clase.segundos_escudo > 0.0 and personaje.jugador.escudo > 0.0:
 		textos.append(Idioma.formatear("护盾:还剩{剩余秒数}秒", {"剩余秒数": TextoEstado.segundos_que_quedan(clase.segundos_escudo)}))
-	if clase.ataque_de_equipo <= 0.0 and clase.defensa_de_equipo > 0.0:
+	if personaje == lider:
+		if clase.ataque_de_equipo > 0.0 or personaje.velocidad_de_equipo > 0.0:
+			textos.append(Idioma.formatear("队长效果:攻击力+{上色(数值文字(队长攻击力), '伤害')},速度+{数值文字(队长速度)}", {
+				"队长攻击力": clase.ataque_de_equipo,
+				"队长速度": personaje.velocidad_de_equipo,
+			}))
+	elif clase.ataque_de_equipo <= 0.0 and clase.defensa_de_equipo > 0.0:
 		textos.append(Idioma.formatear("队长效果:防御力+{上色(数值文字(队长防御力), '防御')}", {"队长防御力": clase.defensa_de_equipo}))
 	elif clase.ataque_de_equipo > 0.0 or clase.defensa_de_equipo > 0.0:
 		textos.append(Idioma.formatear("队长效果:攻击力+{上色(round(队长攻击力, 1), '伤害')},防御力+{上色(round(队长防御力, 1), '防御')}", {
@@ -707,6 +749,7 @@ func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
 	duelo.segundos_por_turno = segundos_por_turno
 	var posicion := personajes.find(personaje)
 	duelo.mensaje.connect(_al_decir_en_un_duelo.bind(posicion))
+	duelo.depuracion.connect(_al_depurar_en_un_duelo.bind(posicion))
 	duelo.contramedida_ia.connect(contramedida_ia.emit)
 	# Un Callable a un método de este objeto no lo ata (solo guarda quién es): el duelo puede tenerlo.
 	duelo.alrededor = _duelos_alrededor.bind(posicion)
@@ -719,6 +762,10 @@ func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
 
 func _al_decir_en_un_duelo(texto: Dictionary, posicion: int) -> void:
 	mensaje.emit(texto, personajes[posicion])
+
+
+func _al_depurar_en_un_duelo(texto: Dictionary, posicion: int) -> void:
+	depuracion.emit(texto, personajes[posicion])
 
 
 ## Duelo.duelos_alrededor(): los duelos del personaje de `posicion` con los enemigos en pie del cuadrado de

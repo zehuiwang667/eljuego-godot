@@ -12,14 +12,15 @@ extends RefCounted
 ## necesita un gancho que aún no existe (los `if` de clase que quedan en 敌人对玩家造成伤害(),
 ## 回合结束(), 玩家普攻()…), añadirlo aquí con el comportamiento neutro y llamarlo desde el Duelo.
 ## Y rellenar los tres ganchos de la IA enemiga de nivel 5 (lo que sabe de la clase) y, para el combate
-## en equipo, los del efecto de líder (los dos del final).
+## en equipo, los del efecto de líder (los del final).
 
 ## Para al_gastar_la_accion(): la acción gastada fue moverse (las demás son las de Duelo.Accion, de 1 a 4).
 const MOVERSE := 0
 
-## Lo que le da el líder de su equipo en el combate en tiempo real (su efecto de líder, 队长效果):
-## ataque y defensa de combate de más. Lo pone CombateATB tras cada acción; por turnos no hay equipo y
-## es siempre 0. Se quita con 清空战斗状态 (Duelo.limpiar_estado()).
+## Lo que le da el efecto de líder (队长效果) de su equipo en el combate en tiempo real: ataque y defensa de combate
+## de más. A un compañero, lo que reparte el líder (ataque_para_companeros()…); al propio líder, lo que gana él por
+## cómo están sus compañeros (ataque_del_propio_lider(); defensa, ninguna). Lo pone CombateATB tras cada acción; por
+## turnos no hay equipo y es siempre 0. Se quita con 清空战斗状态 (Duelo.limpiar_estado()).
 var ataque_de_equipo: float = 0.0
 var defensa_de_equipo: float = 0.0
 ## Tiempo real: los segundos que le quedan al escudo del personaje (0 = no tiene, o es de una clase cuyo
@@ -136,6 +137,13 @@ static func dato_de_tiempo_real(clase: String, clave: String) -> float:
 	return float(Datos.tabla_atb(Datos.A_HABILIDADES, clase)[clave])
 
 
+## La velocidad (速度) del personaje con lo que le cambia su clase; `base` es la de su fila en 角色 de datos_atb.json.
+## Unidad.velocidad_actual() le suma lo que le da el efecto de líder, y si cambia mientras se enfría, lo que le queda
+## se ajusta al momento. Por defecto, la de la tabla. (La pasiva avanzada del 狂战士 la sube con la vida que le falta.)
+func velocidad_de_la_clase(_jugador: Jugador, base: float) -> float:
+	return base
+
+
 ## 战斗攻击力(): ataque que cuenta para el daño dentro del combate: el de la clase más lo que le dé el
 ## líder del equipo. Es el que usan el daño, la IA y los textos.
 func ataque_en_combate(jugador: Jugador) -> float:
@@ -213,6 +221,14 @@ func bono_dano_hecho(_duelo: Duelo) -> float:
 	return 0.0
 
 
+## Parte de clase de 治疗加成(), en %: cuánto más le cura toda curación (en eljuego.py, el robo de vida, las pociones,
+## el descanso y las aguas termales). Depende solo del Jugador, no del combate, para que también se pueda preguntar
+## fuera de él (休息 y 温泉, fase 13, con la ClaseJugador de Registro.crear_clase()). Por defecto, nada. (Lo de los
+## talentos, 天赋加成("治疗效果"), irá con ellos.)
+func bono_curacion(_jugador: Jugador) -> float:
+	return 0.0
+
+
 ## Parte de clase de 玩家受到伤害减免(), en %.
 func reduccion_dano_recibido(_duelo: Duelo) -> float:
 	return 0.0
@@ -284,10 +300,11 @@ func contramedida_al_revisar(_ia: IAEnemigo, _casilla: Enemigo.Casilla, _amenaza
 # ---------------------------------------------------------------------------------------------
 # Efecto de líder (队长效果, DISENO_ATB.md): lo que da la clase cuando su personaje es el líder del equipo
 # en el combate en tiempo real. Sus números van en 队长效果 de datos_atb.json. Valen mientras el líder siga
-# en pie y lo tenga desbloqueado (Jugador.efecto_de_lider_desbloqueado), y solo para sus compañeros: al
-# líder no le hacen nada. Los de valores (ataque, defensa, odio) los reparte CombateATB tras cada acción
-# (ataque_de_equipo, defensa_de_equipo, Unidad.odio_de_equipo); los otros dos, en el momento: el reparto
-# de cada golpe a un compañero (Duelo.atacar_jugador()) y la reacción a sus críticos.
+# en pie y lo tenga desbloqueado (Jugador.efecto_de_lider_desbloqueado). Los *_para_companeros(), solo para
+# sus compañeros; los *_del_propio_lider(), para él (el 狂战士). Los de valores (ataque, defensa, odio,
+# velocidad) los reparte CombateATB tras cada acción (ataque_de_equipo, defensa_de_equipo,
+# Unidad.odio_de_equipo, Unidad.velocidad_de_equipo); los otros dos, en el momento: el reparto de cada golpe a
+# un compañero (Duelo.atacar_jugador()) y la reacción a sus críticos.
 # ---------------------------------------------------------------------------------------------
 
 ## Ataque de combate que da a cada compañero. `jugador` es el del líder. Por defecto, nada.
@@ -317,6 +334,18 @@ func parte_de_dano_de_companeros(_jugador: Jugador) -> float:
 ## una vez por crítico. Por defecto, nada.
 func tras_critico_de_companero(_duelo: Duelo, _companero: Jugador) -> void:
 	pass
+
+
+## El ataque de combate que gana el propio líder por cómo están sus compañeros (`companeros`: los Jugador de todos los
+## demás del equipo, en pie o caídos; cada clase decide a cuáles mira). Va a su ataque_de_equipo. Por defecto, nada.
+## (El 狂战士: por la vida que les falta a los que siguen en pie.)
+func ataque_del_propio_lider(_jugador: Jugador, _companeros: Array[Jugador]) -> float:
+	return 0.0
+
+
+## Ídem con la velocidad (va a su Unidad.velocidad_de_equipo). Por defecto, nada.
+func velocidad_del_propio_lider(_jugador: Jugador, _companeros: Array[Jugador]) -> float:
+	return 0.0
 
 
 ## Un número de la fila de `clase` en 队长效果 de datos_atb.json.

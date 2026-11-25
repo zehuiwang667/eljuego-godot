@@ -688,7 +688,7 @@
 	"造成(75%攻击力 + 75%已损失生命值)点伤害,并吸血15%造成的伤害,消耗100点能量",
 	"当自身生命值低于50%时,造成的伤害加成+0%",
 	"恢复生命值的效果+0%",
-    "每缺少10点生命值增加1点攻击力"
+    "每缺少10点生命值增加1点攻击力和1点速度"
    ],
    [
 	"造成(60%攻击力)点伤害并获得20点能量",
@@ -697,7 +697,7 @@
 	"造成(90%攻击力 + 90%已损失生命值)点伤害,并吸血19%造成的伤害,消耗100点能量",
 	"当自身生命值低于50%时,造成的伤害加成+5%",
 	"恢复生命值的效果+5%",
-    "每缺少10点生命值增加1点攻击力"
+    "每缺少10点生命值增加1点攻击力和1点速度"
    ],
    [
 	"造成(70%攻击力)点伤害并获得20点能量",
@@ -706,7 +706,7 @@
 	"造成(105%攻击力 + 105%已损失生命值)点伤害,并吸血23%造成的伤害,消耗100点能量",
 	"当自身生命值低于50%时,造成的伤害加成+10%",
 	"恢复生命值的效果+10%",
-    "每缺少10点生命值增加1点攻击力"
+    "每缺少10点生命值增加1点攻击力和1点速度"
    ],
    [
 	"造成(80%攻击力)点伤害并获得20点能量",
@@ -715,7 +715,7 @@
 	"造成(120%攻击力 + 120%已损失生命值)点伤害,并吸血27%造成的伤害,消耗100点能量",
 	"当自身生命值低于50%时,造成的伤害加成+15%",
 	"恢复生命值的效果+15%",
-    "每缺少10点生命值增加1点攻击力"
+    "每缺少10点生命值增加1点攻击力和1点速度"
    ],
    [
 	"造成(90%攻击力)点伤害并获得20点能量",
@@ -724,7 +724,7 @@
 	"造成(135%攻击力 + 135%已损失生命值)点伤害,并吸血31%造成的伤害,消耗100点能量",
 	"当自身生命值低于50%时,造成的伤害加成+20%",
 	"恢复生命值的效果+20%",
-    "每缺少10点生命值增加1点攻击力"
+    "每缺少10点生命值增加1点攻击力和1点速度"
    ],
    [
 	"造成(100%攻击力)点伤害并获得20点能量",
@@ -733,7 +733,7 @@
 	"造成(150%攻击力 + 150%已损失生命值)点伤害,并吸血35%造成的伤害,消耗100点能量",
 	"当自身生命值低于50%时,造成的伤害加成+25%",
 	"恢复生命值的效果+25%",
-    "每缺少10点生命值增加1点攻击力"
+    "每缺少10点生命值增加1点攻击力和1点速度"
    ]
   ],
   "西班牙语": [
@@ -744,7 +744,7 @@
 	"Hace (75% del ataque + 75% de la vida que te falta) de daño, te curas el 15% del daño causado y gasta 100 de energía",
 	"Cuando tu vida está por debajo del 50%, haces un +0% de daño",
 	"Las curaciones te curan un +0%",
-    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+    "Por cada 10 de vida que te falte, ganas 1 de ataque y 1 de velocidad"
    ],
    [
 	"Hace (60% del ataque) de daño y te da 20 de energía",
@@ -753,7 +753,7 @@
 	"Hace (90% del ataque + 90% de la vida que te falta) de daño, te curas el 19% del daño causado y gasta 100 de energía",
 	"Cuando tu vida está por debajo del 50%, haces un +5% de daño",
 	"Las curaciones te curan un +5%",
-    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+    "Por cada 10 de vida que te falte, ganas 1 de ataque y 1 de velocidad"
    ],
    [
 	"Hace (70% del ataque) de daño y te da 20 de energía",
@@ -762,7 +762,7 @@
 	"Hace (105% del ataque + 105% de la vida que te falta) de daño, te curas el 23% del daño causado y gasta 100 de energía",
 	"Cuando tu vida está por debajo del 50%, haces un +10% de daño",
 	"Las curaciones te curan un +10%",
-    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+    "Por cada 10 de vida que te falte, ganas 1 de ataque y 1 de velocidad"
    ],
    [
 	"Hace (80% del ataque) de daño y te da 20 de energía",
@@ -771,7 +771,7 @@
 	"Hace (120% del ataque + 120% de la vida que te falta) de daño, te curas el 27% del daño causado y gasta 100 de energía",
 	"Cuando tu vida está por debajo del 50%, haces un +15% de daño",
 	"Las curaciones te curan un +15%",
-    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+    "Por cada 10 de vida que te falte, ganas 1 de ataque y 1 de velocidad"
    ],
    [
 	"Hace (90% del ataque) de daño y te da 20 de energía",
@@ -780,7 +780,7 @@
 	"Hace (135% del ataque + 135% de la vida que te falta) de daño, te curas el 31% del daño causado y gasta 100 de energía",
 	"Cuando tu vida está por debajo del 50%, haces un +20% de daño",
 	"Las curaciones te curan un +20%",
-    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+    "Por cada 10 de vida que te falte, ganas 1 de ataque y 1 de velocidad"
    ],
    [
 	"Hace (100% del ataque) de daño y te da 20 de energía",
@@ -789,7 +789,7 @@
 	"Hace (150% del ataque + 150% de la vida que te falta) de daño, te curas el 35% del daño causado y gasta 100 de energía",
 	"Cuando tu vida está por debajo del 50%, haces un +25% de daño",
 	"Las curaciones te curan un +25%",
-    "Por cada 10 de vida que te falte, ganas 1 de ataque"
+    "Por cada 10 de vida que te falte, ganas 1 de ataque y 1 de velocidad"
    ]
   ],
   "英语": [
@@ -800,7 +800,7 @@
 	"Deals (75% of attack + 75% of missing HP) damage, heals you for 15% of the damage dealt and costs 100 energy",
 	"When your HP is below 50%, you deal +0% damage",
 	"Healing heals you +0%",
-    "For every 10 HP you're missing, gain 1 attack"
+    "For every 10 HP you're missing, gain 1 attack and 1 speed"
    ],
    [
 	"Deals (60% of attack) damage and gives you 20 energy",
@@ -809,7 +809,7 @@
 	"Deals (90% of attack + 90% of missing HP) damage, heals you for 19% of the damage dealt and costs 100 energy",
 	"When your HP is below 50%, you deal +5% damage",
 	"Healing heals you +5%",
-    "For every 10 HP you're missing, gain 1 attack"
+    "For every 10 HP you're missing, gain 1 attack and 1 speed"
    ],
    [
 	"Deals (70% of attack) damage and gives you 20 energy",
@@ -818,7 +818,7 @@
 	"Deals (105% of attack + 105% of missing HP) damage, heals you for 23% of the damage dealt and costs 100 energy",
 	"When your HP is below 50%, you deal +10% damage",
 	"Healing heals you +10%",
-    "For every 10 HP you're missing, gain 1 attack"
+    "For every 10 HP you're missing, gain 1 attack and 1 speed"
    ],
    [
 	"Deals (80% of attack) damage and gives you 20 energy",
@@ -827,7 +827,7 @@
 	"Deals (120% of attack + 120% of missing HP) damage, heals you for 27% of the damage dealt and costs 100 energy",
 	"When your HP is below 50%, you deal +15% damage",
 	"Healing heals you +15%",
-    "For every 10 HP you're missing, gain 1 attack"
+    "For every 10 HP you're missing, gain 1 attack and 1 speed"
    ],
    [
 	"Deals (90% of attack) damage and gives you 20 energy",
@@ -836,7 +836,7 @@
 	"Deals (135% of attack + 135% of missing HP) damage, heals you for 31% of the damage dealt and costs 100 energy",
 	"When your HP is below 50%, you deal +20% damage",
 	"Healing heals you +20%",
-    "For every 10 HP you're missing, gain 1 attack"
+    "For every 10 HP you're missing, gain 1 attack and 1 speed"
    ],
    [
 	"Deals (100% of attack) damage and gives you 20 energy",
@@ -845,7 +845,7 @@
 	"Deals (150% of attack + 150% of missing HP) damage, heals you for 35% of the damage dealt and costs 100 energy",
 	"When your HP is below 50%, you deal +25% damage",
 	"Healing heals you +25%",
-    "For every 10 HP you're missing, gain 1 attack"
+    "For every 10 HP you're missing, gain 1 attack and 1 speed"
    ]
   ]
  },

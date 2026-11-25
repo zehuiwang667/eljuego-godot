@@ -22,6 +22,10 @@ signal contramedida_ia(texto: Dictionary)
 ## golpes que aciertan) y para el efecto de líder del 刺客; el daño sin golpe (dano_extra_al_enemigo()) no
 ## lo avisa.
 signal golpe_acertado(dano: float, critico: bool)
+## Depuración: un aviso para quien prueba el juego, {zh, es, en}, que no es del registro del jugador: el juego no lo
+## enseña (decisión del usuario del 2026-11-23: el aviso del robo de vida «nunca saltará en la interfaz de usuario»;
+## solo en modo de prueba, para ver que ha robado bien). Hoy, lo que cura el robo de vida de la definitiva del 狂战士.
+signal depuracion(texto: Dictionary)
 
 ## Lo que puede hacer el personaje con sus habilidades. Los valores son las teclas [1]–[4] del original.
 enum Accion { BASICO = 1, HABILIDAD_1 = 2, HABILIDAD_2 = 3, DEFINITIVA = 4 }
@@ -164,7 +168,6 @@ func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_critica
 		enemigo.vida -= a_la_vida
 		decir("对{敌人名字}造成了{上色(round(扣生命值), '伤害')}点伤害！", {"扣生命值": a_la_vida})
 		golpe_acertado.emit(dano, ultimo_golpe_critico)
-	# (Al portar 狂战士: su 狂战士攻击了一次() va aquí, antes de lo del crítico.)
 	if puede_criticar or critico_seguro:
 		clase.tras_decidir_critico(self, ultimo_golpe_critico)
 	return dano
@@ -356,6 +359,11 @@ func _reduccion_sin_la_de_la_clase() -> float:
 ## `locales` sus variables.
 func decir(clave: String, locales: Dictionary = {}) -> void:
 	mensaje.emit(Idioma.formatear(clave, entorno_texto(locales)))
+
+
+## Como decir(), pero por la señal `depuracion`: un aviso solo para quien prueba el juego (ver la señal).
+func depurar(clave: String, locales: Dictionary = {}) -> void:
+	depuracion.emit(Idioma.formatear(clave, entorno_texto(locales)))
 
 
 ## Entorno para Idioma.formatear() con lo que casi todos los textos de combate usan. Sin enemigo

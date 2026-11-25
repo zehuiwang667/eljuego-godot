@@ -22,6 +22,8 @@ const CLASE_ARTISTA_MARCIAL := "拳脚武师"
 ## Las dos avanzadas del Tanque.
 const CLASE_ESCUDERO_ESPINAS := "荆棘盾兵"
 const CLASE_BLINDADO := "前线装甲"
+## Las avanzadas del Guerrero (重装骑士, cuando se porte).
+const CLASE_BERSERKER := "狂战士"
 
 ## Nombre original de la clase ("战士"…). Es 行动详情_角色.
 var clase: String = ""
