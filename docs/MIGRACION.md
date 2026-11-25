@@ -9,7 +9,9 @@
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) está hecho el
-  前线装甲 (2026-11-22); la siguiente es el 狂战士.
+  前线装甲 (2026-11-22); del 狂战士 están las partes 1–3 (e6ad9b4, 227d7cd, 8168edd, en verde) y **falta**: la revisión
+  (code-reviewer; se cortó por el límite de uso), sus arreglos, la diferencial final (semilla 11, lanzada sobre 8168edd)
+  y la sección «Fase 10, 狂战士 — hecho». Después, el 重装骑士.
 
 ## Estructura del proyecto
 
@@ -39,10 +41,12 @@ res://
 │       ├─ tanque.gd           坦克
 │       ├─ asesino.gd          刺客
 │       ├─ escudero_de_espinas.gd  荆棘盾兵 (avanzada del Tanque)
-│       └─ blindado_de_vanguardia.gd  前线装甲 (avanzada del Tanque; solo en tiempo real)
+│       ├─ blindado_de_vanguardia.gd  前线装甲 (avanzada del Tanque; solo en tiempo real)
+│       └─ berserker.gd        狂战士 (avanzada del Guerrero; solo en tiempo real)
 ├─ atb/        el combate en tiempo real (fases 7 y 8), sin nodos de UI
 │   ├─ campo.gd        rejilla 8×6: casillas, distancias, alcance, movimiento, colocación
-│   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad, movimiento, alcance, odio base, enfriamiento
+│   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad (la de ahora), movimiento, alcance,
+│   │                  odio base, enfriamiento (que se ajusta si cambia la velocidad)
 │   ├─ combate_atb.gd  equipo (hasta 4) y líder, colocación, cuenta atrás, reloj con multiplicador y paso fijo, órdenes,
 │   │                  efecto de líder, victoria y derrota, señales
 │   ├─ odio.gd         el odio (嘲讽值): golpes seguidos y su bajada, distancia, tope, mínimo, probabilidades, sorteo
@@ -137,6 +141,25 @@ res://
 - Clases nuevas solo en tiempo real (fase 10 en adelante): no hace falta que funcionen por turnos (no entran en
   `escena_prueba` ni en la diferencial). El 转职 con stats fijos lo dicen los datos: sección 转职固定数值 de datos_atb.json,
   que `Jugador.evolucionar()` usa si la clase tiene fila.
+- Ganchos de la fase 10 (狂战士), neutros por defecto:
+  - **Velocidad que cambia**: `ClaseJugador.velocidad_de_la_clase(jugador, base)` (la pasiva avanzada del 狂战士) y
+    `Unidad.velocidad_de_equipo` (lo que da el efecto de líder; lo pone `CombateATB`, junto a `odio_de_equipo`, y lo quita
+    al acabar). `Unidad.velocidad_actual()` lo junta; el enfriamiento se llena con ella (`Unidad.empezar_enfriamiento()`,
+    que apunta `velocidad_del_enfriamiento`) y, si cambia mientras se enfría, en el paso siguiente lo que queda se
+    multiplica por apuntada / actual (`ajustar_enfriamiento_a_la_velocidad()`, «cambia al momento», respuesta del usuario
+    del 2026-11-23). La barra de la pantalla usa `enfriamiento_total()` (con la velocidad apuntada). Los enemigos y las
+    clases que no la cambian no hacen ni una multiplicación. Servirá para las formas del 重装骑士 (±20 % de velocidad).
+  - **Lo que gana el propio líder**: `ataque_del_propio_lider(jugador, companeros)` y `velocidad_del_propio_lider()`
+    (reciben los Jugador de todos los compañeros, en pie o caídos: cada clase decide; el 狂战士 cuenta los que siguen en
+    pie). `CombateATB` lo reparte con lo demás (también antes de los primeros enfriamientos): al líder, a su
+    `ataque_de_equipo` y a su `velocidad_de_equipo`. Su estado lo decide `CombateATB` según quién es el líder.
+    Servirá para el 虎杖悠仁 (crítico por compañero caído).
+  - **Curación**: `bono_curacion(jugador)` (治疗加成(), parte de clase): depende solo del Jugador, para que también lo
+    pregunten el descanso y las aguas termales fuera del combate (fase 13). Hoy lo usa el robo de vida del 狂战士.
+  - **Depuración**: `Duelo.depurar()` → señal `Duelo.depuracion` → `CombateATB.depuracion(texto, personaje)`, como
+    `contramedida_ia`: avisos para quien prueba el juego que **no van al registro del jugador** (decisión del usuario
+    del 2026-11-23: el robo de vida «nunca saltará en la interfaz de usuario»). `escena_atb` los enseña solo en modo
+    desarrollador (`--depuracion` o «Ver depuración»), marcados.
 - El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
 
 ## Cómo probar
@@ -144,17 +167,23 @@ res://
 ```
 Godot --headless --path . --import                                              (solo tras añadir scripts con class_name)
 Godot --headless --path . --quit-after 60000 res://pruebas/prueba_logica.tscn  (comprobaciones; mirar la línea RESULTADO)
+        mientras se programa: ... prueba_logica.tscn -- --solo=berserker,lider  (solo las secciones cuyo nombre de función
+        contiene alguno; la línea RESULTADO lo dice con «SOLO»; la pasada que vale es la entera, unos 5–9 minutos)
 Godot --path . -- --captura=C:/ruta/imagen.png --segundos=12 --semilla=7 --idioma=es   (captura de escena_atb)
 Godot --headless --path . -- --auto --semilla=7 --idioma=es                     (escena_atb jugada sola hasta el final)
         opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
         2 jefe, 3 jefe improvisado)  --nivel=1  --multiplicador=2
         equipo: --clases=坦克,刺客,荆棘盾兵,战士 (la clase de cada puesto, por nombre o posición en el Registro:
-        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
+        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
         --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
         --filas=1,2,4 (fila de cada uno en la columna de la izquierda; --fila=2, la del primero)
+        --depuracion (modo desarrollador: los avisos de depuración, como el robo de vida, en el registro y en las
+        líneas REGISTRO)  --energia=100 (energía con la que empieza cada personaje: para probar las definitivas)
         ejemplo de la fase 8: --segundos=32 --semilla=1 --equipo=4 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
         ejemplo de la fase 9: --segundos=24 --semilla=1 --clases=荆棘盾兵,坦克,刺客,战士 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
         ejemplo del 前线装甲 (fase 10): --segundos=24 --semilla=1 --clases=前线装甲,坦克,刺客,荆棘盾兵 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
+        ejemplo del 狂战士 (fase 10): --segundos=24 --semilla=1 --clases=狂战士,坦克,刺客,荆棘盾兵 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章 --depuracion
+        (con --auto --semilla=2 --energia=100 usa la definitiva y, con --depuracion, sale su robo de vida)
 Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
         opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
@@ -277,8 +306,8 @@ Asesino ya están):
 
 | Dónde (original) | Clases que faltan | Qué hacer al portarlas |
 |---|---|---|
-| 玩家最强一击() | las 5 que faltan (前线装甲, hecho en la fase 10) | sobrescribir `golpes_previstos()` (拳脚武师 usa 拳脚武师一回合伤害()) |
-| 主动对策() | 狂战士, 重装骑士, 拳脚武师 (前线装甲, hecho) | sobrescribir `contramedida_activa()` |
+| 玩家最强一击() | las que faltan (前线装甲 y 狂战士, hechos en la fase 10) | sobrescribir `golpes_previstos()` (拳脚武师 usa 拳脚武师一回合伤害()) |
+| 主动对策() | 重装骑士, 拳脚武师 (前线装甲 y 狂战士, hechos) | sobrescribir `contramedida_activa()` |
 | 对策检查() | 重装骑士, 虎杖悠仁, 商人 | sobrescribir `contramedida_al_revisar()`. La frase de 重装骑士 es la misma que la del Tanque (`Tanque.FRASE_HABILIDAD_2_VISTA`, con 技能名(2, 形态="防御形态")) |
 | 更新最终数值(), rama 虎杖悠仁 | 虎杖悠仁 | su crítico y su daño crítico finales son solo los base (ni amuletos, ni pociones, ni talentos): añadirlo a `Jugador.actualizar_stats_finales()`. Sin eso, `Jugador.evolucionar()` ya le pone bien los stats base |
 | 玩家闪避概率() | 虎杖悠仁 | `IAEnemigo._esquiva_del_jugador()` devuelve 0: pasarlo a un gancho junto con la esquiva real en `Combate.atacar_jugador()` |
@@ -290,7 +319,7 @@ Asesino ya están):
 Las frases de contramedida de esas clases tampoco están en textos.json: copiarlas del Python (líneas
 3132–3226) como se hizo con las del Guerrero, el Tanque, el Asesino y el 荆棘盾兵 (`Guerrero.FRASE_DEFINITIVA_GUARDADA`,
 `Tanque.FRASE_ROMPER_ESCUDO`, `Tanque.FRASE_HABILIDAD_2_VISTA`, `Asesino.FRASE_RITMO_ROTO`,
-`EscuderoDeEspinas.FRASE_ESPINAS`).
+`EscuderoDeEspinas.FRASE_ESPINAS`, `BlindadoDeVanguardia.FRASE_CARGANDO`, `Berserker.FRASE_ACABAR_RAPIDO`).
 
 ## Fase 3 — Tanque (坦克) — hecha (2026-11-15)
 
@@ -494,6 +523,8 @@ Lo que estaba anotado por clase:
   变硬 y 嗜血, a segundos (`Enemigo.segundos_*`); la IA decide una vez por acción del enemigo (敌人_忍住大招
   cuenta esas decisiones hasta la IA nueva).
 - **前线装甲** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 前线装甲 — hecho»).
+- **狂战士** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 狂战士 — hecho»): su habilidad 1 dura
+  15 s con los ataques que quepan (en eljuego.py, los 2 ataques siguientes: no hace falta 狂战士攻击了一次()).
 - **Tanque**, **Asesino** y **荆棘盾兵** — **hechos en la fase 9** (sección «Fase 9 — … — hecha»): la habilidad 2
   del Tanque vale 10 s; la pasiva 2 del Asesino, 5 s en el enemigo del crítico; la habilidad 2 del 荆棘盾兵, 15 s,
   y su pasiva 1 se enfría 20 s; los escudos de los dos duran 15 s; la revisión de la IA de nivel 5 va en cada
@@ -552,6 +583,19 @@ queda para siempre.
   - las reglas del tiempo real: el golpe de la habilidad 1 se suelta eligiendo enemigo al acabar el enfriamiento
     (moverse lo pierde); con cargas no se mueve; la definitiva sin enfriamiento y con 7 s para la 1 o la 2.
 
+- **2026-11-23 — 狂战士 en tiempo real** (respuestas del usuario, `DISENO_ATB.md`, «狂战士 en tiempo real (fase 10)»; solo
+  existe en el combate en tiempo real, así que no se parchea nada en `comparar.py`):
+  - stats fijos al hacer el 转职 (S1): 200 / 50 / 30 (en eljuego.py, los % de 转职数值改动: 200 / 75 / 22,5); sección
+    转职固定数值 de datos_atb.json;
+  - pasiva avanzada del PDF: por cada 10 completos de vida perdida, +1 de ataque **y +1 de velocidad** (en eljuego.py,
+    solo ataque). **descripciones_habilidades.json corregido** en los tres idiomas (la frase de la pasiva avanzada, en
+    los 6 niveles);
+  - habilidad 1 de 15 s con todos los ataques que quepan (en eljuego.py, los 2 ataques siguientes); usarla otra vez
+    recalcula el bono y vuelve a empezar los 15 s;
+  - la velocidad que cambia en pleno combate cambia al momento el enfriamiento que corre;
+  - efecto de líder: cada compañero en pie por separado, en veintenas completas;
+  - el aviso del robo de vida («>> 吸血恢复了…») no sale nunca en la interfaz del jugador: solo por la señal de depuración.
+
 ## Diseño nuevo anotado, sin implementar
 
 Origen de casi todo: `docs/diseno/2026-11-20_角色故事和更多内容.pdf` (copia del PDF del usuario).
@@ -581,14 +625,15 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder — **hecha (2026-11-22)**: sección «Fase 9 — … — hecha» | L1–L3 |
-| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho» | S1–S5 (S1 y S3 contestadas para el 前线装甲) |
+| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士: partes 1–3 hechas (2026-11-25), falta la revisión** | S1–S5 (S1 y S3 contestadas para el 前线装甲; S1 para el 狂战士) |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
 | 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
 | 14 | Interfaz definitiva (boceto de la p. 5 del PDF) con los retratos ya hechos | — |
 
-Para la fase 10, de lo anotado antes (el 前线装甲 ya está; para las demás valen además los ganchos que añadió: ver
-«Convenciones», «Ganchos de la fase 10», y la sección «Fase 10, 前线装甲 — hecho»): lo que la IA de nivel 5 sabe de cada clase (tabla de la fase 2) solo
+Para la fase 10, de lo anotado antes (el 前线装甲 y el 狂战士 ya están; para las demás valen además los ganchos que
+añadieron: ver «Convenciones», «Ganchos de la fase 10» del uno y del otro —la velocidad que cambia, lo que gana el propio
+líder, la curación, la depuración—, y las secciones «Fase 10, … — hecho»): lo que la IA de nivel 5 sabe de cada clase (tabla de la fase 2) solo
 sirve si la IA de ahora se queda (duda A1); los ganchos `al_recibir_dano()` y `tras_decidir_critico()` siguen
 valiendo; lo que cuenta turnos en `fin_de_turno()` se cuenta en segundos en `avanzar_tiempo()` (fase 9: ver
 «Convenciones»), con las duraciones de descripciones_habilidades.json en la sección 技能 de datos_atb.json; un
@@ -596,8 +641,10 @@ escudo que dura usa `duracion_escudo()` / `escudo_ganado()` (商人 10 s, 重装
 las avanzadas se crean con `Jugador.evolucionar()` mientras no cambie el 转职 (duda S1); las del Asesino salen de
 su 突破 (`Jugador.asesino_evolucion`). Efectos de líder que faltan y qué gancho podrían usar (a decidir con cada
 clase): 前线装甲 (hecho: `defensa_para_companeros()`); 重装骑士 (+15 % de daño hecho o
-−15 % de daño recibido a los compañeros, según la forma: ganchos nuevos de bono/reducción para los compañeros);
-狂战士 y 虎杖悠仁 (se mejoran a sí mismos según los compañeros heridos o caídos: gancho nuevo sobre el propio líder);
+−15 % de daño recibido a los compañeros, según la forma: ganchos nuevos de bono/reducción para los compañeros; sus
+formas cambian además la velocidad, ±20 %: `velocidad_de_la_clase()`); 狂战士 (hecho: `ataque_del_propio_lider()` y
+`velocidad_del_propio_lider()`); 虎杖悠仁 (se mejora a sí mismo según los compañeros caídos: el mismo patrón, con un
+gancho de crítico sobre el propio líder);
 拳脚武师 (cada ataque del equipo baja la defensa del objetivo, por capas con duración: como la pasiva 2 del 刺客, en
 el `Enemigo`); 商人 (revivir pagando oro en 3 s: depende de las monedas y de cómo se revive).
 
