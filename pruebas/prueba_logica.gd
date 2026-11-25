@@ -213,6 +213,10 @@ func _ready() -> void:
 		_probar_combates_atb_con_el_blindado,
 		_probar_revision_fase_10,
 		_probar_velocidad_que_cambia,
+		_probar_berserker,
+		_probar_berserker_golpes,
+		_probar_berserker_pasivas_y_lider,
+		_probar_ia_contra_el_berserker,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -2926,6 +2930,9 @@ func _sin_estado_de_clase(jugador: Jugador, clase: ClaseJugador) -> bool:
 	if clase is BlindadoDeVanguardia:
 		var blindado := clase as BlindadoDeVanguardia
 		return not blindado.golpe_pendiente and blindado.cargas == 0 and blindado.segundos_definitiva == 0.0 and blindado.capas_pasiva_1 == 0
+	if clase is Berserker:
+		var berserker := clase as Berserker
+		return berserker.ataque_habilidad_1 == 0.0 and berserker.segundos_habilidad_1 == 0.0
 	if clase is EscuderoDeEspinas:
 		var escudero := clase as EscuderoDeEspinas
 		return escudero.capas_habilidad_2 == 0 and escudero.turnos_habilidad_2 == 0 and escudero.enfriamiento_pasiva_1 == 0 				and escudero.segundos_habilidad_2 == 0.0 and escudero.segundos_pasiva_1 == 0.0
@@ -3013,8 +3020,9 @@ func _probar_registro() -> void:
 	_cierto(Registro.crear_clase(Jugador.CLASE_ASESINO) is Asesino, "刺客 → Asesino")
 	_cierto(Registro.crear_clase(Jugador.CLASE_ESCUDERO_ESPINAS) is EscuderoDeEspinas, "荆棘盾兵 → EscuderoDeEspinas")
 	_cierto(Registro.crear_clase(Jugador.CLASE_BLINDADO) is BlindadoDeVanguardia, "前线装甲 → BlindadoDeVanguardia")
+	_cierto(Registro.crear_clase(Jugador.CLASE_BERSERKER) is Berserker, "狂战士 → Berserker")
 	_igual(Registro.clases(), [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
-			Jugador.CLASE_BLINDADO] as Array[String], "las cinco clases portadas, en su orden")
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER] as Array[String], "las seis clases portadas, en su orden")
 	_cierto(Combate.new(Jugador.crear(Jugador.CLASE_ASESINO)).clase is Asesino, "el combate por turnos crea la clase con el registro")
 	# Una clase nueva, como la daría de alta un mod, se crea igual (sin tocar el núcleo).
 	Registro.registrar_clase("测试职业", func() -> ClaseJugador: return ClaseDePrueba.new())
@@ -5601,6 +5609,384 @@ func _probar_velocidad_que_cambia() -> void:
 	_igual(d.leer(Idioma.ES), [] as Array[String], "y no por el registro del jugador")
 
 
+## Fase 10: un 狂战士 en (0, 2) y un slime al lado, en (1, 2), tan lento que no actúa (100 s), con 100 de energía y
+## listo (con la vida llena va a 100: 5 s).
+func _banco_berserker() -> BancoATB:
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_BERSERKER)
+	b.enemigos[0].velocidad = 5.0
+	b.arrancar()
+	b.jugador.energia = 100.0
+	b.esperar(5.0)
+	b.leer(Idioma.ES)
+	return b
+
+
+## Fase 10: el 狂战士 (avanzada del 战士) en tiempo real: sus datos, el 转职 con los stats fijos y la habilidad 1.
+func _probar_berserker() -> void:
+	_empezar("狂战士: 转职, datos y la habilidad 1 (燃起来了！)")
+	var fila := Datos.tabla_atb(Datos.A_HABILIDADES, Jugador.CLASE_BERSERKER)
+	_igual(fila.get("技能1持续秒数", -1.0), 15.0, "la habilidad 1 dura 15 s (la descripción: «持续15秒»)")
+	_igual(fila.get("进阶增加速度", -1.0), 1.0, "la pasiva avanzada da +1 de velocidad (el PDF)")
+	var del_lider := Datos.tabla_atb(Datos.A_LIDER, Jugador.CLASE_BERSERKER)
+	_igual(del_lider.get("每缺少生命值", -1.0), 20.0, "efecto de líder: cada 20 de vida que le falte a un compañero")
+	_igual(del_lider.get("增加攻击力", -1.0), 1.0, "+1 de ataque")
+	_igual(del_lider.get("增加速度", -1.0), 1.0, "y +1 de velocidad")
+	for seccion: String in [Datos.A_HABILIDADES, Datos.A_LIDER, Datos.A_EVOLUCION]:
+		_cierto((Datos.atb[seccion]["出处"] as Dictionary).has(Jugador.CLASE_BERSERKER), "%s / 狂战士 tiene su referencia" % seccion)
+	# La pasiva avanzada de descripciones_habilidades.json, con la velocidad (cambio del usuario), en los 6 niveles.
+	for nivel in 6:
+		var avanzada := Idioma.descripcion_habilidad(Jugador.CLASE_BERSERKER, nivel, 6)
+		_igual(avanzada[Idioma.ZH], "每缺少10点生命值增加1点攻击力和1点速度", "pasiva avanzada del nivel %d, en chino" % nivel)
+		_igual(avanzada[Idioma.ES], "Por cada 10 de vida que te falte, ganas 1 de ataque y 1 de velocidad", "en español (nivel %d)" % nivel)
+		_igual(avanzada[Idioma.EN], "For every 10 HP you're missing, gain 1 attack and 1 speed", "en inglés (nivel %d)" % nivel)
+	# El 转职: del 战士 (100 / 60 / 45) a los fijos del PDF, 200 / 50 / 30 (no los % de 转职数值改动: 200 / 75 / 22,5).
+	var j := Jugador.crear(Jugador.CLASE_BERSERKER)
+	_igual(j.clase, Jugador.CLASE_BERSERKER, "se crea como 狂战士")
+	_igual(j.vida_max_base, 200.0, "vida base fija: 200")
+	_igual(j.ataque_base, 50.0, "ataque base fijo: 50")
+	_igual(j.defensa_base, 30.0, "defensa base fija: 30")
+	_igual(j.ataque, 50.0, "el ataque, sin extras, igual")
+	_igual(j.defensa, 30.0, "la defensa, sin extras, igual")
+	_igual(j.vida, 200.0, "la vida sube lo mismo que la máxima (100 → 200)")
+	_igual(j.energia_por_basico, 20.0, "el básico da 20 de energía (进阶职业_普攻获得能量)")
+	_igual(j.valores_habilidad, [50.0, 10.0, 50.0, 50.0, 75.0, 75.0, 15.0, 0.0, 0.0] as Array[float], "con la tabla de niveles del 狂战士")
+	var con_extras := Jugador.crear(Jugador.CLASE_GUERRERO)
+	con_extras.extra_ataque = 10.0
+	con_extras.vida = 60.0
+	con_extras.evolucionar(Jugador.CLASE_BERSERKER)
+	_igual(con_extras.ataque, 60.0, "los extras se quedan: 50 + 10")
+	_igual(con_extras.vida, 160.0, "con 60 de vida, 60 + 100 = 160")
+	var con_pre := Jugador.crear(Jugador.CLASE_GUERRERO)
+	con_pre.pre_avanzada_desbloqueada = true
+	con_pre.actualizar_stats_finales()
+	_igual(con_pre.ataque, 78.0, "el 战士 con la pre-avanzada: 60 × 1,3 = 78")
+	con_pre.evolucionar(Jugador.CLASE_BERSERKER)
+	_igual(con_pre.ataque, 50.0, "el 狂战士, 50: la pre-avanzada ya no suma (转职后保留准进阶加成 = False)")
+
+	# La habilidad 1 con la vida llena: gasta el 30 % (60) y gana el 10 % de su vida máxima (+20) durante 15 s.
+	var b := _banco_berserker()
+	var u := b.guerrero
+	var k := u.clase as Berserker
+	_cierto(k != null, "el 狂战士 del combate es un Berserker (Registro)")
+	if k == null:
+		return
+	_cierto(not b.combate.necesita_objetivo(u, Duelo.Accion.HABILIDAD_1), "la habilidad 1 es sobre sí mismo")
+	for accion: int in [Duelo.Accion.BASICO, Duelo.Accion.HABILIDAD_2, Duelo.Accion.DEFINITIVA]:
+		_cierto(b.combate.necesita_objetivo(u, accion), "la acción %d va contra un enemigo" % accion)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "燃起来了！")
+	_igual(b.jugador.vida, 140.0, "gasta el 30 % de su vida: 200 → 140")
+	_igual(k.ataque_habilidad_1, 20.0, "gana el 10 % de su vida máxima: +20")
+	_igual(k.segundos_habilidad_1, 15.0, "durante 15 s")
+	_igual(b.leer(Idioma.ZH), ["你使用了【燃起来了！】！消耗了60点生命值，攻击力+20（接下来15秒有效）"] as Array[String], "su aviso")
+	_igual(k.ataque_en_combate(b.jugador), 76.0, "su ataque de combate: 50 + 6 (la pasiva avanzada, por los 60 de menos) + 20")
+	_igual(u.velocidad_actual(), 106.0, "y va a 106 (100 + 6)")
+	_igual(u.enfriamiento, 5.0 / 1.06, "su enfriamiento, con la velocidad de después: 5 / 1,06")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "燃起来了！:攻击力+20(还剩15秒) | 进阶被动:攻击力+6,速度+6", "su estado")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ES],
+			"¡Que Arda!: ataque +20 (quedan 15 s) | Pasiva avanzada: ataque +6, velocidad +6", "también en español")
+	_cierto(b.sin_tiradas_pendientes(), "la habilidad 1 no tira dados")
+	# Vuelve a estar lista a los 4,75 s (4,717 s, en pasos de 0,05).
+	b.esperar(4.7)
+	_cierto(not b.combate.puede_actuar(u), "a los 4,7 s aún no")
+	b.esperar(0.05)
+	_cierto(b.combate.puede_actuar(u), "a los 4,75 s, lista")
+	# Otra vez mientras dura: recalcula el bono y vuelven a empezar los 15 s (no se acumula). A nivel 5 (30 %): +60, no 80.
+	b.jugador.poner_nivel(Jugador.Ranura.HABILIDAD_1, 5)
+	b.leer(Idioma.ES)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "otra vez, a los 4,75 s")
+	_igual(b.jugador.vida, 98.0, "gasta el 30 % de 140: 42")
+	_igual(k.ataque_habilidad_1, 60.0, "el bono se recalcula (30 % de 200 = 60), no se suma")
+	_igual(k.segundos_habilidad_1, 15.0, "y vuelven a empezar los 15 s")
+	_igual(k.ataque_en_combate(b.jugador), 120.0, "50 + 10 (102 de menos) + 60")
+	# Se acaba a los 15 s, con el aviso del original, y el ataque vuelve a 60.
+	b.esperar(14.95)
+	_cierto(k.habilidad_1_activa(), "a los 14,95 s sigue")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "燃起来了！:攻击力+60(还剩1秒) | 进阶被动:攻击力+10,速度+10",
+			"lo que le queda, redondeado hacia arriba")
+	b.leer(Idioma.ES)
+	b.esperar(0.05)
+	_cierto(not k.habilidad_1_activa() and k.ataque_habilidad_1 == 0.0, "a los 15 s se acaba")
+	_igual(b.leer(Idioma.ZH), [">> 【燃起来了！】的攻击力加成结束了。"] as Array[String], "con el aviso del original")
+	_igual(k.ataque_en_combate(b.jugador), 60.0, "y su ataque vuelve a 50 + 10")
+	# Con muy poca vida también se puede usar y no le tumba: con 1, gasta 0,3.
+	b.jugador.vida = 1.0
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "con 1 de vida")
+	_igual(b.jugador.vida, 0.7, "le quedan 0,7")
+	_cierto(u.viva(), "y sigue en pie")
+	_cierto(b.sin_tiradas_pendientes(), "habilidad 1: sin tiradas")
+
+
+## Fase 10: la habilidad 2 (破釜沉舟) y la definitiva (虐待狂) del 狂战士, con su robo de vida (que solo se dice por la
+## señal de depuración).
+func _probar_berserker_golpes() -> void:
+	_empezar("狂战士: la habilidad 2 (破釜沉舟) y la definitiva (虐待狂)")
+	# La 2, con 130 de vida (70 de menos: +7 de ataque): 57 × 50 % + 70 × 50 % = 63,5, que la defensa del slime deja en
+	# 47,625. No puede ser crítica (tira el dado igual).
+	var b := _banco_berserker()
+	var u := b.guerrero
+	var slime := b.enemigos[0]
+	b.jugador.vida = 130.0
+	b.azar.guion([1], [50.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2, slime), "破釜沉舟")
+	_igual(slime.enemigo.vida, 200.0 - 47.625, "63,5 × 0,75")
+	_igual(b.jugador.energia, 70.0, "acierta: gasta 30 de energía")
+	_igual(b.leer(Idioma.ZH), ["你使用了【破釜沉舟】！", "对史莱姆造成了48点伤害！"] as Array[String], "con los avisos del original")
+	_cierto(b.sin_tiradas_pendientes(), "la 2: las tiradas justas")
+	# Si falla, no gasta energía (va a 107: 4,67 s de enfriamiento).
+	b.esperar(4.7)
+	b.azar.guion([100], [])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2, slime), "falla (100 > 90) y gasta la acción")
+	_igual(b.jugador.energia, 70.0, "sin gastar energía")
+	_igual(slime.enemigo.vida, 200.0 - 47.625, "ni hacer daño")
+	b.leer(Idioma.ES)
+	# Sin 30 de energía no se usa ni gasta la acción.
+	b.esperar(4.7)
+	b.jugador.energia = 29.0
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2, slime), "con 29 de energía, no")
+	_igual(b.leer(Idioma.ZH), [">> 能量不足!（需要30点）"] as Array[String], "con el aviso del original")
+	_cierto(b.combate.puede_actuar(u), "y sigue listo")
+	_cierto(b.sin_tiradas_pendientes(), "la 2 sin energía: sin tiradas")
+
+	# La definitiva, con 130 de vida: 57 × 75 % + 70 × 75 % = 95,25 → 71,4375 tras la defensa del slime; se cura el 15 %
+	# del daño (10,715625) y la energía va a 0. El robo de vida no sale en el registro: solo por la depuración.
+	var d := _banco_berserker()
+	var objetivo := d.enemigos[0]
+	d.jugador.vida = 130.0
+	d.azar.guion([1], [50.0])
+	_cierto(d.combate.ordenar(d.guerrero, Duelo.Accion.DEFINITIVA, objetivo), "虐待狂")
+	_igual(objetivo.enemigo.vida, 200.0 - 71.4375, "95,25 × 0,75")
+	_igual(d.jugador.vida, 130.0 + 71.4375 * 0.15, "se cura el 15 % del daño: 10,715625")
+	_igual(d.jugador.energia, 0.0, "gasta toda la energía")
+	_igual(d.leer(Idioma.ZH), ["你使用了【虐待狂】！", "对史莱姆造成了71点伤害！"] as Array[String], "en el registro, sin el robo de vida")
+	_igual(d.leer_depuracion(Idioma.ZH), [">> 吸血恢复了11点生命值！"] as Array[String], "el robo de vida, solo por la señal de depuración")
+	_cierto(d.sin_tiradas_pendientes(), "definitiva: las tiradas justas")
+	# Con la pasiva 2 a nivel 5 (+25 %): 10,715625 × 1,25.
+	var p := _banco_berserker()
+	p.jugador.pasiva_2_desbloqueada = true
+	p.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 5)
+	_igual((p.guerrero.clase as Berserker).bono_curacion(p.jugador), 25.0, "la pasiva 2 a nivel 5: las curaciones, +25 %")
+	_igual(Berserker.new().bono_curacion(Jugador.crear(Jugador.CLASE_BERSERKER)), 0.0, "sin la pasiva 2, nada")
+	p.jugador.vida = 130.0
+	p.azar.guion([1], [50.0])
+	p.combate.ordenar(p.guerrero, Duelo.Accion.DEFINITIVA, p.enemigos[0])
+	_igual(p.jugador.vida, 130.0 + 71.4375 * 0.15 * 1.25, "el robo de vida cura un 25 % más")
+	# Sin pasar de la vida máxima: con 199 (1 de menos), 50 × 75 % + 1 × 75 % = 38,25 → 28,6875; robaría 4,3 y cura 1.
+	var t := _banco_berserker()
+	t.jugador.vida = 199.0
+	t.azar.guion([1], [50.0])
+	t.combate.ordenar(t.guerrero, Duelo.Accion.DEFINITIVA, t.enemigos[0])
+	_igual(t.enemigos[0].enemigo.vida, 200.0 - 28.6875, "38,25 × 0,75")
+	_igual(t.jugador.vida, 200.0, "cura solo lo que le falta: 1")
+	_igual(t.leer_depuracion(Idioma.ZH), [">> 吸血恢复了1点生命值！"] as Array[String], "y lo dice la depuración")
+	# Contra un escudo roba del golpe entero (también lo que para el escudo, como en eljuego.py): 30 de escudo.
+	var e := _banco_berserker()
+	var con_escudo := e.enemigos[0]
+	con_escudo.enemigo.escudo = 30.0
+	e.jugador.vida = 130.0
+	e.azar.guion([1], [50.0])
+	e.combate.ordenar(e.guerrero, Duelo.Accion.DEFINITIVA, con_escudo)
+	_igual(con_escudo.enemigo.escudo, 0.0, "se le va el escudo")
+	_igual(con_escudo.enemigo.vida, 200.0 - (71.4375 - 30.0), "y 41,4375 de vida")
+	_igual(e.jugador.vida, 130.0 + 71.4375 * 0.15, "roba de los 71,4375, no de los 41,4375")
+	_igual(e.leer(Idioma.ZH), ["你使用了【虐待狂】！", "史莱姆的护盾挡住了30点伤害！", "对史莱姆造成了41点伤害！"] as Array[String], "su registro")
+	# El golpe que lo remata: roba del golpe entero aunque solo le quedaran 10.
+	var r := _banco_berserker()
+	r.enemigos[0].enemigo.vida = 10.0
+	r.jugador.vida = 130.0
+	r.azar.guion([1], [50.0])
+	r.combate.ordenar(r.guerrero, Duelo.Accion.DEFINITIVA, r.enemigos[0])
+	_igual(r.jugador.vida, 130.0 + 71.4375 * 0.15, "roba del golpe entero aunque lo remate")
+	_cierto(r.combate.fase == CombateATB.Fase.TERMINADO and r.combate.victoria, "y gana")
+	# Si falla, la energía se queda y no cura.
+	var f := _banco_berserker()
+	f.jugador.vida = 130.0
+	f.azar.guion([100], [])
+	_cierto(f.combate.ordenar(f.guerrero, Duelo.Accion.DEFINITIVA, f.enemigos[0]), "la definitiva falla")
+	_igual(f.jugador.energia, 100.0, "la energía se queda")
+	_igual(f.jugador.vida, 130.0, "no cura")
+	_igual(f.leer_depuracion(Idioma.ES), [] as Array[String], "ni lo dice la depuración")
+	# Sin la energía llena, no se puede (el aviso del original).
+	f.esperar(5.0)
+	f.jugador.energia = 99.0
+	f.leer(Idioma.ES)
+	_cierto(not f.combate.ordenar(f.guerrero, Duelo.Accion.DEFINITIVA, f.enemigos[0]), "con 99 de energía, no")
+	_igual(f.leer(Idioma.ZH), [">> 能量不够，不能放【虐待狂】!（需要100点）"] as Array[String], "con el aviso del original")
+	_cierto(f.sin_tiradas_pendientes(), "definitiva fallada: las tiradas justas")
+
+
+## Fase 10: las pasivas del 狂战士, su velocidad (el enfriamiento que se ajusta cuando le pegan) y su efecto de líder.
+func _probar_berserker_pasivas_y_lider() -> void:
+	_empezar("狂战士: pasivas, velocidad y efecto de líder")
+	var b := _banco_berserker()
+	var u := b.guerrero
+	var duelo := b.combate.duelo_entre(u, b.enemigos[0])
+	# Pasiva 1 a nivel 1 (+5 %), por debajo del 50 % de vida (100 de 200).
+	b.jugador.pasiva_1_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	var vidas: Array[float] = [101.0, 100.0, 99.5]
+	var bonos: Array[float] = [0.0, 0.0, 5.0]
+	for i in vidas.size():
+		b.jugador.vida = vidas[i]
+		_igual(duelo.bono_dano_hecho(), bonos[i], "la pasiva 1 con %s de 200 de vida: +%s %%" % [vidas[i], bonos[i]])
+	# El básico con 99,5 de vida (100,5 de menos: +10 de ataque): 60 × 50 % × 0,75 × 1,05 = 23,625.
+	b.azar.guion([1], [99.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, b.enemigos[0]), "el básico")
+	_igual(b.enemigos[0].enemigo.vida, 200.0 - 23.625, "con el +5 % de la pasiva 1")
+	_cierto(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH].contains("你惹到我了！:造成的伤害+5%"), "su estado lo dice")
+	_cierto(b.sin_tiradas_pendientes(), "pasiva 1: las tiradas justas")
+	b.jugador.pasiva_1_desbloqueada = false
+	_igual(duelo.bono_dano_hecho(), 0.0, "sin desbloquear, nada")
+	# La pasiva avanzada: por cada 10 completos de vida perdida, +1 de ataque y +1 de velocidad (sin desbloquear nada).
+	var con_vida: Array[float] = [200.0, 191.0, 190.0, 180.5, 130.0, 1.0]
+	var tramos: Array[float] = [0.0, 0.0, 1.0, 1.0, 7.0, 19.0]
+	for i in con_vida.size():
+		b.jugador.vida = con_vida[i]
+		_igual(Berserker.ataque_de_la_pasiva_avanzada(b.jugador), tramos[i], "con %s de vida, +%s de ataque" % [con_vida[i], tramos[i]])
+		_igual(u.velocidad_actual(), 100.0 + tramos[i], "y +%s de velocidad" % tramos[i])
+	b.jugador.vida = 130.0
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "进阶被动:攻击力+7,速度+7", "su estado, con 130 de vida")
+	_igual(u.enfriamiento_completo(), 5.0 / 1.07, "con 130 de vida, su enfriamiento es 5 / 1,07")
+
+	# Cuando le pegan mientras se enfría, lo que le queda se ajusta a la velocidad nueva. Un slime de ataque 200 al lado:
+	# el 狂战士 actúa a los 7,5 s (5 s a 100) y a los 10 s el slime le quita 60 × (1 − 30 / 180) = 50 → va a 105; en el
+	# paso siguiente, 2,5 s a 100 → 2,381 s, así que vuelve a estar listo a los 12,4 s y no a los 12,5.
+	var g := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[] as Array[Vector2i], Jugador.CLASE_BERSERKER)
+	g.enemigos[0].enemigo.ataque_base = 200.0
+	g.enemigos[0].enemigo.ataque = 200.0
+	g.arrancar()
+	g.esperar(7.5)
+	g.azar.guion([100], [])
+	_cierto(g.combate.ordenar(g.guerrero, Duelo.Accion.BASICO, g.enemigos[0]), "a los 7,5 s, el básico (falla)")
+	_igual(g.guerrero.enfriamiento, 5.0, "a 100: 5 s")
+	# A los 10 s el slime: golpe normal (0), acierta (1), sin crítico (99).
+	g.azar.guion([1], [0.0, 99.0])
+	g.esperar(2.5)
+	_igual(g.jugador.vida, 150.0, "el slime le quita 50")
+	_igual(g.guerrero.enfriamiento, 2.5, "en ese paso aún le quedan 2,5 s")
+	g.esperar(0.05)
+	_igual(g.guerrero.enfriamiento, 2.5 * 100.0 / 105.0 - 0.05, "en el siguiente, contados a 105 (2,381 s), menos ese paso")
+	g.esperar(2.3)
+	_cierto(not g.guerrero.lista(), "a los 12,35 s aún no")
+	g.esperar(0.05)
+	_cierto(g.guerrero.lista(), "a los 12,4 s, lista (sin el golpe habría sido a los 12,5)")
+	_cierto(g.sin_tiradas_pendientes(), "velocidad que cambia al recibir un golpe: las tiradas justas")
+
+	# Efecto de líder: él gana +1 de ataque y +1 de velocidad por cada 20 completos que le falten a cada compañero en pie,
+	# por separado. Con dos 战士 (100 de vida).
+	var l := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 3), Vector2i(0, 4)] as Array[Vector2i], Jugador.CLASE_BERSERKER)
+	l.enemigos[0].velocidad = 5.0
+	var lider := l.guerrero
+	var a := l.personajes[1]
+	var c := l.personajes[2]
+	l.combate.elegir_lider(lider)
+	l.jugador.efecto_de_lider_desbloqueado = true
+	l.arrancar()
+	_igual(lider.clase.ataque_de_equipo, 0.0, "con sus compañeros sanos, nada")
+	# Con una vida puesta a mano, el reparto llega al cambiar los stats (en el juego, tras la acción que la cambia).
+	a.jugador.vida = 85.0
+	c.jugador.vida = 85.0
+	l.jugador.actualizar_stats_finales()
+	_igual(lider.clase.ataque_de_equipo, 0.0, "15 y 15 de menos: nada (cada uno por separado)")
+	_igual(lider.velocidad_de_equipo, 0.0, "ni velocidad")
+	a.jugador.vida = 75.0
+	c.jugador.vida = 75.0
+	l.jugador.actualizar_stats_finales()
+	_igual(lider.clase.ataque_de_equipo, 2.0, "25 y 25 de menos: +2 de ataque")
+	_igual(lider.velocidad_de_equipo, 2.0, "y +2 de velocidad")
+	_igual(lider.clase.ataque_en_combate(l.jugador), 52.0, "su ataque de combate: 50 + 2")
+	_igual(lider.velocidad_actual(), 102.0, "su velocidad: 100 + 2")
+	_igual(Idioma.unir(l.combate.textos_estado(lider), " | ")[Idioma.ZH], "队长效果:攻击力+2,速度+2", "su estado lo dice")
+	_igual(Idioma.unir(l.combate.textos_estado(lider), " | ")[Idioma.EN], "Leader effect: attack +2, speed +2", "también en inglés")
+	_igual(a.clase.ataque_de_equipo, 0.0, "a los compañeros no les da nada")
+	_cierto(not (Idioma.unir(l.combate.textos_estado(a), " | ")[Idioma.ES] as String).contains("líder"), "ni lo dice su estado")
+	# Su propia vida no cuenta para el efecto de líder (sí para su pasiva avanzada): con 130, 50 + 7 + 2.
+	l.jugador.vida = 130.0
+	l.jugador.actualizar_stats_finales()
+	_igual(lider.clase.ataque_de_equipo, 2.0, "su propia vida no cuenta para el efecto de líder")
+	_igual(lider.clase.ataque_en_combate(l.jugador), 59.0, "pero sí para su pasiva avanzada: 50 + 7 + 2")
+	_igual(lider.velocidad_actual(), 109.0, "y su velocidad: 100 + 7 + 2")
+	_igual(Idioma.unir(l.combate.textos_estado(lider), " | ")[Idioma.ZH], "进阶被动:攻击力+7,速度+7 | 队长效果:攻击力+2,速度+2", "su estado, con las dos")
+	# Los caídos no cuentan: uno caído y el otro con 40 de menos → +2 (no +2 + 5).
+	c.jugador.vida = 0.0
+	a.jugador.vida = 60.0
+	l.jugador.actualizar_stats_finales()
+	_igual(lider.clase.ataque_de_equipo, 2.0, "los caídos no cuentan")
+	_igual(lider.velocidad_de_equipo, 2.0, "tampoco para la velocidad")
+	# Sin el efecto desbloqueado, nada.
+	l.jugador.efecto_de_lider_desbloqueado = false
+	l.jugador.actualizar_stats_finales()
+	_igual(lider.clase.ataque_de_equipo, 0.0, "sin el efecto desbloqueado, nada")
+	_igual(lider.velocidad_de_equipo, 0.0, "ni velocidad")
+	# Un 狂战士 compañero de un 战士 líder con 3 capas lleva lo que le da el líder, con el texto de los compañeros.
+	var w := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 3)] as Array[Vector2i], Jugador.CLASE_GUERRERO, [Jugador.CLASE_BERSERKER] as Array[String])
+	w.enemigos[0].velocidad = 5.0
+	w.combate.elegir_lider(w.guerrero)
+	w.jugador.efecto_de_lider_desbloqueado = true
+	w.arrancar()
+	w.clase.capas = 3
+	w.jugador.actualizar_stats_finales()
+	var companero := w.personajes[1]
+	_igual(companero.clase.ataque_de_equipo, 9.0, "el 狂战士 compañero recibe +9 del 战士 líder")
+	_igual(companero.velocidad_de_equipo, 0.0, "y nada de velocidad")
+	_igual(Idioma.unir(w.combate.textos_estado(companero), " | ")[Idioma.ZH], "队长效果:攻击力+9.0,防御力+6.8", "con el texto de los compañeros")
+	_igual(w.guerrero.clase.ataque_de_equipo, 0.0, "y el 战士 líder no gana nada él")
+
+
+## Fase 10: lo que sabe del 狂战士 la IA de nivel 5 (玩家最强一击 y 主动对策, ramas 狂战士).
+func _probar_ia_contra_el_berserker() -> void:
+	_empezar("IA de nivel 5 contra el 狂战士")
+	var banco := _banco_ia(5, HABILIDADES_BASICAS, 200.0, 50.0, Jugador.CLASE_BERSERKER)
+	var k := banco.combate.clase as Berserker
+	_cierto(k != null, "por turnos también se crea su clase (para la IA)")
+	if k == null:
+		return
+	var j := banco.jugador
+	var ia := IAEnemigo.new(banco.combate.duelo)
+	# Con la vida llena y sin energía, el básico: 50 × 50 % × 1,035 (crítico medio: 5 %, 170) × 0,75.
+	var basico := 50.0 * 0.5 * 1.035 * 0.75
+	_igual(k.golpes_previstos(ia), [basico] as Array[float], "sin energía, el básico")
+	# Con 30 de energía, también la 2 (no es crítica): 50 × 50 % × 0,75 = 18,75.
+	j.energia = 30.0
+	_igual(k.golpes_previstos(ia), [basico, 18.75] as Array[float], "con 30, también la 2")
+	# Con 100, también la definitiva: 50 × 75 % × 0,75 = 28,125.
+	j.energia = 100.0
+	_igual(k.golpes_previstos(ia), [basico, 18.75, 28.125] as Array[float], "con 100, también la definitiva")
+	# Con 100 de vida (100 de menos: +10 de ataque) cuenta la vida perdida: la 2, (30 + 50) × 0,75 = 60; la
+	# definitiva, (45 + 75) × 0,75 = 90.
+	j.vida = 100.0
+	_igual(k.golpes_previstos(ia), [60.0 * 0.5 * 1.035 * 0.75, 60.0, 90.0] as Array[float], "con 100 de menos cuenta la vida perdida")
+	_igual(ia.golpe_mas_fuerte_del_jugador(), 90.0, "lo más fuerte, la definitiva: 90")
+	# Con la habilidad 1 puesta, su ataque la lleva mientras duren sus segundos: +20 → la 2, (40 + 50) × 0,75 = 67,5.
+	j.energia = 30.0
+	k.ataque_habilidad_1 = 20.0
+	k.segundos_habilidad_1 = 15.0
+	_igual(k.golpes_previstos(ia), [80.0 * 0.5 * 1.035 * 0.75, 67.5] as Array[float], "con la habilidad 1, su ataque la lleva")
+	k.ataque_habilidad_1 = 0.0
+	k.segundos_habilidad_1 = 0.0
+	# 主动对策: con la mitad de la vida o más, nada; por debajo, su ataque más doloroso, con la frase del original. No
+	# hace falta la pasiva 1: es por su vida (como en eljuego.py).
+	_cierto(k.contramedida_activa(ia, 30.0) == null, "con el 50 % justo, nada que contrarrestar")
+	j.vida = 99.0
+	var contramedida := k.contramedida_activa(ia, 30.0)
+	_cierto(contramedida != null, "por debajo del 50 %, contramedida")
+	if contramedida == null:
+		return
+	_igual(contramedida.casilla, C_FUERTE, "su ataque más doloroso: el golpe fuerte")
+	_igual(contramedida.explicacion, {
+		"zh": "史莱姆知道你越残越危险，想速战速决！",
+		"es": "Slime sabe que cuanta menos vida tienes más peligroso eres, ¡y quiere acabar rápido!",
+		"en": "Slime knows that the less HP you have, the more dangerous you are, and wants to finish fast!",
+	}, "explica por qué, en los tres idiomas")
+	_cierto(not j.pasiva_1_desbloqueada, "(sin la pasiva 1)")
+	j.energia = 0.0
+	_decide(banco, [NO_FALLA], [], C_FUERTE, "en su decisión, el golpe fuerte")
+	_igual(banco.enemigo.explicacion_contramedida[Idioma.ZH], "史莱姆知道你越残越危险，想速战速决！", "y lo apunta")
+
+
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
 ## además otros personajes (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre),
@@ -5745,6 +6131,15 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 		if a_la_vez > 1 or blindado.cargas < 0 or blindado.capas_pasiva_1 > Datos.entero(Datos.S_CLASES, "前线装甲_被动1最多层数"):
 			return "前线装甲 imposible: pendiente %s, cargas %d, definitiva %s, capas %d" % [blindado.golpe_pendiente, blindado.cargas,
 					blindado.segundos_definitiva, blindado.capas_pasiva_1]
+	# El 狂战士: la habilidad 1 da ataque justo mientras le quedan segundos, y nunca más de los 15 s.
+	var duracion_habilidad_1 := ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_BERSERKER, "技能1持续秒数")
+	for personaje in combate.personajes:
+		var berserker := personaje.clase as Berserker
+		if berserker == null:
+			continue
+		if berserker.segundos_habilidad_1 < 0.0 or berserker.segundos_habilidad_1 > duracion_habilidad_1 + TOLERANCIA \
+				or (berserker.segundos_habilidad_1 > 0.0) != (berserker.ataque_habilidad_1 > 0.0):
+			return "狂战士 imposible: habilidad 1 de %s con %s s" % [berserker.ataque_habilidad_1, berserker.segundos_habilidad_1]
 	# El efecto de líder (si el líder sigue en pie y lo tiene desbloqueado): cada compañero en pie, justo lo que da el
 	# líder ahora; el líder, lo que gana él por cómo están sus compañeros (el 狂战士: ataque y velocidad); los caídos, y
 	# todos sin líder activo, nada.
