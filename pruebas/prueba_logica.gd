@@ -217,6 +217,7 @@ func _ready() -> void:
 		_probar_berserker_golpes,
 		_probar_berserker_pasivas_y_lider,
 		_probar_ia_contra_el_berserker,
+		_probar_combates_atb_con_el_berserker,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -5920,6 +5921,16 @@ func _probar_berserker_pasivas_y_lider() -> void:
 	l.jugador.actualizar_stats_finales()
 	_igual(lider.clase.ataque_de_equipo, 0.0, "sin el efecto desbloqueado, nada")
 	_igual(lider.velocidad_de_equipo, 0.0, "ni velocidad")
+	# Al acabar el combate se quita lo que ganaba, el ataque y también la velocidad (lo vieron los combates simulados).
+	l.jugador.efecto_de_lider_desbloqueado = true
+	l.jugador.actualizar_stats_finales()
+	_igual(lider.velocidad_de_equipo, 2.0, "(otra vez con el efecto: +2)")
+	l.enemigos[0].enemigo.vida = 0.0
+	l.esperar(0.05)
+	_cierto(l.combate.fase == CombateATB.Fase.TERMINADO and l.combate.victoria, "cae el slime y se gana")
+	_igual(lider.clase.ataque_de_equipo, 0.0, "al acabar se quita su ataque de líder")
+	_igual(lider.velocidad_de_equipo, 0.0, "y su velocidad de líder")
+	_igual(lider.velocidad_actual(), 100.0 + Berserker.velocidad_de_la_pasiva_avanzada(l.jugador), "le queda la de su pasiva avanzada")
 	# Un 狂战士 compañero de un 战士 líder con 3 capas lleva lo que le da el líder, con el texto de los compañeros.
 	var w := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false,
 			[Vector2i(0, 3)] as Array[Vector2i], Jugador.CLASE_GUERRERO, [Jugador.CLASE_BERSERKER] as Array[String])
@@ -5987,6 +5998,96 @@ func _probar_ia_contra_el_berserker() -> void:
 	_igual(banco.enemigo.explicacion_contramedida[Idioma.ZH], "史莱姆知道你越残越危险，想速战速决！", "y lo apunta")
 
 
+## Fase 10: combates enteros con un 狂战士 en el equipo (2 a 4, con las otras clases al azar; uno de ellos de líder). Lo
+## suyo tiene que salir en el registro, el robo de vida solo por la depuración, y nada puede quedar en un estado
+## imposible (ver _estado_imposible_atb(): también lo que gana el propio líder y el enfriamiento con su velocidad).
+func _probar_combates_atb_con_el_berserker() -> void:
+	_empezar("Tiempo real: combates enteros con el 狂战士 en el equipo")
+	var capitulos: Array = Datos.lista(Datos.S_CAPITULOS, "章节列表")
+	var tipos: Array[int] = [Encuentros.Tipo.NORMAL, Encuentros.Tipo.ELITE, Encuentros.Tipo.JEFE, Encuentros.Tipo.JEFE_IMPROVISADO]
+	var multiplicadores: Array = Datos.lista_atb(Datos.A_TIEMPO, "时间倍率")
+	var clases: Array[String] = [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER]
+	var cuentas := {"combates": 0, "victorias": 0, "derrotas": 0, "mensajes": 0, "huecos": 0, "ordenes": 0, "de_lider": 0,
+			"el_lider_gana": 0, "mas_deprisa": 0, "con_ajustes": 0, "robos": 0, "robo_en_el_registro": 0}
+	var problemas: Array[String] = []
+	var marcas := {
+		"la habilidad 1": "（接下来15秒有效）",
+		"la habilidad 1 se acaba": "【燃起来了！】的攻击力加成结束了。",
+		"la habilidad 2": "你使用了【破釜沉舟】！",
+		"la habilidad 2 sin energía": ">> 能量不足!（需要30点）",
+		"la definitiva": "你使用了【虐待狂】！",
+	}
+	var vistas := {}
+	var azar_de_clases := Azar.new(113)
+	for i in 120:
+		var semilla := 4000 + i
+		var equipo := 2 + i % 3
+		var de_este: Array[String] = []
+		for j in equipo:
+			de_este.append(clases[azar_de_clases.entero(0, clases.size() - 1)])
+		de_este[azar_de_clases.entero(0, equipo - 1)] = Jugador.CLASE_BERSERKER
+		var registro := _combate_atb_simulado(semilla, capitulos[i % capitulos.size()], tipos[i % tipos.size()],
+				float(multiplicadores[i % multiplicadores.size()]), 0.5, equipo, de_este)
+		cuentas["combates"] += 1
+		cuentas["mensajes"] += registro["mensajes"].size()
+		cuentas["ordenes"] += registro["ordenes"]
+		if registro["lider_activo"] == Jugador.CLASE_BERSERKER:
+			cuentas["de_lider"] += 1
+		if registro["propio_del_lider"] > 0.0:
+			cuentas["el_lider_gana"] += 1
+		if registro["velocidad_de_mas"] > 0.0:
+			cuentas["mas_deprisa"] += 1
+		if registro["ajustes"] > 0:
+			cuentas["con_ajustes"] += 1
+		for texto: Dictionary in registro["mensajes"] + registro["depuraciones"]:
+			for codigo in Idioma.CODIGOS:
+				if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+					cuentas["huecos"] += 1
+		for texto: Dictionary in registro["mensajes"]:
+			for nombre: String in marcas:
+				if (texto[Idioma.ZH] as String).contains(marcas[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+			if (texto[Idioma.ZH] as String).contains("吸血恢复了"):
+				cuentas["robo_en_el_registro"] += 1
+		for texto: Dictionary in registro["depuraciones"]:
+			if (texto[Idioma.ZH] as String).contains("吸血恢复了"):
+				cuentas["robos"] += 1
+		problemas.append_array(registro["problemas"])
+		cuentas["victorias" if registro["victoria"] else "derrotas"] += 1
+	_igual(problemas, [] as Array[String], "120 combates con el 狂战士: terminan, sin estados imposibles")
+	_cierto(cuentas["victorias"] > 0 and cuentas["derrotas"] > 0, "hubo victorias y derrotas (%d / %d)" % [cuentas["victorias"], cuentas["derrotas"]])
+	_igual(cuentas["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % cuentas["mensajes"])
+	_cierto(cuentas["de_lider"] > 0, "el 狂战士 fue líder con su efecto (%d)" % cuentas["de_lider"])
+	_cierto(cuentas["el_lider_gana"] > 0, "y ganó ataque por sus compañeros heridos (%d combates)" % cuentas["el_lider_gana"])
+	_cierto(cuentas["mas_deprisa"] > 0, "alguna vez fue más deprisa que su velocidad de la tabla (%d combates)" % cuentas["mas_deprisa"])
+	_cierto(cuentas["con_ajustes"] > 0, "algún enfriamiento que corría se ajustó a una velocidad nueva (%d combates)" % cuentas["con_ajustes"])
+	_cierto(cuentas["robos"] > 0, "el robo de vida salió por la depuración (%d)" % cuentas["robos"])
+	_igual(cuentas["robo_en_el_registro"], 0, "y nunca en el registro del jugador")
+	for nombre: String in marcas:
+		_cierto(vistas.get(nombre, 0) > 0, "se vio: %s (%d)" % [nombre, vistas.get(nombre, 0)])
+	print("    %d combates con el 狂战士, %d victorias, %d órdenes, %d mensajes; vistos: %s; cuentas: %s" % [cuentas["combates"],
+			cuentas["victorias"], cuentas["ordenes"], cuentas["mensajes"], vistas, cuentas])
+	# La misma semilla da el mismo combate, vaya el reloj como vaya, también cuando el 狂战士 líder gana velocidad por sus
+	# compañeros mientras se enfría: la primera semilla (desde 4500) en que pasa, con un 狂战士, un 刺客 y un 坦克.
+	var equipo_fijo: Array[String] = [Jugador.CLASE_BERSERKER, Jugador.CLASE_ASESINO, Jugador.CLASE_TANQUE]
+	var elegida := -1
+	for semilla in range(4500, 4600):
+		var prueba := _combate_atb_simulado(semilla, "第二章", Encuentros.Tipo.NORMAL, 1.0, CombateATB.PASO, 3, equipo_fijo)
+		if prueba["lider_activo"] == Jugador.CLASE_BERSERKER and prueba["propio_del_lider"] > 0.0 and prueba["ajustes"] > 0:
+			elegida = semilla
+			break
+	_cierto(elegida >= 0, "hay una semilla en que el 狂战士 líder gana velocidad mientras se enfría (la %d)" % elegida)
+	if elegida < 0:
+		return
+	var lento := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 1.0, 1.0 / 60.0, 3, equipo_fijo)
+	var rapido := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 3.0, 1.0, 3, equipo_fijo)
+	_cierto(lento["ajustes"] > 0 and lento["propio_del_lider"] > 0.0, "en pasos de 1/60 s se ve el ajuste")
+	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
+	_igual(rapido["depuraciones"], lento["depuraciones"], "y los mismos avisos de depuración")
+	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
+
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
 ## además otros personajes (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre),
@@ -6017,9 +6118,11 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 		combate.forzar_derrota(combate.enemigos[encuentro.jefe])
 	var mensajes: Array[Dictionary] = []
 	var quienes: Array[Unidad] = []
+	var depuraciones: Array[Dictionary] = []
 	combate.mensaje.connect(func(texto: Dictionary, personaje: Unidad) -> void:
 		mensajes.append(texto)
 		quienes.append(personaje))
+	combate.depuracion.connect(func(texto: Dictionary, _personaje: Unidad) -> void: depuraciones.append(texto))
 	var piloto := PilotoATB.new(combate, semilla)
 	var niveles: Array[int] = []
 	for unidad in combate.enemigos:
@@ -6076,7 +6179,7 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 		problemas.append("%s: derrota de guion que no acaba a los 30 s (%.2f, victoria %s)" % [donde, combate.tiempo, combate.victoria])
 	if combate.fase == CombateATB.Fase.TERMINADO:
 		for personaje in combate.personajes:
-			if not _sin_estado_de_clase(personaje.jugador, personaje.clase):
+			if not _sin_estado_de_clase(personaje.jugador, personaje.clase) or personaje.velocidad_de_equipo != 0.0:
 				problemas.append("%s: al acabar le queda estado de combate a un %s" % [donde, personaje.jugador.clase])
 	for quien in quienes:
 		if quien != null and not combate.personajes.has(quien):
@@ -6086,7 +6189,7 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	return {"mensajes": mensajes, "problemas": problemas, "victoria": combate.victoria, "forzada": hasta_el_final,
 			"tiempo": combate.tiempo, "ordenes": piloto.ordenes, "niveles": niveles, "siguio_con_caidos": siguio_con_caidos,
 			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size(), "odio_de_equipo": odio_de_equipo, "lider_activo": lider_activo,
-			"propio_del_lider": propio_del_lider, "velocidad_de_mas": velocidad_de_mas, "ajustes": ajustes}
+			"propio_del_lider": propio_del_lider, "velocidad_de_mas": velocidad_de_mas, "ajustes": ajustes, "depuraciones": depuraciones}
 
 
 ## Un personaje de `clase` con pasivas, niveles y energía al azar (siete tiradas), como los de los combates
@@ -6140,9 +6243,38 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 		if berserker.segundos_habilidad_1 < 0.0 or berserker.segundos_habilidad_1 > duracion_habilidad_1 + TOLERANCIA \
 				or (berserker.segundos_habilidad_1 > 0.0) != (berserker.ataque_habilidad_1 > 0.0):
 			return "狂战士 imposible: habilidad 1 de %s con %s s" % [berserker.ataque_habilidad_1, berserker.segundos_habilidad_1]
-	# El efecto de líder (si el líder sigue en pie y lo tiene desbloqueado): cada compañero en pie, justo lo que da el
-	# líder ahora; el líder, lo que gana él por cómo están sus compañeros (el 狂战士: ataque y velocidad); los caídos, y
-	# todos sin líder activo, nada.
+	# El efecto de líder lo lleva al día CombateATB mientras dura el combate; al acabar se quita (清空战斗状态), y eso lo
+	# miran las comprobaciones del final de _combate_atb_simulado().
+	if combate.fase == CombateATB.Fase.EN_CURSO:
+		var mal_repartido := _efecto_de_lider_imposible(combate)
+		if not mal_repartido.is_empty():
+			return mal_repartido
+	# El enfriamiento que le queda a cada uno nunca pasa del entero con la velocidad con la que se cuenta (si cambia la
+	# velocidad, lo que queda se ajusta en el paso siguiente).
+	for unidad in todas:
+		if unidad.viva() and unidad.enfriamiento > unidad.enfriamiento_total() + TOLERANCIA:
+			return "%s: le quedan %s s de un enfriamiento de %s" % [unidad.nombre_original(), unidad.enfriamiento, unidad.enfriamiento_total()]
+	# El odio, entre el mínimo (50 % de la base) y el tope (3 × base), con la base que le deja el líder; cada
+	# enemigo va a por uno del combate.
+	var minimo := Datos.num_atb(Datos.A_ODIO, "下限比例") / 100.0
+	var tope := Datos.num_atb(Datos.A_ODIO, "上限倍数")
+	for unidad in combate.enemigos:
+		if not unidad.esta_en_el_campo():
+			continue
+		for personaje in combate.personajes_en_pie():
+			var valor := combate.odio_de(personaje, unidad)
+			var base := personaje.odio_base_actual()
+			if valor < base * minimo - TOLERANCIA or valor > base * tope + TOLERANCIA:
+				return "odio %s de un personaje para %s" % [valor, unidad.enemigo.nombre]
+		if unidad.objetivo != null and not combate.personajes.has(unidad.objetivo):
+			return "%s va a por alguien que no es del combate" % unidad.enemigo.nombre
+	return ""
+
+
+## El efecto de líder en pleno combate (si el líder sigue en pie y lo tiene desbloqueado): cada compañero en pie, justo
+## lo que da el líder ahora; el líder, lo que gana él por cómo están sus compañeros (el 狂战士: ataque y velocidad); los
+## caídos, y todos sin líder activo, nada. "" si está bien repartido.
+func _efecto_de_lider_imposible(combate: CombateATB) -> String:
 	var lider := combate.lider
 	var da_ataque := 0.0
 	var da_defensa := 0.0
@@ -6168,25 +6300,6 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 			return "efecto de líder mal repartido a un %s%s: %s / %s / %s / %s (le toca %s / %s / %s / %s)" % [personaje.jugador.clase,
 					" (el líder)" if es_lider else "", personaje.clase.ataque_de_equipo, personaje.clase.defensa_de_equipo,
 					personaje.odio_de_equipo, personaje.velocidad_de_equipo, ataque, defensa, odio, velocidad]
-	# El enfriamiento que le queda a cada uno nunca pasa del entero con la velocidad con la que se cuenta (si cambia la
-	# velocidad, lo que queda se ajusta en el paso siguiente).
-	for unidad in todas:
-		if unidad.viva() and unidad.enfriamiento > unidad.enfriamiento_total() + TOLERANCIA:
-			return "%s: le quedan %s s de un enfriamiento de %s" % [unidad.nombre_original(), unidad.enfriamiento, unidad.enfriamiento_total()]
-	# El odio, entre el mínimo (50 % de la base) y el tope (3 × base), con la base que le deja el líder; cada
-	# enemigo va a por uno del combate.
-	var minimo := Datos.num_atb(Datos.A_ODIO, "下限比例") / 100.0
-	var tope := Datos.num_atb(Datos.A_ODIO, "上限倍数")
-	for unidad in combate.enemigos:
-		if not unidad.esta_en_el_campo():
-			continue
-		for personaje in combate.personajes_en_pie():
-			var valor := combate.odio_de(personaje, unidad)
-			var base := personaje.odio_base_actual()
-			if valor < base * minimo - TOLERANCIA or valor > base * tope + TOLERANCIA:
-				return "odio %s de un personaje para %s" % [valor, unidad.enemigo.nombre]
-		if unidad.objetivo != null and not combate.personajes.has(unidad.objetivo):
-			return "%s va a por alguien que no es del combate" % unidad.enemigo.nombre
 	return ""
 
 

@@ -637,6 +637,9 @@ func _terminar(ha_ganado: bool) -> void:
 	fase = Fase.TERMINADO
 	for personaje in personajes:
 		Duelo.limpiar_estado(personaje.jugador, personaje.clase)
+		# Lo que el líder le daba a la velocidad (el del propio 狂战士 líder) se acaba con el combate, como su
+		# ataque_de_equipo, que quita limpiar_estado().
+		personaje.velocidad_de_equipo = 0.0
 	_desconectar()
 	estado_cambiado.emit()
 	combate_terminado.emit(victoria)

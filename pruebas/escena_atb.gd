@@ -1,6 +1,6 @@
 extends Control
 ## Escena de prueba (fea a propósito) del combate en tiempo real: un equipo de 1 a 4 personajes de las
-## clases portadas (战士, 坦克, 刺客, 荆棘盾兵, 前线装甲: las del Registro) contra los enemigos de un encuentro del
+## clases portadas (战士, 坦克, 刺客, 荆棘盾兵, 前线装甲, 狂战士: las del Registro) contra los enemigos de un encuentro del
 ## original, en la rejilla de 8 × 6 dibujada. Aquí se puede repetir clase para probar; en el juego irá uno
 ## por linaje (respuesta E2; se aplicará al elegir el equipo, fase 13). No hay ninguna regla del juego: todo
 ## sale de CombateATB (por señales y preguntándole) y de Encuentros.
@@ -19,20 +19,26 @@ extends Control
 ##   · El líder lleva ★. Cada enemigo tiene una raya hasta el personaje al que va; en su estado, el % de
 ##     odio de cada personaje (lo probable que sea que lo elija la próxima vez que actúe). Con equipo, cada
 ##     línea del registro dice de qué personaje habla.
+##   · Modo desarrollador («Ver depuración» o --depuracion): el registro enseña también los avisos de depuración
+##     (CombateATB.depuracion: hoy, lo que cura el robo de vida del 狂战士), marcados. El juego no los enseña nunca
+##     (decisión del usuario del 2026-11-23).
 ##
 ## Para revisarla sin abrirla a mano:
 ##     Godot --path . -- --captura=C:/ruta/imagen.png [--segundos=12] [--semilla=7] [--idioma=zh]
 ##             [--capitulo=第一章] [--piso=3] [--tipo=2] [--nivel=1] [--multiplicador=1]
 ##             [--clases=坦克,刺客,荆棘盾兵,战士] [--equipo=3] [--lider=1] [--efecto-lider] [--filas=1,2,4]
+##             [--depuracion] [--energia=100]
 ##     Godot --headless --path . -- --auto [lo mismo]
 ## --captura juega sola (el jugador automático de las pruebas, PilotoATB, que juega cualquier clase) los
 ## segundos de juego que diga --segundos, guarda la imagen, escribe el registro por la salida (líneas
 ## REGISTRO) y se cierra. --auto juega sola hasta el final: sin pantalla, de golpe; con pantalla, a la
 ## velocidad del reloj. --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo). --clases:
 ## la clase de cada puesto, por su nombre original o su posición en el Registro (0 战士, 1 坦克, 2 刺客,
-## 3 荆棘盾兵, 4 前线装甲). --equipo=N: N 战士 (lo de la fase 8; --clases manda). --lider: cuál es el líder (1–4; 0 =
-## ninguno; de entrada, el 1). --efecto-lider: el líder tiene su efecto desbloqueado. --filas: la fila de
-## cada personaje en la columna de la izquierda (--fila, la del primero); si no, las del medio.
+## 3 荆棘盾兵, 4 前线装甲, 5 狂战士). --equipo=N: N 战士 (lo de la fase 8; --clases manda). --lider: cuál es el líder
+## (1–4; 0 = ninguno; de entrada, el 1). --efecto-lider: el líder tiene su efecto desbloqueado. --filas: la fila de
+## cada personaje en la columna de la izquierda (--fila, la del primero); si no, las del medio. --depuracion: el
+## modo desarrollador (los avisos de depuración en el registro, también en las líneas REGISTRO). --energia: la
+## energía con la que empieza cada personaje (de entrada, 0; sirve para probar las definitivas).
 
 const TAM_CASILLA := 64
 const MARGEN_TABLERO := 8
@@ -76,6 +82,8 @@ const TEXTOS := {
 	"lider": {"zh": "队长", "es": "Líder", "en": "Leader"},
 	"ninguno": {"zh": "无", "es": "ninguno", "en": "none"},
 	"efecto_lider": {"zh": "队长效果已解锁", "es": "Efecto de líder desbloqueado", "en": "Leader effect unlocked"},
+	"ver_depuracion": {"zh": "显示调试信息", "es": "Ver depuración", "en": "Show debug info"},
+	"marca_depuracion": {"zh": "[调试]", "es": "[depuración]", "en": "[debug]"},
 	"nuevo": {"zh": "新的战斗", "es": "Nuevo combate", "en": "New fight"},
 	"empezar": {"zh": "开始", "es": "Empezar", "en": "Start"},
 	"multiplicador": {"zh": "时间倍率", "es": "Velocidad del tiempo", "en": "Time speed"},
@@ -101,7 +109,8 @@ var _azar: Azar
 var _semilla: int = -1
 var _combate: CombateATB
 var _piloto: PilotoATB
-## Las líneas del registro: {texto: {zh, es, en}, personaje: Unidad o null}.
+## Las líneas del registro: {texto: {zh, es, en}, personaje: Unidad o null}; las de depuración llevan además
+## depuracion: true (solo se enseñan en modo desarrollador).
 var _registro: Array[Dictionary] = []
 ## Cuántas líneas del registro y en qué idioma hay ya en pantalla: así no se rehace cada fotograma.
 var _lineas_mostradas: int = -1
@@ -125,6 +134,9 @@ var _multiplicador_inicial: float = -1.0
 var _clases_iniciales: Array[String] = [Jugador.CLASE_GUERRERO]
 var _lider_inicial: int = 1
 var _efecto_lider_inicial: bool = false
+var _depuracion_inicial: bool = false
+## La energía con la que empieza cada personaje (--energia).
+var _energia_inicial: float = 0.0
 
 var _capitulos: Array[String] = []
 var _multiplicadores: Array = []
@@ -142,6 +154,8 @@ var _puestos: Array[OptionButton] = []
 var _etiqueta_lider: Label
 var _lider: OptionButton
 var _efecto_lider: CheckBox
+## El modo desarrollador: si el registro enseña también los avisos de depuración.
+var _ver_depuracion: CheckBox
 var _boton_nuevo: Button
 var _boton_empezar: Button
 var _etiqueta_multiplicador: Label
@@ -186,6 +200,7 @@ static func acotar_delta(delta: float) -> float:
 func _nuevo_combate() -> void:
 	_combate = CombateATB.new(_azar)
 	_combate.mensaje.connect(_al_mensaje)
+	_combate.depuracion.connect(_al_depurar)
 	_combate.combate_terminado.connect(_al_terminar)
 	_combate.unidad_caida.connect(_al_caer)
 	_registro.clear()
@@ -201,6 +216,7 @@ func _nuevo_combate() -> void:
 			jugador.niveles[ranura] = roundi(_nivel.value)
 		jugador.actualizar_habilidades()
 		jugador.actualizar_stats_finales()
+		jugador.energia = _energia_inicial
 		_combate.anadir_personaje(jugador)
 	var cuantos := _combate.personajes.size()
 	if _lider.selected >= 1 and _lider.selected <= cuantos:
@@ -257,6 +273,11 @@ func _jugar_solo() -> void:
 
 func _al_mensaje(texto: Dictionary, personaje: Unidad) -> void:
 	_registro.append({"texto": texto, "personaje": personaje})
+
+
+## Un aviso de depuración: se apunta siempre y se enseña solo en modo desarrollador (_lineas_del_registro()).
+func _al_depurar(texto: Dictionary, personaje: Unidad) -> void:
+	_registro.append({"texto": texto, "personaje": personaje, "depuracion": true})
 
 
 func _al_terminar(victoria: bool) -> void:
@@ -365,6 +386,7 @@ func _refrescar() -> void:
 	_etiqueta_lider.text = _t("lider")
 	_lider.set_item_text(0, _t("ninguno"))
 	_efecto_lider.text = _t("efecto_lider")
+	_ver_depuracion.text = _t("ver_depuracion")
 	_boton_nuevo.text = _t("nuevo")
 	_boton_empezar.text = _t("empezar")
 	_boton_empezar.disabled = _combate.fase != CombateATB.Fase.COLOCACION
@@ -396,15 +418,21 @@ func _refrescar() -> void:
 	_tablero.queue_redraw()
 
 
-## El registro en el idioma de ahora; con equipo, cada línea de un personaje lleva su nombre delante.
+## El registro en el idioma de ahora; con equipo, cada línea de un personaje lleva su nombre delante. Los avisos
+## de depuración, solo en modo desarrollador y marcados.
 func _lineas_del_registro() -> PackedStringArray:
 	var lineas := PackedStringArray()
 	var con_nombres := _combate.personajes.size() > 1
 	for entrada in _registro:
+		var de_depuracion: bool = entrada.get("depuracion", false)
+		if de_depuracion and not _ver_depuracion.button_pressed:
+			continue
 		var linea := Idioma.elegir(entrada["texto"])
 		var personaje: Unidad = entrada["personaje"]
 		if con_nombres and personaje != null:
 			linea = "[%s] %s" % [_nombre(personaje), linea]
+		if de_depuracion:
+			linea = "%s %s" % [_t("marca_depuracion"), linea]
 		lineas.append(linea)
 	return lineas
 
@@ -431,7 +459,7 @@ func _texto_estado() -> String:
 		if not unidad.viva():
 			cuando = "✝"
 		var linea := "[b]%s[/b]  %s  |  %s %d  |  %s %d  |  %s %d  |  %s" % [nombre, vida, _t("energia"), roundi(energia),
-				_t("velocidad"), roundi(unidad.velocidad), _t("movimiento"), roundi(unidad.movimiento), cuando]
+				_t("velocidad"), roundi(unidad.velocidad_actual()), _t("movimiento"), roundi(unidad.movimiento), cuando]
 		var efectos: Array[Dictionary] = []
 		if unidad.es_personaje():
 			efectos = _combate.textos_estado(unidad)
@@ -505,7 +533,7 @@ func _dibujar_tablero() -> void:
 		var vida := clampf(unidad.vida() / unidad.vida_maxima(), 0.0, 1.0)
 		_tablero.draw_rect(Rect2(rect.position + Vector2(0, rect.size.y - 6), Vector2(ancho, 6)), Color(0.1, 0.1, 0.1))
 		_tablero.draw_rect(Rect2(rect.position + Vector2(0, rect.size.y - 6), Vector2(ancho * vida, 6)), Color(0.3, 0.85, 0.35))
-		var completo := unidad.enfriamiento_completo()
+		var completo := unidad.enfriamiento_total()
 		var carga := 1.0 if completo <= 0.0 else clampf(1.0 - unidad.enfriamiento / completo, 0.0, 1.0)
 		_tablero.draw_rect(Rect2(rect.position, Vector2(ancho * carga, 4)), Color(0.95, 0.95, 0.95) if unidad.lista() else Color(0.55, 0.55, 0.6))
 		# Con equipo, el número de cada personaje (y ★ el líder) encima del nombre.
@@ -609,6 +637,11 @@ func _construir_interfaz() -> void:
 	_efecto_lider = CheckBox.new()
 	_efecto_lider.button_pressed = _efecto_lider_inicial
 	ajustes.add_child(_efecto_lider)
+	_ver_depuracion = CheckBox.new()
+	_ver_depuracion.button_pressed = _depuracion_inicial
+	# Cambia lo que se enseña del registro, no el combate: rehacer el registro en pantalla.
+	_ver_depuracion.toggled.connect(func(_encendido: bool) -> void: _lineas_mostradas = -1)
+	ajustes.add_child(_ver_depuracion)
 	_boton_nuevo = Button.new()
 	_boton_nuevo.pressed.connect(_nuevo_combate)
 	ajustes.add_child(_boton_nuevo)
@@ -736,6 +769,10 @@ func _leer_argumentos() -> void:
 			_lider_inicial = argumento.trim_prefix("--lider=").to_int()
 		elif argumento == "--efecto-lider":
 			_efecto_lider_inicial = true
+		elif argumento == "--depuracion":
+			_depuracion_inicial = true
+		elif argumento.begins_with("--energia="):
+			_energia_inicial = argumento.trim_prefix("--energia=").to_float()
 
 
 ## Si entre los argumentos hay uno que empieza por `prefijo`.
