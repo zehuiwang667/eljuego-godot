@@ -10,8 +10,8 @@
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) está hecho el
   前线装甲 (2026-11-22); del 狂战士 están las partes 1–3 (e6ad9b4, 227d7cd, 8168edd, en verde) y **falta**: la revisión
-  (code-reviewer; se cortó por el límite de uso), sus arreglos, la diferencial final (semilla 11, lanzada sobre 8168edd)
-  y la sección «Fase 10, 狂战士 — hecho». Después, el 重装骑士.
+  (code-reviewer; se cortó por el límite de uso), sus arreglos y la sección «Fase 10, 狂战士 — hecho». Diferencial final
+  sobre 8168edd sin ninguna diferencia (semilla 11 × 3.000, 5.569.661 valores). Después, el 重装骑士.
 
 ## Estructura del proyecto
 
