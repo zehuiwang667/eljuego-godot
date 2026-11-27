@@ -8,10 +8,8 @@
 - **Desde el 2026-11-20 el combate pasa a ATB** (tiempo real, equipo, odio): ver «Cambio de rumbo», «Plan» y
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
-  están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) está hecho el
-  前线装甲 (2026-11-22); del 狂战士 están las partes 1–3 (e6ad9b4, 227d7cd, 8168edd, en verde) y **falta**: la revisión
-  (code-reviewer; se cortó por el límite de uso), sus arreglos y la sección «Fase 10, 狂战士 — hecho». Diferencial final
-  sobre 8168edd sin ninguna diferencia (semilla 11 × 3.000, 5.569.661 valores). Después, el 重装骑士.
+  están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
+  前线装甲 (2026-11-22) y el 狂战士 (2026-11-27); la siguiente es el 重装骑士.
 
 ## Estructura del proyecto
 
@@ -625,7 +623,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder — **hecha (2026-11-22)**: sección «Fase 9 — … — hecha» | L1–L3 |
-| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士: partes 1–3 hechas (2026-11-25), falta la revisión** | S1–S5 (S1 y S3 contestadas para el 前线装甲; S1 para el 狂战士) |
+| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho» | S1–S5 (S1 y S3 contestadas para el 前线装甲; S1 para el 狂战士) |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
 | 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
@@ -1213,6 +1211,76 @@ del combate y las comprobaciones de las pruebas que había que poner al día.
 Partes (un commit cada una): (1) datos, ganchos compartidos (velocidad, líder sobre sí mismo, curación), las
 comprobaciones de las pruebas al día y la diferencial; (2) la clase, su IA y sus pruebas; (3) escena, combates simulados
 y captura; (4) arreglos de la revisión; (5) docs.
+
+## Fase 10, 狂战士 — hecho (2026-11-27)
+
+Los 7 puntos de la estructura, en tres commits (e6ad9b4, 227d7cd, 8168edd) más los docs. El usuario la aprobó con un
+cambio: el aviso del robo de vida «nunca saltará en la interfaz de usuario», solo en modo de prueba (desarrollador). Sus
+respuestas están en `DISENO_ATB.md`, «狂战士 en tiempo real (fase 10)». La conversación se cortó una vez por el límite de
+uso (con la diferencial a medias) y otra antes de la revisión; se retomó sin perder nada (todo estaba en commits).
+Lo que se ve en el código no se repite aquí; las decisiones que no venían escritas:
+
+- **Solo en tiempo real**, como el 前线装甲: la habilidad 1 cuenta segundos (por turnos no se acabaría). No está en
+  `escena_prueba` ni en la diferencial. Con los 15 s, 狂战士攻击了一次() no hace falta: se quitó la nota de
+  `Duelo.atacar_enemigo()`.
+- **La velocidad que cambia** es de todos (`Unidad`, ver «Convenciones»): el ajuste se hace en el paso siguiente del reloj,
+  justo antes de bajar los enfriamientos (todo lo que la cambia pasa antes o en el paso anterior, así que es como hacerlo
+  en el acto), y solo si la velocidad no es la apuntada: las clases que ya estaban no hacen ni una multiplicación (sus
+  combates simulados dan exactamente las mismas cuentas que antes). El primer enfriamiento ya cuenta lo que da el líder
+  (se reparte antes de llenarlos).
+- **Lo que gana el propio líder** va a su `ataque_de_equipo` (el daño, la IA y los textos ya lo usan) y a su
+  `Unidad.velocidad_de_equipo`; se reparte tras cada acción y al cambiar stats (las vidas solo cambian dentro de una
+  acción). Su texto de estado lo decide `CombateATB` («队长效果:攻击力+N,速度+N»); un 狂战士 compañero de otro líder lleva
+  el texto de los compañeros.
+- **Al acabar el combate** se quita también esa velocidad (`CombateATB._terminar()`), como su ataque. Lo encontraron los
+  combates simulados: la comprobación del reparto se miraba justo después del trozo en que acaba el combate (ahora mira
+  el reparto solo en pleno combate y, al final, que no quede nada).
+- **Robo de vida**: del golpe entero (lo que devuelve `Duelo.atacar_enemigo()`: también lo que pare el escudo del enemigo y
+  aunque lo remate, como en eljuego.py), × la pasiva 2, sin pasar de la vida que le falta. Su aviso, solo por la señal de
+  depuración (también cuando cura 0).
+- **IA de nivel 5**: cuenta el +ataque de la habilidad 1 mientras duren sus segundos; no sabe de la velocidad (fase 11).
+- **Escena**: «Ver depuración» / `--depuracion` (los avisos de depuración, marcados «[depuración]», también en las líneas
+  REGISTRO) y `--energia=N` (la energía inicial de cada personaje: sin ella el 狂战士 casi nunca llega a la definitiva en
+  los combates automáticos).
+- **Pruebas**: `prueba_logica -- --solo=…` para pasar solo unas secciones mientras se programa (la pasada entera tarda
+  5–9 minutos y es la que vale). La comprobación de los simulados («efecto de líder mal repartido») sabe ya de lo que gana
+  el propio líder y de la velocidad, y mira que el enfriamiento nunca pase del entero con su velocidad.
+- **Revisión** (flujo de dos revisores independientes sobre 2aba7f4..8168edd —`code-reviewer`, y uno de fidelidad a
+  eljuego.py y a las respuestas del usuario, de seguridad del combate por turnos y de determinismo— con un verificador para
+  lo que encontraran): **ningún hallazgo**. El de fidelidad repasó las funciones del 狂战士 de eljuego.py, los diffs de lo
+  compartido (Unidad, CombateATB, Duelo, ClaseJugador, Jugador), Idioma, la IA, la escena y las pruebas. Antes de programar,
+  dos críticos de la propuesta (fidelidad e integración) encontraron lo que se cambió en ella: la velocidad de líder en
+  `Unidad`, el texto del líder decidido por `CombateATB`, el bono de curación sin estado de combate y las comprobaciones de
+  las pruebas que había que poner al día. El único fallo real de la fase lo encontraron los combates simulados (la
+  velocidad de líder que no se quitaba al acabar; ver arriba).
+- **Se queda como está, con su motivo**:
+  - El piloto prueba la habilidad 2 y la definitiva aunque no haya energía (las dos van contra un enemigo y el piloto
+    solo mira la energía de las que son sobre sí mismo): sale el aviso del original («能量不足» / «能量不够») y prueba otra
+    cosa. Ya pasaba con el 刺客 y el 前线装甲; es del jugador automático, no del juego.
+  - En los combates automáticos de la escena que se miraron, el efecto de líder del 狂战士 no llegó a verse en el estado
+    (sus compañeros apenas perdieron vida); en los 120 simulados sí (36 combates), y lo prueban los números a mano.
+- **Verificación**: `prueba_logica` 26.665 comprobaciones, sin `SCRIPT ERROR` (secciones «la velocidad que cambia, lo que
+  gana el propio líder y la depuración», «狂战士: 转职, datos y la habilidad 1», «la habilidad 2 y la definitiva», «pasivas,
+  velocidad y efecto de líder», «IA de nivel 5 contra el 狂战士» y «combates enteros con el 狂战士 en el equipo»), con los
+  números a mano: 转职 200 / 50 / 30 (vida 100 → 200; con 60, 160; los extras se quedan; la pre-avanzada ya no suma);
+  habilidad 1 −60 de vida y +20 de ataque (76 de ataque, velocidad 106, enfriamiento 5 / 1,06), otra vez a nivel 5 +60 (no
+  80), 15 s justos; habilidad 2 63,5 × 0,75 = 47,625 y −30 de energía solo si acierta; definitiva 95,25 × 0,75 = 71,4375 con
+  10,715625 de robo (× 1,25 con la pasiva 2), cura 1 con 199 de vida, roba de los 71,4375 aunque un escudo pare 30 o lo
+  remate; pasiva 1 +5 % por debajo del 50 % (23,625); pasiva avanzada 0/0/1/1/7/19; un golpe de 50 a 2,5 s del final →
+  2,381 s a 105 (lista a los 12,4 s y no a los 12,5); líder 15 y 15 → nada, 25 y 25 → +2/+2, su propia vida no cuenta, los
+  caídos tampoco; IA: básico 19,40625, la 2 18,75, la definitiva 28,125, con 100 de menos 60 y 90, por debajo del 50 % el
+  golpe fuerte con la frase del original. Vistas en rojo: la parte compartida con la API sin comportamiento (29 fallos) y la
+  clase con un esqueleto vacío (88 fallos). 120 combates simulados con el 狂战士 en equipos de 2–4, sin estados imposibles
+  ni «resources still in use», en los que sale todo lo suyo (habilidad 1 240 veces, se acaba 91, la 2 117, la definitiva
+  12 y su robo de vida 11, solo por la depuración y nunca en el registro; el líder ganó en 36 combates; enfriamientos
+  ajustados en 55), y «misma semilla, mismo combate» con un 狂战士 líder que gana velocidad mientras se enfría (×1 en
+  pasos de 1/60 s y ×3 en pasos de 1 s). Diferencial sin ninguna diferencia: semilla 10 × 3.000 tras la parte 1
+  (5.463.616 valores) y semilla 11 × 3.000 sobre 8168edd (5.569.661). Capturas con `--captura` (ejemplo en «Cómo probar»)
+  y `--auto` con `--depuracion` y `--energia=100`, sin errores.
+- **Pendiente, para la fase que toque**: las otras 4 clases (siguiente, 重装骑士: S1 y S3 para él, y sus formas, que
+  cambian velocidad y odio); la IA nueva (fase 11) tendrá que saber de la velocidad y de si el bono de la habilidad 1
+  llega a la próxima acción; con las pociones (fase 12), repartir el efecto de líder también cuando una vida cambie con
+  el tiempo y usar `bono_curacion()`; el descanso y las aguas termales (fase 13), también `bono_curacion()`.
 
 ## Forma de trabajar (desde el 2026-11-20)
 
