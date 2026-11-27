@@ -641,6 +641,11 @@ clase que se porta se apoya en las habilidades enemigas de ahora; y piden mecani
 partirse, juntarse, poseer, revivir, daño a distancia, charcos, marcas, cambiar enfriamientos ajenos) que conviene
 diseñar de una vez con la lista entera. Los nombres, al final, con todas ya escritas (para no renombrar dos veces).
 Implementarlas irá con la IA nueva (fase 11) o justo antes: se decide cuando estén todas.
+El mismo día contestó las dudas H1–H24 (`ENEMIGOS.md`, metidas en las reglas y en cada habilidad): **las 13 de ahora
+desaparecerán** (con ellas, las casillas de `Enemigo`, `HabilidadesEnemigo` y la IA de ahora, también la parte de «IA de
+nivel 5» de cada clase); la élite usa la lista del normal; curar, solo desde el capítulo 6 (ángeles); el 魔王, con las
+listas de 4 jefes del capítulo 1. Él diseña 魔将「毒牙」, 「石拳」 y 最后的魔将「黑焰」; los 48 de los capítulos 3–9 se diseñan en
+una conversación nueva, a partir de las características de cada enemigo.
 
 Para la fase 10, de lo anotado antes (el 前线装甲 y el 狂战士 ya están; para las demás valen además los ganchos que
 añadieron: ver «Convenciones», «Ganchos de la fase 10» del uno y del otro —la velocidad que cambia, lo que gana el propio

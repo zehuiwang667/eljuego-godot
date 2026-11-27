@@ -115,11 +115,16 @@ El PDF escribe «天赋恶魔的低于»: en el original el talento se llama 恶
   es «另一边» (jefe final 人类). ¿«陌生的人类» es el 人类 del 第七章, y «在魔界» vale para los dos capítulos?
 - P5. ¿De qué tipo (必定 / 指定行为 / 综合) es cada logro? ¿Hacen falta iconos (arte)? (Los 1001–1010 ya lo dicen:
   进行指定行为解锁.)
-- P6. «曾经的自己» de los logros 1001–1010: ¿qué combate es? ¿El 人类 / «陌生的人类» del 魔界 (duda P4), o un combate
-  nuevo contra una copia del propio líder?
+- P6. «曾经的自己» de los logros 1001–1010: ¿qué combate es? En eljuego.py hay 4 jefes «以前的你» (快照头目: toman los
+  números —no las habilidades— de una partida anterior del jugador): el 魔神 del 第八章 (= tú en el 第六章, ruta 恶魔), el
+  人类 del 第七章 (= tú en el 第八章) y los dos 陌生人 del 第九章 和. ¿Es el 魔神 del 第八章, el 人类 del 第七章 (duda P4), los
+  dos, o un combate nuevo contra una copia del propio líder?
 - P7. El logro 1008 dice «前锋装甲»; en todo lo demás es 前线装甲. ¿Errata?
 - P8. gagagugu: ¿igual en chino, español e inglés? ¿Se cambia también en los textos que ya hablan de 虎杖悠仁 (la
   pasiva pre-avanzada del 刺客: «可转职：【虎杖悠仁】【拳脚武师】»)? (Con 名() sale solo al cambiar la fila.)
+- P9. (2026-11-27) El usuario: «en la historia 魔王 es el jugador del pasado, como en la primera vez no se ha
+  guardado» (por eso sus habilidades salen de las listas de 4 jefes; `ENEMIGOS.md`). En eljuego.py el 魔王 no es un
+  快照头目. ¿Pasa a serlo (con los números de una partida anterior, cuando la haya)? ¿De qué partida se guarda?
 
 ## DLC (no se hace ahora; se deja vacío a propósito)
 

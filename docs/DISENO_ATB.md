@@ -386,7 +386,9 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 - S3. 前线装甲 (150 / 15) y 重装骑士 (defensa +75 %) contradicen a descripciones_habilidades.json (200 / 10,
   +50 %). ¿Manda el PDF y se corrige el JSON? **Contestada para el 前线装甲** (2026-11-22): manda el PDF (JSON corregido).
   Falta el 重装骑士.
-- S4. ¿Los enemigos tienen también velocidad y la usa alguna habilidad enemiga?
+- ~~S4. ¿Los enemigos tienen también velocidad y la usa alguna habilidad enemiga?~~ Velocidad sí (C1: 50 × (1 + piso/8));
+  y la usan sus habilidades nuevas (2026-11-27, `ENEMIGOS.md`): 人多势众, 狗仗人势, 孤狼, 入魔, 畏战, 黏液, y bajan la del
+  personaje 扔泥巴 y 虚速咒.
 - S5. Ralentizar el tiempo (definitiva del 虎杖, combos del 拳脚武师): ¿a qué velocidad? (Se pregunta al
   portar esas clases.)
 
@@ -395,4 +397,9 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
   los niveles 3, 4 y 5?, ¿qué es exactamente «拉扯» y «走位»?, ¿«理解角色的技能机制» es lo que hace hoy el
   nivel 5 (contramedidas)?
 - A3. Etiquetas: ¿qué probabilidades son «mayor», «menor», «绝对 mayor», «绝对 menor»? ¿Cómo se reparten
-  entre los enemigos? ¿Cómo se cura un enemigo que se retira (el 吃草 de ahora)?
+  entre los enemigos? ~~¿Cómo se cura un enemigo que se retira (el 吃草 de ahora)?~~ **Contestada el 2026-11-27**
+  (duda H2 de `ENEMIGOS.md`): el 吃草 desaparece con las otras 12; en los capítulos 1–5 los enemigos no tienen
+  habilidades de curar (solo robo de vida, 附身 y 进食) y llegan desde el capítulo 6, con los ángeles. Falta decidir
+  qué hace la IA de los niveles 1–5 («se retira y se cura») cuando no tiene cómo curarse.
+- A4. (2026-11-27) Con las habilidades nuevas, la IA tiene que decidir cuándo usar cada una de las 4 activas (6 por
+  enemigo, sin casillas): el 大招 con la energía llena, como hoy; ¿y el 技能1 y el 技能2? Se verá con la fase 11.
