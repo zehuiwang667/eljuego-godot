@@ -1,6 +1,8 @@
 # Diseño nuevo: flujo de la partida, equipo, logros y DLC — ANOTADO, NO IMPLEMENTADO
 
-Origen: PDF del usuario «角色故事和更多内容.pdf» (2026-11-20), pp. 1–4 y 13; copia en `docs/diseno/`.
+Origen: PDF del usuario «角色故事和更多内容.pdf» (2026-11-20), pp. 1–4 y 13; copia en `docs/diseno/`. La versión
+del 2026-11-27 (misma carpeta) repite esas páginas (solo corrige «一下» → «以下» en la p. 10) y añade las pp. 14–17
+(«从这里开始是新内容»): el nombre nuevo del 虎杖悠仁, los logros 1001–1010 y las habilidades enemigas (`ENEMIGOS.md`).
 Lo de abajo es lo que dice el PDF; lo mío va marcado **(mío)**. El combate y el equipo en combate están en
 `DISENO_ATB.md`.
 
@@ -32,7 +34,13 @@ Texto exacto del PDF para «después»: «(1)打开游戏 - (2)选择存档 - (3
 ## Nombres de los personajes
 
 Salen en los logros (no en DLC): 阿尔纳维克 (战士), 海姆斯 (坦克), 缇奥克娜 (刺客), 安卡卢登 (商人).
-Sus historias son DLC (abajo).
+Sus historias son DLC (abajo). Las formas avanzadas son del mismo personaje: 阿尔纳维克 (狂战士, 重装骑士), 海姆斯
+(荆棘盾兵, 前线装甲), 缇奥克娜 (拳脚武师, 虎杖悠仁); el 商人 no tiene.
+
+**虎杖悠仁 → gagagugu** (2026-11-27): «刺客：虎杖悠仁 游戏内名称全改为：gagagugu» — en el juego, la forma avanzada
+del 刺客 se llama gagagugu en todas partes. **(mío)** Se cambia lo que ve el jugador (la fila de 虎杖悠仁 en
+名字翻译表, que usan 名() y los textos) al portar la clase en la fase 10; las claves internas (虎杖悠仁_…, nombres de
+la clase en datos y código) se quedan como están. Ver la duda P8.
 
 ## Logros (成就)
 
@@ -75,6 +83,23 @@ Sus historias son DLC (abajo).
 | 0020 | 迟来的财富 | Comprar todo lo de la tienda de una vez | 安卡卢登 | 普通 |
 | … | «先空着，还没想好» | | | |
 
+**Logros de líder** (2026-11-27, tipo 进行指定行为解锁): cada uno desbloquea el efecto de líder (队长效果) de un
+personaje o forma. Todos: «以 X 为队长在魔界打败曾经的自己» — ganar a «tu yo de antes» en el 魔界 con X de líder.
+Contestan lo que quedó pendiente en la fase 8 («más adelante te diré cómo se desbloquea»; `DISENO_ATB.md`).
+
+| Nº | 名称 | Líder (X) | Desbloquea | Rareza |
+|---|---|---|---|---|
+| 1001 | 以旧影迈向新生 | 阿尔纳维克 (forma básica: 战士) | su efecto de líder | 超级隐藏 |
+| 1002 | 守护的初心 | 海姆斯 (forma básica: 坦克) | su efecto de líder | 超级隐藏 |
+| 1003 | 真金难买贱命 | 缇奥克娜 (forma básica: 刺客) | su efecto de líder | 超级隐藏 |
+| 1004 | 贪婪的本质是... | 安卡卢登 (forma básica: 商人) | su efecto de líder | 超级隐藏 |
+| 1005 | 世界以痛吻我 | 阿尔纳维克 (狂战士) | el de esa forma | 超级隐藏 |
+| 1006 | 坚硬的外壳，脆弱的内心 | 阿尔纳维克 (重装骑士) | el de esa forma | 超级隐藏 |
+| 1007 | 带刺“玫瑰” | 海姆斯 (荆棘盾兵) | el de esa forma | 超级隐藏 |
+| 1008 | 我不入地狱... | 海姆斯 («前锋装甲») | el de esa forma | 超级隐藏 |
+| 1009 | 还是我的回合 | 缇奥克娜 (拳脚武师) | el de esa forma | 超级隐藏 |
+| 1010 | 一拳一个小朋友 | 缇奥克娜 (gagagugu) | el de esa forma | 超级隐藏 |
+
 El PDF escribe «天赋恶魔的低于»: en el original el talento se llama 恶魔的低语.
 
 ## Dudas abiertas
@@ -88,7 +113,13 @@ El PDF escribe «天赋恶魔的低于»: en el original el talento se llama 恶
   la tienda? (Hoy salen siempre.)
 - P4. 0014, 0015, 0017 y 0018 dicen «在魔界». En el original, 第八章 es «魔界» (jefe final 魔神) y 第七章
   es «另一边» (jefe final 人类). ¿«陌生的人类» es el 人类 del 第七章, y «在魔界» vale para los dos capítulos?
-- P5. ¿De qué tipo (必定 / 指定行为 / 综合) es cada logro? ¿Hacen falta iconos (arte)?
+- P5. ¿De qué tipo (必定 / 指定行为 / 综合) es cada logro? ¿Hacen falta iconos (arte)? (Los 1001–1010 ya lo dicen:
+  进行指定行为解锁.)
+- P6. «曾经的自己» de los logros 1001–1010: ¿qué combate es? ¿El 人类 / «陌生的人类» del 魔界 (duda P4), o un combate
+  nuevo contra una copia del propio líder?
+- P7. El logro 1008 dice «前锋装甲»; en todo lo demás es 前线装甲. ¿Errata?
+- P8. gagagugu: ¿igual en chino, español e inglés? ¿Se cambia también en los textos que ya hablan de 虎杖悠仁 (la
+  pasiva pre-avanzada del 刺客: «可转职：【虎杖悠仁】【拳脚武师】»)? (Con 名() sale solo al cambiar la fila.)
 
 ## DLC (no se hace ahora; se deja vacío a propósito)
 

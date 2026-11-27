@@ -224,6 +224,8 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
   capítulo 1 (el 坦克 sí llega al acabarlo: logro 0001).
 - **Cómo se desbloquea el efecto de líder**: «de momento déjalo sin manera de desbloquear, más adelante te diré cómo
   se desbloquea». En el juego no se puede desbloquear todavía (solo las pruebas y la escena de prueba lo encienden).
+  **2026-11-27**: con los logros 1001–1010 (PDF nuevo; tabla en `DISENO_PROGRESION.md`, «Logros de líder»): ganar a
+  «曾经的自己» en el 魔界 con ese personaje o forma de líder; uno por cada forma. Se hará con los logros (fase 13).
 - **Efecto de líder del 战士**: cuentan como «efectos de mejora» **las capas de【增益】** (el ataque y la defensa que da
   cada capa de la habilidad 1, con lo que multiplican las pasivas 1 y 2) **y los puntos de la definitiva** (无畏, que
   suben el ataque de cada capa); **no** la pasiva pre-avanzada. Cada compañero recibe **la mitad de lo que gana

@@ -596,7 +596,9 @@ queda para siempre.
 
 ## Diseño nuevo anotado, sin implementar
 
-Origen de casi todo: `docs/diseno/2026-11-20_角色故事和更多内容.pdf` (copia del PDF del usuario).
+Origen de casi todo: `docs/diseno/2026-11-20_角色故事和更多内容.pdf` (copia del PDF del usuario). La versión del
+2026-11-27 (misma carpeta) es la misma más las pp. 14–17: gagagugu (nombre nuevo del 虎杖悠仁) y los logros 1001–1010
+que desbloquean los efectos de líder (`DISENO_PROGRESION.md`), y las habilidades de 14 enemigos (`ENEMIGOS.md`).
 
 - `docs/DISENO_ATB.md` (2026-11-20): combate ATB (rejilla, velocidad, movimiento, alcance), odio, cambios
   de los personajes, efectos de líder, fórmula de stats, IA nueva y etiquetas de enemigo. Hay un
@@ -611,6 +613,8 @@ Origen de casi todo: `docs/diseno/2026-11-20_角色故事和更多内容.pdf` (c
   logros nuevos y DLC (vacío a propósito).
 - `docs/ENEMIGOS.md` (2026-11-20): los 66 enemigos del original por capítulo y piso, con una columna vacía
   para las habilidades propias que el usuario va a pensar para cada uno. Hasta entonces, las 13 de ahora.
+  2026-11-27: la primera tanda (14 enemigos de los capítulos 1 y 2, 54 habilidades, un tipo por enemigo) está en su
+  sección «Habilidades propias», con las dudas H1–H24.
 
 ## Plan (desde el 2026-11-20)
 
@@ -628,6 +632,15 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 12 | Mochila, joyas y pociones | M1–M7 |
 | 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
 | 14 | Interfaz definitiva (boceto de la p. 5 del PDF) con los retratos ya hechos | — |
+
+**Habilidades enemigas (2026-11-27)**: el usuario las retomó (las había aparcado el 2026-11-21) con las de 14 enemigos y
+dejó elegir entre seguir con el 重装骑士, seguir con las de los demás enemigos (él da las instrucciones) o mejorar los
+nombres (sin prisa). Decisión: **primero las de los 52 enemigos que faltan, con sus instrucciones; luego el 重装骑士**.
+Motivos: cambian la IA enemiga (sin 吃草, con 6 habilidades en vez de 4 casillas), y la parte de «IA de nivel 5» de cada
+clase que se porta se apoya en las habilidades enemigas de ahora; y piden mecanismos nuevos en el combate (invocar,
+partirse, juntarse, poseer, revivir, daño a distancia, charcos, marcas, cambiar enfriamientos ajenos) que conviene
+diseñar de una vez con la lista entera. Los nombres, al final, con todas ya escritas (para no renombrar dos veces).
+Implementarlas irá con la IA nueva (fase 11) o justo antes: se decide cuando estén todas.
 
 Para la fase 10, de lo anotado antes (el 前线装甲 y el 狂战士 ya están; para las demás valen además los ganchos que
 añadieron: ver «Convenciones», «Ganchos de la fase 10» del uno y del otro —la velocidad que cambia, lo que gana el propio
