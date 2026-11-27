@@ -11,6 +11,9 @@ enemigo saca 4 al azar según su tipo (普怪, 精英怪, 头目, 终章头目).
 (类型) para cada uno. Están en «Habilidades propias», al final, con las respuestas del usuario a las dudas H1–H24
 (mismo día) y el 魔王 ya rellenado. Aún sin implementar.
 
+**2026-11-27, 2.ª versión** (18 pp.; copia en `docs/diseno/2026-11-27b_角色故事和更多内容.pdf`): trae los tres 魔将
+que faltaban del capítulo 2 (se pasan en otra conversación) y cambia las filas del 断角 y del 鸦羽 (ya metidas).
+
 ## Cómo salen en una partida (original)
 
 - Un capítulo tiene 11 pisos y cada piso 10 salas.
@@ -217,8 +220,8 @@ R1–R4, que salieron al meterlas (al final). No queda ninguna duda abierta del 
 | 不死族 | 逃兵骷髅 | 打击, 劈 | 二连击, 连续打击 | 变硬, 反击 | 报仇, 号令 | 脆硬, 乌合之众, 人多势众 | 畏战 |
 | 狼族 | 魔狼 | 撕咬, 撞击 | 嚎叫, 扑 | 变硬, 嗜血 | 咬痕, 号召 | 流血, 孤狼 | 汲取 |
 | 人族 | 邪教徒 | 巫毒咒 | 虚弱咒, 虚体咒 | 虚速咒, 虚视咒 | 邪恶祈祷 | 狗仗人势, 入魔 | — |
-| 魔族 | 魔将「断角」 | 劈, 砍 | 突刺, 二连击 | 反击, 横扫 | 号令, 号召, 进食 | 暴君, 流血, 疯狂 | — |
-| 魔族 | 魔将「鸦羽」 | 打击, 重击 | 连续打击, 二连击 | 变硬, 嗜血 | 返生 | 流血, 孤狼, 暴君 | 容器 |
+| 魔族 | 魔将「断角」 | 劈, 砍 | 突刺, 二连击 | 反击, 横扫 | 号令, 号召, 进食 | 暴君, 流血, 疯狂 | 孤狼 |
+| 魔族 | 魔将「鸦羽」 | 打击 | 连续打击, 二连击 | 变硬, 嗜血 | 返生 | 流血, 孤狼, 暴君 | 容器 |
 
 Cambios respecto al PDF, pedidos por el usuario:
 - **黑骑士**: un solo 投掷 (el segundo era errata, H9).
@@ -234,7 +237,13 @@ Cambios respecto al PDF, pedidos por el usuario:
   «只存数值，不存技能：快照头目用的还是敌人的招式和智能». El 魔王 no es uno de ellos en el original; si pasa a serlo, sus
   habilidades seguirían siendo estas (duda P9 de `DISENO_PROGRESION.md`).
 
-Faltan 51: 魔将「毒牙」, 魔将「石拳」 y 最后的魔将「黑焰」 (los está terminando el usuario) y los 48 de los capítulos 3–9.
+**2.ª versión del PDF** (mismo día; copia en `docs/diseno/2026-11-27b_角色故事和更多内容.pdf`, pp. 15–18): cambia dos
+filas, a propósito («esto está bien»): **断角** gana 孤狼 de 被动2 y **鸦羽** se queda solo con 打击 de 普攻 (pierde 重击).
+Del **石拳** ya contestó lo que no cuadraba: su 大招 es **陨石** (la tabla ponía 石墙林立, que no está descrito: «石墙林立
+替换成 陨石») y su 被动1 es **坚硬**, con lo que el PDF describe como 坚毅 («坚毅 替换成 坚硬»).
+
+Faltan 51: 魔将「毒牙」, 魔将「石拳」 y 最后的魔将「黑焰」 (ya hechos en la 2.ª versión del PDF; se pasan aquí en otra
+conversación) y los 48 de los capítulos 3–9.
 
 ### Qué hace cada una
 
@@ -319,7 +328,7 @@ X E X
 | 脆硬 | Defensa +50 %; si un solo golpe le quita más del 50 % de su vida máxima, muere |
 | 流血 | Cada vez que hace daño, con un 30 % de probabilidad pone «流血»: el objetivo pierde el 2 % de su vida máxima **cada vez que hace una acción** (H14). Volver a ponerlo suma un 1 %, hasta el 5 %. Se quita la primera vez que se cura, cure lo que cure (H14). Es vida perdida directamente: no la paran ni la defensa ni el escudo (R4) |
 | 暴君 | Cuando actúa, los demás monstruos del campo (H16): enfriamiento actual −33 % |
-| 孤狼 | Si es el único monstruo vivo: +100 % de ataque y +30 % de velocidad |
+| 孤狼 (en el 断角, 被动2) | Si es el único monstruo vivo: +100 % de ataque y +30 % de velocidad |
 | 高傲 | Por cada monstruo vivo de otro tipo: +10 % de ataque, hasta 3 veces |
 | 入魔 | Ataque −15 %, defensa −15 %, velocidad +20 % |
 | 疯狂 | Ataque +25 %, defensa −25 % |
