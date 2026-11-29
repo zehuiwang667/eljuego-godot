@@ -318,6 +318,17 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
   hace, **solo en modo de prueba (desarrollador)**, para comprobar que ha robado bien. Va por una señal de depuración,
   como la frase de contramedida de la IA, no por el registro del jugador.
 
+### Reglas de combate que salen de las habilidades enemigas (respuestas del 2026-11-29)
+
+El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que vale para todo el combate:
+
+- **Daño verdadero** (H27, R5, R6): se salta la defensa **y el escudo**, en los dos bandos; las reducciones de daño sí
+  le valen. Hasta ahora, como en eljuego.py, el escudo lo paraba: cambio anotado en `MIGRACION.md` («Cambios del usuario
+  respecto a eljuego.py»), sin programar todavía.
+- **Áreas y contagios de los monstruos** (H25, H26, R7; también 突刺): dan solo a personajes y no fallan.
+- **Aturdir** (眩晕, del 魔将「石拳」; H37, H38): 1,5 s. En enfriamiento, se suman al que está corriendo; listo, 1,5 s sin
+  poder hacer ninguna acción (otro golpe vuelve a empezar el 1,5 s).
+
 ## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
 
 Lo que dijo el usuario va tal cual. Lo que pasa entre el primer piso y el último lo dejó decidir a Claude

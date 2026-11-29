@@ -11,8 +11,9 @@ enemigo saca 4 al azar según su tipo (普怪, 精英怪, 头目, 终章头目).
 (类型) para cada uno. Están en «Habilidades propias», al final, con las respuestas del usuario a las dudas H1–H24
 (mismo día) y el 魔王 ya rellenado. Aún sin implementar.
 
-**2026-11-27, 2.ª versión** (18 pp.; copia en `docs/diseno/2026-11-27b_角色故事和更多内容.pdf`): trae los tres 魔将
-que faltaban del capítulo 2 (se pasan en otra conversación) y cambia las filas del 断角 y del 鸦羽 (ya metidas).
+**2026-11-27, 2.ª versión** (18 pp.; copia en `docs/diseno/2026-11-27b_角色故事和更多内容.pdf`; es la que vale): trae
+los tres 魔将 que faltaban del capítulo 2 (metidos el 2026-11-29, con sus dudas H25–H40 y R5–R7, ya contestadas) y
+cambia las filas del 断角 y del 鸦羽 (ya metidas).
 
 ## Cómo salen en una partida (original)
 
@@ -59,9 +60,9 @@ Algunos capítulos comparten lista (se dice en cada uno).
 | 邪教徒 | Sectario | normal | hechas (人族) |
 | 魔将「断角」 | General Demonio «Cuerno Roto» | jefe, pisos 0, 4, 8 | hechas (魔族) |
 | 魔将「鸦羽」 | General Demonio «Pluma de Cuervo» | jefe, pisos 1, 5, 9 | hechas (魔族) |
-| 魔将「毒牙」 | General Demonio «Colmillo Venenoso» | jefe, pisos 2, 6 | |
-| 魔将「石拳」 | General Demonio «Puño de Piedra» | jefe, pisos 3, 7 | |
-| 最后的魔将「黑焰」 | Último General Demonio «Llama Negra» | jefe final, piso 10 | |
+| 魔将「毒牙」 | General Demonio «Colmillo Venenoso» | jefe, pisos 2, 6 | hechas (魔族) |
+| 魔将「石拳」 | General Demonio «Puño de Piedra» | jefe, pisos 3, 7 | hechas (魔族) |
+| 最后的魔将「黑焰」 | Último General Demonio «Llama Negra» | jefe final, piso 10 | hechas (魔族) |
 
 ## 第三章「魔神苏醒」
 
@@ -165,11 +166,12 @@ Jefe final (piso 0): 魔王. Según el texto del capítulo, aquí es «el antigu
   (重击格: 重击, 蛮横重击, 嗜血), curarse o protegerse (吃草格: 吃草, 霸气吃草, 变硬, 汲取) y definitiva con la
   energía llena (大招格: 大招, 究极大招, 自爆, 俱焚). La IA de nivel 5 razona por casillas.
 
-## Habilidades propias (PDF del 2026-11-27, pp. 15–17, y respuestas del usuario del mismo día)
+## Habilidades propias (PDF del 2026-11-27, 2.ª versión, pp. 15–18, y respuestas del usuario)
 
 Lo que dicen el PDF y el usuario va tal cual; lo mío va marcado **(mío)**. Sin implementar. Las respuestas a las dudas
-H1–H24 están metidas en las reglas y en cada habilidad (la referencia «(H7)» dice de qué duda sale), y también las de
-R1–R4, que salieron al meterlas (al final). No queda ninguna duda abierta del capítulo 1 ni de lo hecho del 2.
+H1–H40 están metidas en las reglas y en cada habilidad (la referencia «(H7)» dice de qué duda sale), y también las de
+R1–R7, que salieron al meterlas. Al final están las preguntas de R1–R7 y H25–H40 con su respuesta (las de H1–H24, en
+el commit dc5b994). No queda ninguna duda abierta de los capítulos 1 y 2.
 
 ### Reglas generales
 
@@ -202,6 +204,13 @@ R1–R4, que salieron al meterlas (al final). No queda ninguna duda abierta del 
   残党哥布林 y 逃兵骷髅 (pedido del usuario: «elimina la habilidad 投掷 o baja su probabilidad de aparición a 0»).
   **(mío)** Regla general: peso 0 en los capítulos que no tienen 史莱姆 entre sus normales (hoy, todos menos el 1); por
   eso el 魔王 no la saca en 第九章 阳.
+- **Áreas y contagios** (H25): dan solo a personajes; nunca a monstruos ni al que la usa. Son 跳一下, 横扫, 突刺 (R7), 跳远, 陨石,
+  el 黑死咒 que salta y el que suelta un 黑死载体.
+- **Las que dan a varios a la vez no fallan** (H26), como la definitiva del 坦克: las de arriba, 死亡呼唤 y 邪恶祈祷. El
+  crítico, cada uno el suyo, como en 二连击. (El 黑死咒 al primer objetivo es un 普攻 normal: ese sí tira acierto, H28.)
+- **Daño verdadero** (H27, R5, R6): «daño verdadero ignora defensa y escudo», en los dos bandos; las reducciones de daño
+  sí le valen. Cambia lo de eljuego.py y del port de ahora, donde el escudo lo para (`MIGRACION.md`, «Cambios del usuario
+  respecto a eljuego.py»).
 
 ### Las listas de cada enemigo
 
@@ -222,6 +231,9 @@ R1–R4, que salieron al meterlas (al final). No queda ninguna duda abierta del 
 | 人族 | 邪教徒 | 巫毒咒 | 虚弱咒, 虚体咒 | 虚速咒, 虚视咒 | 邪恶祈祷 | 狗仗人势, 入魔 | — |
 | 魔族 | 魔将「断角」 | 劈, 砍 | 突刺, 二连击 | 反击, 横扫 | 号令, 号召, 进食 | 暴君, 流血, 疯狂 | 孤狼 |
 | 魔族 | 魔将「鸦羽」 | 打击 | 连续打击, 二连击 | 变硬, 嗜血 | 返生 | 流血, 孤狼, 暴君 | 容器 |
+| 魔族 | 魔将「毒牙」 | 黑死咒 | 黑死缠身 | 黑死爆发 | 死亡呼唤 | 暴君 | 病根 |
+| 魔族 | 魔将「石拳」 | 重击 | 扔石头, 跳远 | 变硬, 横扫 | 陨石 | 坚硬 | 眩晕 |
+| 魔族 | 最后的魔将「黑焰」 | 可燃 | 助燃 | 引火 | 焚 | 入魔 | 火种 |
 
 Cambios respecto al PDF, pedidos por el usuario:
 - **黑骑士**: un solo 投掷 (el segundo era errata, H9).
@@ -236,14 +248,15 @@ Cambios respecto al PDF, pedidos por el usuario:
   números de una partida anterior del jugador (clase, vida máxima, ataque, defensa, acierto, crítico, daño crítico), pero
   «只存数值，不存技能：快照头目用的还是敌人的招式和智能». El 魔王 no es uno de ellos en el original; si pasa a serlo, sus
   habilidades seguirían siendo estas (duda P9 de `DISENO_PROGRESION.md`).
+- **石拳**: su 大招 es **陨石** (la tabla ponía 石墙林立, que no está descrito: «石墙林立 替换成 陨石») y su 被动1 es **坚硬**,
+  con lo que el PDF describe como 坚毅 («坚毅 替换成 坚硬»).
+- **眩晕** (石拳): en enfriamiento, +1,5 s, como cuando está listo (el PDF ponía +1 s): «en los dos casos 1.5s» (H37).
 
-**2.ª versión del PDF** (mismo día; copia en `docs/diseno/2026-11-27b_角色故事和更多内容.pdf`, pp. 15–18): cambia dos
-filas, a propósito («esto está bien»): **断角** gana 孤狼 de 被动2 y **鸦羽** se queda solo con 打击 de 普攻 (pierde 重击).
-Del **石拳** ya contestó lo que no cuadraba: su 大招 es **陨石** (la tabla ponía 石墙林立, que no está descrito: «石墙林立
-替换成 陨石») y su 被动1 es **坚硬**, con lo que el PDF describe como 坚毅 («坚毅 替换成 坚硬»).
+**Respecto a la 1.ª versión del PDF** (`docs/diseno/2026-11-27_角色故事和更多内容.pdf`), la 2.ª trae los tres 魔将 que
+faltaban y cambia dos filas, a propósito («esto está bien»): **断角** gana 孤狼 de 被动2 y **鸦羽** se queda solo con 打击 de
+普攻 (pierde 重击).
 
-Faltan 51: 魔将「毒牙」, 魔将「石拳」 y 最后的魔将「黑焰」 (ya hechos en la 2.ª versión del PDF; se pasan aquí en otra
-conversación) y los 48 de los capítulos 3–9.
+Faltan 48: los de los capítulos 3–9.
 
 ### Qué hace cada una
 
@@ -261,6 +274,8 @@ del PDF (10 = una casilla). Energía: + la que da (solo si acierta), − la que 
 | 撕咬 | 45 %; con un 20 % de probabilidad, roba el 30 % del daño hecho | +15 |
 | 重击 | 80 % | +15 |
 | 巫毒咒 | 25 % a distancia, alcance 50 | +15 |
+| 黑死咒 | 10 % a distancia, alcance 40. Si en el 3×3 del objetivo hay otros personajes (H25), a cada uno le hace también un 黑死咒, y se va contagiando así de uno a otro («一直传染») hasta que en el 3×3 no quede nadie que no lo haya recibido. Al primero puede fallarle (es un 普攻 normal), y entonces no hay contagio (H28); los saltos no fallan (H26). **(mío)** No es uno de los 咒 del 邪恶祈祷: este nombra los cuatro, y el 黑死咒 no deja nada puesto | +15, una vez, si acierta al primero (H28) |
+| 可燃 | Le pone «可燃物» a un personaje al alcance de su ataque; no falla: «100% acierta» (H39). Dura «持续至自身死亡»: **(mío)** hasta que muere el 黑焰, el que la pone (en la práctica da igual: sin él ya no hay 火种). No se acumula. No hace daño | 0 (ni da ni gasta) |
 
 **技能1**
 
@@ -276,10 +291,13 @@ del PDF (10 = una casilla). Energía: + la que da (solo si acierta), − la que 
 | 连续打击 | Golpes de 20 % cada uno («最多» era errata, H15). El primero acierta seguro y cada golpe acertado baja un 10 % la probabilidad del siguiente (100, 90, 80…); el primero que falla acaba la habilidad. Pueden ser críticos | −40 |
 | 嚎叫 | (狼嚎 en la definición del PDF) Los demás monstruos de su tipo del campo: +20 % de ataque y +10 de movimiento durante 10 s (no se acumula; usarla otra vez renueva) | −40 |
 | 扑 | Este ataque, alcance +20: 55 % al objetivo y se mueve a una casilla vecina de él | −25 |
-| 跳一下 | 70 % en el 3×3 a su alrededor | −40 |
-| 突刺 | Este ataque, alcance +10: 70 % a la primera casilla en la dirección de su objetivo y 50 % a la segunda (H19: con el objetivo arriba, las dos casillas de arriba) | −50 |
+| 跳一下 | 70 % en el 3×3 a su alrededor, solo a personajes y sin fallar (H25, H26) | −40 |
+| 突刺 | Este ataque, alcance +10: 70 % a la primera casilla en la dirección de su objetivo y 50 % a la segunda (H19: con el objetivo arriba, las dos casillas de arriba). Solo a personajes y sin fallar, como las áreas (R7) | −50 |
 | 虚弱咒 | 15 % a distancia, alcance 50; ataque del objetivo −15 % durante 20 s (otra vez solo renueva) | −25 |
 | 虚体咒 | 15 % a distancia, alcance 50; defensa del objetivo −15 % durante 20 s (otra vez solo renueva) | −25 |
+| 黑死缠身 | A otro monstruo, élites incluidas, nunca a sí mismo, alcance 30, sin tirada de acierto (H29): le pone «黑死载体» hasta que muere (no se acumula). Cuando ese monstruo muere, suelta un 黑死咒 (el 10 % de **su** ataque, el del portador) a todos los personajes del 3×3 de alrededor, y se contagia como el del 普攻; cada personaje recibe como mucho uno. Vale aunque el 毒牙 ya haya muerto, y no le da energía (H25, H26, H30) | −30 |
+| 跳远 | Salta, por encima de lo que haya en medio, a una casilla libre a 3 o menos (contadas como el movimiento, en 4 direcciones), y hace 65 % en el 3×3 con centro en la casilla donde cae (H25, H26). Se puede usar aunque no haya nadie, solo para moverse (H35) | −45 |
+| 助燃 | Como 可燃, pero con «助燃物» | 0 |
 
 **技能2**
 
@@ -292,10 +310,12 @@ del PDF (10 = una casilla). Energía: + la que da (solo si acierta), − la que 
 | 变硬 | Escudo del 20 % de su defensa durante 15 s (no se acumula; usarla otra vez renueva el tiempo) | −30 |
 | 反击 | Durante 5 s, el daño que reciba se lo devuelve entero (100 %) a quien se lo hizo; lo devuelto pasa por la defensa de ese (H18) | −30 |
 | 嗜血 | +25 % de ataque durante 15 s (no se acumula, renueva) | −30 |
-| 横扫 | 50 % a 5 casillas en forma de U invertida hacia su objetivo (H19; el PDF decía 3×3): las 3 de delante y las 2 de los lados (dibujo abajo) | −40 |
+| 横扫 | 50 % a 5 casillas en forma de U invertida hacia su objetivo (H19; el PDF decía 3×3): las 3 de delante y las 2 de los lados (dibujo abajo); solo a personajes y sin fallar (H25, H26) | −40 |
 | 军令 | Los demás monstruos de su tipo del campo: enfriamiento −1,5 s | −50 |
 | 虚速咒 | 15 % a distancia, alcance 50; velocidad del objetivo −15 % durante 20 s (otra vez solo renueva) | −30 |
 | 虚视咒 | 15 % a distancia, alcance 50; acierto del objetivo −15 (puntos) durante 20 s (otra vez solo renueva) | −30 |
+| 黑死爆发 | Todos los monstruos con 黑死载体 sueltan su 黑死咒 como si murieran, pero sin morir: se quedan con el 黑死载体, que dura hasta que mueren. Un personaje en el 3×3 de dos portadores recibe dos, uno de cada uno. Sin ningún 黑死载体 en el campo, no se puede usar (H31) | −50 |
+| 引火 | Como 可燃, pero con «引火源» | 0 |
 
 横扫 con el objetivo arriba (E = el que la usa, X = casillas golpeadas); en las otras 3 direcciones, girado:
 
@@ -304,7 +324,7 @@ X X X
 X E X
 ```
 
-**大招** (definitiva; todas cuestan 100)
+**大招** (definitiva; todas cuestan 100, salvo 焚)
 
 | Habilidad | Qué hace |
 |---|---|
@@ -314,8 +334,11 @@ X E X
 | 咬痕 | 100 % al objetivo y le pone la marca «咬痕»: los demás monstruos de su tipo (H6) lo atacan solo a él durante 20 s (otra vez renueva) |
 | 号召 | Invoca 2 básicos de su tipo (人族 y 魔族, al azar: ver «Reglas generales»); como mucho 2 invocados suyos a la vez |
 | 返生 | Revive a los caídos que no sean ni 史莱姆 ni 不死族 (H21) como básicos de su tipo (人族 y 魔族, al azar), donde cayeron (si la casilla está ocupada, ese no); como mucho 3; el que ya revivió una vez no vuelve |
-| 邪恶祈祷 | A todos los que tengan algún 咒 (虚弱咒, 虚体咒, 虚速咒, 虚视咒): daño verdadero de 10 % + 5 % por cada tipo de 咒 que tenga, y renueva todos sus 咒, aunque no los pusiera él |
+| 邪恶祈祷 | A todos los que tengan algún 咒 (虚弱咒, 虚体咒, 虚速咒, 虚视咒): daño verdadero de 10 % + 5 % por cada tipo de 咒 que tenga, y renueva todos sus 咒, aunque no los pusiera él. No falla (H26); el daño verdadero se salta defensa y escudo (H27) |
 | 进食 | Mata a un monstruo de su 3×3 que no sea élite ni jefe (H20) y se cura la vida actual de ese + el 15 % de la vida que le falta |
+| 死亡呼唤 | A todos los del campo que tengan «病状» (de 病根): 20 % + 5 % por cada capa de 病状. A los que tengan «病入膏肓»: daño verdadero (H27) de 10 % + 5 % por cada segundo entero que le quede al 病入膏肓 («每剩1秒造成的伤害+5%»: puntos de % del ataque, con los segundos hacia abajo; con 20 s, 110 %; H33), y se lo quita. Con los dos efectos, recibe los dos daños, y las capas de 病状 se quedan (H34). No falla (H26) |
+| 陨石 | Hace caer al momento un meteorito en cualquier casilla del 5×5 con él en el centro, aunque no haya nadie (dónde, lo decide la IA; H36): 100 % en el 3×3 con centro en esa casilla (H25, H26) |
+| 焚 | Velocidad +50 % y movimiento +20 durante 20 s; usarlo otra vez con él activo renueva los 20 s (no se acumula). Cuesta **0 de energía y el 25 % de su vida actual**: vida perdida directamente, como el 流血 (sin defensa ni escudo, y no cuenta como golpe recibido); nunca lo mata. Como no gasta energía (y el 黑焰 nunca la gana: su 普攻 no da), lo puede usar cuando quiera; cuándo, lo decide la IA (H40) |
 
 **被动1 y 被动2** (siempre activas)
 
@@ -332,16 +355,60 @@ X E X
 | 高傲 | Por cada monstruo vivo de otro tipo: +10 % de ataque, hasta 3 veces |
 | 入魔 | Ataque −15 %, defensa −15 %, velocidad +20 % |
 | 疯狂 | Ataque +25 %, defensa −25 % |
+| 坚硬 | Ataque +15 %, defensa +25 %, velocidad −30 % (lo que el PDF describe como 坚毅) |
 | 畏战 (被动2) | Ataque −20 %, defensa −20 %, velocidad +20 %, movimiento +10 |
 | 汲取 (被动2) | Sus habilidades activas roban el 15 % del daño que hacen (las pasivas, como 流血, no) |
 | 容器 (被动2) | Al morir, revive dentro de un monstruo vivo al azar (H22), que hereda todas sus habilidades (容器 incluida) y sus números (la vida, en la misma proporción) |
+| 病根 (被动2) | Cada vez que un personaje recibe daño de su 普攻 (el 黑死咒, también los saltos; no el de los portadores ni el 普攻 de otros monstruos; H32), gana una capa de «病状»: dura 30 s, cada capa nueva renueva el tiempo, hasta 3. Al llegar a 3 se le quitan todas y gana «病入膏肓» (no se acumula): durante 20 s, el daño de 普攻 que le haga el que le puso los 病状 («也就是自己»: él) es daño verdadero (H27). Volver a llegar a 3 capas renueva los 20 s |
+| 眩晕 (被动2) | Cuando cualquiera de sus habilidades («任意技能»: también el 普攻, 重击, y el 大招, 陨石) le hace daño a un personaje, aunque el escudo lo pare entero, lo aturde 1,5 s (H37): si está en enfriamiento, su enfriamiento actual +1,5 s (el PDF ponía +1 s: «en los dos casos 1.5s», H37), y cada golpe suma el suyo; si ya lo tiene acabado, no puede actuar durante 1,5 s, y otro golpe mientras tanto vuelve a empezar el 1,5 s, sin sumarse (H38). **(mío)** No puede hacer ninguna acción: ni habilidad, ni poción, ni moverse |
+| 火种 (被动2) | Cuando un objetivo tiene a la vez «可燃物», «助燃物» y «引火源», muere al momento. **(mío)** Es una muerte como cualquier otra: si algo lo revive (el efecto de líder del 商人, cuando se haga), vuelve sin las marcas |
 
-### Dudas R1–R4 (salieron al meter las respuestas; contestadas el 2026-11-27)
+### Dudas R1–R7 (salieron al meter las respuestas; R1–R4 contestadas el 2026-11-27, R5–R7 el 2026-11-29)
 
 - R1. Los básicos al azar de 人族 y 魔族 (号召, 返生): ¿también el 史莱姆? → **No: solo 哥布林, 骷髅兵 y 野狼.**
 - R2. El 史莱姆 pegado a un personaje (窒息) o dentro de un monstruo (附身): ¿sigue actuando? → **No, en ninguno.**
 - R3. 黏液: el 史莱姆 que lo deja está encima. ¿+20 como los demás 史莱姆? → **Sí, +20 también él.**
 - R4. 流血: ¿la paran la defensa o el escudo? → **No: vida perdida directamente.**
+- R5. El daño verdadero que se salta el escudo (H27), ¿también el de los personajes contra el escudo de los monstruos? →
+  **Sí, en los dos bandos.** Cambia lo ya programado (hoy, como en eljuego.py, el escudo lo para): anotado en
+  `MIGRACION.md`, «Cambios del usuario respecto a eljuego.py».
+- R6. El daño verdadero, ¿con las reducciones de daño (p. ej. el −35 % de la habilidad 2 del 坦克)? → **Sí: solo se salta
+  la defensa y el escudo.**
+- R7. 突刺 (dos casillas a la vez), ¿cuenta como área para H25 y H26? → **Sí: solo a personajes y sin fallar.**
+
+### Dudas H25–H40 (los 3 魔将 del capítulo 2; contestadas el 2026-11-29)
+
+Valen las propuestas, salvo en H27, H37 (b) y H39 (b), que el usuario cambió (lo suyo va entre comillas). Las
+respuestas están metidas en las reglas y en cada habilidad.
+
+- H25. ¿A quién dan las áreas y los contagios (跳一下, 横扫, 跳远, 陨石, el 黑死咒 que salta y el de un 黑死载体)? → **Solo a
+  personajes; nunca a monstruos ni al que la usa.**
+- H26. Las que dan a varios a la vez (las de H25, 死亡呼唤 y 邪恶祈祷), ¿tiran acierto con cada uno? → **No fallan, como la
+  definitiva del 坦克; el crítico, cada uno el suyo.** El 黑死咒 al primer objetivo sí tira acierto (H28).
+- H27. Daño verdadero de un monstruo contra el escudo de un personaje (propuesta: que el escudo lo parara, como hoy en
+  el port) → **«daño verdadero ignora defensa y escudo».** De aquí salen R5 y R6.
+- H28. 黑死咒: si falla al primero, ¿se contagia? ¿La energía, por uso o por golpe? → **No se contagia; +15 una vez, si
+  acierta al primero.**
+- H29. 黑死缠身: ¿a qué monstruos? → **A cualquier otro, élites incluidas; nunca a sí mismo; sin tirada de acierto.**
+- H30. El 黑死咒 de un 黑死载体: ¿con el ataque de quién?, ¿aunque el 毒牙 haya muerto?, ¿se contagia?, ¿da energía al 毒牙?
+  → **Con el del portador; sí; sí, y cada personaje recibe como mucho uno; no.**
+- H31. 黑死爆发: ¿en el 3×3 de dos portadores, dos golpes? ¿Sin portadores? → **Sí, uno por portador; sin portadores no se
+  puede usar.**
+- H32. 病根: ¿qué 普攻 cuenta? → **Solo el 黑死咒 del 毒牙, con sus saltos.**
+- H33. 死亡呼唤, «每剩1秒造成的伤害+5%»: ¿5 puntos de % del ataque por segundo (con 20 s, 110 %) o un 5 % más de ese 10 %
+  (con 20 s, 20 %)? → **Puntos del ataque: 10 % + 5 % por segundo entero, hacia abajo.**
+- H34. 死亡呼唤 a uno con 病状 y 病入膏肓 a la vez → **Los dos daños; las capas de 病状 se quedan.**
+- H35. 跳远: ¿3 casillas como el movimiento, por encima de lo que haya?, ¿casilla libre?, ¿sin nadie, solo para moverse?
+  → **Sí, sí y sí.**
+- H36. 陨石: ¿al momento o con aviso?, ¿cualquier casilla del 5×5 con él en el centro? → **Al momento; sí (dónde, lo
+  decide la IA).**
+- H37. 眩晕: ¿«任意技能» incluye 重击 y 陨石?, ¿+1 s en enfriamiento frente a 1,5 s listo?, ¿cuenta un golpe que el escudo
+  para entero? → **Sí; «en los dos casos 1.5s»; sí.**
+- H38. 眩晕 otra vez → **En enfriamiento, cada golpe suma su 1,5 s; aturdido, otro golpe vuelve a empezar el 1,5 s.**
+- H39. 可燃, 助燃 y 引火: ¿alcance?, ¿hay que acertar?, ¿a quién? → **Su alcance de ataque; «100% acierta»; solo a
+  personajes.**
+- H40. 焚: ¿renueva o se acumula?, ¿el 25 % de vida es un coste?, ¿cuando quiera? → **Renueva; sí, vida perdida
+  directamente; sí (cuándo, lo decide la IA).**
 
 ### Para cuando se implementen (propuestas mías, se decidirán con esa fase)
 
@@ -352,3 +419,6 @@ X E X
 - 突刺 solo con el objetivo en línea recta (si no, no le daría); 横扫, con el objetivo en una de las 4 casillas vecinas.
 - Las 13 de ahora se quitan del todo al implementarlas: `HabilidadesEnemigo`, las casillas de `Enemigo` y la IA de ahora
   (`IAEnemigo`, con la parte de «IA de nivel 5» de cada clase) se rehacen con la IA nueva.
+- 眩晕: el 1,5 s que se suma al enfriamiento que corre cuenta desde ahí como el resto (si cambia la velocidad, se ajusta
+  con él, como dice «Velocidad que cambia en pleno combate» en `DISENO_ATB.md`); el 1,5 s sin actuar de uno que estaba
+  listo es tiempo fijo (solo lo cambia el multiplicador del tiempo).

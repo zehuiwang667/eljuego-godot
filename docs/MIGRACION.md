@@ -9,7 +9,9 @@
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
-  前线装甲 (2026-11-22) y el 狂战士 (2026-11-27); la siguiente es el 重装骑士.
+  前线装甲 (2026-11-22) y el 狂战士 (2026-11-27). Antes del 重装骑士 van las habilidades propias de los enemigos (solo
+  diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29); faltan los 48 de los capítulos 3–9 (ver
+  «Habilidades enemigas (2026-11-27)», en «Plan»).
 
 ## Estructura del proyecto
 
@@ -594,11 +596,20 @@ queda para siempre.
   - efecto de líder: cada compañero en pie por separado, en veintenas completas;
   - el aviso del robo de vida («>> 吸血恢复了…») no sale nunca en la interfaz del jugador: solo por la señal de depuración.
 
+- **2026-11-29 — daño verdadero: también se salta el escudo** (respuesta del usuario a las dudas H27 y R5 de
+  `ENEMIGOS.md`: «daño verdadero ignora defensa y escudo», en los dos bandos; las reducciones de daño sí le valen, R6). En
+  eljuego.py, y en el port de ahora, el escudo lo para (`Combate.dano_extra_al_enemigo()`: «primero su escudo»; p. ej.,
+  la pasiva 2 del 荆棘盾兵 contra el escudo del enemigo). **Sin programar**: se hará con las habilidades enemigas, y
+  entonces habrá que cambiar las pruebas del daño verdadero contra el escudo y añadir el parche en
+  `aplicar_cambios_del_usuario()` de `comparar.py`.
+
 ## Diseño nuevo anotado, sin implementar
 
 Origen de casi todo: `docs/diseno/2026-11-20_角色故事和更多内容.pdf` (copia del PDF del usuario). La versión del
 2026-11-27 (misma carpeta) es la misma más las pp. 14–17: gagagugu (nombre nuevo del 虎杖悠仁) y los logros 1001–1010
-que desbloquean los efectos de líder (`DISENO_PROGRESION.md`), y las habilidades de 14 enemigos (`ENEMIGOS.md`).
+que desbloquean los efectos de líder (`DISENO_PROGRESION.md`), y las habilidades de 14 enemigos (`ENEMIGOS.md`). Su
+2.ª versión (`2026-11-27b_角色故事和更多内容.pdf`, 18 pp.), que es la que vale, trae además los tres 魔将 que faltaban del
+capítulo 2 (pp. 16–18) y cambia dos filas (断角 y 鸦羽).
 
 - `docs/DISENO_ATB.md` (2026-11-20): combate ATB (rejilla, velocidad, movimiento, alcance), odio, cambios
   de los personajes, efectos de líder, fórmula de stats, IA nueva y etiquetas de enemigo. Hay un
@@ -614,7 +625,9 @@ que desbloquean los efectos de líder (`DISENO_PROGRESION.md`), y las habilidade
 - `docs/ENEMIGOS.md` (2026-11-20): los 66 enemigos del original por capítulo y piso, con una columna vacía
   para las habilidades propias que el usuario va a pensar para cada uno. Hasta entonces, las 13 de ahora.
   2026-11-27: la primera tanda (14 enemigos de los capítulos 1 y 2, 54 habilidades, un tipo por enemigo) está en su
-  sección «Habilidades propias», con las dudas H1–H24.
+  sección «Habilidades propias», con las dudas H1–H24. 2026-11-29: los tres 魔将 que faltaban del capítulo 2 (14
+  habilidades más), con las dudas H25–H40 y R5–R7: ya están los 17 enemigos de los capítulos 1 y 2, sin dudas abiertas;
+  faltan los 48 de los capítulos 3–9.
 
 ## Plan (desde el 2026-11-20)
 
@@ -646,6 +659,14 @@ desaparecerán** (con ellas, las casillas de `Enemigo`, `HabilidadesEnemigo` y l
 nivel 5» de cada clase); la élite usa la lista del normal; curar, solo desde el capítulo 6 (ángeles); el 魔王, con las
 listas de 4 jefes del capítulo 1. Él diseña 魔将「毒牙」, 「石拳」 y 最后的魔将「黑焰」; los 48 de los capítulos 3–9 se diseñan en
 una conversación nueva, a partir de las características de cada enemigo.
+
+**2026-11-29**: pasados a `ENEMIGOS.md` los tres 魔将 que diseñó el usuario (2.ª versión del PDF, pp. 15–18), con sus 14
+habilidades y las dudas H25–H40 y R5–R7, ya contestadas. Lo que más pesa al implementarlas: las áreas y los contagios de
+los monstruos dan solo a personajes y no fallan (también 跳一下, 横扫 y 突刺); el daño verdadero se salta defensa y escudo
+en los dos bandos (cambio respecto a eljuego.py: ver «Cambios del usuario»); hay un estado nuevo, aturdir (眩晕, 1,5 s:
+`DISENO_ATB.md`); y piden efectos con capas y duración (病状, 病入膏肓), marcas que matan al juntarse (火种) y efectos que
+estallan al morir (黑死载体). Siguiente: las habilidades de los 48 enemigos de los capítulos 3–9, a partir de las
+características que dé el usuario de cada uno (conversación nueva); después, el 重装骑士.
 
 Para la fase 10, de lo anotado antes (el 前线装甲 y el 狂战士 ya están; para las demás valen además los ganchos que
 añadieron: ver «Convenciones», «Ganchos de la fase 10» del uno y del otro —la velocidad que cambia, lo que gana el propio
