@@ -219,6 +219,10 @@ func _ready() -> void:
 		_probar_ia_contra_el_berserker,
 		_probar_combates_atb_con_el_berserker,
 		_probar_ganchos_del_caballero,
+		_probar_caballero,
+		_probar_caballero_formas,
+		_probar_caballero_definitivas,
+		_probar_caballero_lider,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -2936,6 +2940,9 @@ func _sin_estado_de_clase(jugador: Jugador, clase: ClaseJugador) -> bool:
 	if clase is Berserker:
 		var berserker := clase as Berserker
 		return berserker.ataque_habilidad_1 == 0.0 and berserker.segundos_habilidad_1 == 0.0
+	if clase is CaballeroAcorazado:
+		var caballero := clase as CaballeroAcorazado
+		return caballero.forma_actual == CaballeroAcorazado.FORMA_DEFENSA and caballero.reduccion_proximo_golpe == 0.0 				and caballero.segundos_habilidad_2 == 0.0 and caballero.reduccion_definitiva == 0.0 and caballero.segundos_definitiva == 0.0 				and caballero.segundos_pasiva_1 == 0.0
 	if clase is EscuderoDeEspinas:
 		var escudero := clase as EscuderoDeEspinas
 		return escudero.capas_habilidad_2 == 0 and escudero.turnos_habilidad_2 == 0 and escudero.enfriamiento_pasiva_1 == 0 				and escudero.segundos_habilidad_2 == 0.0 and escudero.segundos_pasiva_1 == 0.0
@@ -3051,7 +3058,7 @@ func _probar_registro() -> void:
 	_cierto(Registro.crear_clase(Jugador.CLASE_BLINDADO) is BlindadoDeVanguardia, "前线装甲 → BlindadoDeVanguardia")
 	_cierto(Registro.crear_clase(Jugador.CLASE_BERSERKER) is Berserker, "狂战士 → Berserker")
 	_igual(Registro.clases(), [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
-			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER] as Array[String], "las seis clases portadas, en su orden")
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO] as Array[String], "las siete clases portadas, en su orden")
 	_cierto(Combate.new(Jugador.crear(Jugador.CLASE_ASESINO)).clase is Asesino, "el combate por turnos crea la clase con el registro")
 	# Una clase nueva, como la daría de alta un mod, se crea igual (sin tocar el núcleo).
 	Registro.registrar_clase("测试职业", func() -> ClaseJugador: return ClaseDePrueba.new())
@@ -6226,6 +6233,417 @@ func _probar_ganchos_del_caballero() -> void:
 	l.esperar(0.05)
 	_igual(companero.clase.reduccion_dano_de_equipo, 0.0, "si cae el líder, se acaba")
 	_cierto(l.sin_tiradas_pendientes(), "daño del líder: las tiradas justas")
+
+
+## Fase 10: un 重装骑士 en (0, 2) y un slime al lado, en (1, 2), tan lento que no actúa (100 s), con 100 de energía y listo
+## (empieza en 防御形态, a velocidad 80: 6,25 s). Con `companeros`, otros personajes detrás (de `clases_companeros`; si no,
+## 战士) y, con `lider` ≥ 0, ese de líder con el efecto desbloqueado.
+func _banco_caballero(companeros: Array[Vector2i] = [], clases_companeros: Array[String] = [], lider: int = -1) -> BancoATB:
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			companeros, Jugador.CLASE_CABALLERO, clases_companeros)
+	b.enemigos[0].velocidad = 5.0
+	if lider >= 0:
+		b.combate.elegir_lider(b.personajes[lider])
+		b.personajes[lider].jugador.efecto_de_lider_desbloqueado = true
+	b.arrancar()
+	b.jugador.energia = 100.0
+	b.esperar(6.25)
+	b.leer(Idioma.ES)
+	return b
+
+
+## Fase 10: el 重装骑士 (avanzada del 战士) en tiempo real: sus datos, el 转职 con los stats fijos, las formas y la
+## habilidad 1 en cada una.
+func _probar_caballero() -> void:
+	_empezar("重装骑士: 转职, datos, formas y la habilidad 1 (举盾 / 大力打击)")
+	var fila := Datos.tabla_atb(Datos.A_HABILIDADES, Jugador.CLASE_CABALLERO)
+	var esperados := {"护盾持续秒数": 15.0, "技能2持续秒数": 5.0, "大招持续秒数": 15.0, "被动1持续秒数": 20.0, "防御形态防御力": 75.0,
+			"攻击形态攻击力": 75.0, "防御形态速度": -20.0, "攻击形态速度": 20.0, "防御形态嘲讽值": 20.0, "攻击形态嘲讽值": -20.0}
+	for clave: String in esperados:
+		_igual(float(fila.get(clave, -1000.0)), esperados[clave], "技能 / 重装骑士 / %s" % clave)
+	var del_lider := Datos.tabla_atb(Datos.A_LIDER, Jugador.CLASE_CABALLERO)
+	_igual(del_lider.get("防御形态造成伤害加成", -1.0), 15.0, "efecto de líder en 防御形态: +15 % de daño hecho")
+	_igual(del_lider.get("攻击形态受到伤害减免", -1.0), 15.0, "en 攻击形态: −15 % de daño recibido")
+	for seccion: String in [Datos.A_HABILIDADES, Datos.A_LIDER, Datos.A_EVOLUCION]:
+		_cierto((Datos.atb[seccion]["出处"] as Dictionary).has(Jugador.CLASE_CABALLERO), "%s / 重装骑士 tiene su referencia" % seccion)
+	# La pasiva avanzada de descripciones_habilidades.json (cambios del usuario: defensa de 防御形态 +75, ataque de 攻击形态
+	# +75, la velocidad y el odio del PDF), en los 6 niveles.
+	for nivel in 6:
+		var avanzada := Idioma.descripcion_habilidad(Jugador.CLASE_CABALLERO, nivel, 6)
+		_igual(avanzada[Idioma.ZH], "有两种形态。防御形态:攻击力-50%,防御力+75%,速度-20%,嘲讽值+20% | 攻击形态:攻击力+75%,防御力-50%,速度+20%,嘲讽值-20%。现在是【防御形态】",
+				"pasiva avanzada del nivel %d, en chino" % nivel)
+		_igual(avanzada[Idioma.ES], "Tiene dos modos. Modo Defensa: ataque -50%, defensa +75%, velocidad -20%, odio +20% | Modo Ataque: ataque +75%, defensa -50%, velocidad +20%, odio -20%. Ahora estás en【Modo Defensa】",
+				"en español (nivel %d)" % nivel)
+		_igual(avanzada[Idioma.EN], "Has two modes. Defense Mode: attack -50%, defense +75%, speed -20%, aggro +20% | Attack Mode: attack +75%, defense -50%, speed +20%, aggro -20%. You're now in【Defense Mode】",
+				"en inglés (nivel %d)" % nivel)
+	# El 转职: del 战士 (100 / 60 / 45) a los fijos del PDF, 80 / 100 / 100 (no los % de 转职数值改动: 75 / 78 / 58,5).
+	var j := Jugador.crear(Jugador.CLASE_CABALLERO)
+	_igual(j.clase, Jugador.CLASE_CABALLERO, "se crea como 重装骑士")
+	_igual([j.vida_max_base, j.ataque_base, j.defensa_base], [80.0, 100.0, 100.0], "vida, ataque y defensa base fijos: 80 / 100 / 100")
+	_igual([j.ataque, j.defensa], [100.0, 100.0], "sin extras, los mismos")
+	_igual(j.vida, 80.0, "la vida baja lo mismo que la máxima (100 → 80)")
+	_igual(j.energia_por_basico, 20.0, "el básico da 20 de energía (进阶职业_普攻获得能量)")
+	_igual(j.valores_habilidad, [50.0, 25.0, 75.0, 25.0, 35.0, 75.0, 50.0, 100.0, 0.0, 0.0] as Array[float], "con la tabla de niveles del 重装骑士")
+	var con_extras := Jugador.crear(Jugador.CLASE_GUERRERO)
+	con_extras.extra_ataque = 10.0
+	con_extras.vida = 60.0
+	con_extras.evolucionar(Jugador.CLASE_CABALLERO)
+	_igual(con_extras.ataque, 110.0, "los extras se quedan: 100 + 10")
+	_igual(con_extras.vida, 40.0, "con 60 de vida, 60 − 20 = 40")
+	var con_pre := Jugador.crear(Jugador.CLASE_GUERRERO)
+	con_pre.pre_avanzada_desbloqueada = true
+	con_pre.evolucionar(Jugador.CLASE_CABALLERO)
+	_igual(con_pre.ataque, 100.0, "la pre-avanzada ya no suma (转职后保留准进阶加成 = False)")
+
+	# En combate: empieza en 防御形态 (ataque −50 %, defensa +75 %, velocidad 80, odio 120).
+	var b := _banco_caballero()
+	var u := b.guerrero
+	var k := u.clase as CaballeroAcorazado
+	_cierto(k != null, "el 重装骑士 del combate es un CaballeroAcorazado (Registro)")
+	if k == null:
+		return
+	_igual(k.forma(), CaballeroAcorazado.FORMA_DEFENSA, "empieza en 防御形态")
+	_igual(k.ataque_en_combate(b.jugador), 50.0, "ataque de combate: 100 × (1 − 50 %)")
+	_igual(k.defensa_en_combate(b.jugador), 175.0, "defensa: 100 × (1 + 75 %)")
+	_igual(u.velocidad_actual(), 80.0, "velocidad: 100 × 0,8")
+	_igual(u.odio_base_actual(), 120.0, "odio base: 100 × 1,2")
+	_cierto(b.eventos.has("lista 重装骑士 6.25"), "su primer enfriamiento, a 80: listo a los 6,25 s (%s)" % [b.eventos])
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "【防御形态】", "su estado: la forma")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ES], "【Modo Defensa】", "también en español")
+	_cierto(b.combate.necesita_objetivo(u, Duelo.Accion.BASICO), "el básico va contra un enemigo")
+	for accion: int in [Duelo.Accion.HABILIDAD_1, Duelo.Accion.HABILIDAD_2, Duelo.Accion.DEFINITIVA]:
+		_cierto(not b.combate.necesita_objetivo(u, accion), "en 防御形态, la acción %d es sobre sí mismo" % accion)
+	_igual(b.jugador.nombre_habilidad(1, k.forma()), "举盾", "la habilidad 1 se llama 举盾")
+
+	# 举盾: escudo del 25 % de la defensa (43,75), hasta el 75 % (131,25); 25 de energía; 15 s desde el último.
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "举盾")
+	_igual(b.jugador.escudo, 43.75, "escudo: 175 × 25 %")
+	_igual(b.jugador.energia, 75.0, "gasta 25 de energía")
+	_igual(k.segundos_escudo, 15.0, "dura 15 s")
+	_igual(b.leer(Idioma.ZH), ["你使用了【举盾】！获得了44点护盾（44/131）"] as Array[String], "su aviso, el del original")
+	_igual(u.enfriamiento, 6.25, "y su enfriamiento, a 80")
+	b.esperar(6.25)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "otra vez")
+	_igual(b.jugador.escudo, 87.5, "se suma: 87,5")
+	_igual(k.segundos_escudo, 15.0, "y vuelven a empezar los 15 s")
+	b.esperar(6.25)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "y otra")
+	_igual(b.jugador.escudo, 131.25, "hasta el tope: 131,25")
+	_igual(b.jugador.energia, 25.0, "75 de energía gastados")
+	b.esperar(6.25)
+	b.leer(Idioma.ES)
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "con el escudo lleno no se usa")
+	_igual(b.leer(Idioma.ES), [">> ¡Tu escudo ya está lleno! (máximo 131)"] as Array[String], "con el aviso del original")
+	_igual(b.jugador.energia, 25.0, "no gasta energía")
+	_cierto(b.combate.puede_actuar(u), "ni la acción")
+	b.esperar(8.7)
+	_igual(b.jugador.escudo, 131.25, "a los 14,95 s del último sigue")
+	b.esperar(0.05)
+	_igual(b.jugador.escudo, 0.0, "a los 15 s se va entero")
+	_igual(b.leer(Idioma.ZH), [">> 护盾的时间到了，131点护盾消失了。"] as Array[String], "con su aviso")
+	b.jugador.energia = 0.0
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1), "sin 25 de energía no se usa")
+	_igual(b.leer(Idioma.ES), [">> ¡No tienes suficiente energía! (necesitas 25)"] as Array[String], "con el aviso del original")
+
+	# 大力打击 (攻击形态, aquí sin pasar por el golpe que lo cambia): 75 % de 175 de ataque; necesita 25 de energía y la
+	# gasta solo si acierta.
+	k.cambiar_de_forma(b.combate.duelo_propio(u), CaballeroAcorazado.FORMA_ATAQUE)
+	_igual(b.leer(Idioma.ES), [">> ¡Cambias a【Modo Ataque】!"] as Array[String], "el aviso del cambio (sin la pasiva 1, nada más)")
+	_igual(k.ataque_en_combate(b.jugador), 175.0, "en 攻击形态, ataque 100 × (1 + 75 %)")
+	_igual(k.defensa_en_combate(b.jugador), 50.0, "defensa 100 × (1 − 50 %)")
+	_igual(u.velocidad_actual(), 120.0, "velocidad 120")
+	_igual(u.odio_base_actual(), 80.0, "odio base 80")
+	for accion: int in Duelo.Accion.values():
+		_cierto(b.combate.necesita_objetivo(u, accion), "en 攻击形态, la acción %d va contra un enemigo" % accion)
+	_igual(b.jugador.nombre_habilidad(1, k.forma()), "大力打击", "y la habilidad 1 se llama 大力打击")
+	b.jugador.energia = 24.0
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, b.enemigos[0]), "sin 25 de energía no se usa")
+	_igual(b.leer(Idioma.ZH), [">> 能量不足!（需要25点）"] as Array[String], "el aviso del original")
+	b.jugador.energia = 100.0
+	b.azar.guion([1], [50.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, b.enemigos[0]), "大力打击")
+	_igual(b.enemigos[0].enemigo.vida, 200.0 - 131.25 * RESTO_ENEMIGO, "175 × 75 % × 0,75")
+	_igual(b.jugador.energia, 75.0, "gasta 25")
+	_igual(b.leer(Idioma.ES), ["¡Usas【Golpe Potente】!", "¡Le haces 98 de daño a Slime!"] as Array[String], "sus avisos")
+	_igual(u.enfriamiento, 5.0 / 1.2, "su enfriamiento, a 120")
+	b.esperar(4.2)
+	b.azar.guion([100], [])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, b.enemigos[0]), "otra vez, y falla")
+	_igual(b.jugador.energia, 75.0, "si falla, no gasta")
+	_cierto(b.sin_tiradas_pendientes(), "举盾 y 大力打击: las tiradas justas")
+
+
+## Fase 10: los cambios de forma del 重装骑士 (转守为攻, al recibir el golpe; 转攻为守, al acertar) y 专一.
+func _probar_caballero_formas() -> void:
+	_empezar("重装骑士: 转守为攻, 转攻为守 y 专一")
+	var b := _banco_caballero()
+	var u := b.guerrero
+	var k := u.clase as CaballeroAcorazado
+	if k == null:
+		_cierto(false, "el 重装骑士 del combate es un CaballeroAcorazado")
+		return
+	var slime := b.enemigos[0]
+	var con_el_slime := b.combate.duelo_entre(u, slime)
+	# 转守为攻: durante 5 s, el primer golpe que le haga daño lleva −25 % y lo pasa a 攻击形态.
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "转守为攻")
+	_igual(k.reduccion_proximo_golpe, 25.0, "prepara −25 %")
+	_igual(k.segundos_habilidad_2, 5.0, "durante 5 s")
+	_igual(b.jugador.energia, 100.0, "no cuesta energía")
+	_igual(b.leer(Idioma.ZH), ["你使用了【转守为攻】！5秒内敌人下一次对你造成的伤害减少25%，受到伤害后切换成攻击形态（没受到伤害就取消）"] as Array[String],
+			"su aviso, en segundos")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "【防御形态】 | 转守为攻:下次受到的伤害-25%(还剩5秒)", "su estado")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ES],
+			"【Modo Defensa】 | De la Defensa al Ataque: próximo daño que recibes -25% (quedan 5 s)", "también en español")
+	# Preparada no se vuelve a usar (aquí a mano: a 80 vuelve a estar listo cuando ya se ha acabado).
+	_cierto(not b.combate.duelo_propio(u).usar(Duelo.Accion.HABILIDAD_2), "preparada, no se vuelve a usar")
+	_igual(b.leer(Idioma.ES), [">> ¡Ya lo tienes preparado, el próximo daño que recibas será menor!"] as Array[String], "el aviso del original")
+	# Al cabo de 1 s le pega el slime (20): pasa a 攻击形态, y lo que le queda del enfriamiento (5,25 s a 80) se ajusta en el
+	# paso siguiente (3,5 s a 120).
+	b.esperar(1.0)
+	_igual(u.enfriamiento, 5.25, "le quedan 5,25 s")
+	b.azar.guion([1], [99.0])
+	_igual(con_el_slime.atacar_jugador(20.0), 20.0 * 150.0 / 325.0 * 0.75, "el golpe: 20 × (1 − 175 / 325) × 0,75")
+	_igual(k.forma(), CaballeroAcorazado.FORMA_ATAQUE, "pasa a 攻击形态")
+	_igual(k.reduccion_proximo_golpe, 0.0, "转守为攻 se gasta")
+	_igual(b.leer(Idioma.ZH), ["你受到了7点伤害！", ">> 切换成了【攻击形态】！"] as Array[String], "con el aviso del original")
+	_igual(u.velocidad_actual(), 120.0, "va a 120")
+	_igual(u.enfriamiento, 5.25, "hasta el paso siguiente, lo que le queda sigue igual")
+	b.esperar(0.05)
+	_igual(u.enfriamiento, 3.5 - 0.05, "en el paso siguiente: 5,25 s a 80 → 3,5 s a 120, menos ese paso")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ES], "【Modo Ataque】", "su estado")
+	_igual(b.jugador.nombre_habilidad(2, k.forma()), "转攻为守", "la habilidad 2 es ahora 转攻为守")
+
+	# 转攻为守: golpe del 50 % (87,5); si falla, no cambia; si acierta, vuelve a 防御形态 y el enfriamiento de esa acción ya
+	# es el de 80.
+	b.esperar(3.45)
+	_cierto(b.combate.puede_actuar(u), "listo")
+	b.azar.guion([100], [])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2, slime), "转攻为守 que falla")
+	_igual(b.leer(Idioma.ZH), ["你使用了【转攻为守】！", "……但是落空了！", ">> 没打中，没有切换形态。"] as Array[String], "el aviso del original")
+	_igual(k.forma(), CaballeroAcorazado.FORMA_ATAQUE, "sigue en 攻击形态")
+	_igual(u.enfriamiento, 5.0 / 1.2, "su enfriamiento, a 120")
+	b.esperar(4.2)
+	b.azar.guion([1], [50.0])
+	var vida_slime := slime.enemigo.vida
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2, slime), "转攻为守 que acierta")
+	_igual(vida_slime - slime.enemigo.vida, 87.5 * RESTO_ENEMIGO, "175 × 50 % × 0,75")
+	_igual(k.forma(), CaballeroAcorazado.FORMA_DEFENSA, "vuelve a 防御形态")
+	_igual(b.jugador.energia, 100.0, "sin gastar energía")
+	_igual(u.enfriamiento, 6.25, "y el enfriamiento de esa acción ya va a 80: 6,25 s")
+	_igual(b.leer(Idioma.ZH), ["你使用了【转攻为守】！", "对史莱姆造成了66点伤害！", ">> 切换成了【防御形态】！"] as Array[String], "sus avisos")
+
+	# Si en 5 s no le hacen daño, se pierde sin cambiar de forma.
+	b.esperar(6.25)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "转守为攻 otra vez")
+	b.leer(Idioma.ES)
+	b.esperar(4.95)
+	_igual(k.reduccion_proximo_golpe, 25.0, "a los 4,95 s sigue preparada")
+	b.esperar(0.05)
+	_igual(k.reduccion_proximo_golpe, 0.0, "a los 5 s se pierde")
+	_igual(k.forma(), CaballeroAcorazado.FORMA_DEFENSA, "sin cambiar de forma")
+	_igual(b.leer(Idioma.ES), [">> En 5 s no has recibido daño, así que se cancela【De la Defensa al Ataque】(no cambias de modo)."] as Array[String],
+			"con el aviso del original, en segundos")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "【防御形态】", "y ya no sale en su estado")
+
+	# 专一 (pasiva 1, nivel 5: 30 %): al cambiar de forma, +30 % del stat de la forma nueva durante 20 s.
+	b.jugador.pasiva_1_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 5)
+	b.esperar(1.25)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "转守为攻, con 专一")
+	b.leer(Idioma.ES)
+	b.azar.guion([1], [99.0])
+	con_el_slime.atacar_jugador(20.0)
+	_igual(b.leer(Idioma.ZH), ["你受到了7点伤害！", ">> 切换成了【攻击形态】！", ">> 专一：接下来20秒攻击力+30%"] as Array[String], "专一, con sus 20 s")
+	_igual(k.segundos_pasiva_1, 20.0, "20 s")
+	_igual(k.ataque_en_combate(b.jugador), 205.0, "ataque: 100 × (1 + 75 % + 30 %)")
+	_igual(k.defensa_en_combate(b.jugador), 50.0, "la defensa no sube")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "【攻击形态】 | 专一:攻击力+30%(还剩20秒)", "su estado")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.EN], "【Attack Mode】 | Single-Minded: attack +30% (20 s left)", "en inglés")
+	# Volver a cambiar en esos 20 s vuelve a empezar la cuenta, con el stat de la forma nueva.
+	b.esperar(4.2)
+	_cierto(b.combate.puede_actuar(u), "listo a los 4,2 s (6,25 s a 80 → 4,17 s a 120)")
+	_igual(k.segundos_pasiva_1, 15.8, "a 专一 le quedan 15,8 s")
+	b.azar.guion([1], [50.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2, slime), "转攻为守, con 专一")
+	_igual(k.segundos_pasiva_1, 20.0, "vuelve a empezar: 20 s")
+	_cierto(b.leer(Idioma.ES).has(">> Devoción: durante 20 s, defensa +30%"), "con su aviso")
+	_igual(k.defensa_en_combate(b.jugador), 205.0, "ahora sube la defensa: 100 × (1 + 75 % + 30 %)")
+	_igual(k.ataque_en_combate(b.jugador), 50.0, "y el ataque ya no")
+	b.esperar(19.95)
+	_cierto(k.pasiva_1_activa(), "a los 19,95 s sigue")
+	b.esperar(0.05)
+	_cierto(not k.pasiva_1_activa(), "a los 20 s se acaba")
+	_igual(b.leer(Idioma.ES), [] as Array[String], "sin aviso, como en eljuego.py")
+	_igual(k.defensa_en_combate(b.jugador), 175.0, "y la defensa vuelve a 175")
+	_cierto(b.sin_tiradas_pendientes(), "cambios de forma: las tiradas justas")
+
+	# Si el golpe que gasta 转守为攻 lo tumba, se gasta sin cambiar de forma («活着才切换形态»).
+	var t := _banco_caballero()
+	var kt := t.guerrero.clase as CaballeroAcorazado
+	_cierto(t.combate.ordenar(t.guerrero, Duelo.Accion.HABILIDAD_2), "转守为攻")
+	t.jugador.vida = 1.0
+	t.azar.guion([1], [99.0])
+	t.combate.duelo_entre(t.guerrero, t.enemigos[0]).atacar_jugador(20.0)
+	_cierto(not t.guerrero.viva(), "el golpe lo tumba")
+	_igual(kt.reduccion_proximo_golpe, 0.0, "转守为攻 se gasta")
+	_igual(kt.forma(), CaballeroAcorazado.FORMA_DEFENSA, "y no cambia de forma")
+	_cierto(t.sin_tiradas_pendientes(), "el golpe que lo tumba: las tiradas justas")
+
+
+## Fase 10: las dos definitivas del 重装骑士 (不倒城墙 y 全力打击), el básico en cada forma y 快充.
+func _probar_caballero_definitivas() -> void:
+	_empezar("重装骑士: 不倒城墙, 全力打击, el básico y 快充")
+	var b := _banco_caballero()
+	var u := b.guerrero
+	var k := u.clase as CaballeroAcorazado
+	if k == null:
+		_cierto(false, "el 重装骑士 del combate es un CaballeroAcorazado")
+		return
+	var slime := b.enemigos[0]
+	var con_el_slime := b.combate.duelo_entre(u, slime)
+	# 不倒城墙 (nivel 0: −35 % durante 15 s; toda la energía).
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA), "不倒城墙")
+	_igual(b.jugador.energia, 0.0, "gasta toda la energía")
+	_igual([k.reduccion_definitiva, k.segundos_definitiva], [35.0, 15.0], "−35 % durante 15 s")
+	_igual(b.leer(Idioma.ZH), ["你使用了【不倒城墙】！受到的伤害减少35%，持续15秒（切换形态会提前结束）"] as Array[String], "su aviso, en segundos")
+	_igual(b.leer(Idioma.ES), [] as Array[String], "")
+	_igual(con_el_slime.reduccion_dano_recibido(), 35.0, "le quita un 35 % a cada golpe")
+	b.esperar(6.25)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "y 转守为攻")
+	_igual(con_el_slime.reduccion_dano_recibido(), 60.0, "las dos se suman: 25 + 35")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "【防御形态】 | 转守为攻:下次受到的伤害-25%(还剩5秒) | 不倒城墙:受到的伤害-35%(还剩9秒)",
+			"su estado")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.EN],
+			"【Defense Mode】 | Defense to Offense: next damage taken -25% (5 s left) | Unbreakable Wall: damage taken -35% (9 s left)", "en inglés")
+	# El golpe que gasta 转守为攻 lo cambia de forma, y eso acaba 不倒城墙.
+	b.leer(Idioma.ES)
+	b.azar.guion([1], [99.0])
+	_igual(con_el_slime.atacar_jugador(20.0), 20.0 * 150.0 / 325.0 * 0.4, "el golpe: × 0,4")
+	_igual(b.leer(Idioma.ZH), ["你受到了4点伤害！", ">> 切换成了【攻击形态】！", ">> 切换了形态，【不倒城墙】的减伤提前结束了。"] as Array[String],
+			"cambiar de forma la acaba, con el aviso del original")
+	_cierto(not k.definitiva_activa() and k.reduccion_definitiva == 0.0, "se acaba")
+	_igual(con_el_slime.reduccion_dano_recibido(), 0.0, "ya no le quita nada")
+	# Otra vez mientras dura vuelve a empezar los 15 s; al acabarse, el aviso del original. (Vuelve a 防御形态 sin que haya
+	# pasado ni un paso desde el golpe: lo que le queda del enfriamiento de 转守为攻 sigue contándose a 80, 6,25 s.)
+	k.cambiar_de_forma(b.combate.duelo_propio(u), CaballeroAcorazado.FORMA_DEFENSA)
+	b.esperar(6.25)
+	b.jugador.energia = 100.0
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA), "不倒城墙")
+	b.esperar(6.25)
+	b.jugador.energia = 100.0
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA), "otra vez, a los 6,25 s")
+	_igual(k.segundos_definitiva, 15.0, "vuelve a empezar: 15 s")
+	b.leer(Idioma.ES)
+	b.esperar(14.95)
+	_cierto(k.definitiva_activa(), "a los 14,95 s sigue")
+	b.esperar(0.05)
+	_cierto(not k.definitiva_activa() and k.reduccion_definitiva == 0.0, "a los 15 s se acaba")
+	_igual(b.leer(Idioma.ES), [">> Se acaba la reducción de daño de【Muralla Inquebrantable】."] as Array[String], "con el aviso del original")
+
+	# 全力打击 (攻击形态, nivel 0: 100 % de 175); si acierta, la energía a 0; si falla, se queda. Sin energía, el aviso.
+	k.cambiar_de_forma(b.combate.duelo_propio(u), CaballeroAcorazado.FORMA_ATAQUE)
+	b.leer(Idioma.ES)
+	b.jugador.energia = 99.0
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "sin la energía llena no se usa")
+	_igual(b.leer(Idioma.ZH), [">> 能量不够，不能放【全力打击】!（需要100点）"] as Array[String], "con el aviso del original (y su nombre)")
+	b.jugador.energia = 100.0
+	b.azar.guion([100], [])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "全力打击 que falla")
+	_igual(b.jugador.energia, 100.0, "la energía se queda")
+	b.esperar(4.2)
+	b.azar.guion([1], [50.0])
+	var vida_slime := slime.enemigo.vida
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "全力打击 que acierta")
+	_igual(vida_slime - slime.enemigo.vida, 175.0 * RESTO_ENEMIGO, "175 × 100 % × 0,75")
+	_igual(b.jugador.energia, 0.0, "la energía a 0")
+	_cierto(b.leer(Idioma.EN).has("You use【All-Out Strike】!"), "su aviso")
+
+	# El básico: 50 % del ataque de la forma; da 20 de energía y, con 快充 (nivel 5), 10 más.
+	slime.enemigo.vida = 200.0
+	b.esperar(4.2)
+	b.azar.guion([1], [50.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "básico en 攻击形态")
+	_igual(200.0 - slime.enemigo.vida, 87.5 * RESTO_ENEMIGO, "175 × 50 % × 0,75")
+	_igual(b.jugador.energia, 20.0, "da 20 de energía")
+	b.jugador.pasiva_2_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 5)
+	# Lo que le queda del enfriamiento del básico (4,17 s a 120) se cuenta ya a 80: 6,25 s.
+	k.cambiar_de_forma(b.combate.duelo_propio(u), CaballeroAcorazado.FORMA_DEFENSA)
+	b.esperar(6.25)
+	b.azar.guion([1], [50.0])
+	var antes := slime.enemigo.vida
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "básico en 防御形态, con 快充")
+	_igual(antes - slime.enemigo.vida, 25.0 * RESTO_ENEMIGO, "50 × 50 % × 0,75")
+	_igual(b.jugador.energia, 50.0, "20 + 10 de 快充")
+	b.esperar(6.25)
+	b.azar.guion([100], [])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "un básico que falla")
+	_igual(b.jugador.energia, 50.0, "no da nada, tampoco 快充")
+	_cierto(b.sin_tiradas_pendientes(), "definitivas y básico: las tiradas justas")
+
+
+## Fase 10: la velocidad y el odio de las formas del 重装骑士 (también con un 荆棘盾兵 de líder) y su efecto de líder, que
+## cambia en el acto con la forma.
+func _probar_caballero_lider() -> void:
+	_empezar("重装骑士: velocidad, odio y efecto de líder")
+	# Con un 荆棘盾兵 líder (odio −20 %): 120 × 0,8 = 96 en 防御形态; 80 × 0,8 = 64 en 攻击形态.
+	var e := _banco_caballero([Vector2i(0, 4)] as Array[Vector2i], [Jugador.CLASE_ESCUDERO_ESPINAS] as Array[String], 1)
+	var ke := e.guerrero.clase as CaballeroAcorazado
+	if ke == null:
+		_cierto(false, "el 重装骑士 del combate es un CaballeroAcorazado")
+		return
+	_igual(e.guerrero.odio_base_actual(), 96.0, "con un 荆棘盾兵 líder, 120 × 0,8")
+	ke.cambiar_de_forma(e.combate.duelo_propio(e.guerrero), CaballeroAcorazado.FORMA_ATAQUE)
+	_igual(e.guerrero.odio_base_actual(), 64.0, "en 攻击形态, 80 × 0,8")
+	_igual(e.combate.odio_de(e.guerrero, e.enemigos[0]), 59.0, "su odio para el slime de al lado: 64 − 5")
+
+	# Él de líder, con dos 战士: en 防御形态, sus compañeros hacen un 15 % más de daño.
+	var b := _banco_caballero([Vector2i(0, 4), Vector2i(0, 5)] as Array[Vector2i], [] as Array[String], 0)
+	var u := b.guerrero
+	var k := u.clase as CaballeroAcorazado
+	var slime := b.enemigos[0]
+	var companero := b.personajes[1]
+	for personaje: Unidad in [b.personajes[1], b.personajes[2]]:
+		_igual(personaje.clase.bono_dano_de_equipo, 15.0, "un compañero hace un 15 % más")
+		_igual(personaje.clase.reduccion_dano_de_equipo, 0.0, "y no recibe menos")
+	_igual(k.bono_dano_de_equipo, 0.0, "a él, nada")
+	_igual(Idioma.unir(b.combate.textos_estado(companero), " | ")[Idioma.ZH], "队长效果:造成的伤害+15%", "el estado del compañero")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "【防御形态】", "el suyo, solo la forma")
+	b.azar.guion([1], [50.0])
+	_igual(b.combate.duelo_entre(companero, slime).atacar_enemigo(50.0), 60.0 * 0.5 * RESTO_ENEMIGO * 1.15, "un golpe del compañero: × 1,15")
+	# Pasa a 攻击形态 con el golpe de un enemigo: en el acto (en mitad de ese golpe), reciben un 15 % menos.
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "转守为攻")
+	b.azar.guion([1], [99.0])
+	b.combate.duelo_entre(u, slime).atacar_jugador(20.0)
+	_igual(k.forma(), CaballeroAcorazado.FORMA_ATAQUE, "pasa a 攻击形态")
+	for personaje: Unidad in [b.personajes[1], b.personajes[2]]:
+		_igual(personaje.clase.bono_dano_de_equipo, 0.0, "en el acto, un compañero ya no hace más daño")
+		_igual(personaje.clase.reduccion_dano_de_equipo, 15.0, "y recibe un 15 % menos")
+	_igual(k.reduccion_dano_de_equipo, 0.0, "él no")
+	_igual(Idioma.unir(b.combate.textos_estado(companero), " | ")[Idioma.ES], "Efecto de líder: daño que recibes -15%", "el estado del compañero")
+	b.azar.guion([1], [99.0])
+	var vida := companero.jugador.vida
+	b.combate.duelo_entre(companero, slime).atacar_jugador(20.0)
+	_igual(vida - companero.jugador.vida, 20.0 * RESTO_GUERRERO * 0.85, "un golpe al compañero: × 0,85")
+	_cierto(_efecto_de_lider_imposible(b.combate).is_empty(), "el reparto, bien")
+	# Con 转攻为守 vuelve a 防御形态 y a dar el 15 % de daño (listo a los 4,2 s: 6,25 s a 80 → 4,17 s a 120).
+	b.esperar(4.2)
+	b.azar.guion([1], [50.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2, slime), "转攻为守")
+	_igual(k.forma(), CaballeroAcorazado.FORMA_DEFENSA, "vuelve a 防御形态")
+	_igual(companero.clase.bono_dano_de_equipo, 15.0, "y sus compañeros vuelven a hacer un 15 % más")
+	_igual(companero.clase.reduccion_dano_de_equipo, 0.0, "sin recibir menos")
+	# Sin el efecto desbloqueado, nada; si cae él, se acaba.
+	b.jugador.efecto_de_lider_desbloqueado = false
+	b.jugador.stats_cambiados.emit()
+	_igual(companero.clase.bono_dano_de_equipo, 0.0, "sin el efecto desbloqueado, nada")
+	b.jugador.efecto_de_lider_desbloqueado = true
+	b.jugador.stats_cambiados.emit()
+	_igual(companero.clase.bono_dano_de_equipo, 15.0, "desbloqueado, otra vez")
+	b.jugador.vida = 0.0
+	b.esperar(0.05)
+	_igual(companero.clase.bono_dano_de_equipo, 0.0, "si cae él, se acaba")
+	_cierto(b.sin_tiradas_pendientes(), "efecto de líder del 重装骑士: las tiradas justas")
 
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
