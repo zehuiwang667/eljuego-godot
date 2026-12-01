@@ -9,9 +9,10 @@
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
-  前线装甲 (2026-11-22) y el 狂战士 (2026-11-27). Antes del 重装骑士 van las habilidades propias de los enemigos (solo
-  diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29); faltan los 48 de los capítulos 3–9 (ver
-  «Habilidades enemigas (2026-11-27)», en «Plan»).
+  前线装甲 (2026-11-22) y el 狂战士 (2026-11-27); **siguiente: el 重装骑士**. Habilidades propias de los enemigos (solo
+  diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29) y los 3 normales del 3 (2026-12-01); los 45
+  que faltan llegarán en el PDF del usuario, a la vez que se siguen haciendo las clases (ver «Habilidades enemigas
+  (2026-11-27)», en «Plan»).
 
 ## Estructura del proyecto
 
@@ -667,6 +668,17 @@ en los dos bandos (cambio respecto a eljuego.py: ver «Cambios del usuario»); h
 `DISENO_ATB.md`); y piden efectos con capas y duración (病状, 病入膏肓), marcas que matan al juntarse (火种) y efectos que
 estallan al morir (黑死载体). Siguiente: las habilidades de los 48 enemigos de los capítulos 3–9, a partir de las
 características que dé el usuario de cada uno (conversación nueva); después, el 重装骑士.
+
+**2026-12-01**: el usuario mandó la 3.ª versión del PDF (`docs/diseno/2026-12-01_角色故事和更多内容.pdf`, 19 pp.) con los 3
+normales del capítulo 3 (魔神信徒, 深渊犬 y 影子怪: 9 habilidades nuevas y un tipo nuevo, 魔魂) y las filas de los 4 眷属,
+aún vacías. Pasados a `ENEMIGOS.md` con sus dudas H41–H49 y R8–R10, ya contestadas. Lo que más pesa al implementarlas:
+**la regla de no curar hasta el capítulo 6 era orientativa** (el 邪恶祝福 del 魔神信徒 ya cura en el 3), y el **影子怪** no
+recibe daño (虚体): cuenta como muerto en cuanto se mete en alguien (附身 o 潜入), los que quedan sueltos mueren solos cuando
+muere el último de los demás monstruos, y nunca sale solo en un combate. Eso cambia la victoria de `CombateATB` y
+`atb/encuentros.gd` (anotado en `DISENO_ATB.md`). Luego pidió **seguir con las clases: siguiente, el 重装骑士**. Los 45
+enemigos que faltan llegarán en su PDF, cuando los diseñe, y se meten igual (dudas desde H50 y R11). Implementar las
+habilidades enemigas sigue yendo con todas, con la IA nueva (fase 11) o justo antes. Mientras tanto, la «IA de nivel 5»
+de cada clase se apoya en la IA de ahora, que se tirará: con el 重装骑士 hay que decidir si se hace su parte.
 
 Para la fase 10, de lo anotado antes (el 前线装甲 y el 狂战士 ya están; para las demás valen además los ganchos que
 añadieron: ver «Convenciones», «Ganchos de la fase 10» del uno y del otro —la velocidad que cambia, lo que gana el propio
