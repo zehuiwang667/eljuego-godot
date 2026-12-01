@@ -114,7 +114,8 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
 - **狂战士**: «每缺少10点生命值增加1点攻击力和1点速度» (antes solo ataque).
 - **重装骑士**: dos formas. 防御形态: ataque −50 %, defensa **+75 %**, velocidad −20 %, odio +20 % |
   攻击形态: ataque +50 %, defensa −50 %, velocidad +20 %, odio −20 %. (Hoy los datos y
-  descripciones_habilidades.json dicen defensa +50 %.)
+  descripciones_habilidades.json dicen defensa +50 %.) **2026-12-01**: manda el PDF (+75 % de defensa) y el usuario
+  sube además el ataque del 攻击形态 a **+75 %** (ver «重装骑士 en tiempo real (fase 10)»).
 - **前线装甲**: «防御力超过150的部分，每15点防御力 造成的伤害+1%» (hoy: por encima de 200, cada 10).
 
 ### Efectos de líder (队长效果, «解锁及满级»)
@@ -318,6 +319,50 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
   hace, **solo en modo de prueba (desarrollador)**, para comprobar que ha robado bien. Va por una señal de depuración,
   como la frase de contramedida de la IA, no por el registro del jugador.
 
+### 重装骑士 en tiempo real (fase 10), respuestas del 2026-12-01
+
+Tres contestadas con AskUserQuestion (专一, el % de la forma y la IA de nivel 5, con un cambio suyo en los valores); lo
+demás, propuestas de Claude que el usuario no cambió.
+
+- **Stats** (S1): **fijos, los del PDF**: al hacer el 转职, vida, ataque y defensa base pasan a ser **80 / 100 / 100**
+  (como el 前线装甲 y el 狂战士), en vez de los % de 转职数值改动 (−25 / +30 / +30 %: 75 / 78 / 58,5 desde el 战士). Los
+  extras se quedan y la vida actual baja lo mismo que la máxima (100 → 80; mínimo 1).
+- **Formas** (S3): **防御形态**: ataque −50 %, defensa **+75 %** (el PDF; en eljuego.py, +50 %), velocidad −20 %, odio
+  +20 %. **攻击形态**: ataque **+75 %** (cambio del usuario: en eljuego.py y en el PDF, +50 %), defensa −50 %, velocidad
+  +20 %, odio −20 %. Se corrige descripciones_habilidades.json en los tres idiomas (la frase de la pasiva avanzada, en
+  los 6 niveles, con la velocidad y el odio).
+- **Sobre qué va el % de ataque y defensa de la forma**: **como eljuego.py**: sobre todo el ataque o la defensa (base +
+  extras), con 专一 sumado al % de la forma: (base + extras) × (1 + %). Así van los otros % de clase del port (pasiva 1
+  del 前线装甲, habilidad 2 del 荆棘盾兵); se revisarán todos juntos con la fórmula nueva de stats (基础加成 / 额外加成).
+  (El ejemplo del PDF, en «Fórmula de los stats», lo calcula solo sobre la base.)
+- **Velocidad y odio de la forma**: velocidad ×0,8 / ×1,2 (100 → 80 / 120); odio base ×1,2 / ×0,8 (100 → 120 / 80), con
+  su tope (×3) y su mínimo (50 %), como el líder 荆棘盾兵 (L2). Con un 荆棘盾兵 líder, uno encima del otro (100 × 1,2 ×
+  0,8 = 96). Si cambia de forma mientras se enfría, lo que le queda se ajusta al momento (como el 狂战士).
+- **专一** (pasiva 1, «切换形态后的下一个回合», 20 s): los 20 s **empiezan al cambiar de forma** (como en eljuego.py, el
+  bono cubre el turno siguiente de quien actúe). +X % al stat de la forma nueva (defensa al pasar a 防御形态, ataque al
+  pasar a 攻击形态), sumado al % de la forma; volver a cambiar en esos 20 s vuelve a empezar la cuenta con el stat de la
+  forma nueva.
+- **举盾** (habilidad 1, 防御形态): como el 坦克: escudo con tope, 25 de energía y 15 s; cualquier escudo que gane vuelve a
+  empezar los 15 s. Al cambiar de forma el escudo se queda (eljuego.py: «护盾保留») y sigue contando.
+- **转守为攻** (habilidad 2, 防御形态): como la habilidad 2 del 坦克 en tiempo real, con **5 s**: el primer golpe de
+  cualquier enemigo que le haga daño en esos 5 s lleva −X % (sumado a sus otras reducciones; tope 95 %) y, si sigue en
+  pie, pasa a 攻击形态. Sin daño en 5 s, se pierde sin cambiar de forma (el aviso del original, en segundos). Sin coste;
+  no se puede volver a usar mientras está preparada (como en eljuego.py).
+- **不倒城墙** (definitiva, 防御形态): −X % de daño recibido durante **15 s** (en eljuego.py, 3 turnos del enemigo); gasta
+  toda la energía; cambiar de forma la acaba (con su aviso); usarla otra vez mientras dura vuelve a empezar los 15 s.
+- **Golpes del 攻击形态** (大力打击, 转攻为守, 全力打击): contra un enemigo al alcance, como en eljuego.py: 大力打击 necesita
+  25 de energía y la gasta solo si acierta; 转攻为守 no cuesta nada y solo pasa a 防御形态 si acierta; 全力打击 deja la
+  energía a 0 solo si acierta. En 防御形态, las tres habilidades son sobre sí mismo.
+- **快充** (pasiva 2): el básico que acierta da +X de energía. **Cada combate empieza en 防御形态**, y las habilidades 1–3
+  llevan el nombre de la forma de ahora (avisos y botones).
+- **Efecto de líder**: en 防御形态, +15 % sumado al 造成伤害加成 de cada compañero en pie (tope de siempre, 100 %), en sus
+  golpes (no en el daño extra —devolver, estallidos—, que no lleva bonos); en 攻击形态, −15 % sumado a su 受到伤害减免
+  (tope 95 %). Cambia en el acto al cambiar él de forma (también en mitad del golpe de un enemigo). Él no lo recibe; si
+  cae, se acaba. Estado de los compañeros: «队长效果:造成的伤害+15%» / «队长效果:受到的伤害-15%».
+- **IA de nivel 5** contra él: **se deja para la fase 11** (la IA de ahora solo le ve el básico). Las reglas del original
+  (玩家最强一击, 主动对策, 对策检查 y sus frases) quedan apuntadas en `MIGRACION.md` para cuando se rehaga la de todas las
+  clases con las habilidades enemigas nuevas.
+
 ### Reglas de combate que salen de las habilidades enemigas (respuestas del 2026-11-29 y del 2026-12-01)
 
 El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que vale para todo el combate:
@@ -401,11 +446,12 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 **Para los personajes**
 - S1. Vida, ataque y defensa nuevos de 狂战士, 重装骑士, 荆棘盾兵, 前线装甲 y 虎杖悠仁: ¿son valores fijos
   (como hoy 虎杖 y 拳脚武师) que sustituyen a los porcentajes de 转职数值改动? **Contestada para el 前线装甲**
-  (2026-11-22) **y el 狂战士** (2026-11-23): sí, fijos. Para las demás, preguntar con cada una.
+  (2026-11-22), **el 狂战士** (2026-11-23) **y el 重装骑士** (2026-12-01): sí, fijos. Para las demás, preguntar con cada una.
 - S2. 虎杖悠仁: vida 125 (PDF) frente a 100 (datos_juego.json, cambiado el 2026-11-16). ¿Manda el PDF?
-- S3. 前线装甲 (150 / 15) y 重装骑士 (defensa +75 %) contradicen a descripciones_habilidades.json (200 / 10,
-  +50 %). ¿Manda el PDF y se corrige el JSON? **Contestada para el 前线装甲** (2026-11-22): manda el PDF (JSON corregido).
-  Falta el 重装骑士.
+- ~~S3. 前线装甲 (150 / 15) y 重装骑士 (defensa +75 %) contradicen a descripciones_habilidades.json (200 / 10,
+  +50 %). ¿Manda el PDF y se corrige el JSON?~~ **Contestada**: para el 前线装甲 (2026-11-22), manda el PDF (JSON
+  corregido); para el 重装骑士 (2026-12-01), también (+75 % de defensa en 防御形态), y el usuario sube además el ataque del
+  攻击形态 a +75 %.
 - ~~S4. ¿Los enemigos tienen también velocidad y la usa alguna habilidad enemiga?~~ Velocidad sí (C1: 50 × (1 + piso/8));
   y la usan sus habilidades nuevas (2026-11-27, `ENEMIGOS.md`): 人多势众, 狗仗人势, 孤狼, 入魔, 畏战, 黏液, y bajan la del
   personaje 扔泥巴 y 虚速咒.
