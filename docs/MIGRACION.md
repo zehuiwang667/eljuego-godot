@@ -1333,6 +1333,64 @@ Lo que se ve en el código no se repite aquí; las decisiones que no venían esc
   llega a la próxima acción; con las pociones (fase 12), repartir el efecto de líder también cuando una vida cambie con
   el tiempo y usar `bono_curacion()`; el descanso y las aguas termales (fase 13), también `bono_curacion()`.
 
+## Fase 10, 重装骑士: estructura propuesta (2026-12-01)
+
+Con las respuestas del usuario (`DISENO_ATB.md`, «重装骑士 en tiempo real (fase 10)»). Solo en tiempo real, como el 前线装甲 y
+el 狂战士: no entra en `escena_prueba` ni en la diferencial. **Pendiente del visto bueno del usuario.**
+
+1. **Datos** (`datos_atb.json`, cada número con su 出处):
+   - en **转职固定数值**, 重装骑士: 80 / 100 / 100;
+   - en **技能**, 重装骑士: 护盾持续秒数 15, 技能2持续秒数 5, 大招持续秒数 15, 被动1持续秒数 20; de las formas, lo que cambia
+     respecto a datos_juego.json, 防御形态防御力 75 y 攻击形态攻击力 75 (los dos −50 siguen siendo 重装骑士_防御形态_攻击力 y
+     重装骑士_攻击形态_防御力), y lo nuevo del PDF, en %: 防御形态速度 −20, 攻击形态速度 20, 防御形态嘲讽值 20, 攻击形态嘲讽值 −20;
+   - en **队长效果**, 重装骑士: 防御形态造成伤害加成 15, 攻击形态受到伤害减免 15;
+   - textos nuevos en zh/es/en: lo que el original dice en turnos, en segundos (专一 «接下来N秒», 转守为攻 y su fin sin daño,
+     不倒城墙 y su estado, el estado de 转守为攻 y de 专一), y el estado de los compañeros con su efecto de líder;
+   - descripciones_habilidades.json: la frase de la pasiva avanzada en los tres idiomas y los 6 niveles (防御形态 −50 / +75 /
+     −20 / +20 | 攻击形态 +75 / −50 / +20 / −20: ataque, defensa, velocidad, odio).
+2. **Ganchos nuevos**, neutros por defecto (código compartido: diferencial):
+   - `ClaseJugador.forma()` (重装骑士形态; "" = la clase no tiene formas) y `Jugador.nombre_habilidad(ranura, forma)`
+     (技能中文名() con 形态): las habilidades 1–3 se llaman según la forma; el 技能名 del Duelo y los botones de la escena le
+     pasan la de ahora;
+   - `ClaseJugador.odio_de_la_clase(jugador, base)`, como `velocidad_de_la_clase()`: `Unidad.odio_base_actual()` = lo de la
+     clase × lo del líder (con él cambian el tope y el mínimo);
+   - `ClaseJugador.energia_extra_basico(duelo)` (rama 重装骑士 de 玩家普攻(): 快充): `Duelo._ataque_basico()` la suma si acierta;
+   - efecto de líder: `bono_dano_para_companeros(jugador)` y `reduccion_dano_para_companeros(jugador)` (en %). `CombateATB` los
+     reparte con los demás a `ClaseJugador.bono_dano_de_equipo` / `reduccion_dano_de_equipo`, que el Duelo suma en
+     玩家造成伤害加成() y 玩家受到伤害减免() (topes de siempre; la IA ya los lee de ahí); se quitan con 清空战斗状态; el estado
+     de los compañeros, en `CombateATB.textos_estado()`. Para que cambie en el acto, la clase avisa con
+     `Jugador.stats_cambiados` al cambiar de forma (cambian su ataque y su defensa de combate), y `CombateATB` ya reparte el
+     efecto de líder con esa señal.
+3. **`combate/clases/caballero_acorazado.gd`** (`CaballeroAcorazado extends ClaseJugador`), dado de alta en el Registro
+   (posición 6):
+   - la forma (防御形态 al empezar y al acabar cada combate) y 切换形态(): sus avisos, acaba 不倒城墙, empieza los 20 s de 专一 y
+     avisa del cambio de stats;
+   - ataque y defensa de la clase × (1 + % de la forma + 专一) (重装骑士形态加成()); velocidad y odio de la forma;
+   - 防御形态: 举盾 (`Tanque.ganar_escudo()`, escudo de 15 s), 转守为攻 (5 s; lo gasta, y cambia de forma, el primer golpe que
+     le hace daño: `al_recibir_dano()`), 不倒城墙 (15 s); 攻击形态: 大力打击, 转攻为守 y 全力打击 contra un enemigo
+     (`accion_con_objetivo()` según la forma); 快充;
+   - `reduccion_dano_recibido()` (转守为攻 + 不倒城墙) y `avanzar_tiempo()` (5, 15 y 20 s, con sus avisos);
+   - estado (【forma】, 转守为攻, 不倒城墙 y 专一, en segundos) y efecto de líder;
+   - IA de nivel 5: nada propio (la base cuenta solo el básico, que es lo que hace el original en 防御形态); las reglas del
+     original, apuntadas en este documento para la fase 11.
+4. **Escena y piloto**: el 重装骑士 en `--clases=` (posición 6) y en el selector de cada puesto (lo da el Registro); los botones
+   con el nombre de la forma de ahora. El piloto no cambia.
+5. **Pruebas** (`prueba_logica`, vistas en rojo antes), con números a mano: el 转职 y los datos; las seis habilidades, los dos
+   cambios de forma (por 转攻为守 y por el golpe con 转守为攻) y 专一; las duraciones (5, 15 y 20 s); la velocidad (con el
+   enfriamiento ajustado) y el odio de las formas (también con un 荆棘盾兵 líder); el efecto de líder (también cambiando en
+   mitad del golpe de un enemigo); los nombres por forma; las comprobaciones de los combates simulados al día (el reparto
+   nuevo del líder, lo que no puede quedar al acabar); combates simulados de varias clases con el 重装骑士; la diferencial;
+   captura con `--captura`.
+
+Decisiones mías, para que el usuario las corrija:
+- tras un 转攻为守 que acierta, el enfriamiento de esa acción ya va con la velocidad de 防御形态 (5 / 0,8 = 6,25 s); si cambia
+  por un golpe mientras se enfría, lo que le queda se ajusta en el paso siguiente del reloj (como el 狂战士);
+- si el golpe que gasta 转守为攻 lo tumba, se gasta sin cambiar de forma (eljuego.py: «活着才切换形态»);
+- 举盾 con el escudo lleno o 转守为攻 ya preparada: el aviso del original, sin gastar la acción (como eljuego.py y el 坦克).
+
+Partes (un commit cada una): (1) datos, ganchos compartidos y diferencial; (2) la clase y sus pruebas; (3) escena, combates
+simulados y captura; (4) arreglos de la revisión; (5) docs.
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
