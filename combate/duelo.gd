@@ -67,6 +67,8 @@ static func limpiar_estado(jugador_a_limpiar: Jugador, su_clase: ClaseJugador) -
 	su_clase.limpiar_estado()
 	su_clase.ataque_de_equipo = 0.0
 	su_clase.defensa_de_equipo = 0.0
+	su_clase.bono_dano_de_equipo = 0.0
+	su_clase.reduccion_dano_de_equipo = 0.0
 	su_clase.segundos_escudo = 0.0
 	jugador_a_limpiar.escudo = 0.0
 	jugador_a_limpiar.actualizar_stats_finales()
@@ -108,12 +110,13 @@ func duelos_alrededor(lado: int) -> Array[Duelo]:
 	return duelos
 
 
-## 玩家普攻(): golpe que puede ser crítico; si acierta da energía.
+## 玩家普攻(): golpe que puede ser crítico; si acierta da energía (la de más de su clase incluida: la pasiva 2 del
+## 重装骑士).
 func _ataque_basico() -> void:
 	decir("你使用了【{技能名(0)}】！")
 	var dano := atacar_enemigo(jugador.valores_habilidad[0], clase.dano_extra_basico(self), clase.basico_puede_criticar())
 	if dano > 0.0:
-		jugador.energia += jugador.energia_por_basico
+		jugador.energia += jugador.energia_por_basico + clase.energia_extra_basico(self)
 
 
 ## 玩家用技能()
@@ -205,9 +208,10 @@ func dano_extra_al_enemigo(dano_base: float, dano_verdadero: bool, origen: Dicti
 	return dano
 
 
-## 玩家造成伤害加成(), en %.
+## 玩家造成伤害加成(), en %. En tiempo real suma lo que le da el líder del equipo (el 重装骑士 en 防御形态); por turnos
+## eso es siempre 0.
 func bono_dano_hecho() -> float:
-	return jugador.bono_dano_hecho + clase.bono_dano_hecho(self)
+	return jugador.bono_dano_hecho + clase.bono_dano_hecho(self) + clase.bono_dano_de_equipo
 
 
 ## 玩家造成伤害减免(), en %.
@@ -221,10 +225,11 @@ func bono_dano_recibido() -> float:
 
 
 ## 玩家受到伤害减免(), en %. En tiempo real suma lo que el enemigo de este duelo hace de menos a
-## cualquiera (reduccion_del_enemigo()); por turnos eso es siempre 0.
+## cualquiera (reduccion_del_enemigo()) y lo que le da el líder del equipo (el 重装骑士 en 攻击形态); por turnos
+## eso es siempre 0.
 func reduccion_dano_recibido() -> float:
-	return minf(jugador.reduccion_dano_recibido + clase.reduccion_dano_recibido(self) + reduccion_del_enemigo(),
-			Formulas.reduccion_maxima())
+	return minf(jugador.reduccion_dano_recibido + clase.reduccion_dano_recibido(self) + reduccion_del_enemigo()
+			+ clase.reduccion_dano_de_equipo, Formulas.reduccion_maxima())
 
 
 ## Tiempo real: el % de daño que hace de menos el enemigo de este duelo (Enemigo.reduccion_de_su_dano, la
@@ -346,9 +351,11 @@ func _quitar_escudo_y_vida(dano: float) -> float:
 
 
 ## La reducción del daño recibido sin la de la clase (la de los golpes que recibe él, como la habilidad 2
-## del 坦克): las generales del personaje y lo que el enemigo hace de menos, con el tope de siempre.
+## del 坦克): las generales del personaje, lo que el enemigo hace de menos y lo que le da su líder (al propio líder,
+## nunca nada), con el tope de siempre.
 func _reduccion_sin_la_de_la_clase() -> float:
-	return minf(jugador.reduccion_dano_recibido + reduccion_del_enemigo(), Formulas.reduccion_maxima())
+	return minf(jugador.reduccion_dano_recibido + reduccion_del_enemigo() + clase.reduccion_dano_de_equipo,
+			Formulas.reduccion_maxima())
 
 
 # ---------------------------------------------------------------------------------------------
@@ -382,6 +389,7 @@ func _texto_nombre_enemigo(_argumentos: Array, codigo: String) -> String:
 	return enemigo.nombre_mostrado(codigo)
 
 
-## 技能名(ranura)
+## 技能名(ranura): con la forma de ahora (la de las clases que tienen formas; ClaseJugador.forma()). Un texto que nombra la
+## habilidad de otra forma (技能名(2, 形态='防御形态') del original) lleva esa expresión entera en sus variables.
 func _texto_nombre_habilidad(argumentos: Array, codigo: String) -> String:
-	return Idioma.nombre(jugador.nombre_habilidad(int(argumentos[0])), codigo)
+	return Idioma.nombre(jugador.nombre_habilidad(int(argumentos[0]), clase.forma()), codigo)

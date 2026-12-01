@@ -23,6 +23,12 @@ const MOVERSE := 0
 ## turnos no hay equipo y es siempre 0. Se quita con 清空战斗状态 (Duelo.limpiar_estado()).
 var ataque_de_equipo: float = 0.0
 var defensa_de_equipo: float = 0.0
+## Lo que le da el efecto de líder de su equipo al daño, en %: lo que hace de más (se suma a 玩家造成伤害加成()) y lo que
+## recibe de menos (a 玩家受到伤害减免()). Solo a los compañeros del líder (el del 重装骑士, según su forma:
+## bono_dano_para_companeros(), reduccion_dano_para_companeros()). Lo pone CombateATB al repartir el efecto de líder; por
+## turnos es siempre 0. Se quita con 清空战斗状态.
+var bono_dano_de_equipo: float = 0.0
+var reduccion_dano_de_equipo: float = 0.0
 ## Tiempo real: los segundos que le quedan al escudo del personaje (0 = no tiene, o es de una clase cuyo
 ## escudo no se acaba). Lo pone escudo_ganado() y lo baja avanzar_tiempo(). Se quita con 清空战斗状态.
 var segundos_escudo: float = 0.0
@@ -57,6 +63,13 @@ func limpiar_estado() -> void:
 	pass
 
 
+## La forma de ahora, para las clases que tienen varias (el 重装骑士: 防御形态 o 攻击形态; es el 重装骑士形态 del original);
+## "" = la clase no tiene formas. Con ella se eligen los nombres de las habilidades que cambian con la forma
+## (Jugador.nombre_habilidad(), el 技能中文名() del original con su 形态): el 技能名 de los textos del Duelo y los botones.
+func forma() -> String:
+	return ""
+
+
 ## Parte de clase de 敌人对玩家造成伤害(), después de quitarle la vida al jugador. Solo se llama si el
 ## golpe le hizo daño (quedó algo tras las reducciones, aunque lo parase el escudo), y también si lo
 ## ha matado: lo que se gasta al recibir daño se gasta igual. Lo de 坦克系受伤以后() (devolver el
@@ -74,8 +87,8 @@ func tras_decidir_critico(_duelo: Duelo, _fue_critico: bool) -> void:
 
 
 ## Parte de clase de 回合结束(): al acabar el turno de `quien` (Combate.JUGADOR / Combate.ENEMIGO).
-## Va antes de las cuentas atrás del enemigo (变硬, 嗜血), como en el original. (Al portar 重装骑士:
-## su definitiva y su habilidad 2 se cuentan DESPUÉS de las del enemigo; necesitará otro gancho.)
+## Va antes de las cuentas atrás del enemigo (变硬, 嗜血), como en el original. (El 重装骑士 de eljuego.py cuenta su
+## definitiva y su habilidad 2 DESPUÉS de las del enemigo; aquí solo existe en tiempo real, donde no hace falta.)
 ## Solo por turnos: en tiempo real lo que cuenta turnos cuenta segundos, en avanzar_tiempo().
 func fin_de_turno(_duelo: Duelo, _quien: StringName) -> void:
 	pass
@@ -141,6 +154,13 @@ static func dato_de_tiempo_real(clase: String, clave: String) -> float:
 ## Unidad.velocidad_actual() le suma lo que le da el efecto de líder, y si cambia mientras se enfría, lo que le queda
 ## se ajusta al momento. Por defecto, la de la tabla. (La pasiva avanzada del 狂战士 la sube con la vida que le falta.)
 func velocidad_de_la_clase(_jugador: Jugador, base: float) -> float:
+	return base
+
+
+## El odio base (嘲讽值) del personaje con lo que le cambia su clase; `base` es el de su fila en 角色 de datos_atb.json.
+## Unidad.odio_base_actual() le aplica encima lo que le cambia el efecto de líder, y con él cambian el tope y el mínimo
+## del odio (Odio). Por defecto, el de la tabla. (Las formas del 重装骑士 lo suben o lo bajan un %.)
+func odio_de_la_clase(_jugador: Jugador, base: float) -> float:
 	return base
 
 
@@ -213,6 +233,12 @@ func al_gastar_la_accion(_duelo: Duelo, _accion: int) -> void:
 
 ## Daño que el ataque básico suma al del ataque (坦克普攻额外伤害()).
 func dano_extra_basico(_duelo: Duelo) -> float:
+	return 0.0
+
+
+## Energía de más que da el ataque básico cuando acierta, además de Jugador.energia_por_basico (rama 重装骑士 de
+## 玩家普攻(): su pasiva 2). Por defecto, nada.
+func energia_extra_basico(_duelo: Duelo) -> float:
 	return 0.0
 
 
@@ -302,9 +328,10 @@ func contramedida_al_revisar(_ia: IAEnemigo, _casilla: Enemigo.Casilla, _amenaza
 # en el combate en tiempo real. Sus números van en 队长效果 de datos_atb.json. Valen mientras el líder siga
 # en pie y lo tenga desbloqueado (Jugador.efecto_de_lider_desbloqueado). Los *_para_companeros(), solo para
 # sus compañeros; los *_del_propio_lider(), para él (el 狂战士). Los de valores (ataque, defensa, odio,
-# velocidad) los reparte CombateATB tras cada acción (ataque_de_equipo, defensa_de_equipo,
-# Unidad.odio_de_equipo, Unidad.velocidad_de_equipo); los otros dos, en el momento: el reparto de cada golpe a
-# un compañero (Duelo.atacar_jugador()) y la reacción a sus críticos.
+# velocidad, bono y reducción de daño) los reparte CombateATB tras cada acción y cuando cambian los stats de alguien
+# (ataque_de_equipo, defensa_de_equipo, bono_dano_de_equipo, reduccion_dano_de_equipo, Unidad.odio_de_equipo,
+# Unidad.velocidad_de_equipo); los otros dos, en el momento: el reparto de cada golpe a un compañero
+# (Duelo.atacar_jugador()) y la reacción a sus críticos.
 # ---------------------------------------------------------------------------------------------
 
 ## Ataque de combate que da a cada compañero. `jugador` es el del líder. Por defecto, nada.
@@ -320,6 +347,18 @@ func defensa_para_companeros(_jugador: Jugador) -> float:
 ## En cuánto cambia el odio base de cada compañero, en % (−20 = un 20 % menos; con él cambian su tope y su
 ## mínimo). Por defecto, nada.
 func odio_para_companeros(_jugador: Jugador) -> float:
+	return 0.0
+
+
+## Daño de más que hacen los compañeros, en % (se suma a su 玩家造成伤害加成(), con el tope de siempre). Por defecto, nada.
+## (El 重装骑士 en 防御形态.)
+func bono_dano_para_companeros(_jugador: Jugador) -> float:
+	return 0.0
+
+
+## Daño de menos que reciben los compañeros, en % (se suma a su 玩家受到伤害减免(), con el tope de siempre). Por defecto,
+## nada. (El 重装骑士 en 攻击形态.)
+func reduccion_dano_para_companeros(_jugador: Jugador) -> float:
 	return 0.0
 
 

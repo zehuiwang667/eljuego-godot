@@ -218,6 +218,7 @@ func _ready() -> void:
 		_probar_berserker_pasivas_y_lider,
 		_probar_ia_contra_el_berserker,
 		_probar_combates_atb_con_el_berserker,
+		_probar_ganchos_del_caballero,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -1319,15 +1320,15 @@ func _probar_evolucion() -> void:
 	de_clases["转职后保留准进阶加成"] = false
 	pre.actualizar_stats_finales()
 
-	# Un 转职 que baja la vida máxima no deja al jugador por debajo de 1: Guerrero → 重装骑士 (vida
-	# −25 %, ataque y defensa +30 %) con 10 de vida: 10 − 25 → 1.
+	# Un 转职 que baja la vida máxima no deja al jugador por debajo de 1: Guerrero → 重装骑士 (stats fijos 80 / 100 / 100,
+	# respuesta S1 del 2026-12-01; en eljuego.py, vida −25 %, ataque y defensa +30 %) con 10 de vida: 10 − 20 → 1.
 	var caballero := Jugador.crear(Jugador.CLASE_GUERRERO)
 	caballero.vida = 10.0
-	caballero.evolucionar("重装骑士")
-	_igual(caballero.vida_maxima(), 75.0, "vida máxima 100 × 0,75")
+	caballero.evolucionar(Jugador.CLASE_CABALLERO)
+	_igual(caballero.vida_maxima(), 80.0, "vida máxima fija: 80")
 	_igual(caballero.vida, 1.0, "la vida no baja de 1")
-	_igual(caballero.ataque, 78.0, "ataque 60 × 1,3")
-	_igual(caballero.defensa, 58.5, "defensa 45 × 1,3")
+	_igual(caballero.ataque, 100.0, "ataque fijo: 100")
+	_igual(caballero.defensa, 100.0, "defensa fija: 100")
 	_igual(caballero.energia_por_basico, 20.0, "el básico pasa a dar 20")
 
 	# Las del Asesino toman stats fijos: 虎杖悠仁 (vida 100, ataque 50, defensa 50, crítico 10, daño crítico
@@ -2917,7 +2918,8 @@ func _sin_estado_de_combate(combate: Combate) -> bool:
 
 ## Si al personaje no le queda nada de combate: escudo, lo del líder y lo de su clase (en turnos y en segundos).
 func _sin_estado_de_clase(jugador: Jugador, clase: ClaseJugador) -> bool:
-	if jugador.escudo != 0.0 or clase.segundos_escudo != 0.0 or clase.ataque_de_equipo != 0.0 or clase.defensa_de_equipo != 0.0:
+	if jugador.escudo != 0.0 or clase.segundos_escudo != 0.0 or clase.ataque_de_equipo != 0.0 or clase.defensa_de_equipo != 0.0 \
+			or clase.bono_dano_de_equipo != 0.0 or clase.reduccion_dano_de_equipo != 0.0:
 		return false
 	if clase is Guerrero:
 		var guerrero := clase as Guerrero
@@ -2969,6 +2971,32 @@ class GuerreroVeloz extends Guerrero:
 			if companero.vida > 0.0:
 				cuantos += 1
 		return cuantos
+
+
+## Fase 10 (重装骑士), para probar lo compartido sin el 重装骑士: un 战士 con una forma (la de los nombres de las
+## habilidades), que multiplica su odio base, gana energía de más con el básico y, de líder, da a sus compañeros un % de
+## daño de más y otro de menos.
+class GuerreroDeFormas extends Guerrero:
+	var forma_de_ahora: String = ""
+	var odio_por: float = 1.0
+	var energia_de_mas: float = 0.0
+	var bono_que_da: float = 0.0
+	var reduccion_que_da: float = 0.0
+
+	func forma() -> String:
+		return forma_de_ahora
+
+	func odio_de_la_clase(_jugador: Jugador, base: float) -> float:
+		return base * odio_por
+
+	func energia_extra_basico(_duelo: Duelo) -> float:
+		return energia_de_mas
+
+	func bono_dano_para_companeros(_jugador: Jugador) -> float:
+		return bono_que_da
+
+	func reduccion_dano_para_companeros(_jugador: Jugador) -> float:
+		return reduccion_que_da
 
 
 func _probar_datos_atb() -> void:
@@ -6088,6 +6116,118 @@ func _probar_combates_atb_con_el_berserker() -> void:
 	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
 
 
+## Fase 10 (重装骑士): lo compartido que añade, probado sin él (con GuerreroDeFormas): los nombres de las habilidades por
+## forma, el odio de la clase, la energía de más del básico y el daño de más o de menos que da el líder a sus compañeros.
+func _probar_ganchos_del_caballero() -> void:
+	_empezar("Tiempo real: nombres por forma, odio de la clase, energía del básico y daño que da el líder")
+	# Los nombres (技能中文名() con 形态): el 重装骑士 tiene los de las habilidades 1–3 por forma en 技能名字表.
+	var k := Jugador.crear(Jugador.CLASE_CABALLERO)
+	var esperados := {
+		"防御形态": ["普攻", "举盾", "转守为攻", "不倒城墙", "专一", "快充"],
+		"攻击形态": ["普攻", "大力打击", "转攻为守", "全力打击", "专一", "快充"],
+	}
+	for forma: String in esperados:
+		for ranura in 6:
+			_igual(k.nombre_habilidad(ranura, forma), esperados[forma][ranura], "%s, ranura %d" % [forma, ranura])
+	_igual(k.nombre_habilidad(1), "技能1", "sin forma, las que la tienen dan el nombre de la ranura")
+	_igual(k.nombre_habilidad(5), "快充", "y las que no, el suyo")
+	_igual(Jugador.crear(Jugador.CLASE_GUERRERO).nombre_habilidad(1, "防御形态"), "自我鼓励", "una clase sin formas no hace caso de la forma")
+	# El 技能名 de los textos va con la forma de su clase.
+	var de_formas := GuerreroDeFormas.new()
+	de_formas.forma_de_ahora = "攻击形态"
+	var duelo := Duelo.new(k, de_formas, null, AzarGuion.new())
+	var texto := Idioma.formatear("你使用了【{技能名(1)}】！", duelo.entorno_texto())
+	_igual(texto[Idioma.ZH], "你使用了【大力打击】！", "技能名, con la forma de ahora")
+	_igual(texto[Idioma.ES], "¡Usas【Golpe Potente】!", "también en español")
+	de_formas.forma_de_ahora = "防御形态"
+	_igual(Idioma.formatear("你使用了【{技能名(1)}】！", duelo.entorno_texto())[Idioma.EN], "You use【Raise Shield】!", "y si cambia, el de la otra")
+
+	# El odio de la clase (×1,2: 120) y, encima, el del líder (−20 %: 96).
+	var u := Unidad.de_personaje(Jugador.crear(Jugador.CLASE_GUERRERO), de_formas)
+	_igual(u.odio_base_actual(), 100.0, "sin nada, el de la tabla")
+	de_formas.odio_por = 1.2
+	_igual(u.odio_base_actual(), 120.0, "con lo de su clase: 100 × 1,2")
+	u.odio_de_equipo = -20.0
+	_igual(u.odio_base_actual(), 96.0, "y lo del líder, encima: 120 × 0,8")
+	# En combate, a 7 casillas del slime: 120 − 7 × 5 = 85; con la mitad de base (50), el mínimo es el 50 % de 50.
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(7, 2)] as Array[Vector2i], Vector2i(0, 2), false)
+	b.enemigos[0].velocidad = 5.0
+	var con_odio := GuerreroDeFormas.new()
+	con_odio.odio_por = 1.2
+	b.guerrero.clase = con_odio
+	b.arrancar()
+	_igual(b.combate.odio_de(b.guerrero, b.enemigos[0]), 85.0, "en combate cuenta: 120 − 35")
+	con_odio.odio_por = 0.5
+	_igual(b.combate.odio_de(b.guerrero, b.enemigos[0]), 25.0, "y su mínimo, en el acto: 50 − 35 = 15 → 25")
+
+	# La energía de más del básico, solo si acierta.
+	var e := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false)
+	e.enemigos[0].velocidad = 5.0
+	var con_energia := GuerreroDeFormas.new()
+	con_energia.energia_de_mas = 7.0
+	e.guerrero.clase = con_energia
+	e.arrancar()
+	e.esperar(5.0)
+	e.jugador.energia = 0.0
+	e.azar.guion([1], [50.0])
+	_cierto(e.combate.ordenar(e.guerrero, Duelo.Accion.BASICO, e.enemigos[0]), "un básico que acierta")
+	_igual(e.jugador.energia, 25.0 + 7.0, "da la energía de siempre (25) y 7 de más")
+	e.esperar(5.0)
+	e.azar.guion([100], [])
+	_cierto(e.combate.ordenar(e.guerrero, Duelo.Accion.BASICO, e.enemigos[0]), "uno que falla")
+	_igual(e.jugador.energia, 32.0, "no da nada")
+	_cierto(e.sin_tiradas_pendientes(), "energía del básico: las tiradas justas")
+
+	# El daño de más o de menos que da el líder a sus compañeros en pie (a él, nada), sumado a lo suyo y con los topes.
+	var l := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 5), false,
+			[Vector2i(0, 2)] as Array[Vector2i])
+	l.enemigos[0].velocidad = 5.0
+	var lider_de_dano := GuerreroDeFormas.new()
+	lider_de_dano.bono_que_da = 15.0
+	l.guerrero.clase = lider_de_dano
+	l.combate.elegir_lider(l.guerrero)
+	l.jugador.efecto_de_lider_desbloqueado = true
+	l.arrancar()
+	var companero := l.personajes[1]
+	var slime := l.enemigos[0]
+	var duelo_companero := l.combate.duelo_entre(companero, slime)
+	_igual(companero.clase.bono_dano_de_equipo, 15.0, "el compañero hace un 15 % más")
+	_igual(l.guerrero.clase.bono_dano_de_equipo, 0.0, "el líder, no")
+	_igual(duelo_companero.bono_dano_hecho(), 15.0, "va a su 造成伤害加成")
+	l.azar.guion([1], [50.0])
+	_igual(duelo_companero.atacar_enemigo(50.0), 60.0 * 0.5 * RESTO_ENEMIGO * 1.15, "un golpe de 30: 30 × 0,75 × 1,15")
+	companero.jugador.bono_dano_hecho = 90.0
+	_igual(duelo_companero.bono_dano_hecho(), 105.0, "sumado a lo suyo: 90 + 15")
+	l.azar.guion([1], [50.0])
+	_igual(duelo_companero.atacar_enemigo(50.0), 60.0 * 0.5 * RESTO_ENEMIGO * 2.0, "con el tope de siempre (100 %)")
+	companero.jugador.bono_dano_hecho = 0.0
+	_igual(Idioma.unir(l.combate.textos_estado(companero), " | ")[Idioma.ZH], "队长效果:造成的伤害+15%", "su estado lo dice")
+	_igual(Idioma.unir(l.combate.textos_estado(companero), " | ")[Idioma.ES], "Efecto de líder: daño que haces +15%", "también en español")
+	_cierto(not (Idioma.unir(l.combate.textos_estado(l.guerrero), " | ")[Idioma.ES] as String).contains("líder"), "el del líder, no")
+	# Si cambia lo que da (como al cambiar de forma el 重装骑士), con Jugador.stats_cambiados se reparte en el acto.
+	lider_de_dano.bono_que_da = 0.0
+	lider_de_dano.reduccion_que_da = 15.0
+	l.jugador.stats_cambiados.emit()
+	_igual(companero.clase.bono_dano_de_equipo, 0.0, "en el acto: ya no hace más daño")
+	_igual(companero.clase.reduccion_dano_de_equipo, 15.0, "y recibe un 15 % menos")
+	_igual(duelo_companero.reduccion_dano_recibido(), 15.0, "va a su 受到伤害减免")
+	l.azar.guion([1], [99.0])
+	var vida := companero.jugador.vida
+	duelo_companero.atacar_jugador(20.0)
+	_igual(vida - companero.jugador.vida, 20.0 * RESTO_GUERRERO * 0.85, "un golpe de 20: × 0,85")
+	companero.jugador.reduccion_dano_recibido = 90.0
+	_igual(duelo_companero.reduccion_dano_recibido(), 95.0, "sumado a lo suyo, con el tope de siempre (95 %)")
+	companero.jugador.reduccion_dano_recibido = 0.0
+	_igual(Idioma.unir(l.combate.textos_estado(companero), " | ")[Idioma.EN], "Leader effect: damage taken -15%", "su estado lo dice")
+	_igual(l.guerrero.clase.reduccion_dano_de_equipo, 0.0, "al líder, nada")
+	_cierto(_efecto_de_lider_imposible(l.combate).is_empty(), "el reparto que miran los combates simulados, bien")
+	# Si cae el líder, se acaba.
+	l.jugador.vida = 0.0
+	l.esperar(0.05)
+	_igual(companero.clase.reduccion_dano_de_equipo, 0.0, "si cae el líder, se acaba")
+	_cierto(l.sin_tiradas_pendientes(), "daño del líder: las tiradas justas")
+
+
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
 ## además otros personajes (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre),
@@ -6279,12 +6419,16 @@ func _efecto_de_lider_imposible(combate: CombateATB) -> String:
 	var da_ataque := 0.0
 	var da_defensa := 0.0
 	var da_odio := 0.0
+	var da_bono := 0.0
+	var da_reduccion := 0.0
 	var gana_ataque := 0.0
 	var gana_velocidad := 0.0
 	if lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado:
 		da_ataque = lider.clase.ataque_para_companeros(lider.jugador)
 		da_defensa = lider.clase.defensa_para_companeros(lider.jugador)
 		da_odio = lider.clase.odio_para_companeros(lider.jugador)
+		da_bono = lider.clase.bono_dano_para_companeros(lider.jugador)
+		da_reduccion = lider.clase.reduccion_dano_para_companeros(lider.jugador)
 		var companeros := combate.companeros_del_lider()
 		gana_ataque = lider.clase.ataque_del_propio_lider(lider.jugador, companeros)
 		gana_velocidad = lider.clase.velocidad_del_propio_lider(lider.jugador, companeros)
@@ -6294,12 +6438,17 @@ func _efecto_de_lider_imposible(combate: CombateATB) -> String:
 		var ataque := gana_ataque if es_lider else (da_ataque if recibe else 0.0)
 		var defensa := da_defensa if recibe else 0.0
 		var odio := da_odio if recibe else 0.0
+		var bono := da_bono if recibe else 0.0
+		var reduccion := da_reduccion if recibe else 0.0
 		var velocidad := gana_velocidad if es_lider else 0.0
-		if absf(personaje.clase.ataque_de_equipo - ataque) > TOLERANCIA or absf(personaje.clase.defensa_de_equipo - defensa) > TOLERANCIA \
-				or absf(personaje.odio_de_equipo - odio) > TOLERANCIA or absf(personaje.velocidad_de_equipo - velocidad) > TOLERANCIA:
-			return "efecto de líder mal repartido a un %s%s: %s / %s / %s / %s (le toca %s / %s / %s / %s)" % [personaje.jugador.clase,
-					" (el líder)" if es_lider else "", personaje.clase.ataque_de_equipo, personaje.clase.defensa_de_equipo,
-					personaje.odio_de_equipo, personaje.velocidad_de_equipo, ataque, defensa, odio, velocidad]
+		var clase := personaje.clase
+		if absf(clase.ataque_de_equipo - ataque) > TOLERANCIA or absf(clase.defensa_de_equipo - defensa) > TOLERANCIA \
+				or absf(personaje.odio_de_equipo - odio) > TOLERANCIA or absf(personaje.velocidad_de_equipo - velocidad) > TOLERANCIA \
+				or absf(clase.bono_dano_de_equipo - bono) > TOLERANCIA or absf(clase.reduccion_dano_de_equipo - reduccion) > TOLERANCIA:
+			return "efecto de líder mal repartido a un %s%s: %s / %s / %s / %s / %s / %s (le toca %s / %s / %s / %s / %s / %s)" % [
+					personaje.jugador.clase, " (el líder)" if es_lider else "", clase.ataque_de_equipo, clase.defensa_de_equipo,
+					personaje.odio_de_equipo, personaje.velocidad_de_equipo, clase.bono_dano_de_equipo, clase.reduccion_dano_de_equipo,
+					ataque, defensa, odio, velocidad, bono, reduccion]
 	return ""
 
 

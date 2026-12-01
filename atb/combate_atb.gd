@@ -552,21 +552,26 @@ func _tras_accion(actor: Unidad) -> void:
 
 
 ## El efecto de líder, al día (si el líder sigue en pie y lo tiene desbloqueado): lo que da a cada compañero en
-## pie (ataque, defensa y odio) y lo que gana él por cómo están sus compañeros (ataque y velocidad: el 狂战士); a los
-## caídos, nada. Se llama tras cada acción (también al empezar la batalla, antes de los primeros enfriamientos) y
-## cuando cambian los stats de alguien. Las vidas solo cambian dentro de una acción, así que tras cada una está al
-## día. (El reparto de los golpes del 坦克 y la respuesta a los críticos del 刺客 se miran en el momento:
-## _lider_que_reparte(), _responder_a_los_criticos().)
+## pie (ataque, defensa, odio y daño de más o de menos) y lo que gana él por cómo están sus compañeros (ataque y
+## velocidad: el 狂战士); a los caídos, nada. Se llama tras cada acción (también al empezar la batalla, antes de los
+## primeros enfriamientos) y cuando cambian los stats de alguien (Jugador.stats_cambiados: el cambio de forma del
+## 重装骑士, en el acto, aunque sea en mitad del golpe de un enemigo). Las vidas solo cambian dentro de una acción, así
+## que tras cada una está al día. (El reparto de los golpes del 坦克 y la respuesta a los críticos del 刺客 se miran en
+## el momento: _lider_que_reparte(), _responder_a_los_criticos().)
 func _repartir_efecto_de_lider() -> void:
 	var ataque := 0.0
 	var defensa := 0.0
 	var cambio_de_odio := 0.0
+	var bono_dano := 0.0
+	var reduccion_dano := 0.0
 	var ataque_propio := 0.0
 	var velocidad_propia := 0.0
 	if _lider_activo():
 		ataque = lider.clase.ataque_para_companeros(lider.jugador)
 		defensa = lider.clase.defensa_para_companeros(lider.jugador)
 		cambio_de_odio = lider.clase.odio_para_companeros(lider.jugador)
+		bono_dano = lider.clase.bono_dano_para_companeros(lider.jugador)
+		reduccion_dano = lider.clase.reduccion_dano_para_companeros(lider.jugador)
 		var companeros := companeros_del_lider()
 		ataque_propio = lider.clase.ataque_del_propio_lider(lider.jugador, companeros)
 		velocidad_propia = lider.clase.velocidad_del_propio_lider(lider.jugador, companeros)
@@ -574,12 +579,16 @@ func _repartir_efecto_de_lider() -> void:
 		if personaje == lider:
 			personaje.clase.ataque_de_equipo = ataque_propio
 			personaje.clase.defensa_de_equipo = 0.0
+			personaje.clase.bono_dano_de_equipo = 0.0
+			personaje.clase.reduccion_dano_de_equipo = 0.0
 			personaje.odio_de_equipo = 0.0
 			personaje.velocidad_de_equipo = velocidad_propia
 			continue
 		var recibe := personaje.viva()
 		personaje.clase.ataque_de_equipo = ataque if recibe else 0.0
 		personaje.clase.defensa_de_equipo = defensa if recibe else 0.0
+		personaje.clase.bono_dano_de_equipo = bono_dano if recibe else 0.0
+		personaje.clase.reduccion_dano_de_equipo = reduccion_dano if recibe else 0.0
 		personaje.odio_de_equipo = cambio_de_odio if recibe else 0.0
 		personaje.velocidad_de_equipo = 0.0
 
@@ -707,6 +716,10 @@ func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 		}))
 	if personaje.odio_de_equipo != 0.0:
 		textos.append(Idioma.formatear("队长效果:嘲讽值{数值文字(队长嘲讽)}%", {"队长嘲讽": personaje.odio_de_equipo}))
+	if clase.bono_dano_de_equipo > 0.0:
+		textos.append(Idioma.formatear("队长效果:造成的伤害+{上色(数值文字(队长伤害加成), '伤害')}%", {"队长伤害加成": clase.bono_dano_de_equipo}))
+	if clase.reduccion_dano_de_equipo > 0.0:
+		textos.append(Idioma.formatear("队长效果:受到的伤害-{上色(数值文字(队长伤害减免), '伤害')}%", {"队长伤害减免": clase.reduccion_dano_de_equipo}))
 	var parte_del_lider := _parte_que_se_queda_el_lider(personaje)
 	if parte_del_lider > 0.0:
 		textos.append(Idioma.formatear("队长效果:{队长}替你承受{数值文字(承受比例)}%的伤害", {

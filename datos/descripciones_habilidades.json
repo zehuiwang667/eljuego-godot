@@ -865,7 +865,7 @@
 	"【防御形态】受到的伤害减少35%,持续15秒,切换形态提前结束,消耗100点能量",
 	"切换形态后的下一个回合,增加0%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
 	"普攻额外获得0点能量",
-    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+    "有两种形态。防御形态:攻击力-50%,防御力+75%,速度-20%,嘲讽值+20% | 攻击形态:攻击力+75%,防御力-50%,速度+20%,嘲讽值-20%。现在是【防御形态】"
    ],
    [
 	"造成(60%攻击力)点伤害并获得20点能量",
@@ -874,7 +874,7 @@
 	"【防御形态】受到的伤害减少42%,持续15秒,切换形态提前结束,消耗100点能量",
 	"切换形态后的下一个回合,增加10%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
 	"普攻额外获得5点能量",
-    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+    "有两种形态。防御形态:攻击力-50%,防御力+75%,速度-20%,嘲讽值+20% | 攻击形态:攻击力+75%,防御力-50%,速度+20%,嘲讽值-20%。现在是【防御形态】"
    ],
    [
 	"造成(70%攻击力)点伤害并获得20点能量",
@@ -883,7 +883,7 @@
 	"【防御形态】受到的伤害减少49%,持续15秒,切换形态提前结束,消耗100点能量",
 	"切换形态后的下一个回合,增加15%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
 	"普攻额外获得6.25点能量",
-    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+    "有两种形态。防御形态:攻击力-50%,防御力+75%,速度-20%,嘲讽值+20% | 攻击形态:攻击力+75%,防御力-50%,速度+20%,嘲讽值-20%。现在是【防御形态】"
    ],
    [
 	"造成(80%攻击力)点伤害并获得20点能量",
@@ -892,7 +892,7 @@
 	"【防御形态】受到的伤害减少56%,持续15秒,切换形态提前结束,消耗100点能量",
 	"切换形态后的下一个回合,增加20%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
 	"普攻额外获得7.5点能量",
-    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+    "有两种形态。防御形态:攻击力-50%,防御力+75%,速度-20%,嘲讽值+20% | 攻击形态:攻击力+75%,防御力-50%,速度+20%,嘲讽值-20%。现在是【防御形态】"
    ],
    [
 	"造成(90%攻击力)点伤害并获得20点能量",
@@ -901,7 +901,7 @@
 	"【防御形态】受到的伤害减少63%,持续15秒,切换形态提前结束,消耗100点能量",
 	"切换形态后的下一个回合,增加25%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
 	"普攻额外获得8.75点能量",
-    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+    "有两种形态。防御形态:攻击力-50%,防御力+75%,速度-20%,嘲讽值+20% | 攻击形态:攻击力+75%,防御力-50%,速度+20%,嘲讽值-20%。现在是【防御形态】"
    ],
    [
 	"造成(100%攻击力)点伤害并获得20点能量",
@@ -910,7 +910,7 @@
 	"【防御形态】受到的伤害减少70%,持续15秒,切换形态提前结束,消耗100点能量",
 	"切换形态后的下一个回合,增加30%防御力(切换成防御形态时)或攻击力(切换成攻击形态时),持续20秒",
 	"普攻额外获得10点能量",
-    "有两种形态。防御形态:攻击力-50%,防御力+50% | 攻击形态:攻击力+50%,防御力-50%。现在是【防御形态】"
+    "有两种形态。防御形态:攻击力-50%,防御力+75%,速度-20%,嘲讽值+20% | 攻击形态:攻击力+75%,防御力-50%,速度+20%,嘲讽值-20%。现在是【防御形态】"
    ]
   ],
   "西班牙语": [
@@ -921,7 +921,7 @@
 	"【Modo Defensa】Recibes un 35% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
 	"El turno después de cambiar de modo, ganas un 0% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
 	"El ataque básico te da 0 de energía extra",
-    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +75%, velocidad -20%, odio +20% | Modo Ataque: ataque +75%, defensa -50%, velocidad +20%, odio -20%. Ahora estás en【Modo Defensa】"
    ],
    [
 	"Hace (60% del ataque) de daño y te da 20 de energía",
@@ -930,7 +930,7 @@
 	"【Modo Defensa】Recibes un 42% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
 	"El turno después de cambiar de modo, ganas un 10% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
 	"El ataque básico te da 5 de energía extra",
-    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +75%, velocidad -20%, odio +20% | Modo Ataque: ataque +75%, defensa -50%, velocidad +20%, odio -20%. Ahora estás en【Modo Defensa】"
    ],
    [
 	"Hace (70% del ataque) de daño y te da 20 de energía",
@@ -939,7 +939,7 @@
 	"【Modo Defensa】Recibes un 49% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
 	"El turno después de cambiar de modo, ganas un 15% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
 	"El ataque básico te da 6.25 de energía extra",
-    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +75%, velocidad -20%, odio +20% | Modo Ataque: ataque +75%, defensa -50%, velocidad +20%, odio -20%. Ahora estás en【Modo Defensa】"
    ],
    [
 	"Hace (80% del ataque) de daño y te da 20 de energía",
@@ -948,7 +948,7 @@
 	"【Modo Defensa】Recibes un 56% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
 	"El turno después de cambiar de modo, ganas un 20% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
 	"El ataque básico te da 7.5 de energía extra",
-    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +75%, velocidad -20%, odio +20% | Modo Ataque: ataque +75%, defensa -50%, velocidad +20%, odio -20%. Ahora estás en【Modo Defensa】"
    ],
    [
 	"Hace (90% del ataque) de daño y te da 20 de energía",
@@ -957,7 +957,7 @@
 	"【Modo Defensa】Recibes un 63% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
 	"El turno después de cambiar de modo, ganas un 25% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
 	"El ataque básico te da 8.75 de energía extra",
-    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +75%, velocidad -20%, odio +20% | Modo Ataque: ataque +75%, defensa -50%, velocidad +20%, odio -20%. Ahora estás en【Modo Defensa】"
    ],
    [
 	"Hace (100% del ataque) de daño y te da 20 de energía",
@@ -966,7 +966,7 @@
 	"【Modo Defensa】Recibes un 70% menos de daño durante 15 segundos, y se acaba antes si cambias de modo. Gasta 100 de energía",
 	"El turno después de cambiar de modo, ganas un 30% de defensa (si pasas a Modo Defensa) o de ataque (si pasas a Modo Ataque) durante 20 segundos",
 	"El ataque básico te da 10 de energía extra",
-    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +50% | Modo Ataque: ataque +50%, defensa -50%. Ahora estás en【Modo Defensa】"
+    "Tiene dos modos. Modo Defensa: ataque -50%, defensa +75%, velocidad -20%, odio +20% | Modo Ataque: ataque +75%, defensa -50%, velocidad +20%, odio -20%. Ahora estás en【Modo Defensa】"
    ]
   ],
   "英语": [
@@ -977,7 +977,7 @@
 	"【Defense Mode】Take 35% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
 	"The turn after switching modes, gain 0% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
 	"Basic attack gives you 0 extra energy",
-    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+    "Has two modes. Defense Mode: attack -50%, defense +75%, speed -20%, aggro +20% | Attack Mode: attack +75%, defense -50%, speed +20%, aggro -20%. You're now in【Defense Mode】"
    ],
    [
 	"Deals (60% of attack) damage and gives you 20 energy",
@@ -986,7 +986,7 @@
 	"【Defense Mode】Take 42% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
 	"The turn after switching modes, gain 10% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
 	"Basic attack gives you 5 extra energy",
-    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+    "Has two modes. Defense Mode: attack -50%, defense +75%, speed -20%, aggro +20% | Attack Mode: attack +75%, defense -50%, speed +20%, aggro -20%. You're now in【Defense Mode】"
    ],
    [
 	"Deals (70% of attack) damage and gives you 20 energy",
@@ -995,7 +995,7 @@
 	"【Defense Mode】Take 49% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
 	"The turn after switching modes, gain 15% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
 	"Basic attack gives you 6.25 extra energy",
-    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+    "Has two modes. Defense Mode: attack -50%, defense +75%, speed -20%, aggro +20% | Attack Mode: attack +75%, defense -50%, speed +20%, aggro -20%. You're now in【Defense Mode】"
    ],
    [
 	"Deals (80% of attack) damage and gives you 20 energy",
@@ -1004,7 +1004,7 @@
 	"【Defense Mode】Take 56% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
 	"The turn after switching modes, gain 20% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
 	"Basic attack gives you 7.5 extra energy",
-    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+    "Has two modes. Defense Mode: attack -50%, defense +75%, speed -20%, aggro +20% | Attack Mode: attack +75%, defense -50%, speed +20%, aggro -20%. You're now in【Defense Mode】"
    ],
    [
 	"Deals (90% of attack) damage and gives you 20 energy",
@@ -1013,7 +1013,7 @@
 	"【Defense Mode】Take 63% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
 	"The turn after switching modes, gain 25% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
 	"Basic attack gives you 8.75 extra energy",
-    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+    "Has two modes. Defense Mode: attack -50%, defense +75%, speed -20%, aggro +20% | Attack Mode: attack +75%, defense -50%, speed +20%, aggro -20%. You're now in【Defense Mode】"
    ],
    [
 	"Deals (100% of attack) damage and gives you 20 energy",
@@ -1022,7 +1022,7 @@
 	"【Defense Mode】Take 70% less damage for 15 seconds, and it ends early if you switch modes. Costs 100 energy",
 	"The turn after switching modes, gain 30% defense (if you switch to Defense Mode) or attack (if you switch to Attack Mode) for 20 seconds",
 	"Basic attack gives you 10 extra energy",
-    "Has two modes. Defense Mode: attack -50%, defense +50% | Attack Mode: attack +50%, defense -50%. You're now in【Defense Mode】"
+    "Has two modes. Defense Mode: attack -50%, defense +75%, speed -20%, aggro +20% | Attack Mode: attack +75%, defense -50%, speed +20%, aggro -20%. You're now in【Defense Mode】"
    ]
   ]
  },

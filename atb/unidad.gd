@@ -105,9 +105,11 @@ func vida_maxima() -> float:
 	return jugador.vida_maxima() if es_personaje() else enemigo.vida_max
 
 
-## El odio base con el que cuenta ahora el odio (Odio): el de su clase con lo que le cambia el líder.
+## El odio base con el que cuenta ahora el odio (Odio): el de la tabla con lo que le cambia su clase
+## (ClaseJugador.odio_de_la_clase(): las formas del 重装骑士) y, encima, lo que le cambia el líder (el 荆棘盾兵).
 func odio_base_actual() -> float:
-	return odio_base * (1.0 + odio_de_equipo / 100.0)
+	var base := odio_base if clase == null else clase.odio_de_la_clase(jugador, odio_base)
+	return base * (1.0 + odio_de_equipo / 100.0)
 
 
 ## La velocidad de ahora: la de la tabla con lo que le cambian su clase (ClaseJugador.velocidad_de_la_clase(): la

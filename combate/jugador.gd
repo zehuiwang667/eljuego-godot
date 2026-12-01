@@ -22,8 +22,9 @@ const CLASE_ARTISTA_MARCIAL := "拳脚武师"
 ## Las dos avanzadas del Tanque.
 const CLASE_ESCUDERO_ESPINAS := "荆棘盾兵"
 const CLASE_BLINDADO := "前线装甲"
-## Las avanzadas del Guerrero (重装骑士, cuando se porte).
+## Las dos avanzadas del Guerrero.
 const CLASE_BERSERKER := "狂战士"
+const CLASE_CABALLERO := "重装骑士"
 
 ## Nombre original de la clase ("战士"…). Es 行动详情_角色.
 var clase: String = ""
@@ -270,11 +271,16 @@ func poner_nivel(ranura: int, nivel: int) -> void:
 	actualizar_habilidades()
 
 
-## 技能中文名(): nombre original de la habilidad de una ranura (para traducirlo con Idioma.nombre).
-## Si la clase no le pone nombre propio (el ataque básico), es el nombre de la ranura.
-func nombre_habilidad(ranura: int) -> String:
+## 技能中文名(编号, 形态): nombre original de la habilidad de una ranura (para traducirlo con Idioma.nombre).
+## Si la clase no le pone nombre propio (el ataque básico), es el nombre de la ranura. Las clases con formas (el
+## 重装骑士) tienen en 技能名字表 los nombres de algunas ranuras por forma: con `forma` (ClaseJugador.forma()), el de esa
+## forma; sin ella, esas ranuras dan el nombre de la ranura.
+func nombre_habilidad(ranura: int, forma: String = "") -> String:
 	var de_la_clase: Dictionary = Datos.tabla(Datos.S_GENERAL, "技能名字表").get(clase, {})
 	var de_la_ranura: String = Datos.lista(Datos.S_GENERAL, "技能槽名字")[ranura]
+	var de_la_forma: Variant = de_la_clase.get(forma) if not forma.is_empty() else null
+	if de_la_forma is Dictionary and (de_la_forma as Dictionary).has(str(ranura)):
+		return (de_la_forma as Dictionary)[str(ranura)]
 	return de_la_clase.get(str(ranura), de_la_ranura)
 
 

@@ -1336,7 +1336,7 @@ Lo que se ve en el código no se repite aquí; las decisiones que no venían esc
 ## Fase 10, 重装骑士: estructura propuesta (2026-12-01)
 
 Con las respuestas del usuario (`DISENO_ATB.md`, «重装骑士 en tiempo real (fase 10)»). Solo en tiempo real, como el 前线装甲 y
-el 狂战士: no entra en `escena_prueba` ni en la diferencial. **Pendiente del visto bueno del usuario.**
+el 狂战士: no entra en `escena_prueba` ni en la diferencial. Aprobada por el usuario sin cambios («Sí, adelante»).
 
 1. **Datos** (`datos_atb.json`, cada número con su 出处):
    - en **转职固定数值**, 重装骑士: 80 / 100 / 100;
