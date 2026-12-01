@@ -318,7 +318,7 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
   hace, **solo en modo de prueba (desarrollador)**, para comprobar que ha robado bien. Va por una señal de depuración,
   como la frase de contramedida de la IA, no por el registro del jugador.
 
-### Reglas de combate que salen de las habilidades enemigas (respuestas del 2026-11-29)
+### Reglas de combate que salen de las habilidades enemigas (respuestas del 2026-11-29 y del 2026-12-01)
 
 El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que vale para todo el combate:
 
@@ -328,6 +328,12 @@ El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que 
 - **Áreas y contagios de los monstruos** (H25, H26, R7; también 突刺): dan solo a personajes y no fallan.
 - **Aturdir** (眩晕, del 魔将「石拳」; H37, H38): 1,5 s. En enfriamiento, se suman al que está corriendo; listo, 1,5 s sin
   poder hacer ninguna acción (otro golpe vuelve a empezar el 1,5 s).
+- **Cómo se gana con 影子怪** (normal del capítulo 3; H45, R8, R10): no recibe daño (虚体) y cuenta como muerto en cuanto se
+  mete en alguien (附身 en un monstruo, 潜入 en un personaje); sus efectos siguen. Si muere el último de los demás monstruos
+  y quedan 影子怪 sueltos, mueren solos y se gana. Cambia la victoria de `CombateATB` (hoy: ningún enemigo vivo) y los
+  encuentros (abajo). Sin programar.
+- **Curaciones enemigas** (H2, H43): la regla es orientativa: pesan más desde el capítulo 6, pero antes también puede
+  haberlas (la primera, el 邪恶祝福 del 魔神信徒, del capítulo 3).
 
 ## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
 
@@ -363,6 +369,9 @@ Lo que dijo el usuario va tal cual. Lo que pasa entre el primer piso y el últim
   `ENEMIGOS.md`); la élite, «精英» + un normal, con la subida de élite (精英数值提升最少/最多) y sus habilidades
   sorteadas como 精英怪; el jefe, con la subida de jefe (y la del jefe final del capítulo) y su nivel de IA.
 - Dónde: cualquier casilla libre de las 2 últimas columnas (2×2 para 魔神 y 天神).
+- **影子怪** (2026-12-01, R8 de `ENEMIGOS.md`): nunca salen solos. Si el sorteo de un combate solo saca 影子怪, uno se cambia
+  por otro normal del capítulo al azar (**(mío)** con el mismo papel: si era la élite, la élite es el nuevo). Sin
+  programar (`atb/encuentros.gd`).
 
 ## Dudas abiertas
 
@@ -410,7 +419,8 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 - A3. Etiquetas: ¿qué probabilidades son «mayor», «menor», «绝对 mayor», «绝对 menor»? ¿Cómo se reparten
   entre los enemigos? ~~¿Cómo se cura un enemigo que se retira (el 吃草 de ahora)?~~ **Contestada el 2026-11-27**
   (duda H2 de `ENEMIGOS.md`): el 吃草 desaparece con las otras 12; en los capítulos 1–5 los enemigos no tienen
-  habilidades de curar (solo robo de vida, 附身 y 进食) y llegan desde el capítulo 6, con los ángeles. Falta decidir
+  habilidades de curar (solo robo de vida, 附身 y 进食) y llegan desde el capítulo 6, con los ángeles (2026-12-01: es
+  orientativo; el 邪恶祝福 del 魔神信徒, del capítulo 3, ya cura: H43). Falta decidir
   qué hace la IA de los niveles 1–5 («se retira y se cura») cuando no tiene cómo curarse.
 - A4. (2026-11-27) Con las habilidades nuevas, la IA tiene que decidir cuándo usar cada una de las 4 activas (6 por
   enemigo, sin casillas): el 大招 con la energía llena, como hoy; ¿y el 技能1 y el 技能2? Se verá con la fase 11.
