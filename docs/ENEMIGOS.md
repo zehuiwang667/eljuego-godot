@@ -15,6 +15,10 @@ enemigo saca 4 al azar según su tipo (普怪, 精英怪, 头目, 终章头目).
 los tres 魔将 que faltaban del capítulo 2 (metidos el 2026-11-29, con sus dudas H25–H40 y R5–R7, ya contestadas) y
 cambia las filas del 断角 y del 鸦羽 (ya metidas).
 
+**2026-12-01, 3.ª versión** (19 pp.; copia en `docs/diseno/2026-12-01_角色故事和更多内容.pdf`): solo cambia la parte de
+enemigos (pp. 15–19). Trae los 3 normales del capítulo 3 (魔神信徒, 深渊犬 y 影子怪, metidos el mismo día con sus dudas
+H41–H49), las 9 habilidades nuevas que usan, un tipo nuevo (魔魂) y las filas de los 4 眷属, todavía vacías.
+
 ## Cómo salen en una partida (original)
 
 - Un capítulo tiene 11 pisos y cada piso 10 salas.
@@ -68,9 +72,9 @@ Algunos capítulos comparten lista (se dice en cada uno).
 
 | Enemigo | En español | Dónde | Habilidades |
 |---|---|---|---|
-| 魔神信徒 | Seguidor del Dios Demonio | normal | |
-| 深渊犬 | Perro del Abismo | normal | |
-| 影子怪 | Monstruo Sombra | normal | |
+| 魔神信徒 | Seguidor del Dios Demonio | normal | hechas (人族) |
+| 深渊犬 | Perro del Abismo | normal | hechas (魔族) |
+| 影子怪 | Monstruo Sombra | normal | hechas (魔魂) |
 | 眷属「哀」 | Siervo «Pena» | jefe, pisos 0, 4, 8 (también en los capítulos 4 y 5) | |
 | 眷属「怒」 | Siervo «Rabia» | jefe, pisos 1, 5, 9 (también en 4 y 5) | |
 | 眷属「惧」 | Siervo «Miedo» | jefe, pisos 2, 6 (también en 4 y 5) | |
@@ -166,35 +170,38 @@ Jefe final (piso 0): 魔王. Según el texto del capítulo, aquí es «el antigu
   (重击格: 重击, 蛮横重击, 嗜血), curarse o protegerse (吃草格: 吃草, 霸气吃草, 变硬, 汲取) y definitiva con la
   energía llena (大招格: 大招, 究极大招, 自爆, 俱焚). La IA de nivel 5 razona por casillas.
 
-## Habilidades propias (PDF del 2026-11-27, 2.ª versión, pp. 15–18, y respuestas del usuario)
+## Habilidades propias (PDF del 2026-11-27, 2.ª versión, pp. 15–18; del 2026-12-01, pp. 15–19; y respuestas del usuario)
 
 Lo que dicen el PDF y el usuario va tal cual; lo mío va marcado **(mío)**. Sin implementar. Las respuestas a las dudas
 H1–H40 están metidas en las reglas y en cada habilidad (la referencia «(H7)» dice de qué duda sale), y también las de
 R1–R7, que salieron al meterlas. Al final están las preguntas de R1–R7 y H25–H40 con su respuesta (las de H1–H24, en
-el commit dc5b994). No queda ninguna duda abierta de los capítulos 1 y 2.
+el commit dc5b994). No queda ninguna duda abierta de los capítulos 1 y 2. Las de los normales del capítulo 3 son H41–H49.
 
 ### Reglas generales
 
 - **Seis por enemigo**: «每个敌人总共6个技能，从自身技能池随机获得一个（平分权重）». De cada grupo (普攻, 技能1, 技能2, 大招,
   被动1, 被动2) saca **una** al azar de su lista, todas con el mismo peso. Las pasivas van siempre; las otras 4 se usan
-  (como las 4 casillas de hoy: 普攻 ≈ 平A格, 大招 ≈ 大招格). Si su lista de 被动2 está vacía, se queda con 5.
+  (como las 4 casillas de hoy: 普攻 ≈ 平A格, 大招 ≈ 大招格). Si su lista de 被动2 está vacía, se queda con 5. **(mío)** Igual
+  con cualquier grupo vacío («-» en el PDF): el 影子怪, sin 普攻 ni 大招, tiene 4.
 - **Las 13 de ahora desaparecen** (H1): 平A, 至尊平A, 重击, 蛮横重击, 吃草, 霸气吃草, 大招, 究极大招, 变硬, 嗜血, 汲取, 自爆
   y 俱焚, con sus casillas. 重击, 变硬, 嗜血 y 汲取 siguen existiendo, pero como se dice abajo (otros números; 汲取 pasa a
   ser pasiva).
 - **Élite** (H3): la misma lista que el normal. Quizá se le añada un 被动2 (el usuario aún no lo ha decidido).
 - **Un enemigo que sale en varios capítulos lleva la misma lista en todos** (H4: «sí, parcialmente contestada
   anteriormente (habilidades de 魔王、魔神)»).
-- **Tipo (类型)**: 史莱姆, 哥布林, 不死族, 狼族, 人族 o 魔族 (los capítulos 3–9 pueden traer más). «Iguales que él»
+- **Tipo (类型)**: 史莱姆, 哥布林, 不死族, 狼族, 人族, 魔族 o 魔魂 (nuevo en el capítulo 3: el del 影子怪; los capítulos 3–9
+  pueden traer más). «Iguales que él»
   (与自身相同的魔物, en 嚎叫 y 咬痕) quiere decir **de su tipo** (H6: el 嚎叫 del 狼人队长 sube a todo el 狼族, a los 野狼 y a
   los otros 狼人队长).
 - **Él mismo no cuenta** (H16) en lo que habla de los monstruos del campo: 怂恿 sortea entre los demás monstruos (solo
   monstruos); 号令 y 暴君 no le afectan; 人多势众 no se cuenta a sí mismo; 狗仗人势 no vale si la élite o el jefe es él.
-  **(mío)** Igual en 嚎叫, 咬痕 y 乌合之众 (军令 ya lo dice).
+  **(mío)** Igual en 嚎叫, 咬痕 y 乌合之众 (军令 ya lo dice), y en los 强咒 del 魔神信徒 (H42).
 - **Monstruos básicos** (号召 y 返生; H5): el de cada tipo, el mismo en todos los capítulos: 哥布林 (tipo 哥布林; también en el
   capítulo 2, nada de 残党哥布林), 骷髅兵 (不死族), 野狼 (狼族) y **(mío)** 史莱姆 (史莱姆). 人族 y 魔族 no tienen: los suyos
   (黑骑士, 邪教徒, los 魔将, el 魔王) invocan y reviven **básicos al azar entre 哥布林, 骷髅兵 y 野狼**, nunca un 史莱姆 (R1).
 - **Curarse** (H2): en los capítulos 1–5 no hay habilidades enemigas de curar; llegan **desde el capítulo 6, con los
-  ángeles**. (Sí recuperan vida 撕咬 y 汲取 —robo de vida—, 附身 —al huésped— y 进食.)
+  ángeles**. (Sí recuperan vida 撕咬 y 汲取 —robo de vida—, 附身 —al huésped— y 进食.) El 邪恶祝福 del 魔神信徒, del
+  capítulo 3, cura: choca con esto (H43).
 - **Energía** (H24): los básicos dan su energía **solo si aciertan** (como hoy); las que gastan, **gastan aunque fallen**.
 - **Daño a distancia** (H12): pierde con la distancia **solo donde se dice** (扔石头 y 扔泥巴); si no dice nada, no pierde.
 - **Acción** (para 流血 y 窒息): lo que gasta el enfriamiento según el PDF: usar una habilidad, beber una poción o moverse.
@@ -234,6 +241,9 @@ el commit dc5b994). No queda ninguna duda abierta de los capítulos 1 y 2.
 | 魔族 | 魔将「毒牙」 | 黑死咒 | 黑死缠身 | 黑死爆发 | 死亡呼唤 | 暴君 | 病根 |
 | 魔族 | 魔将「石拳」 | 重击 | 扔石头, 跳远 | 变硬, 横扫 | 陨石 | 坚硬 | 眩晕 |
 | 魔族 | 最后的魔将「黑焰」 | 可燃 | 助燃 | 引火 | 焚 | 入魔 | 火种 |
+| 人族 | 魔神信徒 | 巫毒咒 | 强攻咒, 强体咒 | 强速咒, 强视咒 | 邪恶祝福 | 狗仗人势, 入魔 | — |
+| 魔族 | 深渊犬 | 撕咬 | 扑 | 嗜血 | 号召 | 流血 | 狂犬 |
+| 魔魂 | 影子怪 | — | 附身 | 潜入 | — | 无成本 | 虚体 |
 
 Cambios respecto al PDF, pedidos por el usuario:
 - **黑骑士**: un solo 投掷 (el segundo era errata, H9).
@@ -256,7 +266,14 @@ Cambios respecto al PDF, pedidos por el usuario:
 faltaban y cambia dos filas, a propósito («esto está bien»): **断角** gana 孤狼 de 被动2 y **鸦羽** se queda solo con 打击 de
 普攻 (pierde 重击).
 
-Faltan 48: los de los capítulos 3–9.
+**3.ª versión del PDF** (`docs/diseno/2026-12-01_角色故事和更多内容.pdf`):
+- **强体咒 y 强视咒**: el PDF describe dos veces «强攻咒» (ataque y defensa) y dos veces «强速咒» (velocidad y acierto).
+  **(mío)** La segunda de cada par es la que nombra la tabla, como en 虚弱咒/虚体咒/虚速咒/虚视咒 (H41).
+- **邪恶祈祷**: la última frase dice ahora «尽管不是自身施加的**虚咒**同样生效»: sus 咒 son los 虚咒 (los cuatro 虚…咒);
+  los 强咒 son los del 邪恶祝福. Lo demás, igual.
+- **眷属**: las 4 filas están, sin tipo ni habilidades (la del 「恨」 pone «眷属「恨f」», errata).
+
+Faltan 45: los de los capítulos 3–9, menos los 3 normales del capítulo 3.
 
 ### Qué hace cada una
 
@@ -282,7 +299,7 @@ del PDF (10 = una casilla). Energía: + la que da (solo si acierta), − la que 
 | Habilidad | Qué hace | Energía |
 |---|---|---|
 | 分裂 | Se parte en dos. Cada mitad, con la mitad de la vida máxima, del ataque y de la defensa, y con la mitad de la vida que tenía antes de partirse (H13). La mitad nueva sale en la casilla libre más cercana, a cualquier distancia; si no queda ninguna libre, no se puede usar (H13) | −40 |
-| 附身 | Posee a un monstruo que tenga al lado («需为不同于自身的敌人»): el huésped se cura el 50 % de la vida actual del 史莱姆 y gana +20 % de ataque y defensa (H11: «del huésped»; «自生» era errata de «自身»). No se puede poseer a uno ya poseído. El 史莱姆 queda dentro: no se le puede pegar, no actúa (R2) y muere cuando muere el huésped (H13) | −30 |
+| 附身 | Posee a un monstruo que tenga al lado («需为不同于自身的敌人»; H48): el huésped se cura el 50 % de la vida actual del que lo posee y gana +20 % de ataque y defensa (H11: «del huésped»; «自生» era errata de «自身»). No se puede poseer a uno ya poseído. El que lo posee (史莱姆 o 影子怪) queda dentro: no se le puede pegar, no actúa (R2) y muere cuando muere el huésped (H13) | −30 (el 影子怪, 0: 无成本) |
 | 合并 | Se junta con otro monstruo igual que él que tenga al lado (H13): el resultado suma vida máxima y actual, ataque y defensa; lo demás, el valor más alto de los dos. Puede volver a juntarse con otro ya juntado | −10 |
 | 扔石头 | 65 % a distancia, alcance 40; pierde un 10 % por cada 10 de distancia, mínimo 25 %: 65 − ((distancia / 10 − 1) × 10). Ejemplo del PDF: a 30, 45 % | −15 |
 | 扔泥巴 | 15 % a distancia, alcance 20; velocidad del objetivo −15 (puntos) durante 5 s. «距离减少3%远程伤害，最低5%» | −5 |
@@ -298,6 +315,8 @@ del PDF (10 = una casilla). Energía: + la que da (solo si acierta), − la que 
 | 黑死缠身 | A otro monstruo, élites incluidas, nunca a sí mismo, alcance 30, sin tirada de acierto (H29): le pone «黑死载体» hasta que muere (no se acumula). Cuando ese monstruo muere, suelta un 黑死咒 (el 10 % de **su** ataque, el del portador) a todos los personajes del 3×3 de alrededor, y se contagia como el del 普攻; cada personaje recibe como mucho uno. Vale aunque el 毒牙 ya haya muerto, y no le da energía (H25, H26, H30) | −30 |
 | 跳远 | Salta, por encima de lo que haya en medio, a una casilla libre a 3 o menos (contadas como el movimiento, en 4 direcciones), y hace 65 % en el 3×3 con centro en la casilla donde cae (H25, H26). Se puede usar aunque no haya nadie, solo para moverse (H35) | −45 |
 | 助燃 | Como 可燃, pero con «助燃物» | 0 |
+| 强攻咒 | Ataque +15 % a un monstruo, alcance 50, durante 20 s; otra vez solo renueva. No hace daño. **(mío)** A otro monstruo, élites y jefes incluidos, nunca a sí mismo; sin tirada de acierto; el mismo 强咒 no se acumula aunque se lo pongan dos (H42) | −25 |
+| 强体咒 | Como 强攻咒, pero defensa +15 % (el PDF lo llama otra vez «强攻咒»: H41) | −25 |
 
 **技能2**
 
@@ -316,6 +335,9 @@ del PDF (10 = una casilla). Energía: + la que da (solo si acierta), − la que 
 | 虚视咒 | 15 % a distancia, alcance 50; acierto del objetivo −15 (puntos) durante 20 s (otra vez solo renueva) | −30 |
 | 黑死爆发 | Todos los monstruos con 黑死载体 sueltan su 黑死咒 como si murieran, pero sin morir: se quedan con el 黑死载体, que dura hasta que mueren. Un personaje en el 3×3 de dos portadores recibe dos, uno de cada uno. Sin ningún 黑死载体 en el campo, no se puede usar (H31) | −50 |
 | 引火 | Como 可燃, pero con «引火源» | 0 |
+| 强速咒 | Como 强攻咒, pero velocidad +15 % | −30 |
+| 强视咒 | Como 强攻咒, pero acierto +15 (puntos) (el PDF lo llama otra vez «强速咒»: H41) | −30 |
+| 潜入 | Se mete en un objetivo que tenga al lado, el huésped: le hace un daño verdadero del 20 % de la vida máxima **del huésped** y le baja un 20 % el ataque y la defensa hasta que muere; cuando el huésped muere, él también. No se puede meter en uno que ya tenga otro dentro. **(mío)** Solo en personajes y sin fallar; el 20 %, una vez, al entrar; dentro, como el 史莱姆 del 窒息: no ocupa casilla, no actúa y no se le puede elegir (H47) | −30 (el 影子怪, 0: 无成本) |
 
 横扫 con el objetivo arriba (E = el que la usa, X = casillas golpeadas); en las otras 3 direcciones, girado:
 
@@ -334,11 +356,12 @@ X E X
 | 咬痕 | 100 % al objetivo y le pone la marca «咬痕»: los demás monstruos de su tipo (H6) lo atacan solo a él durante 20 s (otra vez renueva) |
 | 号召 | Invoca 2 básicos de su tipo (人族 y 魔族, al azar: ver «Reglas generales»); como mucho 2 invocados suyos a la vez |
 | 返生 | Revive a los caídos que no sean ni 史莱姆 ni 不死族 (H21) como básicos de su tipo (人族 y 魔族, al azar), donde cayeron (si la casilla está ocupada, ese no); como mucho 3; el que ya revivió una vez no vuelve |
-| 邪恶祈祷 | A todos los que tengan algún 咒 (虚弱咒, 虚体咒, 虚速咒, 虚视咒): daño verdadero de 10 % + 5 % por cada tipo de 咒 que tenga, y renueva todos sus 咒, aunque no los pusiera él. No falla (H26); el daño verdadero se salta defensa y escudo (H27) |
+| 邪恶祈祷 | A todos los que tengan algún 虚咒 (虚弱咒, 虚体咒, 虚速咒, 虚视咒; «虚咒» desde la 3.ª versión del PDF): daño verdadero de 10 % + 5 % por cada tipo de 咒 que tenga, y renueva todos sus 咒, aunque no los pusiera él. No falla (H26); el daño verdadero se salta defensa y escudo (H27) |
 | 进食 | Mata a un monstruo de su 3×3 que no sea élite ni jefe (H20) y se cura la vida actual de ese + el 15 % de la vida que le falta |
 | 死亡呼唤 | A todos los del campo que tengan «病状» (de 病根): 20 % + 5 % por cada capa de 病状. A los que tengan «病入膏肓»: daño verdadero (H27) de 10 % + 5 % por cada segundo entero que le quede al 病入膏肓 («每剩1秒造成的伤害+5%»: puntos de % del ataque, con los segundos hacia abajo; con 20 s, 110 %; H33), y se lo quita. Con los dos efectos, recibe los dos daños, y las capas de 病状 se quedan (H34). No falla (H26) |
 | 陨石 | Hace caer al momento un meteorito en cualquier casilla del 5×5 con él en el centro, aunque no haya nadie (dónde, lo decide la IA; H36): 100 % en el 3×3 con centro en esa casilla (H25, H26) |
 | 焚 | Velocidad +50 % y movimiento +20 durante 20 s; usarlo otra vez con él activo renueva los 20 s (no se acumula). Cuesta **0 de energía y el 25 % de su vida actual**: vida perdida directamente, como el 流血 (sin defensa ni escudo, y no cuenta como golpe recibido); nunca lo mata. Como no gasta energía (y el 黑焰 nunca la gana: su 普攻 no da), lo puede usar cuando quiera; cuándo, lo decide la IA (H40) |
+| 邪恶祝福 | A todos los del campo que tengan algún 强咒 (强攻咒, 强体咒, 强速咒, 强视咒): les cura el 10 % + 5 % por cada tipo de 强咒 que tengan de la vida máxima «del monstruo» («魔物最大生命值») y renueva todos sus 强咒, aunque no los pusiera él. **(mío)** La vida máxima del que se cura; él también, si tiene alguno; no falla (H26). Cura en el capítulo 3: H43 |
 
 **被动1 y 被动2** (siempre activas)
 
@@ -362,6 +385,9 @@ X E X
 | 病根 (被动2) | Cada vez que un personaje recibe daño de su 普攻 (el 黑死咒, también los saltos; no el de los portadores ni el 普攻 de otros monstruos; H32), gana una capa de «病状»: dura 30 s, cada capa nueva renueva el tiempo, hasta 3. Al llegar a 3 se le quitan todas y gana «病入膏肓» (no se acumula): durante 20 s, el daño de 普攻 que le haga el que le puso los 病状 («也就是自己»: él) es daño verdadero (H27). Volver a llegar a 3 capas renueva los 20 s |
 | 眩晕 (被动2) | Cuando cualquiera de sus habilidades («任意技能»: también el 普攻, 重击, y el 大招, 陨石) le hace daño a un personaje, aunque el escudo lo pare entero, lo aturde 1,5 s (H37): si está en enfriamiento, su enfriamiento actual +1,5 s (el PDF ponía +1 s: «en los dos casos 1.5s», H37), y cada golpe suma el suyo; si ya lo tiene acabado, no puede actuar durante 1,5 s, y otro golpe mientras tanto vuelve a empezar el 1,5 s, sin sumarse (H38). **(mío)** No puede hacer ninguna acción: ni habilidad, ni poción, ni moverse |
 | 火种 (被动2) | Cuando un objetivo tiene a la vez «可燃物», «助燃物» y «引火源», muere al momento. **(mío)** Es una muerte como cualquier otra: si algo lo revive (el efecto de líder del 商人, cuando se haga), vuelve sin las marcas |
+| 无成本 | Ninguna de sus habilidades gasta energía. **(mío)** El 影子怪 no tiene 普攻, así que nunca gana energía: sin esto no podría usar 附身 ni 潜入 |
+| 狂犬 (被动2) | Daño que hace +10 %; las unidades que invoca también ganan «狂犬». **(mío)** A todo el daño de sus habilidades, no al 流血 (vida perdida, R4); los 2 básicos de su 号召 la ganan como una pasiva más y se la quedan aunque él muera (H44) |
+| 虚体 (被动2) | No recibe ningún daño. **(mío)** Así que solo muere cuando muere su huésped (附身 o 潜入). Cómo se gana un combate con 影子怪 y si se le puede atacar: H45, H46 y H49 |
 
 ### Dudas R1–R7 (salieron al meter las respuestas; R1–R4 contestadas el 2026-11-27, R5–R7 el 2026-11-29)
 
@@ -409,6 +435,38 @@ respuestas están metidas en las reglas y en cada habilidad.
   personajes.**
 - H40. 焚: ¿renueva o se acumula?, ¿el 25 % de vida es un coste?, ¿cuando quiera? → **Renueva; sí, vida perdida
   directamente; sí (cuándo, lo decide la IA).**
+
+### Dudas H41–H49 (los 3 normales del capítulo 3; abiertas)
+
+Cada una con mi propuesta, que es lo que va metido arriba como **(mío)** mientras no haya respuesta.
+
+- H41. El PDF describe dos veces «强攻咒» (+15 % de ataque y +15 % de defensa) y dos veces «强速咒» (+15 % de velocidad y
+  +15 de acierto). Propuesta: errata; la segunda de cada par es 强体咒 y 强视咒, como en la tabla.
+- H42. 强咒: ¿a quién?, ¿hay que acertar?, ¿se acumula el mismo si se lo ponen dos 魔神信徒? Propuesta: a otro monstruo al
+  alcance, élites y jefes incluidos, nunca a sí mismo (como en H16); sin tirada de acierto (es a un aliado); el mismo 强咒
+  no se acumula aunque lo pongan dos: solo renueva los 20 s. Distintos 强咒 sí se juntan.
+- H43. 邪恶祝福 cura, y el 魔神信徒 sale en el capítulo 3 (H2: «curar, solo desde el capítulo 6»). Propuesta: manda el PDF;
+  es una excepción a H2. El 10 % + 5 % por tipo de 强咒 es de la vida máxima del que se cura (no la del 魔神信徒); él también
+  se cura si tiene alguno (se lo puede poner otro 魔神信徒); no falla (H26).
+- H44. 狂犬: ¿a qué daño?, ¿qué invocados la ganan? Propuesta: +10 % a todo el daño de sus habilidades (撕咬, 扑…), no al
+  流血 (vida perdida, R4, como en 汲取); la ganan los 2 básicos de su 号召 como una pasiva más, y se la quedan aunque muera el
+  深渊犬.
+- H45. 虚体: el 影子怪 no recibe daño y solo muere con su huésped. Hoy un combate se gana cuando no queda ningún enemigo vivo
+  (`CombateATB`), así que un 影子怪 suelto, o dentro de un personaje, haría imposible ganar. Propuesta: se gana cuando solo
+  quedan 影子怪; desaparecen, y el personaje que tenía uno dentro recupera el ataque y la defensa (la vida perdida, no).
+- H46. Con H45, un combate de solo 影子怪 se gana al empezar. En el primer piso, un combate normal es de 1 enemigo la mitad
+  de las veces, y uno de cada tres normales del capítulo 3 es un 影子怪 (y en los de élite, 1 la mitad de las veces).
+  Propuesta: si el sorteo de un combate normal o de élite solo saca 影子怪, uno se cambia por otro normal del capítulo al
+  azar (con los jefes no hace falta: el jefe está).
+- H47. 潜入: ¿a quién?, ¿hay que acertar?, ¿el 20 % es una vez? Propuesta: solo a personajes (para los monstruos está el
+  附身); no falla, como 附身 y 窒息, que se pegan sin tirada; el 20 % es una vez, al entrar (daño verdadero: se salta defensa y
+  escudo, no las reducciones, H27, R6); el −20 % de ataque y defensa dura hasta que el personaje cae; dentro, el 影子怪 no
+  ocupa casilla, no actúa y no se le puede elegir.
+- H48. 附身 («需为不同于自身的敌人»): ¿un 影子怪 puede meterse en otro 影子怪? Propuesta: no (los dos serían inmortales):
+  «不同于自身» = de otra clase que él, así que tampoco un 史莱姆 en otro 史莱姆. Sí en élites y jefes (附身 no los excluye,
+  como hace 进食).
+- H49. Un 影子怪 suelto: ¿se le puede atacar? Propuesta: no se le puede elegir como objetivo y las áreas de los personajes
+  no le hacen nada (虚体), pero ocupa su casilla (no se le atraviesa, como a cualquier unidad).
 
 ### Para cuando se implementen (propuestas mías, se decidirán con esa fase)
 
