@@ -464,6 +464,53 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 - S5. Ralentizar el tiempo (definitiva del 虎杖, combos del 拳脚武师): ¿a qué velocidad? (Se pregunta al
   portar esas clases.)
 
+**Para el 虎杖悠仁 (gagagugu), fase 10 (2026-12-02)**: dudas con la propuesta de Claude (el usuario contesta solo las que
+cambie). S5 y tres más de la definitiva van en preguntas aparte (AskUserQuestion). Lo de eljuego.py es del 虎杖 viejo
+(esquiva, energía, básico con crítico seguro): manda la descripción nueva de descripciones_habilidades.json.
+- S2 (vida). Propuesta: manda el PDF, **125**, como en las otras tres avanzadas: al hacer el 转职, vida 125, ataque 50 y
+  defensa 50 (los de ahora: el PDF no los cambia), fijos en 转职固定数值 de datos_atb.json; crítico 10 y daño crítico 150, de
+  datos_juego.json.
+- P8 (gagagugu). Propuesta: igual en zh, es y en, en todo lo que ve el jugador, también en los textos que ya lo nombran (la
+  pasiva pre-avanzada del 刺客: «可转职：【gagagugu】【拳脚武师】»), porque todos van por 名(). Las claves internas
+  (虎杖悠仁_…) no cambian. Va en datos_atb.json (los JSON del original no se tocan).
+- G1. ¿Qué golpes pueden ser críticos? (La pasiva avanzada dice «普攻的暴击率从10开始», copiado del 虎杖 viejo, en el que solo
+  pegaba el básico.) Propuesta: todos los suyos (básico, 右拳 y cada golpe de la definitiva), con su crítico, y todos activan
+  la pasiva avanzada.
+- G2. El 20 % de la vida del enemigo (la que tiene, en el básico; la que le falta, en el 右拳). Propuesta: se suma al daño
+  del golpe antes del crítico y de la defensa (como el daño extra del básico del 坦克), con la vida de justo antes del golpe.
+- G3. 右拳 (habilidad 1). Propuesta: sin coste; sus +10 de energía, como los del básico, solo si acierta.
+- G4. 赝拳 (habilidad 2). Propuesta: gasta la acción (la descripción no dice que no acabe el turno) y su energía; el próximo
+  golpe (básico, 右拳 o el primero de la definitiva) acierta y es crítico seguro, y ese crítico solo cura (no sube el
+  crítico ni el daño crítico ni da los +10 de energía); mientras esté preparado no se puede volver a usar (aviso, sin gastar
+  nada); se pierde al acabar el combate.
+- G5. Pasiva 1 (daño verdadero). Propuesta: en todos sus golpes, como en eljuego.py (la tirada antes de la del acierto; el
+  aviso «这一下变成了真实伤害！» en el registro). Se salta solo la defensa: que el daño verdadero se salte también el escudo
+  (R5) irá con todo el daño verdadero a la vez, con las habilidades enemigas.
+- G6. Pasiva 2 (cada 5 s). Propuesta: cada 5 s de juego desde que empieza la batalla, sin condiciones (en eljuego.py solo
+  curaba si no le habían dado ese turno; la descripción nueva no lo pone).
+- G7. Pasiva avanzada, como en eljuego.py con los números nuevos: cada crítico cura el 20 % de la vida que le falta, crítico
+  ×1,25 (tope 95), daño crítico +25 (tope 400) y +10 de energía, para el resto de la partida; pociones, amuletos y talentos
+  no le suben el crítico ni el daño crítico (eljuego.py tampoco le cuenta la pasiva pre-avanzada del 刺客). Duda: cada combate
+  nuevo, crítico ×0,8 (mínimo 1) y daño crítico −10 (mínimo 150): ¿también el primero tras el 转职 (10 → 8)? Propuesta: sí,
+  todos (en eljuego.py no se notaba porque el crítico empezaba en el mínimo).
+- G8. Avisos que solo dicen números (como el robo de vida del 狂战士): las dos curaciones (la del crítico y la de cada 5 s) y
+  los cambios del crítico (al criticar y al empezar combate). Propuesta: solo en depuración, nunca en el registro.
+- G9. Definitiva, cómo se juega. Propuesta: se activa contra un enemigo al alcance y eso ya es el primer golpe; cada toque
+  siguiente, otro golpe al mismo enemigo; uno que falla cuenta como uno de los cinco; el quinto acierta y es crítico seguro.
+  Se acaba al dar el quinto, al no quedarle energía para otro, al caer ese enemigo o al acabarse el tiempo de pulsar.
+  Mientras dura no se mueve ni hace otra cosa (a los demás personajes sí se les puede mandar); su enfriamiento empieza al
+  acabar.
+- G10. Definitiva, energía. Propuesta: se puede usar con 20 o más (la descripción dice «>20», pero cada 20 paga un golpe);
+  cada golpe necesita tener 20 en ese momento; como mucho 5 por definitiva; la energía que dan sus críticos en medio cuenta
+  para los siguientes. (Si cada golpe gasta sus 20 siempre o solo si acierta: pregunta aparte.)
+- G11. Efecto de líder. Propuesta: cuentan los compañeros de este combate desde que caen; el tope es el 95 de su pasiva, y
+  cada punto de crítico por encima da +10 de daño crítico; ese daño crítico de más (los +20 por caído y lo convertido) no
+  tiene el tope de 400 (va aparte de la pasiva); su estado: «队长效果:暴击率+X,暴击伤害+Y».
+- Preguntas aparte: S5 (ritmo del tiempo lento), si los 2 s para pulsar son de reloj o de juego, si cuentan en total o desde
+  cada toque, y si cada golpe gasta sus 20 siempre o solo si acierta.
+- Ya decidido (prompt del usuario): la IA de nivel 5 contra él, para la fase 11. Lo del original (esquiva, básico con crítico
+  seguro) era del 虎杖 viejo; la IA de ahora le ve el básico con su 20 %.
+
 **Para la IA**
 - A2. Números de la IA nueva: ¿cuánta vida es «poca» para retirarse?, ¿cuánto menos le influye el odio en
   los niveles 3, 4 y 5?, ¿qué es exactamente «拉扯» y «走位»?, ¿«理解角色的技能机制» es lo que hace hoy el
