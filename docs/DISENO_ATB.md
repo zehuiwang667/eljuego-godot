@@ -506,8 +506,11 @@ cambie). S5 y tres más de la definitiva van en preguntas aparte (AskUserQuestio
 - G11. Efecto de líder. Propuesta: cuentan los compañeros de este combate desde que caen; el tope es el 95 de su pasiva, y
   cada punto de crítico por encima da +10 de daño crítico; ese daño crítico de más (los +20 por caído y lo convertido) no
   tiene el tope de 400 (va aparte de la pasiva); su estado: «队长效果:暴击率+X,暴击伤害+Y».
-- Preguntas aparte: S5 (ritmo del tiempo lento), si los 2 s para pulsar son de reloj o de juego, si cuentan en total o desde
-  cada toque, y si cada golpe gasta sus 20 siempre o solo si acierta.
+- Preguntas aparte, **contestadas** con AskUserQuestion (2026-12-02): **S5**: mientras se puede pulsar, el tiempo del
+  combate va a **¼** de lo que iba (×0,25 sobre el multiplicador del jugador; valdría también para los combos del 拳脚武师);
+  los 2 s para pulsar son **de tiempo de juego** (no la recomendada: con el tiempo a ¼ duran 8 s de verdad a ×1, y cambian
+  con el multiplicador); cuentan **en total** desde que la activa; cada golpe gasta sus 20 **solo si acierta** (un golpe
+  fallado cuenta igual como uno de los cinco).
 - Ya decidido (prompt del usuario): la IA de nivel 5 contra él, para la fase 11. Lo del original (esquiva, básico con crítico
   seguro) era del 虎杖 viejo; la IA de ahora le ve el básico con su 20 %.
 

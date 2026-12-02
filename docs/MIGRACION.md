@@ -1492,6 +1492,78 @@ código no se repite aquí; las decisiones que no venían escritas:
   de su definitiva; su efecto de líder, con lo que gana el propio líder); la IA nueva (fase 11), con lo del 重装骑士 (arriba)
   y el efecto de líder quitado en el acto cuando lleguen las áreas enemigas.
 
+## Fase 10, 虎杖悠仁 (gagagugu): estructura propuesta (2026-12-02)
+
+Con las dudas S2, P8 y G1–G11 de `DISENO_ATB.md` («Para el 虎杖悠仁…»; las propuestas, pendientes de que el usuario cambie
+alguna) y las cuatro de la definitiva ya contestadas (tiempo a ¼, 2 s de juego en total, 20 de energía solo si acierta).
+Solo en tiempo real, como las otras tres de la fase 10. El 虎杖 de eljuego.py es el viejo: de él se toma la pasiva avanzada
+(虎杖悠仁暴击了(), 虎杖悠仁新的战斗(), su rama de 更新最终数值()), la pasiva 1 (虎杖悠仁真实伤害()) y el 转职; lo demás, de la
+descripción nueva.
+
+1. **Datos** (`datos_atb.json`, cada número con su 出处):
+   - **转职固定数值**, 虎杖悠仁: 125 / 50 / 50 (S2);
+   - **技能**, 虎杖悠仁: 普攻敌人当前生命值比例 20, 技能1敌人已损失生命值比例 20, 技能1获得能量 10, 大招每次消耗能量 20,
+     大招最多次数 5, 大招点击秒数 2 (de juego), 大招时间流速 0.25, 被动2间隔秒数 5 (las cifras fijas de la descripción nueva
+     que no tenían clave);
+   - **队长效果**, 虎杖悠仁: 每倒下一个队友暴击率 5, 每倒下一个队友暴击伤害 20, 超出上限每点暴击伤害 10 (el tope, el
+     虎杖悠仁_暴击率上限 de datos_juego.json);
+   - **名字** (nuevo): la fila de 虎杖悠仁 con «gagagugu» en zh, es y en (P8), que `Idioma` pone encima de 名字翻译表 y
+     中文显示名字表;
+   - textos nuevos en zh/es/en: 赝拳 (usarla, ya preparada, su estado), la definitiva (empieza con el tiempo lento, cada
+     golpe, se acaba, su estado) y el estado del líder («队长效果:暴击率+X,暴击伤害+Y»); los avisos de números (G8) usan los
+     del original por la señal de depuración;
+   - descripciones_habilidades.json, en los tres idiomas y los 6 niveles, si G1 y G10 se quedan: «普攻的暴击率从10开始» →
+     «暴击率从10开始» y «能量>20» → «能量≥20».
+2. **Ganchos nuevos**, neutros por defecto (código compartido: diferencial):
+   - `ClaseJugador.golpe_verdadero(duelo)` (虎杖悠仁真实伤害()): `Duelo.atacar_enemigo()` lo pregunta antes de la tirada del
+     acierto (la clase tira el dado; las demás no tiran nada) y, si sale, quita la defensa y avisa tras acertar, como el
+     original;
+   - `ClaseJugador.critico_seguro_del_golpe(duelo)`: el golpe que va a dar acierta y es crítico seguro (赝拳);
+   - `ClaseJugador.al_empezar_el_combate(duelo)` (虎杖悠仁新的战斗()): `CombateATB.anadir_personaje()` lo llama antes de
+     清空战斗状态, como el original;
+   - lo que gana el propio líder, ahora también en crítico: `critico_del_propio_lider()` y `dano_critico_del_propio_lider()`
+     → `ClaseJugador.critico_de_equipo` / `dano_critico_de_equipo`, que `CombateATB` reparte con lo demás y quita al acabar;
+     el tope y lo que pasa de él los aplica la clase; el estado del líder, en `CombateATB.textos_estado()`;
+   - **tiempo lento**: `ClaseJugador.ritmo_del_tiempo(duelo)` (1 = normal): `CombateATB.avanzar()` multiplica el reloj por el
+     menor de los personajes en pie (sin nadie que lo baje, por 1: las cuentas de siempre no cambian ni un bit);
+   - **acción de varios toques**: `ClaseJugador.enemigo_obligado(duelo)` (la acción en curso tiene que ir contra ese
+     enemigo: `CombateATB.objetivos_al_alcance()` solo ofrece ese) y el Callable `Duelo.gastar_la_accion`, con el que la
+     clase empieza su enfriamiento cuando la acción se acaba sola (se le acaba el tiempo de pulsar o cae su enemigo);
+     mientras tanto sigue lista con `sigue_lista_tras()`, como la definitiva del 前线装甲;
+   - `Jugador`: la rama 虎杖 de 更新最终数值() (su crítico y su daño crítico, solo los base: sin amuletos ni pasiva
+     pre-avanzada) y el 转职 con la fila de 转职固定数值 encima de lo suyo; `Jugador.CLASE_IDATORI` pasa a `CLASE_GAGAGUGU`.
+3. **`combate/clases/gagagugu.gd`** (`Gagagugu extends ClaseJugador`), dado de alta en el Registro (posición 7):
+   - básico: el 20 % de la vida que tiene el enemigo, como daño extra (`dano_extra_basico()`: la IA de ahora ya lo cuenta);
+     右拳: % del ataque + 20 % de la vida que le falta al enemigo, +10 de energía si acierta;
+   - 赝拳 (G4) y su crítico que solo cura; pasiva 1 (G5); pasiva 2 cada 5 s de juego (G6); pasiva avanzada (G7) en
+     `tras_decidir_critico()`, sobre su crítico y daño crítico base, y el combate nuevo en `al_empezar_el_combate()`;
+   - definitiva (G9, G10): contra un enemigo al alcance; cada orden, un golpe (el primero, al activarla); 2 s de juego en
+     total con el tiempo a ¼; 20 de energía por golpe que acierta; el quinto, crítico seguro; se acaba al dar el quinto, sin
+     20 de energía, al caer su enemigo o a los 2 s, y entonces empieza el enfriamiento; mientras dura, solo la definitiva y
+     sin moverse;
+   - crítico y daño crítico de combate con lo del líder (G11: tope 95, cada punto de más, +10 de daño crítico) y su efecto de
+     líder (los compañeros caídos); estado (赝拳 preparada; la definitiva: golpes y segundos que quedan);
+   - IA de nivel 5: nada propio (fase 11; la de ahora le ve el básico con su 20 %). La extensión pendiente de
+     `IAEnemigo._esquiva_del_jugador()` (la esquiva del 虎杖 viejo) se queda en 0 y se anota que el nuevo no esquiva.
+4. **Escena y piloto**: gagagugu en `--clases=` (posición 7) y en el selector; durante la definitiva el botón vuelve a pegar
+   al mismo enemigo y el reloj enseña que va lento. El piloto no cambia (pulsa en cada paso mientras puede).
+5. **Pruebas** (`prueba_logica`, vistas en rojo antes), con números a mano: el 转职 (125 / 50 / 50, crítico 10, daño crítico
+   150; los amuletos no suben su crítico), el nombre en los tres idiomas, el básico y el 右拳 con su 20 %, 赝拳, la pasiva 1
+   (orden de las tiradas), la pasiva 2, la avanzada (topes, energía, curación) y el combate nuevo (10 → 8, mínimos), la
+   definitiva entera (energía, quinto golpe, los cuatro finales, el enfriamiento después, el reloj a ¼ en tiempo de verdad),
+   el efecto de líder (con el tope y lo convertido, sin tocar su pasiva); las comprobaciones de los combates simulados al
+   día; combates simulados de varias clases con gagagugu; «misma semilla, mismo combate» con una definitiva; la
+   diferencial; captura con `--captura`.
+
+Decisiones mías, para que el usuario las corrija:
+- si su enemigo se le va del alcance en mitad de la definitiva, no puede seguir pegando y se acaba con los 2 s;
+- si gagagugu cae en mitad de la definitiva, el tiempo vuelve a su ritmo (solo cuentan los personajes en pie); con dos
+  definitivas a la vez (en las pruebas) el ritmo no se multiplica: vale el ¼;
+- el ritmo nuevo vale desde la siguiente llamada a `avanzar()` (en la pantalla, el fotograma siguiente).
+
+Partes (un commit cada una): (1) datos, ganchos compartidos, `Jugador`, `Idioma` y diferencial; (2) la clase y sus pruebas;
+(3) escena, combates simulados y captura; (4) arreglos de la revisión; (5) docs.
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
