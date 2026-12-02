@@ -410,7 +410,7 @@ X E X
 | 无成本 | Ninguna de sus habilidades gasta energía. (El 影子怪 no tiene 普攻, así que nunca gana energía: sin esto no podría usar 附身 ni 潜入) |
 | 狂犬 (被动2) | Daño que hace +10 %: a todo el de sus habilidades, no al 流血 (vida perdida, R4; H44). Las unidades que invoca también ganan «狂犬»: los 2 básicos de su 号召, como una pasiva más, y se la quedan aunque él muera (H44) |
 | 虚体 (被动2) | No recibe ningún daño: no se le puede elegir como objetivo y las áreas de los personajes no le hacen nada, pero ocupa su casilla (H49). Sale del campo al meterse en alguien (附身, 潜入), y entonces cuenta como muerto; si quedan sueltos cuando mueren los demás monstruos, mueren solos (H45; ver «Reglas generales»). El 怒 la lleva de 被动1; con él, lo de cuándo muere es lo de su 容体 |
-| 容体 (被动2, 怒) | Al acabar su enfriamiento posee a un personaje al azar y el jugador pierde su control; usa sus habilidades (menos el efecto de líder); salta a otro cuando el poseído ha recibido el 25 % de la vida máxima del 怒; tras 4 posesiones, muere. Detalle en «Los cuatro 眷属» |
+| 容体 (被动2, 怒) | Al acabar su enfriamiento posee a un personaje al azar y el jugador pierde su control; usa sus habilidades (menos el efecto de líder, que se apaga); salta a otro (no al último) cuando el poseído ha recibido el 25 % de la vida máxima del 怒 o cae; tras 4 posesiones, muere. Si posee al último personaje que controla el jugador, se pierde el combate. Detalle en «Los cuatro 眷属» |
 | 附身敌人 (被动2, 哀) | Como el 容体 del 怒, pero en monstruos (H54) y sin tope de posesiones: el monstruo poseído suma a los suyos el ataque y la defensa del 哀 (H55); salta cuando ese ha recibido el 25 % de la vida máxima del 哀; muere cuando no queda ningún monstruo vivo. Detalle en «Los cuatro 眷属» |
 | 四个同样 (被动2, 惧) | Sale partido en cuatro iguales; hay que tenerlos a los 4 muertos a la vez; si no, cada uno revive 15 s después de caer. Detalle en «Los cuatro 眷属» |
 | 死后分裂 (被动2, 恨) | Al morir se parte en cuatro trozos; si se juntan, revive; cada trozo matado le quita un 25 % de vida máxima; con 4 trozos matados, muere del todo. Detalle en «Los cuatro 眷属» |
@@ -430,7 +430,18 @@ Lo del usuario va citado o tal cual; lo mío, marcado **(mío)**. Las dudas, en 
   puede ser el de antes (H50), y el jugador pierde el control de ese.
 - Tras 4 posesiones, muere.
 
+Respuestas del 2026-12-02 (H50–H53):
+- No puede repetir **solo el último** que poseyó (H50): con dos personajes va alternando.
+- **Si posee al último personaje que controla el jugador, se pierde el combate** (H51; el usuario eligió esto, no la
+  propuesta de que esperara).
+- **Si el poseído cae antes de recibir el 25 %, cuenta como una de las 4**, y el 怒 salta a otro en el acto (H52).
+- **Si posee al líder, su efecto de líder se apaga** para todos mientras está poseído, y vuelve al soltarlo (H53).
+
 **(mío)**:
+- De H51: se pierde en cuanto el jugador no controla a ningún personaje vivo (los demás caídos y el que queda, poseído),
+  como cuando caen todos. Al saltar, primero suelta al de antes y luego posee al siguiente: con dos personajes vivos nunca
+  se pierde por eso. Consecuencias: **un equipo de uno pierde en cuanto acaba el primer enfriamiento del 怒**, y con dos,
+  si cae el poseído, el 怒 salta al otro y se pierde (salvo que fuera la cuarta posesión: entonces muere el 怒).
 - Solo posee personajes del jugador (lo dice «剥夺玩家对其的控制权»): de los que controla, vivos y sin poseer, todos con el
   mismo peso. Antes de la primera posesión está en su casilla como 虚体 (no se le elige, las áreas no le dan, ocupa la
   casilla) y solo espera su enfriamiento; al poseer, sale del campo.
@@ -444,7 +455,7 @@ Lo del usuario va citado o tal cual; lo mío, marcado **(mío)**. Las dudas, en 
   empieza.
 - Al pasar del 25 %, el poseído vuelve al jugador tal como está (vida, energía, efectos y el enfriamiento que le corra) y
   el 怒 posee al siguiente en el acto, sin esperar otro enfriamiento.
-- Cuenta como monstruo vivo hasta que muere: el combate no se gana antes (salvo lo de H51).
+- Cuenta como monstruo vivo hasta que muere: el combate no se gana antes.
 - Al programarlo, la IA tendrá que saber usar las habilidades de cada clase del jugador (las 10): va con la IA nueva
   (fase 11).
 
@@ -514,19 +525,19 @@ cada casilla lleva una sola, sin sorteo), de las que ya hay salvo una pasiva nue
   疯狂.
 - Pasivas de otro grupo: 畏战 era 被动2 (el usuario ya las mueve: el 虚体 es 被动2 del 影子怪 y 被动1 del 怒).
 
-### Dudas H50–H59 (los 4 眷属, 2026-12-02; H54–H57 contestadas, las demás abiertas)
+### Dudas H50–H59 (los 4 眷属, 2026-12-02; H50–H57 contestadas, las demás abiertas)
 
 Cada una con mi propuesta y, las contestadas, con la respuesta (metida arriba).
 
-- H50. 容体, «无法与之前的目标相同»: ¿solo el último que poseyó o ninguno de los anteriores? → Propuesta: **solo el último**.
-  Con dos personajes va alternando; con «ninguno de los anteriores», en cuanto cayera uno ya no podría hacer las 4.
+- H50. 容体, «无法与之前的目标相同»: ¿solo el último que poseyó o ninguno de los anteriores? Propuesta: solo el último (con
+  «ninguno», en cuanto cayera uno ya no podría hacer las 4). → **Solo el último.**
 - H51. 容体: si el jugador solo controla a un personaje (equipo de uno, o los demás caídos), ¿lo posee? Si lo hiciera, el
-  jugador ya no podría hacer nada. → Propuesta: **no lo posee; espera**. Si mueren los demás monstruos sin que haya podido
-  entrar en nadie, muere solo (como el 影子怪).
-- H52. 容体: si el poseído cae antes de llegar al 25 %, ¿cuenta como una de las 4? → Propuesta: **sí**, y el 怒 salta a otro
-  en el acto. (El 哀 no tiene tope: salta a otro y ya está.)
-- H53. 容体: si el poseído es el líder, ¿y su efecto de líder? → Propuesta: **se apaga** mientras está poseído y vuelve al
-  soltarlo (el 怒 no lo usa, «除了队长效果», y el jugador no lo tiene mientras no lo controla).
+  jugador ya no podría hacer nada. Propuesta: no lo posee; espera, y si mueren los demás monstruos sin que haya podido
+  entrar en nadie, muere solo. → **«Lo posee y pierdes»** (no la propuesta).
+- H52. 容体: si el poseído cae antes de llegar al 25 %, ¿cuenta como una de las 4? Propuesta: sí, y salta a otro en el acto.
+  → **Sí, cuenta.** (El 哀 no tiene tope: salta a otro y ya está.)
+- H53. 容体: si el poseído es el líder, ¿y su efecto de líder? Propuesta: se apaga mientras está poseído y vuelve al
+  soltarlo. → **Se apaga hasta soltarlo.**
 - H54. 哀, «机制类似于容器»: ¿el **容体** del 怒 (lo de arriba, pero en monstruos) o el **容器** del 鸦羽 (pelea con sus
   habilidades y, al morir, entra en un monstruo vivo, que solo gana números)? Propuesta: el 容体, como el 怒 (tras 4
   posesiones, muere). → **El 容体, pero «muere tras que no quede ningun monstruo vivo»**: sin tope de posesiones.
