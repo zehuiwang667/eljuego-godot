@@ -9,7 +9,7 @@
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
-  前线装甲 (2026-11-22) y el 狂战士 (2026-11-27); **siguiente: el 重装骑士**. Habilidades propias de los enemigos (solo
+  前线装甲 (2026-11-22), el 狂战士 (2026-11-27) y el 重装骑士 (2026-12-02); **siguiente: el 虎杖悠仁**. Habilidades propias de los enemigos (solo
   diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29) y los 3 normales del 3 (2026-12-01); los 45
   que faltan llegarán en el PDF del usuario, a la vez que se siguen haciendo las clases (ver «Habilidades enemigas
   (2026-11-27)», en «Plan»).
@@ -43,7 +43,8 @@ res://
 │       ├─ asesino.gd          刺客
 │       ├─ escudero_de_espinas.gd  荆棘盾兵 (avanzada del Tanque)
 │       ├─ blindado_de_vanguardia.gd  前线装甲 (avanzada del Tanque; solo en tiempo real)
-│       └─ berserker.gd        狂战士 (avanzada del Guerrero; solo en tiempo real)
+│       ├─ berserker.gd        狂战士 (avanzada del Guerrero; solo en tiempo real)
+│       └─ caballero_acorazado.gd  重装骑士 (avanzada del Guerrero, con dos formas; solo en tiempo real)
 ├─ atb/        el combate en tiempo real (fases 7 y 8), sin nodos de UI
 │   ├─ campo.gd        rejilla 8×6: casillas, distancias, alcance, movimiento, colocación
 │   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad (la de ahora), movimiento, alcance,
@@ -161,6 +162,19 @@ res://
     `contramedida_ia`: avisos para quien prueba el juego que **no van al registro del jugador** (decisión del usuario
     del 2026-11-23: el robo de vida «nunca saltará en la interfaz de usuario»). `escena_atb` los enseña solo en modo
     desarrollador (`--depuracion` o «Ver depuración»), marcados.
+- Ganchos de la fase 10 (重装骑士), neutros por defecto:
+  - **Formas**: `ClaseJugador.forma()` ("" = sin formas) y `Jugador.nombre_habilidad(ranura, forma)` (技能中文名() con 形态:
+    los nombres por forma de 技能名字表). El 技能名 de los textos del Duelo y los botones de la escena usan la de ahora. Un
+    texto que nombra la habilidad de otra forma (技能名(2, 形态='防御形态') del original) lleva la expresión entera como
+    variable: `Idioma` no sabe de argumentos con nombre.
+  - **Odio de la clase**: `ClaseJugador.odio_de_la_clase(jugador, base)`, como `velocidad_de_la_clase()`;
+    `Unidad.odio_base_actual()` le aplica encima lo del líder (los dos multiplican; con la base cambian el tope y el mínimo).
+  - **Energía del básico**: `ClaseJugador.energia_extra_basico(duelo)` (`Duelo._ataque_basico()`, si acierta).
+  - **Daño de más o de menos del líder**: `bono_dano_para_companeros()` y `reduccion_dano_para_companeros()` (en %);
+    `CombateATB` los reparte con los demás a `ClaseJugador.bono_dano_de_equipo` / `reduccion_dano_de_equipo`, que el Duelo
+    suma en 玩家造成伤害加成() / 玩家受到伤害减免() (topes de siempre; la IA los lee de ahí), y los quita 清空战斗状态.
+  - **Repartir en el acto**: una clase cuyo efecto de líder cambia en mitad de una acción (el cambio de forma del
+    重装骑士, también con el golpe de un enemigo) avisa con `Jugador.stats_cambiados`, y `CombateATB` reparte con esa señal.
 - El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
 
 ## Cómo probar
@@ -518,8 +532,8 @@ elegir la habilidad 1 o 2 y después sí. Lo mismo para el 拳脚武师: «不�
 **Regla general del usuario (2026-11-20)**: N turnos del original = 5·N segundos («2 rondas, 10 s; 3
 rondas, 15 s»). Así: 变硬 se enfría 15 s (敌人_变硬冷却回合 3), 嗜血 dura 15 s (敌人_嗜血持续回合 3), las
 pociones duran 15 s (药水持续回合 3) y las de tipo 持续, 5 s más (持续型多几回合 1). Excepción: el 剧情杀 llega a
-los **30 s**. Aguantar la definitiva (敌人智能_最多忍几回合 2) no pasa a segundos: va con la IA nueva. Falta ver
-«切换形态后的下一个回合» de la pasiva 1 del 重装骑士 (fase 10).
+los **30 s**. Aguantar la definitiva (敌人智能_最多忍几回合 2) no pasa a segundos: va con la IA nueva.
+«切换形态后的下一个回合» de la pasiva 1 del 重装骑士 (respuesta del 2026-12-01): sus 20 s empiezan al cambiar de forma.
 
 Lo que estaba anotado por clase:
 - **Combate y enemigo** — **hecho en la fase 7**: el bucle 战斗事件 pasa a `CombateATB`; las cuentas atrás de
@@ -528,6 +542,9 @@ Lo que estaba anotado por clase:
 - **前线装甲** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 前线装甲 — hecho»).
 - **狂战士** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 狂战士 — hecho»): su habilidad 1 dura
   15 s con los ataques que quepan (en eljuego.py, los 2 ataques siguientes: no hace falta 狂战士攻击了一次()).
+- **重装骑士** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 重装骑士 — hecho»): 转守为攻 vale 5 s
+  (en eljuego.py, el turno siguiente del enemigo), 不倒城墙 15 s (3 turnos del enemigo) y 专一 20 s desde el cambio de forma
+  (el turno del cambio y el siguiente); su escudo dura 15 s.
 - **Tanque**, **Asesino** y **荆棘盾兵** — **hechos en la fase 9** (sección «Fase 9 — … — hecha»): la habilidad 2
   del Tanque vale 10 s; la pasiva 2 del Asesino, 5 s en el enemigo del crítico; la habilidad 2 del 荆棘盾兵, 15 s,
   y su pasiva 1 se enfría 20 s; los escudos de los dos duran 15 s; la revisión de la IA de nivel 5 va en cada
@@ -599,6 +616,20 @@ queda para siempre.
   - efecto de líder: cada compañero en pie por separado, en veintenas completas;
   - el aviso del robo de vida («>> 吸血恢复了…») no sale nunca en la interfaz del jugador: solo por la señal de depuración.
 
+- **2026-12-01 — 重装骑士 en tiempo real** (respuestas del usuario, `DISENO_ATB.md`, «重装骑士 en tiempo real (fase 10)»; solo
+  existe en el combate en tiempo real, así que no se parchea nada en `comparar.py`):
+  - stats fijos al hacer el 转职 (S1): 80 / 100 / 100 (en eljuego.py, los % de 转职数值改动: 75 / 78 / 58,5 desde el 战士);
+    sección 转职固定数值 de datos_atb.json;
+  - las formas: defensa de 防御形态 **+75 %** (el PDF, S3; en eljuego.py, +50 %) y ataque de 攻击形态 **+75 %** (cambio del
+    usuario; en eljuego.py y en el PDF, +50 %); velocidad −20 % / +20 % y odio base +20 % / −20 % (el PDF; en eljuego.py
+    no hay). **descripciones_habilidades.json corregido** en los tres idiomas (la frase de la pasiva avanzada, en los 6
+    niveles). Los % van, como en eljuego.py, sobre todo el ataque o la defensa (base + extras);
+  - escudo de 15 s (cambiar de forma no lo quita); 转守为攻 de 5 s; 不倒城墙 de 15 s; 专一 de 20 s desde el cambio de forma;
+  - efecto de líder: +15 % de daño hecho (防御形态) o −15 % de daño recibido (攻击形态) a los compañeros en pie, sumados a
+    sus bonos y reducciones, en el acto al cambiar de forma;
+  - la IA de nivel 5 no sabe nada de él (se hará con la IA nueva, fase 11): en 攻击形态 no cuenta sus habilidades ni le
+    aplica las contramedidas del original.
+
 - **2026-11-29 — daño verdadero: también se salta el escudo** (respuesta del usuario a las dudas H27 y R5 de
   `ENEMIGOS.md`: «daño verdadero ignora defensa y escudo», en los dos bandos; las reducciones de daño sí le valen, R6). En
   eljuego.py, y en el port de ahora, el escudo lo para (`Combate.dano_extra_al_enemigo()`: «primero su escudo»; p. ej.,
@@ -643,7 +674,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder — **hecha (2026-11-22)**: sección «Fase 9 — … — hecha» | L1–L3 |
-| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho» | S1–S5 (S1 y S3 contestadas para el 前线装甲; S1 para el 狂战士) |
+| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho»; **重装骑士 hecho (2026-12-02)**: sección «Fase 10, 重装骑士 — hecho» | S1–S5 (S1 contestada para el 前线装甲, el 狂战士 y el 重装骑士; S3, contestada) |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
 | 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
@@ -680,7 +711,8 @@ muere el último de los demás monstruos, y nunca sale solo en un combate. Eso c
 `atb/encuentros.gd` (anotado en `DISENO_ATB.md`). Luego pidió **seguir con las clases: siguiente, el 重装骑士**. Los 45
 enemigos que faltan llegarán en su PDF, cuando los diseñe, y se meten igual (dudas desde H50 y R11). Implementar las
 habilidades enemigas sigue yendo con todas, con la IA nueva (fase 11) o justo antes. Mientras tanto, la «IA de nivel 5»
-de cada clase se apoya en la IA de ahora, que se tirará: con el 重装骑士 hay que decidir si se hace su parte.
+de cada clase se apoya en la IA de ahora, que se tirará: con el 重装骑士, el usuario decidió **dejar la suya para la fase
+11** (sus reglas del original, en «Fase 10, 重装骑士 — hecho»); con las clases que faltan, lo mismo salvo que diga otra cosa.
 
 Para la fase 10, de lo anotado antes (el 前线装甲 y el 狂战士 ya están; para las demás valen además los ganchos que
 añadieron: ver «Convenciones», «Ganchos de la fase 10» del uno y del otro —la velocidad que cambia, lo que gana el propio
@@ -691,9 +723,9 @@ valiendo; lo que cuenta turnos en `fin_de_turno()` se cuenta en segundos en `ava
 escudo que dura usa `duracion_escudo()` / `escudo_ganado()` (商人 10 s, 重装骑士 15 s); un área, `duelos_alrededor()`;
 las avanzadas se crean con `Jugador.evolucionar()` mientras no cambie el 转职 (duda S1); las del Asesino salen de
 su 突破 (`Jugador.asesino_evolucion`). Efectos de líder que faltan y qué gancho podrían usar (a decidir con cada
-clase): 前线装甲 (hecho: `defensa_para_companeros()`); 重装骑士 (+15 % de daño hecho o
-−15 % de daño recibido a los compañeros, según la forma: ganchos nuevos de bono/reducción para los compañeros; sus
-formas cambian además la velocidad, ±20 %: `velocidad_de_la_clase()`); 狂战士 (hecho: `ataque_del_propio_lider()` y
+clase): 前线装甲 (hecho: `defensa_para_companeros()`); 重装骑士 (hecho: `bono_dano_para_companeros()` y
+`reduccion_dano_para_companeros()`, repartidos en el acto al cambiar de forma; sus formas cambian además la velocidad y el
+odio: `velocidad_de_la_clase()`, `odio_de_la_clase()`); 狂战士 (hecho: `ataque_del_propio_lider()` y
 `velocidad_del_propio_lider()`); 虎杖悠仁 (se mejora a sí mismo según los compañeros caídos: el mismo patrón, con un
 gancho de crítico sobre el propio líder);
 拳脚武师 (cada ataque del equipo baja la defensa del objetivo, por capas con duración: como la pasiva 2 del 刺客, en
@@ -1392,6 +1424,62 @@ Decisiones mías, para que el usuario las corrija:
 
 Partes (un commit cada una): (1) datos, ganchos compartidos y diferencial; (2) la clase y sus pruebas; (3) escena, combates
 simulados y captura; (4) arreglos de la revisión; (5) docs.
+
+## Fase 10, 重装骑士 — hecho (2026-12-02)
+
+Los 5 puntos de la estructura, tal cual (el usuario la aprobó sin cambios: «Sí, adelante»), en tres commits (e971655,
+7447c8b, 67b8797) más el de la revisión y los docs. Sus respuestas están en `DISENO_ATB.md`, «重装骑士 en tiempo real (fase
+10)»: contestó tres con AskUserQuestion, cambió un valor (el ataque de 攻击形态, +75 %) y aceptó lo demás. Lo que se ve en el
+código no se repite aquí; las decisiones que no venían escritas:
+
+- **Solo en tiempo real**, como el 前线装甲 y el 狂战士: no está en `escena_prueba` ni en la diferencial.
+- **举盾 es la del 坦克** (`Tanque.ganar_escudo()`): el 坦克系加护盾 del original hace lo mismo, con los mismos textos.
+- **Nombres por forma**: el 技能名 de los avisos y los botones va con la forma de ahora; los avisos que nombran 转守为攻 o
+  不倒城墙 aunque ya haya cambiado (技能名(n, 形态='防御形态') del original) llevan esa expresión entera como variable (ver
+  «Convenciones»).
+- **El efecto de líder cambia en el acto**: el cambio de forma avisa con `Jugador.stats_cambiados` y `CombateATB` reparte
+  con esa señal, también en mitad del golpe de un enemigo.
+- **El enfriamiento tras 转攻为守** ya va con la velocidad de 防御形态; un cambio de forma por un golpe mientras se enfría
+  ajusta lo que le queda en el paso siguiente (el mecanismo del 狂战士).
+- **IA de nivel 5: no programada** (decisión del usuario: irá con la IA nueva, fase 11). La de ahora le ve solo el básico,
+  que es lo que hace el original en 防御形态. Las reglas del original, para entonces:
+  - 玩家最强一击 (líneas 2878–2883): en 攻击形态 añade 大力打击 (数值[5] % del ataque) si tiene 重装骑士_技能1消耗能量, 转攻为守
+    (数值[6]) siempre y 全力打击 (数值[7]) si 大招能用().
+  - 主动对策 (3135–3142): en 攻击形态, 敌人最痛的攻击(威胁), o la casilla 3 (变硬) si 该挡一下(威胁); frase «{敌人名字}趁你在
+    攻击形态（防御力低），不跟你客气！» (en es y en, escrita a mano en el original).
+  - 对策检查 (3185–3198): con 转守为攻 preparada (rama compartida con el 坦克, que ya está en
+    `Tanque.contramedida_al_revisar()`), si la jugada pega → 等一回合或者平A(), «{敌人名字}看穿了你的【{技能2名字}】……»
+    (技能名(2, 形态="防御形态")); si no, con 不倒城墙 activa y una jugada pesada (是重的招) → 等一回合或者平A(), «{敌人名字}在等你
+    的【{大招名字}】减伤过去……». Es un elif: con las dos a la vez, solo vale la primera.
+- **Revisión** (code-reviewer sobre 6a2fe0b..67b8797: fidelidad a eljuego.py y a las respuestas, combate por turnos,
+  reparto del efecto de líder y pruebas): **nada de confianza alta**. Arreglado: las comprobaciones de velocidad y de
+  ajustes de sus combates simulados podían salir de un 狂战士 del equipo; ahora los simulados las apuntan por clase. Se
+  queda como está, con su motivo:
+  - el efecto de líder se quita al acabar la acción en que cae el líder, no en el instante: hoy da igual (cada acción
+    enemiga pega a uno solo); con las áreas enemigas (fase 11) habrá que quitarlo también en el acto;
+  - la comprobación del reparto en los simulados pregunta a la propia clase lo que tiene que dar: no ve un número mal
+    puesto en la clase (eso lo ven las comprobaciones con números a mano).
+- **Visto en los combates simulados** (con el jugador automático; no es un fallo): 转守为攻 se pierde casi siempre sin daño
+  en sus 5 s (186 de 228 veces), porque los enemigos actúan cada 2,8–10 s según el piso y no siempre van a por él; por eso
+  llega poco a 攻击形态 (34 veces en 139 combates) y 全力打击 salió una sola vez. Se le comentó al usuario por si quiere
+  tocar el balance.
+- **Verificación**: `prueba_logica` 27.038 comprobaciones, sin `SCRIPT ERROR` (secciones «Tiempo real: nombres por forma,
+  odio de la clase, energía del básico y daño que da el líder», «重装骑士: 转职, datos, formas y la habilidad 1», «转守为攻,
+  转攻为守 y 专一», «不倒城墙, 全力打击, el básico y 快充», «velocidad, odio y efecto de líder» y «combates enteros con el
+  重装骑士 en el equipo»), con los números a mano: 转职 80 / 100 / 100 (vida 100 → 80; con 60, 40; con 10, 1); en 防御形态,
+  ataque 50, defensa 175, velocidad 80 y odio 120 (96 con un 荆棘盾兵 líder); en 攻击形态, 175 / 50 / 120 / 80 (64); 举盾
+  43,75 hasta 131,25, con 25 de energía y 15 s; 大力打击 131,25 × 0,75; 转守为攻 −25 % (20 × 150 / 325 × 0,75), el cambio a
+  攻击形态 y lo que le queda del enfriamiento, 5,25 s a 80 → 3,5 s a 120; 转攻为守 87,5 × 0,75 y su enfriamiento ya a 80
+  (6,25 s); 专一 +30 % (205) durante 20 s y otra vez con el otro stat; 不倒城墙 −35 % (−60 % con 转守为攻) durante 15 s, que se
+  acaba al cambiar de forma; 全力打击 175 × 0,75; 快充 +10; el líder, +15 % (25,875) y −15 % (× 0,85), en el acto al cambiar
+  de forma. Vistas en rojo: los ganchos rotos (16 fallos) y la clase con un esqueleto vacío (124). 139 combates simulados
+  con el 重装骑士 en equipos de 2–4 (120 y los que hicieron falta para verlo todo), sin estados imposibles ni «resources
+  still in use», y «misma semilla, mismo combate» con un 重装骑士 que cambia de velocidad mientras se enfría. Diferencial
+  sin ninguna diferencia: semilla 12 × 3.000 tras la parte 1 (5.531.918 valores) y semilla 13 × 3.000 sobre 67b8797
+  (5.617.640). `--auto` con el 重装骑士 de líder y capturas con `--captura` (a los 8 s y a los 24 s), sin errores.
+- **Pendiente, para la fase que toque**: las otras 3 clases (siguiente, 虎杖悠仁: las dudas S2, su vida, y S5, la velocidad
+  de su definitiva; su efecto de líder, con lo que gana el propio líder); la IA nueva (fase 11), con lo del 重装骑士 (arriba)
+  y el efecto de líder quitado en el acto cuando lleguen las áreas enemigas.
 
 ## Forma de trabajar (desde el 2026-11-20)
 
