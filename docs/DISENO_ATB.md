@@ -363,6 +363,45 @@ demás, propuestas de Claude que el usuario no cambió.
   (玩家最强一击, 主动对策, 对策检查 y sus frases) quedan apuntadas en `MIGRACION.md` para cuando se rehaga la de todas las
   clases con las habilidades enemigas nuevas.
 
+### 虎杖悠仁 (gagagugu) en tiempo real (fase 10), respuestas del 2026-12-02
+
+El usuario aceptó todas las propuestas de Claude sin cambios (S2, P8, G1–G11) y contestó cuatro preguntas con AskUserQuestion
+(en una no eligió la recomendada: los 2 s son de tiempo de juego). Lo de eljuego.py es del 虎杖 viejo (esquiva, energía, básico
+con crítico seguro): manda la descripción nueva de descripciones_habilidades.json.
+
+- **Stats** (S2): **manda el PDF**: al hacer el 转职, vida **125**, ataque 50 y defensa 50, fijos (转职固定数值 de datos_atb.json);
+  crítico 10 y daño crítico 150, de datos_juego.json.
+- **Nombre** (P8): **gagagugu**, igual en zh, es y en, en todo lo que ve el jugador, también en los textos que ya lo nombran con
+  名(); las claves internas (虎杖悠仁_…) no cambian.
+- **Críticos** (G1): todos sus golpes pueden ser críticos (básico, 右拳 y cada golpe de la definitiva) y todos activan la pasiva
+  avanzada. descripciones_habilidades.json corregido: «暴击率从10开始».
+- **El 20 % de la vida del enemigo** (G2): se suma al daño del golpe antes del crítico y de la defensa, con la vida de justo antes
+  del golpe (la que tiene, en el básico; la que le falta, en el 右拳).
+- **右拳** (G3): sin coste; sus +10 de energía, como los del básico, solo si acierta.
+- **赝拳** (G4): gasta la acción y su energía; el próximo golpe (básico, 右拳 o el primero de la definitiva) acierta y es crítico
+  seguro, y ese crítico solo cura; preparado, no se vuelve a usar (aviso, sin gastar nada); se pierde al acabar el combate.
+- **Pasiva 1** (G5): en todos sus golpes, como en eljuego.py (la tirada antes de la del acierto; el aviso en el registro). Se
+  salta solo la defensa: que el daño verdadero se salte también el escudo (R5) irá con todo el daño verdadero a la vez.
+- **Pasiva 2** (G6): cada 5 s de juego desde que empieza la batalla, sin condiciones (en eljuego.py, solo si no le habían dado
+  ese turno).
+- **Pasiva avanzada** (G7): como en eljuego.py con los números nuevos (cura el 20 % de lo que le falta, crítico ×1,25 hasta 95,
+  daño crítico +25 hasta 400, +10 de energía; para toda la partida); el combate nuevo (×0,8 con mínimo 1; −10 con mínimo 150)
+  baja el crítico también en el primero tras el 转职 (10 → 8).
+- **Avisos que solo dicen números** (G8): las curaciones y los cambios del crítico, solo en depuración.
+- **Definitiva** (G9, G10 y las cuatro preguntas): activarla contra un enemigo al alcance ya da el primer golpe; cada toque
+  siguiente, otro golpe al mismo enemigo. Se puede usar con **20 o más** (descripción corregida: «能量≥20»); cada golpe necesita
+  tener 20 y los gasta **solo si acierta** (un golpe fallado cuenta igual como uno de los cinco); la energía de sus críticos de
+  en medio cuenta para los siguientes; como mucho 5; el quinto acierta y es crítico seguro. Mientras se puede pulsar, el tiempo
+  del combate va a **¼** de lo que iba (S5; sobre el multiplicador del jugador) durante **2 s de tiempo de juego, en total**
+  desde que la activa (8 s de verdad a ×1). Se acaba al dar el quinto, al no tener energía para otro, al caer su enemigo o a los
+  2 s; mientras dura, no se mueve ni hace otra cosa (a los demás personajes sí se les puede mandar); su enfriamiento empieza al
+  acabar.
+- **Efecto de líder** (G11): cuentan los compañeros de este combate desde que caen; el tope es el 95 de su pasiva y cada punto de
+  crítico por encima da +10 de daño crítico; ese daño crítico de más no tiene el tope de 400 (va aparte de la pasiva). Su estado
+  enseña lo que gana de verdad: «队长效果:暴击率+X,暴击伤害+Y».
+- **IA de nivel 5** contra él: para la fase 11 (lo dijo el usuario en el prompt de la conversación); la de ahora le ve el básico
+  con su 20 %.
+
 ### Reglas de combate que salen de las habilidades enemigas (respuestas del 2026-11-29 y del 2026-12-01)
 
 El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que vale para todo el combate:
@@ -453,7 +492,8 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 - S1. Vida, ataque y defensa nuevos de 狂战士, 重装骑士, 荆棘盾兵, 前线装甲 y 虎杖悠仁: ¿son valores fijos
   (como hoy 虎杖 y 拳脚武师) que sustituyen a los porcentajes de 转职数值改动? **Contestada para el 前线装甲**
   (2026-11-22), **el 狂战士** (2026-11-23) **y el 重装骑士** (2026-12-01): sí, fijos. Para las demás, preguntar con cada una.
-- S2. 虎杖悠仁: vida 125 (PDF) frente a 100 (datos_juego.json, cambiado el 2026-11-16). ¿Manda el PDF?
+- ~~S2. 虎杖悠仁: vida 125 (PDF) frente a 100 (datos_juego.json, cambiado el 2026-11-16). ¿Manda el PDF?~~ **Contestada
+  el 2026-12-02**: sí, 125 (ver «虎杖悠仁 (gagagugu) en tiempo real (fase 10)»).
 - ~~S3. 前线装甲 (150 / 15) y 重装骑士 (defensa +75 %) contradicen a descripciones_habilidades.json (200 / 10,
   +50 %). ¿Manda el PDF y se corrige el JSON?~~ **Contestada**: para el 前线装甲 (2026-11-22), manda el PDF (JSON
   corregido); para el 重装骑士 (2026-12-01), también (+75 % de defensa en 防御形态), y el usuario sube además el ataque del
@@ -461,58 +501,9 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 - ~~S4. ¿Los enemigos tienen también velocidad y la usa alguna habilidad enemiga?~~ Velocidad sí (C1: 50 × (1 + piso/8));
   y la usan sus habilidades nuevas (2026-11-27, `ENEMIGOS.md`): 人多势众, 狗仗人势, 孤狼, 入魔, 畏战, 黏液, y bajan la del
   personaje 扔泥巴 y 虚速咒.
-- S5. Ralentizar el tiempo (definitiva del 虎杖, combos del 拳脚武师): ¿a qué velocidad? (Se pregunta al
-  portar esas clases.)
-
-**Para el 虎杖悠仁 (gagagugu), fase 10 (2026-12-02)**: dudas con la propuesta de Claude (el usuario contesta solo las que
-cambie). S5 y tres más de la definitiva van en preguntas aparte (AskUserQuestion). Lo de eljuego.py es del 虎杖 viejo
-(esquiva, energía, básico con crítico seguro): manda la descripción nueva de descripciones_habilidades.json.
-- S2 (vida). Propuesta: manda el PDF, **125**, como en las otras tres avanzadas: al hacer el 转职, vida 125, ataque 50 y
-  defensa 50 (los de ahora: el PDF no los cambia), fijos en 转职固定数值 de datos_atb.json; crítico 10 y daño crítico 150, de
-  datos_juego.json.
-- P8 (gagagugu). Propuesta: igual en zh, es y en, en todo lo que ve el jugador, también en los textos que ya lo nombran (la
-  pasiva pre-avanzada del 刺客: «可转职：【gagagugu】【拳脚武师】»), porque todos van por 名(). Las claves internas
-  (虎杖悠仁_…) no cambian. Va en datos_atb.json (los JSON del original no se tocan).
-- G1. ¿Qué golpes pueden ser críticos? (La pasiva avanzada dice «普攻的暴击率从10开始», copiado del 虎杖 viejo, en el que solo
-  pegaba el básico.) Propuesta: todos los suyos (básico, 右拳 y cada golpe de la definitiva), con su crítico, y todos activan
-  la pasiva avanzada.
-- G2. El 20 % de la vida del enemigo (la que tiene, en el básico; la que le falta, en el 右拳). Propuesta: se suma al daño
-  del golpe antes del crítico y de la defensa (como el daño extra del básico del 坦克), con la vida de justo antes del golpe.
-- G3. 右拳 (habilidad 1). Propuesta: sin coste; sus +10 de energía, como los del básico, solo si acierta.
-- G4. 赝拳 (habilidad 2). Propuesta: gasta la acción (la descripción no dice que no acabe el turno) y su energía; el próximo
-  golpe (básico, 右拳 o el primero de la definitiva) acierta y es crítico seguro, y ese crítico solo cura (no sube el
-  crítico ni el daño crítico ni da los +10 de energía); mientras esté preparado no se puede volver a usar (aviso, sin gastar
-  nada); se pierde al acabar el combate.
-- G5. Pasiva 1 (daño verdadero). Propuesta: en todos sus golpes, como en eljuego.py (la tirada antes de la del acierto; el
-  aviso «这一下变成了真实伤害！» en el registro). Se salta solo la defensa: que el daño verdadero se salte también el escudo
-  (R5) irá con todo el daño verdadero a la vez, con las habilidades enemigas.
-- G6. Pasiva 2 (cada 5 s). Propuesta: cada 5 s de juego desde que empieza la batalla, sin condiciones (en eljuego.py solo
-  curaba si no le habían dado ese turno; la descripción nueva no lo pone).
-- G7. Pasiva avanzada, como en eljuego.py con los números nuevos: cada crítico cura el 20 % de la vida que le falta, crítico
-  ×1,25 (tope 95), daño crítico +25 (tope 400) y +10 de energía, para el resto de la partida; pociones, amuletos y talentos
-  no le suben el crítico ni el daño crítico (eljuego.py tampoco le cuenta la pasiva pre-avanzada del 刺客). Duda: cada combate
-  nuevo, crítico ×0,8 (mínimo 1) y daño crítico −10 (mínimo 150): ¿también el primero tras el 转职 (10 → 8)? Propuesta: sí,
-  todos (en eljuego.py no se notaba porque el crítico empezaba en el mínimo).
-- G8. Avisos que solo dicen números (como el robo de vida del 狂战士): las dos curaciones (la del crítico y la de cada 5 s) y
-  los cambios del crítico (al criticar y al empezar combate). Propuesta: solo en depuración, nunca en el registro.
-- G9. Definitiva, cómo se juega. Propuesta: se activa contra un enemigo al alcance y eso ya es el primer golpe; cada toque
-  siguiente, otro golpe al mismo enemigo; uno que falla cuenta como uno de los cinco; el quinto acierta y es crítico seguro.
-  Se acaba al dar el quinto, al no quedarle energía para otro, al caer ese enemigo o al acabarse el tiempo de pulsar.
-  Mientras dura no se mueve ni hace otra cosa (a los demás personajes sí se les puede mandar); su enfriamiento empieza al
-  acabar.
-- G10. Definitiva, energía. Propuesta: se puede usar con 20 o más (la descripción dice «>20», pero cada 20 paga un golpe);
-  cada golpe necesita tener 20 en ese momento; como mucho 5 por definitiva; la energía que dan sus críticos en medio cuenta
-  para los siguientes. (Si cada golpe gasta sus 20 siempre o solo si acierta: pregunta aparte.)
-- G11. Efecto de líder. Propuesta: cuentan los compañeros de este combate desde que caen; el tope es el 95 de su pasiva, y
-  cada punto de crítico por encima da +10 de daño crítico; ese daño crítico de más (los +20 por caído y lo convertido) no
-  tiene el tope de 400 (va aparte de la pasiva); su estado: «队长效果:暴击率+X,暴击伤害+Y».
-- Preguntas aparte, **contestadas** con AskUserQuestion (2026-12-02): **S5**: mientras se puede pulsar, el tiempo del
-  combate va a **¼** de lo que iba (×0,25 sobre el multiplicador del jugador; valdría también para los combos del 拳脚武师);
-  los 2 s para pulsar son **de tiempo de juego** (no la recomendada: con el tiempo a ¼ duran 8 s de verdad a ×1, y cambian
-  con el multiplicador); cuentan **en total** desde que la activa; cada golpe gasta sus 20 **solo si acierta** (un golpe
-  fallado cuenta igual como uno de los cinco).
-- Ya decidido (prompt del usuario): la IA de nivel 5 contra él, para la fase 11. Lo del original (esquiva, básico con crítico
-  seguro) era del 虎杖 viejo; la IA de ahora le ve el básico con su 20 %.
+- ~~S5. Ralentizar el tiempo (definitiva del 虎杖, combos del 拳脚武师): ¿a qué velocidad? (Se pregunta al
+  portar esas clases.)~~ **Contestada el 2026-12-02** con el 虎杖: a ¼ de lo que iba; para los combos del 拳脚武师, lo
+  mismo salvo que el usuario diga otra cosa.
 
 **Para la IA**
 - A2. Números de la IA nueva: ¿cuánta vida es «poca» para retirarse?, ¿cuánto menos le influye el odio en

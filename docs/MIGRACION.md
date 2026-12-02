@@ -1534,9 +1534,9 @@ código no se repite aquí; las decisiones que no venían escritas:
 
 ## Fase 10, 虎杖悠仁 (gagagugu): estructura propuesta (2026-12-02)
 
-Con las dudas S2, P8 y G1–G11 de `DISENO_ATB.md` («Para el 虎杖悠仁…»; las propuestas, pendientes de que el usuario cambie
-alguna) y las cuatro de la definitiva ya contestadas (tiempo a ¼, 2 s de juego en total, 20 de energía solo si acierta).
-Solo en tiempo real, como las otras tres de la fase 10. El 虎杖 de eljuego.py es el viejo: de él se toma la pasiva avanzada
+Con las respuestas del usuario (`DISENO_ATB.md`, «虎杖悠仁 (gagagugu) en tiempo real (fase 10)»: aceptó las propuestas S2, P8 y
+G1–G11 y contestó las cuatro de la definitiva: tiempo a ¼, 2 s de juego en total, 20 de energía solo si acierta). Aprobada por
+el usuario sin cambios («Sí, adelante»). Solo en tiempo real, como las otras tres de la fase 10. El 虎杖 de eljuego.py es el viejo: de él se toma la pasiva avanzada
 (虎杖悠仁暴击了(), 虎杖悠仁新的战斗(), su rama de 更新最终数值()), la pasiva 1 (虎杖悠仁真实伤害()) y el 转职; lo demás, de la
 descripción nueva.
 
@@ -1603,6 +1603,61 @@ Decisiones mías, para que el usuario las corrija:
 
 Partes (un commit cada una): (1) datos, ganchos compartidos, `Jugador`, `Idioma` y diferencial; (2) la clase y sus pruebas;
 (3) escena, combates simulados y captura; (4) arreglos de la revisión; (5) docs.
+
+## Fase 10, 虎杖悠仁 (gagagugu) — hecho (2026-12-02)
+
+Los 5 puntos de la estructura, tal cual (el usuario la aprobó sin cambios: «Sí, adelante»), en tres commits (75fca97, 51536db,
+efcfa1c) más el de la revisión (3cabe0e) y los docs. Sus respuestas están en `DISENO_ATB.md`, «虎杖悠仁 (gagagugu) en tiempo real
+(fase 10)»: aceptó todas las propuestas y contestó cuatro con AskUserQuestion; en una no eligió la recomendada (los 2 s para
+pulsar son de tiempo de juego, no de reloj). Lo que se ve en el código no se repite aquí; las decisiones que no venían escritas:
+
+- **Solo en tiempo real**, como las otras tres de la fase 10: no está en `escena_prueba` ni en la diferencial (que sigue
+  comparando lo compartido; el nombre gagagugu se parchea también en el original, `aplicar_cambios_del_usuario()`).
+- **La definitiva, acción de varios toques**: la primera orden la activa y da el primer golpe; las siguientes pegan al mismo
+  enemigo (`enemigo_obligado()`: la escena pega con cada pulsación sin elegirlo); sigue lista (`sigue_lista_tras()`); los 2 s los
+  cuenta la clase en segundos de juego y el reloj va a ¼ (`ritmo_del_tiempo()`) para el trozo entero de `avanzar()` (en la
+  pantalla, un fotograma). Se acaba en el acto al dar el quinto o sin energía para otro; si cae su enemigo (también por un golpe
+  suyo) o se acaban los 2 s, en el paso siguiente, con `Duelo.gastar_la_accion` (lo encontró la revisión: el jefe de una derrota
+  de guion vuelve a 1 de vida y no cae). La misma semilla da el mismo combate vaya el reloj como vaya.
+- **La energía de cada golpe se gasta tras el golpe**, como las demás habilidades con coste del original: con la barra llena,
+  los +10 de un crítico no caben antes de gastar los 20.
+- **Avisos**: los que solo dicen números (las dos curaciones, los cambios del crítico al criticar y al empezar combate) van por
+  la señal de depuración; el del daño verdadero, en el registro (es el del original y no es un número).
+- **El efecto de líder se reparte también tras el tiempo** de las clases en cada paso (`CombateATB._paso()`): lo encontraron los
+  combates simulados (un 狂战士 líder y la curación de 喘口气, que cambia una vida fuera de una acción). Para las clases de antes
+  no cambia nada.
+- **El estado del líder** enseña lo que gana de verdad (`critico_del_lider_en_combate()`: con el tope de 95, lo que pasa va al
+  daño crítico; lo encontró la revisión).
+- **Pasiva 2**: cuenta desde que se tiene (en combate, desde que empieza la batalla); con la vida llena no cura ni avisa.
+- **El 20 % del básico** va por `dano_extra_basico()`: la IA de ahora lo ve con su básico. `IAEnemigo._esquiva_del_jugador()` (la
+  esquiva del 虎杖 viejo) se queda en 0, anotado.
+- **Revisión** (un revisor de encargo acotado sobre 074a471..efcfa1c: fidelidad, seguridad del código compartido, la definitiva y
+  las pruebas, con los números a mano recalculados): nada de gravedad alta ni media; tres de gravedad baja, los tres arreglados en
+  3cabe0e (el estado del líder con lo que gana de verdad; la definitiva contra el jefe de una derrota de guion; cortar el tiempo
+  de las clases si una acción que se acaba sola acaba el combate) y los dos huecos de prueba que vio, cubiertos.
+- **Verificación**: `prueba_logica` 27.358 comprobaciones, sin `SCRIPT ERROR` (secciones «Tiempo real: daño verdadero y crítico
+  seguro de la clase, combate nuevo, crítico del líder, tiempo lento y acciones de varios toques», «gagagugu (虎杖悠仁): datos,
+  nombre, combate nuevo, el básico (左拳) y el 右拳», «赝拳, pasivas 1 y 2, pasiva avanzada y combate nuevo», «la definitiva
+  (轮拳上阵), con el tiempo a ¼», «efecto de líder» y «combates enteros con gagagugu en el equipo»), con los números a mano: el
+  转职 125 / 50 / 50 con crítico 10 → 8 al empezar el combate; 左拳 (25 + 40) × 0,75 = 48,75; 右拳 (25 + 9,75) × 0,75; el 赝拳,
+  crítico seguro con tiradas de fallar (73,125) que solo cura (5); la pasiva avanzada 8 → 10, 150 → 175, +10, con sus topes (95,
+  400); la pasiva 1 a 65 sin defensa; la pasiva 2, 1,25 cada 5 s; el combate nuevo 50 → 40 y 175 → 165, 1,1 → 1 y 155 → 150; la
+  definitiva 14,0625 por golpe, 1 s de reloj = 0,25 s de juego, el fallo que no gasta pero cuenta, el crítico de en medio (80 +
+  10 − 20), el quinto con 1,75 y sus cuatro finales; el líder 8 + 5 = 13, 93,75 + 5 → 95 con 37,5 de daño crítico, y el 狂战士
+  líder que ve en el acto la curación de 喘口气. Vistas en rojo: los ganchos sin comportamiento (29 fallos), la clase con un
+  esqueleto vacío (84) y los arreglos de la revisión (6). 120 combates simulados con gagagugu en equipos de 2–4, sin estados
+  imposibles ni «resources still in use», en los que sale todo lo suyo (左拳 417, 右拳 124, 赝拳 133 y ya preparado 33, la
+  definitiva 99 con el quinto golpe 8 veces, daño verdadero 14; por depuración y nunca en el registro: curación del crítico 101,
+  crítico de la pasiva avanzada 68, 喘口气 190; de líder con su efecto en 28 combates, crítico por caídos en 6, tiempo lento en
+  13), y «misma semilla, mismo combate» con una definitiva (×1 en pasos de 1/60 s y ×3 en pasos de 1 s). Diferencial sin
+  ninguna diferencia: semilla 14 × 3.000 tras la parte 1 (5.563.712 valores), semilla 15 × 3.000 sobre efcfa1c (5.529.424) y
+  semilla 16 × 3.000 sobre 3cabe0e (5.426.932). `--auto` con gagagugu de líder (gana, con la definitiva golpe a golpe) y captura
+  con `--captura`, sin errores.
+- **Pendiente, para la fase que toque**: las otras 2 clases (siguiente, 拳脚武师: S1 para él; S5 ya contestada, el tiempo a ¼ en
+  sus combos salvo que el usuario diga otra cosa; sus combos «不结束回合» pueden usar el tiempo lento y `sigue_lista_tras()`; su
+  efecto de líder, capas de −10 % de defensa en el enemigo, como la pasiva 2 del 刺客); la IA nueva (fase 11) tendrá que saber de
+  su definitiva y del tiempo lento; R5 (el daño verdadero que se salta el escudo), también para su pasiva 1; con las pociones (fase
+  12), el reparto del efecto de líder en cada paso ya cubre las vidas que cambian con el tiempo.
 
 ## Forma de trabajar (desde el 2026-11-20)
 
