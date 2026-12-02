@@ -225,6 +225,10 @@ func _ready() -> void:
 		_probar_caballero_lider,
 		_probar_combates_atb_con_el_caballero,
 		_probar_ganchos_de_gagagugu,
+		_probar_gagagugu,
+		_probar_gagagugu_finta_y_pasivas,
+		_probar_gagagugu_definitiva,
+		_probar_gagagugu_lider,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -6987,6 +6991,379 @@ func _probar_ganchos_de_gagagugu() -> void:
 	asesino.extra_prob_critico = 20.0
 	asesino.actualizar_stats_finales()
 	_igual(asesino.prob_critico, 40.0, "el 刺客, con ellos: 20 + 20")
+
+
+## Fase 10: gagagugu (虎杖悠仁, avanzada del 刺客) en (0, 2) y un slime al lado, en (1, 2), tan lento que no actúa (100 s),
+## con 100 de energía y listo (velocidad 110: a los 4,55 s). Con `companeros`, otros personajes detrás (de
+## `clases_companeros`; si no, 战士) y, con `lider` ≥ 0, ese de líder con el efecto desbloqueado. Con `segundo_slime`, otro
+## slime en (0, 3), también al alcance. Sin pasivas desbloqueadas.
+func _banco_gagagugu(companeros: Array[Vector2i] = [], clases_companeros: Array[String] = [], lider: int = -1,
+		segundo_slime: bool = false) -> BancoATB:
+	var habilidades: Array = [HABILIDADES_BASICAS]
+	var esquinas: Array[Vector2i] = [Vector2i(1, 2)]
+	if segundo_slime:
+		habilidades.append(HABILIDADES_BASICAS)
+		esquinas.append(Vector2i(0, 3))
+	var b := BancoATB.new(habilidades, esquinas, Vector2i(0, 2), false, companeros, Jugador.CLASE_GAGAGUGU, clases_companeros)
+	for enemigo in b.enemigos:
+		enemigo.velocidad = 5.0
+	if lider >= 0:
+		b.combate.elegir_lider(b.personajes[lider])
+		b.personajes[lider].jugador.efecto_de_lider_desbloqueado = true
+	b.arrancar()
+	b.jugador.energia = 100.0
+	b.esperar(4.55)
+	b.leer(Idioma.ES)
+	b.leer_depuracion(Idioma.ES)
+	return b
+
+
+## Deja pasar `segundos` de juego aunque el tiempo vaya lento (a ×1, con el ritmo de ahora; en trozos de un paso).
+func _esperar_juego(b: BancoATB, segundos: float) -> void:
+	b.combate.multiplicador = 1.0
+	for i in roundi(segundos / CombateATB.PASO):
+		b.combate.avanzar(CombateATB.PASO / b.combate.ritmo_del_tiempo())
+
+
+## Fase 10: gagagugu en tiempo real: sus datos y su nombre, el 转职 en combate, el combate nuevo, el básico y el 右拳.
+func _probar_gagagugu() -> void:
+	_empezar("gagagugu (虎杖悠仁): datos, nombre, combate nuevo, el básico (左拳) y el 右拳")
+	var fila := Datos.tabla_atb(Datos.A_HABILIDADES, Jugador.CLASE_GAGAGUGU)
+	var esperados := {"普攻敌人当前生命值比例": 20.0, "技能1敌人已损失生命值比例": 20.0, "技能1获得能量": 10.0, "大招每次消耗能量": 20.0,
+			"大招最多次数": 5.0, "大招点击秒数": 2.0, "大招时间流速": 0.25, "被动2间隔秒数": 5.0}
+	for clave: String in esperados:
+		_igual(float(fila.get(clave, -1000.0)), esperados[clave], "技能 / 虎杖悠仁 / %s" % clave)
+	var del_lider := Datos.tabla_atb(Datos.A_LIDER, Jugador.CLASE_GAGAGUGU)
+	_igual([float(del_lider.get("每倒下一个队友暴击率", -1.0)), float(del_lider.get("每倒下一个队友暴击伤害", -1.0)),
+			float(del_lider.get("超出上限每点暴击伤害", -1.0))], [5.0, 20.0, 10.0], "efecto de líder: +5 / +20 por caído; 10 por punto de más")
+	var fijos := Datos.tabla_atb(Datos.A_EVOLUCION, Jugador.CLASE_GAGAGUGU)
+	_igual([float(fijos["最大生命值"]), float(fijos["基础攻击力"]), float(fijos["基础防御力"])], [125.0, 50.0, 50.0], "转职固定数值: 125 / 50 / 50 (S2)")
+	for seccion: String in [Datos.A_HABILIDADES, Datos.A_LIDER, Datos.A_EVOLUCION, Datos.A_NOMBRES]:
+		_cierto((Datos.atb[seccion]["出处"] as Dictionary).has(Jugador.CLASE_GAGAGUGU), "%s / 虎杖悠仁 tiene su referencia" % seccion)
+	# descripciones_habilidades.json con G1 (todo su crítico) y G10 (con 20 o más), en los 6 niveles y los tres idiomas.
+	for nivel in 6:
+		var definitiva := Idioma.descripcion_habilidad(Jugador.CLASE_GAGAGUGU, nivel, 3)
+		_cierto((definitiva[Idioma.ZH] as String).contains("能量≥20就可以使用") and (definitiva[Idioma.ES] as String).contains("con 20 de energía o más")
+				and (definitiva[Idioma.EN] as String).contains("with 20 or more energy"), "definitiva del nivel %d: con 20 o más" % nivel)
+		var avanzada := Idioma.descripcion_habilidad(Jugador.CLASE_GAGAGUGU, nivel, 6)
+		_cierto((avanzada[Idioma.ZH] as String).begins_with("暴击率从10开始") and (avanzada[Idioma.ES] as String).begins_with("La prob. de crítico empieza en 10")
+				and (avanzada[Idioma.EN] as String).begins_with("Crit rate starts at 10"), "pasiva avanzada del nivel %d: todo su crítico" % nivel)
+
+	# En combate: 125 / 50 / 50, velocidad 110, movimiento 20; el combate nuevo le baja el crítico (10 × 0,8 = 8).
+	var b := _banco_gagagugu()
+	var u := b.guerrero
+	var g := u.clase as Gagagugu
+	_cierto(g != null, "el gagagugu del combate es un Gagagugu (Registro)")
+	if g == null:
+		return
+	_igual(Idioma.nombre(b.jugador.clase, Idioma.ES), "gagagugu", "se llama gagagugu")
+	_igual([b.jugador.vida_maxima(), b.jugador.ataque, b.jugador.defensa, b.jugador.precision], [125.0, 50.0, 50.0, 95.0],
+			"vida 125, ataque 50, defensa 50 y la precisión del 刺客 (95)")
+	_igual([b.jugador.prob_critico, b.jugador.dano_critico], [8.0, 150.0], "combate nuevo: crítico 10 × 0,8 = 8; daño crítico 150 (su mínimo)")
+	_igual([u.velocidad, u.movimiento, u.alcance, u.odio_base], [110.0, 20.0, 10.0, 100.0], "velocidad, movimiento, alcance y odio del PDF")
+	_cierto(b.eventos.has("lista 虎杖悠仁 4.55"), "su primer enfriamiento, a 110: listo a los 4,55 s (%s)" % [b.eventos])
+	for accion: int in [Duelo.Accion.BASICO, Duelo.Accion.HABILIDAD_1, Duelo.Accion.DEFINITIVA]:
+		_cierto(b.combate.necesita_objetivo(u, accion), "la acción %d va contra un enemigo" % accion)
+	_cierto(not b.combate.necesita_objetivo(u, Duelo.Accion.HABILIDAD_2), "el 赝拳 es sobre sí mismo")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "", "sin nada, su estado vacío")
+
+	# 左拳 (nivel 0): 50 % de 50 + 20 % de la vida que tiene el slime (200) = 65; × 0,75; +10 de energía.
+	var slime := b.enemigos[0]
+	b.jugador.energia = 0.0
+	b.azar.guion([1], [99.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "左拳")
+	_igual(slime.enemigo.vida, 200.0 - 48.75, "(25 + 40) × 0,75 = 48,75")
+	_igual(b.jugador.energia, 10.0, "+10 de energía")
+	_igual(b.leer(Idioma.ZH), ["你使用了【左拳】！", "对史莱姆造成了49点伤害！"] as Array[String], "sus avisos")
+	_igual(u.enfriamiento, 5.0 / 1.1, "y su enfriamiento, a 110")
+	# 右拳 (nivel 0): 50 % de 50 + 20 % de la vida que le falta (48,75) = 34,75; × 0,75; +10 de energía; si falla, nada.
+	b.esperar(4.55)
+	b.azar.guion([1], [99.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, slime), "右拳")
+	_igual(slime.enemigo.vida, 151.25 - 34.75 * 0.75, "(25 + 9,75) × 0,75")
+	_igual(b.jugador.energia, 20.0, "+10 de energía")
+	_igual(b.leer(Idioma.ES), ["¡Usas【Puño Derecho】!", "¡Le haces 26 de daño a Slime!"] as Array[String], "sus avisos")
+	b.esperar(4.55)
+	b.azar.guion([100], [])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_1, slime), "右拳 que falla")
+	_igual(b.jugador.energia, 20.0, "no da energía")
+	_cierto(b.sin_tiradas_pendientes(), "básico y 右拳: las tiradas justas")
+
+
+## Fase 10: el 赝拳 del gagagugu, sus pasivas 1 y 2, la avanzada y el combate nuevo.
+func _probar_gagagugu_finta_y_pasivas() -> void:
+	_empezar("gagagugu: 赝拳, pasivas 1 y 2, pasiva avanzada y combate nuevo")
+	var b := _banco_gagagugu()
+	var u := b.guerrero
+	var g := u.clase as Gagagugu
+	if g == null:
+		_cierto(false, "el gagagugu del combate es un Gagagugu")
+		return
+	var slime := b.enemigos[0]
+	# 赝拳 (nivel 0: 20 de energía).
+	b.jugador.energia = 19.0
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "sin 20 de energía no se usa")
+	_igual(b.leer(Idioma.ZH), [">> 能量不足!（需要20点）"] as Array[String], "con el aviso del original")
+	_cierto(b.combate.puede_actuar(u), "ni gasta la acción")
+	b.jugador.energia = 50.0
+	_cierto(b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "赝拳")
+	_igual(b.jugador.energia, 30.0, "gasta 20")
+	_cierto(g.finta_preparada, "prepara el próximo golpe")
+	_igual(b.leer(Idioma.ES), ["¡Usas【Puño Fingido】! Tu próximo ataque acertará y será crítico seguro (solo activa la curación de la pasiva avanzada)"] as Array[String], "su aviso")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "赝拳:下次攻击一定暴击", "su estado")
+	_igual(u.enfriamiento, 5.0 / 1.1, "gasta la acción")
+	b.esperar(4.55)
+	_cierto(not b.combate.ordenar(u, Duelo.Accion.HABILIDAD_2), "preparado, no se vuelve a usar")
+	_igual(b.leer(Idioma.ES), [">> ¡El efecto de【Puño Fingido】sigue activo (tu próximo ataque será crítico seguro), ataca primero!"] as Array[String], "con su aviso")
+	_igual(b.jugador.energia, 30.0, "sin gastar")
+	# Con 25 de vida menos, el básico con tiradas de fallar (100) y de no criticar (99) acierta y es crítico: 65 × 1,5 × 0,75;
+	# cura el 20 % de 25 (5); el crítico no sube y la energía es solo la del básico.
+	b.jugador.vida = 100.0
+	b.azar.guion([100], [99.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "el básico tras el 赝拳")
+	_igual(slime.enemigo.vida, 200.0 - 73.125, "crítico seguro: 65 × 1,5 × 0,75")
+	_igual(b.jugador.vida, 105.0, "cura el 20 % de lo que le falta (25 → 5)")
+	_igual([b.jugador.prob_critico_base, b.jugador.dano_critico_base], [8.0, 150.0], "el crítico del 赝拳 no sube nada")
+	_igual(b.jugador.energia, 40.0, "solo la energía del básico")
+	_cierto(not g.finta_preparada, "se gasta")
+	_igual(b.leer(Idioma.ZH), ["你使用了【左拳】！", "暴击！", "对史莱姆造成了73点伤害！"] as Array[String], "en el registro, lo de siempre")
+	_igual(b.leer_depuracion(Idioma.ES), [">> Pasiva avanzada: ¡Recuperas 5 de vida!"] as Array[String], "la curación, solo por depuración")
+
+	# Un crítico de verdad (0 < 8): cura el 20 % de 20 (4), crítico 8 → 10, daño crítico 150 → 175 y +10 de energía.
+	b.esperar(4.55)
+	b.azar.guion([1], [0.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "un básico crítico")
+	_igual(slime.enemigo.vida, 126.875 - (25.0 + 126.875 * 0.2) * 1.5 * 0.75, "(25 + 25,375) × 1,5 × 0,75")
+	_igual(b.jugador.vida, 109.0, "cura el 20 % de lo que le falta (20 → 4)")
+	_igual([b.jugador.prob_critico_base, b.jugador.dano_critico_base], [10.0, 175.0], "crítico × 1,25 y daño crítico + 25, en los base")
+	_igual([b.jugador.prob_critico, b.jugador.dano_critico], [10.0, 175.0], "y en los de combate")
+	_igual(b.jugador.energia, 60.0, "+10 del crítico y +10 del básico")
+	_igual(b.leer_depuracion(Idioma.ZH), [">> 进阶被动恢复了4点生命值！", ">> 进阶被动：暴击率 8 → 10，暴击伤害 150 → 175，能量+10"] as Array[String],
+			"sus avisos, los del original, solo por depuración")
+	# Con sus topes: 90 → 95 (no 112,5) y 390 → 400; ya en ellos, no suben.
+	b.jugador.prob_critico_base = 90.0
+	b.jugador.dano_critico_base = 390.0
+	b.jugador.actualizar_stats_finales()
+	for vez in 2:
+		slime.enemigo.vida = 200.0
+		b.esperar(4.55)
+		b.azar.guion([1], [0.0])
+		_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "básico crítico (%d)" % vez)
+		_igual([b.jugador.prob_critico_base, b.jugador.dano_critico_base], [95.0, 400.0], "con sus topes, 95 y 400 (%d)" % vez)
+	b.leer(Idioma.ES)
+	b.leer_depuracion(Idioma.ES)
+
+	# Pasiva 1 (nivel 1: 2 %): la tirada antes de la del acierto; por debajo, daño verdadero (sin la defensa del slime).
+	b.jugador.prob_critico_base = 8.0
+	b.jugador.dano_critico_base = 150.0
+	b.jugador.actualizar_stats_finales()
+	b.jugador.pasiva_1_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 1)
+	slime.enemigo.vida = 200.0
+	b.esperar(4.55)
+	b.azar.guion([1], [1.0, 99.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "básico con la pasiva 1 (1 < 2)")
+	_igual(slime.enemigo.vida, 200.0 - 65.0, "daño verdadero: 65, sin defensa")
+	_igual(b.leer(Idioma.ZH), ["你使用了【左拳】！", "直击灵魂：这一下变成了真实伤害！（无视敌人的防御力）", "对史莱姆造成了65点伤害！"] as Array[String],
+			"con el aviso del original")
+	slime.enemigo.vida = 200.0
+	b.esperar(4.55)
+	b.azar.guion([1], [2.0, 99.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "básico con la pasiva 1 (2, no < 2)")
+	_igual(slime.enemigo.vida, 200.0 - 48.75, "con defensa")
+	b.leer(Idioma.ES)
+
+	# Pasiva 2 (nivel 1: 1 % de 125 = 1,25 cada 5 s de juego desde que se tiene), si le falta vida; su aviso, por depuración.
+	b.jugador.vida = 100.0
+	b.jugador.pasiva_2_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	b.esperar(4.95)
+	_igual(b.jugador.vida, 100.0, "a los 4,95 s, aún nada")
+	b.esperar(0.05)
+	_igual(b.jugador.vida, 101.25, "a los 5 s, +1,25")
+	_igual(b.leer_depuracion(Idioma.ZH), [">> 喘口气恢复了1点生命值！"] as Array[String], "por depuración")
+	b.esperar(5.0)
+	_igual(b.jugador.vida, 102.5, "y otra vez a los 10 s")
+	b.jugador.vida = 125.0
+	b.leer_depuracion(Idioma.ES)
+	b.esperar(5.0)
+	_igual(b.jugador.vida, 125.0, "con la vida llena, nada")
+	_igual(b.leer_depuracion(Idioma.ES), [] as Array[String], "ni aviso")
+	_igual(b.leer(Idioma.ES), [] as Array[String], "y nada en el registro")
+	_cierto(b.sin_tiradas_pendientes(), "赝拳 y pasivas: las tiradas justas")
+
+	# Combate nuevo (虎杖悠仁新的战斗(), antes de 清空战斗状态): crítico × 0,8 (mínimo 1), daño crítico − 10 (mínimo 150).
+	var j := Jugador.crear(Jugador.CLASE_GAGAGUGU)
+	var avisos: Array[Dictionary] = []
+	j.prob_critico_base = 50.0
+	j.dano_critico_base = 175.0
+	var c := CombateATB.new(AzarGuion.new())
+	c.depuracion.connect(func(texto: Dictionary, _quien: Unidad) -> void: avisos.append(texto))
+	c.anadir_personaje(j)
+	_igual([j.prob_critico_base, j.dano_critico_base, j.prob_critico], [40.0, 165.0, 40.0], "50 → 40 y 175 → 165")
+	_igual(avisos.size(), 1, "un aviso")
+	if avisos.size() == 1:
+		_igual(avisos[0][Idioma.ZH], ">> 进阶被动：新的战斗，暴击率 50 → 40，暴击伤害 175 → 165", "el del original, por depuración")
+	j.prob_critico_base = 1.1
+	j.dano_critico_base = 155.0
+	avisos.clear()
+	CombateATB.new(AzarGuion.new()).anadir_personaje(j)
+	_igual([j.prob_critico_base, j.dano_critico_base], [1.0, 150.0], "1,1 × 0,8 = 0,88 → 1 y 155 − 10 → 150: sus mínimos")
+	avisos.clear()
+	var tercero := CombateATB.new(AzarGuion.new())
+	tercero.depuracion.connect(func(texto: Dictionary, _quien: Unidad) -> void: avisos.append(texto))
+	tercero.anadir_personaje(j)
+	_igual([j.prob_critico_base, j.dano_critico_base], [1.0, 150.0], "en los mínimos no cambia")
+	_igual(avisos.size(), 0, "y no avisa")
+
+
+## Fase 10: la definitiva del gagagugu (轮拳上阵): golpe a golpe con el tiempo a ¼, la energía, el quinto golpe y cómo se
+## acaba.
+func _probar_gagagugu_definitiva() -> void:
+	_empezar("gagagugu: la definitiva (轮拳上阵), con el tiempo a ¼")
+	var b := _banco_gagagugu()
+	var u := b.guerrero
+	var g := u.clase as Gagagugu
+	if g == null:
+		_cierto(false, "el gagagugu del combate es un Gagagugu")
+		return
+	var slime := b.enemigos[0]
+	b.jugador.energia = 19.0
+	_cierto(not b.combate.accion_disponible(u, Duelo.Accion.DEFINITIVA), "con 19 de energía, no")
+	b.jugador.energia = 100.0
+	_cierto(b.combate.accion_disponible(u, Duelo.Accion.DEFINITIVA), "con 20 o más, sí")
+	# Primer golpe al activarla (nivel 0: 37,5 % de 50 = 18,75; × 0,75 = 14,0625), con sus 20 de energía.
+	b.azar.guion([1], [99.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "轮拳上阵")
+	_igual(slime.enemigo.vida, 200.0 - 14.0625, "el primer golpe")
+	_igual(b.jugador.energia, 80.0, "gasta 20")
+	_igual(b.leer(Idioma.ZH), ["你使用了【轮拳上阵】！时间变慢了，2秒内可以接着出拳（最多5下）", "【轮拳上阵】第1下！", "对史莱姆造成了14点伤害！"] as Array[String],
+			"sus avisos")
+	_cierto(b.combate.puede_actuar(u), "sigue listo, sin enfriamiento")
+	_igual(b.combate.ritmo_del_tiempo(), 0.25, "el tiempo va a ¼")
+	_igual(b.combate.objetivos_al_alcance(u), [slime] as Array[Unidad], "solo contra el mismo slime")
+	for accion: int in [Duelo.Accion.BASICO, Duelo.Accion.HABILIDAD_1, Duelo.Accion.HABILIDAD_2]:
+		_cierto(not b.combate.accion_disponible(u, accion), "mientras, la acción %d no" % accion)
+	_igual(b.combate.destinos(u), [] as Array[Vector2i], "ni moverse")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "轮拳上阵:还能打4下(还剩2秒)", "su estado")
+	var antes := b.combate.tiempo
+	b.combate.multiplicador = 1.0
+	b.combate.avanzar(1.0)
+	_igual(b.combate.tiempo - antes, 0.25, "1 s de reloj son 0,25 s de juego")
+	_igual(g.segundos_definitiva, 1.75, "y le quedan 1,75 s de juego")
+	# El segundo falla: no gasta energía, pero cuenta.
+	b.azar.guion([100], [])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "el segundo golpe, que falla")
+	_igual(b.jugador.energia, 80.0, "no gasta energía")
+	_igual(g.golpes_de_la_definitiva, 2, "pero cuenta")
+	# El tercero es crítico (0 < 8): 18,75 × 1,5 × 0,75; la pasiva avanzada (sin vida que curar): crítico 8 → 10, daño
+	# crítico 150 → 175, +10 de energía; luego gasta sus 20.
+	b.azar.guion([1], [0.0])
+	var vida_slime := slime.enemigo.vida
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "el tercero, crítico")
+	_igual(vida_slime - slime.enemigo.vida, 18.75 * 1.5 * 0.75, "18,75 × 1,5 × 0,75")
+	_igual(b.jugador.energia, 70.0, "80 + 10 − 20")
+	_igual([b.jugador.prob_critico, b.jugador.dano_critico], [10.0, 175.0], "con la pasiva avanzada")
+	# El cuarto, normal; el quinto acierta y es crítico aunque las tiradas digan que no, y la acaba.
+	b.azar.guion([1, 100], [99.0, 99.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "el cuarto")
+	vida_slime = slime.enemigo.vida
+	b.leer(Idioma.ES)
+	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "el quinto")
+	_igual(vida_slime - slime.enemigo.vida, 18.75 * 1.75 * 0.75, "crítico seguro: 18,75 × 1,75 × 0,75")
+	_igual(b.jugador.energia, 50.0 + 10.0 - 20.0, "su crítico da 10 y gasta 20")
+	_igual(b.leer(Idioma.ZH), ["【轮拳上阵】第5下！", "暴击！", "对史莱姆造成了25点伤害！", ">> 【轮拳上阵】结束了（打了5下），时间恢复正常。"] as Array[String],
+			"y se acaba")
+	_cierto(not g.definitiva_en_curso(), "ya no está en curso")
+	_igual(b.combate.ritmo_del_tiempo(), 1.0, "el tiempo vuelve a su ritmo")
+	_igual(u.enfriamiento, 5.0 / 1.1, "y empieza su enfriamiento")
+	_cierto(b.sin_tiradas_pendientes(), "la definitiva: las tiradas justas")
+
+	# Se acaba sin energía para otro golpe: con 40, dos que aciertan.
+	var e := _banco_gagagugu()
+	var slime_e := e.enemigos[0]
+	e.jugador.energia = 40.0
+	e.azar.guion([1, 1], [99.0, 99.0])
+	_cierto(e.combate.ordenar(e.guerrero, Duelo.Accion.DEFINITIVA, slime_e), "con 40: el primero")
+	_cierto(e.combate.puede_actuar(e.guerrero), "le quedan 20: sigue")
+	_cierto(e.combate.ordenar(e.guerrero, Duelo.Accion.DEFINITIVA, slime_e), "el segundo")
+	_igual(e.jugador.energia, 0.0, "sin energía")
+	_cierto(not (e.guerrero.clase as Gagagugu).definitiva_en_curso(), "se acaba")
+	_igual(e.guerrero.enfriamiento, 5.0 / 1.1, "con su enfriamiento")
+	_igual(e.leer(Idioma.ES)[-1], ">> 【Relevo de Puños】se acaba (2 golpes) y el tiempo vuelve a su ritmo.", "con su aviso")
+
+	# Se acaba con el tiempo: 2 s de juego (8 s de reloj a ×1) tras activarla; entonces empieza el enfriamiento.
+	var t := _banco_gagagugu()
+	t.azar.guion([1], [99.0])
+	_cierto(t.combate.ordenar(t.guerrero, Duelo.Accion.DEFINITIVA, t.enemigos[0]), "otra vez, un golpe")
+	t.leer(Idioma.ES)
+	t.combate.multiplicador = 1.0
+	t.combate.avanzar(7.8)
+	_cierto((t.guerrero.clase as Gagagugu).definitiva_en_curso(), "a los 7,8 s de reloj (1,95 de juego) sigue")
+	t.combate.avanzar(0.2)
+	_cierto(not (t.guerrero.clase as Gagagugu).definitiva_en_curso(), "a los 8 s (2 de juego) se acaba")
+	_igual(t.leer(Idioma.ZH), [">> 【轮拳上阵】结束了（打了1下），时间恢复正常。"] as Array[String], "con su aviso")
+	_igual(t.guerrero.enfriamiento, 5.0 / 1.1 - 0.05, "su enfriamiento empezó en ese paso")
+	_igual(t.combate.ritmo_del_tiempo(), 1.0, "y el tiempo vuelve a su ritmo")
+
+	# Se acaba si cae su enemigo: por un golpe suyo (sigue el otro slime) o por otro (en el paso siguiente).
+	var m := _banco_gagagugu([], [], -1, true)
+	var primero := m.enemigos[0]
+	primero.enemigo.vida = 10.0
+	m.azar.guion([1], [99.0])
+	_cierto(m.combate.ordenar(m.guerrero, Duelo.Accion.DEFINITIVA, primero), "un golpe que lo tumba")
+	_cierto(not (m.guerrero.clase as Gagagugu).definitiva_en_curso(), "se acaba")
+	_igual(m.guerrero.enfriamiento, 5.0 / 1.1, "con su enfriamiento")
+	_cierto(m.combate.fase == CombateATB.Fase.EN_CURSO, "y el combate sigue con el otro slime")
+	var o := _banco_gagagugu([], [], -1, true)
+	o.azar.guion([1], [99.0])
+	_cierto(o.combate.ordenar(o.guerrero, Duelo.Accion.DEFINITIVA, o.enemigos[0]), "otra definitiva")
+	_cierto(not o.combate.ordenar(o.guerrero, Duelo.Accion.DEFINITIVA, o.enemigos[1]), "contra el otro slime, no")
+	o.enemigos[0].enemigo.vida = 0.0
+	_esperar_juego(o, 0.05)
+	_cierto(not (o.guerrero.clase as Gagagugu).definitiva_en_curso(), "si su enemigo cae por otro, se acaba en el paso siguiente")
+	_igual(o.guerrero.enfriamiento, 5.0 / 1.1 - 0.05, "con su enfriamiento, que ya corre ese paso")
+	_cierto(o.combate.fase == CombateATB.Fase.EN_CURSO, "y el combate sigue")
+
+
+## Fase 10: el efecto de líder del gagagugu: crítico y daño crítico por cada compañero caído, con el tope de su pasiva.
+func _probar_gagagugu_lider() -> void:
+	_empezar("gagagugu: efecto de líder (crítico por cada compañero caído)")
+	var b := _banco_gagagugu([Vector2i(0, 4), Vector2i(0, 5)] as Array[Vector2i], [], 0)
+	var u := b.guerrero
+	var g := u.clase as Gagagugu
+	if g == null:
+		_cierto(false, "el gagagugu del combate es un Gagagugu")
+		return
+	_igual([g.critico_de_equipo, g.dano_critico_de_equipo], [0.0, 0.0], "sin caídos, nada")
+	b.personajes[1].jugador.vida = 0.0
+	b.esperar(0.05)
+	_igual([g.critico_de_equipo, g.dano_critico_de_equipo], [5.0, 20.0], "con un caído: +5 y +20")
+	_igual([g.prob_critico_en_combate(b.jugador), g.dano_critico_en_combate(b.jugador)], [13.0, 170.0], "crítico 8 + 5 y daño crítico 150 + 20")
+	_igual([b.jugador.prob_critico_base, b.jugador.dano_critico_base], [8.0, 150.0], "sus base, sin tocar")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "队长效果:暴击率+5,暴击伤害+20", "su estado lo dice")
+	_igual(b.personajes[2].clase.critico_de_equipo, 0.0, "al compañero en pie, nada")
+	# Lo que pasa del tope de su pasiva (95), +10 de daño crítico por punto.
+	b.jugador.prob_critico_base = 93.75
+	b.jugador.actualizar_stats_finales()
+	_igual([g.prob_critico_en_combate(b.jugador), g.dano_critico_en_combate(b.jugador)], [95.0, 150.0 + 20.0 + 37.5],
+			"93,75 + 5 → 95; los 3,75 de más, +37,5 de daño crítico")
+	b.personajes[2].jugador.vida = 0.0
+	b.esperar(0.05)
+	_igual([g.critico_de_equipo, g.dano_critico_de_equipo], [10.0, 40.0], "con dos: +10 y +40")
+	_igual([g.prob_critico_en_combate(b.jugador), g.dano_critico_en_combate(b.jugador)], [95.0, 150.0 + 40.0 + 87.5], "95; y 8,75 de más: +87,5")
+	_cierto(_efecto_de_lider_imposible(b.combate).is_empty(), "el reparto que miran los combates simulados, bien")
+	# Un crítico: la pasiva avanzada sube su crítico base sin contar lo del líder (93,75 × 1,25 → 95, su tope).
+	var slime := b.enemigos[0]
+	b.azar.guion([1], [0.0])
+	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "un básico crítico")
+	_igual([b.jugador.prob_critico_base, b.jugador.dano_critico_base], [95.0, 175.0], "sus base: 95 (el tope) y 175")
+	_igual([g.prob_critico_en_combate(b.jugador), g.dano_critico_en_combate(b.jugador)], [95.0, 175.0 + 40.0 + 100.0], "en combate, 95 y 315")
+	# Si cae él, se acaba lo suyo; al acabar el combate, también.
+	slime.enemigo.vida = 0.0
+	b.esperar(0.05)
+	_igual([g.critico_de_equipo, g.dano_critico_de_equipo], [0.0, 0.0], "al acabar, nada")
+	_cierto(b.sin_tiradas_pendientes(), "efecto de líder: las tiradas justas")
 
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
