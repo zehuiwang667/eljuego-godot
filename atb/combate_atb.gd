@@ -34,7 +34,9 @@ extends RefCounted
 ## tras cada acción (usar una habilidad o moverse), con la velocidad de ahora (Unidad.velocidad_actual(): la pasiva
 ## avanzada del 狂战士, lo que da el líder); si cambia mientras se enfría, lo que le queda se ajusta en el paso
 ## siguiente («cambia al momento», respuesta del usuario del 2026-11-23). Lo que en el original dura turnos dura 5 s por
-## turno (嗜血, el enfriamiento de 变硬); el 剧情杀 de una derrota de guion llega a los 30 s.
+## turno (嗜血, el enfriamiento de 变硬); el 剧情杀 de una derrota de guion llega a los 30 s. Un personaje puede pedir que el
+## tiempo vaya más lento (ritmo_del_tiempo(): la definitiva del gagagugu, a ¼): el reloj de juego corre a multiplicador ×
+## ritmo; lo que dura (también esos 2 s de la definitiva) se sigue contando en segundos de juego.
 ##
 ## En cada paso: corren los efectos con duración (los de los enemigos y los de las clases de los
 ## personajes, ClaseJugador.avanzar_tiempo(): lo que por turnos cuenta fin_de_turno(), que aquí no se
@@ -145,6 +147,8 @@ func anadir_personaje(jugador: Jugador) -> Unidad:
 	var unidad := Unidad.de_personaje(jugador, Registro.crear_clase(jugador.clase))
 	personajes.append(unidad)
 	_conectar_personaje(personajes.size() - 1)
+	# Como 战斗事件(): lo que su clase cambia al entrar en un combate nuevo (虎杖悠仁新的战斗()) y luego 清空战斗状态().
+	unidad.clase.al_empezar_el_combate(duelo_propio(unidad))
 	Duelo.limpiar_estado(jugador, unidad.clase)
 	return unidad
 
@@ -276,7 +280,8 @@ func avanzar(segundos_reales: float) -> void:
 		for segundos in range(antes - 1, _segundos_enteros(cuenta_atras) - 1, -1):
 			cuenta_atras_cambiada.emit(segundos)
 	elif fase == Fase.EN_CURSO:
-		_acumulado += segundos_reales * multiplicador
+		# El ritmo que pida alguien (la definitiva del gagagugu) vale para todo este trozo: en la pantalla, un fotograma.
+		_acumulado += segundos_reales * multiplicador * ritmo_del_tiempo()
 		while _acumulado >= PASO - MARGEN and fase == Fase.EN_CURSO:
 			_acumulado -= PASO
 			_paso()
@@ -284,6 +289,17 @@ func avanzar(segundos_reales: float) -> void:
 
 static func _segundos_enteros(segundos: float) -> int:
 	return ceili(segundos - MARGEN)
+
+
+## El ritmo al que tiene que ir ahora el tiempo del combate por lo que piden los personajes en pie
+## (ClaseJugador.ritmo_del_tiempo(): la definitiva del gagagugu lo pone a ¼ mientras se puede pulsar): el menor, sin
+## multiplicarse entre ellos; 1 si nadie pide nada. avanzar() lo aplica sobre el multiplicador; la pantalla lo puede
+## enseñar.
+func ritmo_del_tiempo() -> float:
+	var ritmo := 1.0
+	for personaje in personajes_en_pie():
+		ritmo = minf(ritmo, personaje.clase.ritmo_del_tiempo(duelo_propio(personaje)))
+	return ritmo
 
 
 func _empezar_batalla() -> void:
@@ -399,11 +415,13 @@ func accion_disponible(personaje: Unidad, accion: int) -> bool:
 	return accion != Duelo.Accion.DEFINITIVA or propio.definitiva_disponible()
 
 
-## Los enemigos vivos a los que llega un golpe de `personaje`.
+## Los enemigos vivos a los que llega un golpe de `personaje`. Si su clase tiene ahora un enemigo obligado
+## (ClaseJugador.enemigo_obligado(): la definitiva del gagagugu, golpe a golpe), solo ese.
 func objetivos_al_alcance(personaje: Unidad) -> Array[Unidad]:
+	var obligado := personaje.clase.enemigo_obligado(duelo_propio(personaje))
 	var al_alcance: Array[Unidad] = []
 	for enemigo in _vivas(enemigos):
-		if campo.alcanza(personaje, enemigo):
+		if (obligado == null or enemigo.enemigo == obligado) and campo.alcanza(personaje, enemigo):
 			al_alcance.append(enemigo)
 	return al_alcance
 
@@ -430,6 +448,9 @@ func ordenar(personaje: Unidad, accion: int, objetivo: Unidad = null) -> bool:
 	var duelo: Duelo
 	if necesita_objetivo(personaje, accion):
 		if objetivo == null or not enemigos.has(objetivo) or not objetivo.viva() or not campo.alcanza(personaje, objetivo):
+			return false
+		var obligado := personaje.clase.enemigo_obligado(duelo_propio(personaje))
+		if obligado != null and objetivo.enemigo != obligado:
 			return false
 		duelo = duelo_entre(personaje, objetivo)
 	elif objetivo != null:
@@ -566,6 +587,8 @@ func _repartir_efecto_de_lider() -> void:
 	var reduccion_dano := 0.0
 	var ataque_propio := 0.0
 	var velocidad_propia := 0.0
+	var critico_propio := 0.0
+	var dano_critico_propio := 0.0
 	if _lider_activo():
 		ataque = lider.clase.ataque_para_companeros(lider.jugador)
 		defensa = lider.clase.defensa_para_companeros(lider.jugador)
@@ -575,12 +598,16 @@ func _repartir_efecto_de_lider() -> void:
 		var companeros := companeros_del_lider()
 		ataque_propio = lider.clase.ataque_del_propio_lider(lider.jugador, companeros)
 		velocidad_propia = lider.clase.velocidad_del_propio_lider(lider.jugador, companeros)
+		critico_propio = lider.clase.critico_del_propio_lider(lider.jugador, companeros)
+		dano_critico_propio = lider.clase.dano_critico_del_propio_lider(lider.jugador, companeros)
 	for personaje in personajes:
 		if personaje == lider:
 			personaje.clase.ataque_de_equipo = ataque_propio
 			personaje.clase.defensa_de_equipo = 0.0
 			personaje.clase.bono_dano_de_equipo = 0.0
 			personaje.clase.reduccion_dano_de_equipo = 0.0
+			personaje.clase.critico_de_equipo = critico_propio
+			personaje.clase.dano_critico_de_equipo = dano_critico_propio
 			personaje.odio_de_equipo = 0.0
 			personaje.velocidad_de_equipo = velocidad_propia
 			continue
@@ -589,6 +616,8 @@ func _repartir_efecto_de_lider() -> void:
 		personaje.clase.defensa_de_equipo = defensa if recibe else 0.0
 		personaje.clase.bono_dano_de_equipo = bono_dano if recibe else 0.0
 		personaje.clase.reduccion_dano_de_equipo = reduccion_dano if recibe else 0.0
+		personaje.clase.critico_de_equipo = 0.0
+		personaje.clase.dano_critico_de_equipo = 0.0
 		personaje.odio_de_equipo = cambio_de_odio if recibe else 0.0
 		personaje.velocidad_de_equipo = 0.0
 
@@ -695,7 +724,7 @@ func probabilidades_de_objetivo(enemigo: Unidad) -> Array[float]:
 
 ## Para la pantalla: la línea de estado de un personaje, {zh, es, en} por efecto: los de su clase, lo que
 ## le queda a su escudo si se acaba con el tiempo y el efecto de líder: a un compañero, si el líder le da algo; al
-## líder, si gana algo él (el 狂战士).
+## líder, si gana algo él (el 狂战士, el gagagugu).
 func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 	var textos := personaje.clase.textos_estado(duelo_propio(personaje))
 	var clase := personaje.clase
@@ -706,6 +735,11 @@ func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 			textos.append(Idioma.formatear("队长效果:攻击力+{上色(数值文字(队长攻击力), '伤害')},速度+{数值文字(队长速度)}", {
 				"队长攻击力": clase.ataque_de_equipo,
 				"队长速度": personaje.velocidad_de_equipo,
+			}))
+		if clase.critico_de_equipo > 0.0 or clase.dano_critico_de_equipo > 0.0:
+			textos.append(Idioma.formatear("队长效果:暴击率+{上色(数值文字(队长暴击率), '暴击率')},暴击伤害+{上色(数值文字(队长暴击伤害), '暴击伤害')}", {
+				"队长暴击率": clase.critico_de_equipo,
+				"队长暴击伤害": clase.dano_critico_de_equipo,
 			}))
 	elif clase.ataque_de_equipo <= 0.0 and clase.defensa_de_equipo > 0.0:
 		textos.append(Idioma.formatear("队长效果:防御力+{上色(数值文字(队长防御力), '防御')}", {"队长防御力": clase.defensa_de_equipo}))
@@ -769,6 +803,7 @@ func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
 	duelo.contramedida_ia.connect(contramedida_ia.emit)
 	# Un Callable a un método de este objeto no lo ata (solo guarda quién es): el duelo puede tenerlo.
 	duelo.alrededor = _duelos_alrededor.bind(posicion)
+	duelo.gastar_la_accion = _gastar_la_accion_de.bind(posicion)
 	if enemigo != null:
 		var posicion_enemigo := enemigos.find(enemigo)
 		duelo.golpe_acertado.connect(_al_acertar.bind(posicion, posicion_enemigo))
@@ -782,6 +817,17 @@ func _al_decir_en_un_duelo(texto: Dictionary, posicion: int) -> void:
 
 func _al_depurar_en_un_duelo(texto: Dictionary, posicion: int) -> void:
 	depuracion.emit(texto, personajes[posicion])
+
+
+## Duelo.gastar_la_accion: la acción de varios toques del personaje de `posicion` se ha acabado sola (la definitiva del
+## gagagugu): empieza su enfriamiento y se mira lo de siempre, como tras cualquier acción. Si el combate ya no sigue, si ha
+## caído o si ya se está enfriando, nada.
+func _gastar_la_accion_de(posicion: int) -> void:
+	var personaje := personajes[posicion]
+	if fase != Fase.EN_CURSO or not personaje.viva() or not personaje.lista():
+		return
+	_gastar_accion(personaje)
+	estado_cambiado.emit()
 
 
 ## Duelo.duelos_alrededor(): los duelos del personaje de `posicion` con los enemigos en pie del cuadrado de

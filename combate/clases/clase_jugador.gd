@@ -29,6 +29,12 @@ var defensa_de_equipo: float = 0.0
 ## turnos es siempre 0. Se quita con 清空战斗状态.
 var bono_dano_de_equipo: float = 0.0
 var reduccion_dano_de_equipo: float = 0.0
+## Lo que gana el propio líder en crítico por cómo están sus compañeros (critico_del_propio_lider(),
+## dano_critico_del_propio_lider(): el gagagugu, por los caídos), en puntos de probabilidad y de daño crítico. Lo pone
+## CombateATB al repartir el efecto de líder; a los compañeros, nunca; por turnos, 0. La base lo suma en
+## prob_critico_en_combate() y dano_critico_en_combate(). Se quita con 清空战斗状态.
+var critico_de_equipo: float = 0.0
+var dano_critico_de_equipo: float = 0.0
 ## Tiempo real: los segundos que le quedan al escudo del personaje (0 = no tiene, o es de una clase cuyo
 ## escudo no se acaba). Lo pone escudo_ganado() y lo baja avanzar_tiempo(). Se quita con 清空战斗状态.
 var segundos_escudo: float = 0.0
@@ -80,9 +86,30 @@ func al_recibir_dano(_duelo: Duelo, _golpe: DanoRecibido) -> void:
 
 ## Parte de clase de 暴击判定以后(): tras cada golpe del jugador que podía ser crítico (los de
 ## Duelo.atacar_enemigo() con puede_criticar o critico_seguro), acierte o falle, después de los
-## mensajes del daño. `fue_critico` es 玩家刚才暴击了 (si falló, false). Lo usa el Asesino
-## (刺客攻击以后()); cuando se porte, también 虎杖悠仁 (虎杖悠仁暴击了()).
+## mensajes del daño. `fue_critico` es 玩家刚才暴击了 (si falló, false). Lo usan el Asesino
+## (刺客攻击以后()) y el gagagugu (虎杖悠仁暴击了()).
 func tras_decidir_critico(_duelo: Duelo, _fue_critico: bool) -> void:
+	pass
+
+
+## 虎杖悠仁真实伤害(): si el golpe que va a dar el personaje es daño verdadero por su clase (no cuenta la defensa del
+## enemigo; Duelo.atacar_enemigo() lo avisa si acierta). Se pregunta en cada golpe, antes de la tirada del acierto, como en
+## el original: la clase que tire un dado lo tira ahí. Por defecto, no (y sin tirar nada).
+func golpe_verdadero(_duelo: Duelo) -> bool:
+	return false
+
+
+## Si el golpe que puede ser crítico que va a dar ahora el personaje acierta y es crítico seguro por su clase (el 赝拳 del
+## gagagugu, «下次攻击必定暴击»), como el 一定暴击 del original. Duelo.atacar_enemigo() lo pregunta en cada golpe que puede
+## ser crítico; la clase se apunta que lo ha dado y lo gasta en tras_decidir_critico(). Por defecto, no.
+func critico_seguro_del_golpe(_duelo: Duelo) -> bool:
+	return false
+
+
+## Al entrar en un combate nuevo, justo antes de 清空战斗状态 (tiempo real: CombateATB.anadir_personaje()), como
+## 虎杖悠仁新的战斗() en 战斗事件(): lo que la clase cambia de un combate al siguiente (el gagagugu baja su crítico y su daño
+## crítico base). `duelo` es el del personaje consigo mismo. Por defecto, nada.
+func al_empezar_el_combate(_duelo: Duelo) -> void:
 	pass
 
 
@@ -186,14 +213,14 @@ func defensa_de_la_clase(jugador: Jugador) -> float:
 	return jugador.defensa
 
 
-## 战斗暴击率()
+## 战斗暴击率(): con lo que gana de crítico si es el líder (critico_de_equipo; 0 si no).
 func prob_critico_en_combate(jugador: Jugador) -> float:
-	return jugador.prob_critico
+	return jugador.prob_critico + critico_de_equipo
 
 
-## 战斗暴击伤害()
+## 战斗暴击伤害(): ídem con el daño crítico.
 func dano_critico_en_combate(jugador: Jugador) -> float:
-	return jugador.dano_critico
+	return jugador.dano_critico + dano_critico_de_equipo
 
 
 ## 普攻能暴击()
@@ -229,6 +256,21 @@ func sigue_lista_tras(_duelo: Duelo, _accion: int) -> bool:
 ## CombateATB lo llama justo después de la acción y antes de su enfriamiento. Por defecto, nada.
 func al_gastar_la_accion(_duelo: Duelo, _accion: int) -> void:
 	pass
+
+
+## Tiempo real: a qué ritmo tiene que ir ahora el tiempo de todo el combate por este personaje (1 = el de siempre; la
+## definitiva del gagagugu, ¼ mientras se puede pulsar). CombateATB.avanzar() usa el menor de los personajes en pie, sobre
+## el multiplicador. Por defecto, 1.
+func ritmo_del_tiempo(_duelo: Duelo) -> float:
+	return 1.0
+
+
+## Tiempo real: el enemigo contra el que tiene que ir la próxima acción del personaje (la definitiva del gagagugu va golpe a
+## golpe contra el mismo); null = el que se elija. CombateATB.objetivos_al_alcance() solo ofrece ese y CombateATB.ordenar()
+## no cumple una orden contra otro. Una acción así, que dura varios toques, deja al personaje listo con sigue_lista_tras()
+## y, si se acaba sola, empieza su enfriamiento con Duelo.gastar_la_accion. Por defecto, null.
+func enemigo_obligado(_duelo: Duelo) -> Enemigo:
+	return null
 
 
 ## Daño que el ataque básico suma al del ataque (坦克普攻额外伤害()).
@@ -329,8 +371,9 @@ func contramedida_al_revisar(_ia: IAEnemigo, _casilla: Enemigo.Casilla, _amenaza
 # en pie y lo tenga desbloqueado (Jugador.efecto_de_lider_desbloqueado). Los *_para_companeros(), solo para
 # sus compañeros; los *_del_propio_lider(), para él (el 狂战士). Los de valores (ataque, defensa, odio,
 # velocidad, bono y reducción de daño) los reparte CombateATB tras cada acción y cuando cambian los stats de alguien
-# (ataque_de_equipo, defensa_de_equipo, bono_dano_de_equipo, reduccion_dano_de_equipo, Unidad.odio_de_equipo,
-# Unidad.velocidad_de_equipo); los otros dos, en el momento: el reparto de cada golpe a un compañero
+# (ataque_de_equipo, defensa_de_equipo, bono_dano_de_equipo, reduccion_dano_de_equipo, critico_de_equipo,
+# dano_critico_de_equipo, Unidad.odio_de_equipo, Unidad.velocidad_de_equipo); los otros dos, en el momento: el reparto de
+# cada golpe a un compañero
 # (Duelo.atacar_jugador()) y la reacción a sus críticos.
 # ---------------------------------------------------------------------------------------------
 
@@ -384,6 +427,17 @@ func ataque_del_propio_lider(_jugador: Jugador, _companeros: Array[Jugador]) -> 
 
 ## Ídem con la velocidad (va a su Unidad.velocidad_de_equipo). Por defecto, nada.
 func velocidad_del_propio_lider(_jugador: Jugador, _companeros: Array[Jugador]) -> float:
+	return 0.0
+
+
+## Ídem con el crítico, en puntos de probabilidad (va a su critico_de_equipo). Por defecto, nada. (El gagagugu: por los
+## compañeros caídos.)
+func critico_del_propio_lider(_jugador: Jugador, _companeros: Array[Jugador]) -> float:
+	return 0.0
+
+
+## Ídem con el daño crítico (va a su dano_critico_de_equipo). Por defecto, nada.
+func dano_critico_del_propio_lider(_jugador: Jugador, _companeros: Array[Jugador]) -> float:
 	return 0.0
 
 

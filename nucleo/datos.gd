@@ -36,6 +36,9 @@ const A_EQUIPO := "队伍"  ## El equipo del jugador: cuántos personajes como m
 const A_LIDER := "队长效果"  ## Los números del efecto de líder de cada clase (una fila por clase).
 const A_HABILIDADES := "技能"  ## Lo que duran en segundos y el área de las habilidades de cada clase (una fila por clase).
 const A_EVOLUCION := "转职固定数值"  ## Vida, ataque y defensa base fijos que da el 转职 a una avanzada (una fila por clase).
+## Nombres que el usuario cambió en lo que ve el jugador (虎杖悠仁 → gagagugu): por nombre del original, [zh, es, en]. Idioma
+## los pone encima de 名字翻译表 y 中文显示名字表.
+const A_NOMBRES := "名字"
 const A_TEXTOS := "文本"  ## Textos nuevos {zh, es, en} (los lee Idioma junto con textos.json).
 
 var juego: Dictionary = {}

@@ -16,8 +16,9 @@ enum Ranura { BASICO, HABILIDAD_1, HABILIDAD_2, DEFINITIVA, PASIVA_1, PASIVA_2 }
 const CLASE_GUERRERO := "战士"
 const CLASE_TANQUE := "坦克"
 const CLASE_ASESINO := "刺客"
-## Las dos avanzadas del Asesino; su 突破 apunta cuál le toca (comprobar_evolucion_asesino()).
-const CLASE_IDATORI := "虎杖悠仁"
+## Las dos avanzadas del Asesino; su 突破 apunta cuál le toca (comprobar_evolucion_asesino()). La del crítico se llama
+## gagagugu en todo lo que ve el jugador (名字 de datos_atb.json); su nombre en los datos sigue siendo 虎杖悠仁.
+const CLASE_GAGAGUGU := "虎杖悠仁"
 const CLASE_ARTISTA_MARCIAL := "拳脚武师"
 ## Las dos avanzadas del Tanque.
 const CLASE_ESCUDERO_ESPINAS := "荆棘盾兵"
@@ -110,7 +111,7 @@ var efecto_de_lider_desbloqueado: bool = false
 ## 刺客连续暴击: críticos seguidos. Un golpe que podía ser crítico y no lo fue (o falló) lo pone a 0.
 var asesino_criticos_seguidos: int = 0
 ## 刺客突破: la avanzada cuya condición cumplió antes en esta partida ("" = ninguna todavía;
-## CLASE_IDATORI o CLASE_ARTISTA_MARCIAL). Una vez apuntada ya no cambia. La usará el 转职.
+## CLASE_GAGAGUGU o CLASE_ARTISTA_MARCIAL). Una vez apuntada ya no cambia. La usará el 转职.
 var asesino_evolucion: String = ""
 
 ## 当前技能等级: los números de las habilidades con los niveles actuales. Qué significa cada
@@ -162,10 +163,11 @@ static func clase_original(clase_zh: String) -> String:
 ## (满级再升级(), sin portar), con el dinero ya cobrado. Solo fuera de combate: Combate crea su
 ## ClaseJugador al construirse. Los niveles de las habilidades se quedan; cambian la tabla de
 ## números y los nombres (actualizar_habilidades()).
-##   · 虎杖悠仁 y 拳脚武师 (las del Asesino): vida máxima, ataque, defensa, crítico y daño crítico base
+##   · 虎杖悠仁 (gagagugu) y 拳脚武师 (las del Asesino): vida máxima, ataque, defensa, crítico y daño crítico base
 ##     pasan a valer sus 虎杖悠仁_X / 拳脚武师_X. 拳脚武师 se queda además sin energía (no la usa).
-##   · Las que tienen fila en 转职固定数值 de datos_atb.json (cambio del usuario, respuesta S1 del 2026-11-22;
-##     hoy el 前线装甲): vida máxima, ataque y defensa base pasan a valer los de esa fila.
+##   · Las que tienen fila en 转职固定数值 de datos_atb.json (cambio del usuario, respuestas S1 y S2; hoy el 前线装甲, el
+##     狂战士, el 重装骑士 y el gagagugu): vida máxima, ataque y defensa base pasan a valer los de esa fila (al gagagugu, encima
+##     de lo suyo: su crítico y su daño crítico siguen siendo los de 虎杖悠仁_X).
 ##   · Las demás (转职数值改动()): vida máxima, ataque y defensa base cambian el % de sus
 ##     X_生命值改动 / X_攻击力改动 / X_防御力改动. Lo que suman los amuletos (los extras) no cambia.
 ##   · El básico pasa a dar la energía de 进阶职业_普攻获得能量.
@@ -179,7 +181,8 @@ func evolucionar(nueva_clase: String) -> void:
 		push_error("Jugador.evolucionar(): «%s» no es una clase avanzada de «%s»" % [nueva_clase, clase])
 		return
 	var vida_max_antes := vida_maxima()
-	if nueva_clase == CLASE_IDATORI or nueva_clase == CLASE_ARTISTA_MARCIAL:
+	var con_fijos := Datos.hay_atb(Datos.A_EVOLUCION, nueva_clase)
+	if nueva_clase == CLASE_GAGAGUGU or nueva_clase == CLASE_ARTISTA_MARCIAL:
 		vida_max_base = Datos.num(Datos.S_CLASES, nueva_clase + "_最大生命值")
 		ataque_base = Datos.num(Datos.S_CLASES, nueva_clase + "_基础攻击力")
 		defensa_base = Datos.num(Datos.S_CLASES, nueva_clase + "_基础防御力")
@@ -187,15 +190,15 @@ func evolucionar(nueva_clase: String) -> void:
 		dano_critico_base = Datos.num(Datos.S_CLASES, nueva_clase + "_基础暴击伤害")
 		if nueva_clase == CLASE_ARTISTA_MARCIAL:
 			energia = 0.0
-	elif Datos.hay_atb(Datos.A_EVOLUCION, nueva_clase):
+	elif not con_fijos:
+		vida_max_base = vida_max_base * (1.0 + Datos.num(Datos.S_CLASES, nueva_clase + "_生命值改动") / 100.0)
+		ataque_base = ataque_base * (1.0 + Datos.num(Datos.S_CLASES, nueva_clase + "_攻击力改动") / 100.0)
+		defensa_base = defensa_base * (1.0 + Datos.num(Datos.S_CLASES, nueva_clase + "_防御力改动") / 100.0)
+	if con_fijos:
 		var fijos := Datos.tabla_atb(Datos.A_EVOLUCION, nueva_clase)
 		vida_max_base = float(fijos["最大生命值"])
 		ataque_base = float(fijos["基础攻击力"])
 		defensa_base = float(fijos["基础防御力"])
-	else:
-		vida_max_base = vida_max_base * (1.0 + Datos.num(Datos.S_CLASES, nueva_clase + "_生命值改动") / 100.0)
-		ataque_base = ataque_base * (1.0 + Datos.num(Datos.S_CLASES, nueva_clase + "_攻击力改动") / 100.0)
-		defensa_base = defensa_base * (1.0 + Datos.num(Datos.S_CLASES, nueva_clase + "_防御力改动") / 100.0)
 	energia_por_basico = float(Datos.lista(Datos.S_GENERAL, "进阶职业_普攻获得能量")[posicion])
 	clase = nueva_clase
 	vida = maxf(1.0, vida + (vida_maxima() - vida_max_antes))
@@ -227,6 +230,11 @@ func actualizar_stats_finales() -> void:
 	if pre_avanzada_desbloqueada and _es_del_linaje(CLASE_ASESINO):
 		prob_critico += Datos.num(Datos.S_CLASES, "准进阶被动_暴击率提升")
 	dano_critico = dano_critico_base + extra_dano_critico
+	if clase == CLASE_GAGAGUGU:
+		# Rama 虎杖悠仁 de 更新最终数值(): su crítico y su daño crítico son solo los base (los que sube y baja su pasiva
+		# avanzada): ni amuletos, ni pociones, ni talentos, ni la pasiva pre-avanzada del 刺客.
+		prob_critico = prob_critico_base
+		dano_critico = dano_critico_base
 	suerte = suerte_base + extra_suerte
 	vida = minf(vida, vida_maxima())
 	# 检查刺客突破() mira 战斗暴击率(). Aquí basta prob_critico: esto solo se llama fuera de combate o
@@ -244,7 +252,7 @@ func comprobar_evolucion_asesino(prob_critico_en_combate: float) -> void:
 	if clase != CLASE_ASESINO or not asesino_evolucion.is_empty():
 		return
 	if prob_critico_en_combate >= Datos.num(Datos.S_CLASES, "刺客突破_暴击率"):
-		asesino_evolucion = CLASE_IDATORI
+		asesino_evolucion = CLASE_GAGAGUGU
 	elif asesino_criticos_seguidos >= Datos.entero(Datos.S_CLASES, "刺客突破_连续暴击"):
 		asesino_evolucion = CLASE_ARTISTA_MARCIAL
 

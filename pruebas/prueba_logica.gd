@@ -224,6 +224,7 @@ func _ready() -> void:
 		_probar_caballero_definitivas,
 		_probar_caballero_lider,
 		_probar_combates_atb_con_el_caballero,
+		_probar_ganchos_de_gagagugu,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -372,7 +373,14 @@ func _probar_textos() -> void:
 	_igual(Idioma.nombre("战士", Idioma.ES), "Guerrero", "nombre en español")
 	_igual(Idioma.nombre("战士", Idioma.EN), "Warrior", "nombre en inglés")
 	_igual(Idioma.nombre("战士", Idioma.ZH), "战士", "nombre en chino")
-	_igual(Idioma.nombre("虎杖悠仁", Idioma.ZH), "狐战犹人", "nombre que el chino enseña distinto")
+	# 虎杖悠仁 se llama gagagugu en los tres idiomas (名字 de datos_atb.json, encima de 中文显示名字表 y 名字翻译表).
+	_igual([Idioma.nombre("虎杖悠仁", Idioma.ZH), Idioma.nombre("虎杖悠仁", Idioma.ES), Idioma.nombre("虎杖悠仁", Idioma.EN)],
+			["gagagugu", "gagagugu", "gagagugu"], "gagagugu, el nombre que cambió el usuario, en los tres idiomas")
+	_igual(Idioma.nombre("拳脚武师", Idioma.ZH), "拳脚武师", "los demás, como estaban")
+	var pre_avanzada_del_asesino := Idioma.formatear("暴击率+{上色(准进阶被动_暴击率提升, '暴击率')}。可转职：【{名('虎杖悠仁')}】【拳脚武师】（怎么转职要靠自己发现）",
+			{"准进阶被动_暴击率提升": 20})
+	_cierto((pre_avanzada_del_asesino[Idioma.ZH] as String).contains("【gagagugu】") and (pre_avanzada_del_asesino[Idioma.ES] as String).contains("【gagagugu】")
+			and (pre_avanzada_del_asesino[Idioma.EN] as String).contains("【gagagugu】"), "y los textos que ya lo nombran con 名() (%s)" % [pre_avanzada_del_asesino])
 	_igual(Idioma.nombre("no existe", Idioma.ES), "no existe", "nombre desconocido se deja igual")
 
 	var nombre_del_enemigo := func(_argumentos: Array, codigo: String) -> String:
@@ -1248,7 +1256,7 @@ func _probar_evolucion_del_asesino() -> void:
 	_igual(j2.asesino_evolucion, "", "con 80 todavía no")
 	otro.azar.guion([100], [])
 	otro.combate.accion_jugador(Combate.Accion.BASICO)
-	_igual(j2.asesino_evolucion, Jugador.CLASE_IDATORI, "con 100 de crítico de combate: 虎杖悠仁")
+	_igual(j2.asesino_evolucion, Jugador.CLASE_GAGAGUGU, "con 100 de crítico de combate: 虎杖悠仁")
 	_igual(otro.leer(Idioma.ES), ["¡Usas【Ataque básico】!", "...¡pero falla!", ">> La Próxima Seguro: no ha sido crítico, prob. de crítico +20 (3/3 capas, ahora 100)"] as Array[String], "sin ningún aviso más")
 	otro.turno_enemigo_en_blanco()
 	# Aunque el crítico quite las capas (y baje) y luego haga cuatro seguidos, ya no cambia.
@@ -1257,7 +1265,7 @@ func _probar_evolucion_del_asesino() -> void:
 		otro.combate.accion_jugador(Combate.Accion.BASICO)
 		otro.turno_enemigo_en_blanco()
 	_igual(j2.asesino_criticos_seguidos, 4, "cuatro críticos seguidos")
-	_igual(j2.asesino_evolucion, Jugador.CLASE_IDATORI, "ya apuntado, no cambia")
+	_igual(j2.asesino_evolucion, Jugador.CLASE_GAGAGUGU, "ya apuntado, no cambia")
 	_sin_tiradas_pendientes(otro, "crítico de 100")
 
 	# Fuera de combate cuenta el crítico de siempre (更新最终数值()); las otras clases no apuntan nada.
@@ -1267,7 +1275,7 @@ func _probar_evolucion_del_asesino() -> void:
 	_igual(fuera.asesino_evolucion, "", "con 99 de crítico, no")
 	fuera.extra_prob_critico = 80.0
 	fuera.actualizar_stats_finales()
-	_igual(fuera.asesino_evolucion, Jugador.CLASE_IDATORI, "con 100, al actualizar los stats: 虎杖悠仁")
+	_igual(fuera.asesino_evolucion, Jugador.CLASE_GAGAGUGU, "con 100, al actualizar los stats: 虎杖悠仁")
 	var guerrero := Jugador.crear(Jugador.CLASE_GUERRERO)
 	guerrero.extra_prob_critico = 100.0
 	guerrero.actualizar_stats_finales()
@@ -1336,13 +1344,14 @@ func _probar_evolucion() -> void:
 	_igual(caballero.defensa, 100.0, "defensa fija: 100")
 	_igual(caballero.energia_por_basico, 20.0, "el básico pasa a dar 20")
 
-	# Las del Asesino toman stats fijos: 虎杖悠仁 (vida 100, ataque 50, defensa 50, crítico 10, daño crítico
-	# 150; el básico da 10; cambio del usuario del 2026-11-16) y 拳脚武师 (70, 30, 65, 20, 150; el básico no da nada y pierde la energía).
-	var idatori := Jugador.crear(Jugador.CLASE_ASESINO)
-	idatori.evolucionar(Jugador.CLASE_IDATORI)
-	_igual([idatori.vida_maxima(), idatori.vida, idatori.ataque, idatori.defensa, idatori.prob_critico_base,
-			idatori.dano_critico_base, idatori.energia_por_basico], [100.0, 100.0, 50.0, 50.0, 10.0, 150.0, 10.0],
-			"虎杖悠仁: vida (80 → 100, llena), ataque, defensa, crítico, daño crítico y energía del básico")
+	# Las del Asesino toman stats fijos: 虎杖悠仁 (gagagugu: vida 125 —la del PDF, respuesta S2: fila de 转职固定数值—,
+	# ataque 50, defensa 50, crítico 10, daño crítico 150; el básico da 10; cambios del usuario del 2026-11-16 y del
+	# 2026-12-02) y 拳脚武师 (70, 30, 65, 20, 150; el básico no da nada y pierde la energía).
+	var gagagugu := Jugador.crear(Jugador.CLASE_ASESINO)
+	gagagugu.evolucionar(Jugador.CLASE_GAGAGUGU)
+	_igual([gagagugu.vida_maxima(), gagagugu.vida, gagagugu.ataque, gagagugu.defensa, gagagugu.prob_critico_base,
+			gagagugu.dano_critico_base, gagagugu.energia_por_basico], [125.0, 125.0, 50.0, 50.0, 10.0, 150.0, 10.0],
+			"虎杖悠仁: vida (80 → 125, llena), ataque, defensa, crítico, daño crítico y energía del básico")
 	var artista := Jugador.crear(Jugador.CLASE_ASESINO)
 	artista.energia = 60.0
 	artista.vida = 40.0
@@ -3005,6 +3014,61 @@ class GuerreroDeFormas extends Guerrero:
 
 	func reduccion_dano_para_companeros(_jugador: Jugador) -> float:
 		return reduccion_que_da
+
+
+## Fase 10 (gagagugu), para probar lo compartido sin el gagagugu: un 战士 cuyos golpes pueden ser daño verdadero (con su
+## tirada, si prob_verdadero ≥ 0), que puede tener preparado un crítico seguro, que apunta cuándo empieza un combate, que
+## pide un ritmo del tiempo, que tiene un enemigo obligado, que acaba su acción desde avanzar_tiempo() y que, de líder, gana
+## crítico y daño crítico por cada compañero caído.
+class GuerreroDeCriticos extends Guerrero:
+	var prob_verdadero: float = -1.0
+	var critico_seguro_preparado: bool = false
+	var llamadas: Array[String] = []
+	var ritmo: float = 1.0
+	var obligado: Enemigo = null
+	var acabar_al_avanzar: bool = false
+	var critico_por_caido: float = 0.0
+	var dano_critico_por_caido: float = 0.0
+
+	func golpe_verdadero(duelo: Duelo) -> bool:
+		return prob_verdadero >= 0.0 and duelo.azar.real(0.0, 100.0) < prob_verdadero
+
+	func critico_seguro_del_golpe(_duelo: Duelo) -> bool:
+		var preparado := critico_seguro_preparado
+		critico_seguro_preparado = false
+		return preparado
+
+	func al_empezar_el_combate(duelo: Duelo) -> void:
+		llamadas.append("empezar con escudo %d" % roundi(duelo.jugador.escudo))
+
+	func limpiar_estado() -> void:
+		super()
+		llamadas.append("limpiar")
+
+	func ritmo_del_tiempo(_duelo: Duelo) -> float:
+		return ritmo
+
+	func enemigo_obligado(_duelo: Duelo) -> Enemigo:
+		return obligado
+
+	func avanzar_tiempo(duelo: Duelo, segundos: float) -> void:
+		super(duelo, segundos)
+		if acabar_al_avanzar:
+			acabar_al_avanzar = false
+			duelo.gastar_la_accion.call()
+
+	func critico_del_propio_lider(_jugador: Jugador, companeros: Array[Jugador]) -> float:
+		return critico_por_caido * _caidos(companeros)
+
+	func dano_critico_del_propio_lider(_jugador: Jugador, companeros: Array[Jugador]) -> float:
+		return dano_critico_por_caido * _caidos(companeros)
+
+	static func _caidos(companeros: Array[Jugador]) -> int:
+		var cuantos := 0
+		for companero in companeros:
+			if companero.vida <= 0.0:
+				cuantos += 1
+		return cuantos
 
 
 func _probar_datos_atb() -> void:
@@ -6748,6 +6812,183 @@ func _probar_combates_atb_con_el_caballero() -> void:
 	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
 
 
+## Fase 10 (gagagugu): lo compartido que trae, probado con un 战士 de prueba (GuerreroDeCriticos): daño verdadero de la
+## clase, crítico seguro del golpe, lo que pasa al empezar un combate, el crítico que gana el propio líder, el tiempo lento,
+## el enemigo obligado y la acción que se acaba sola; y el crítico del gagagugu, sin amuletos.
+func _probar_ganchos_de_gagagugu() -> void:
+	_empezar("Tiempo real: daño verdadero y crítico seguro de la clase, combate nuevo, crítico del líder, tiempo lento y acciones de varios toques")
+	# Daño verdadero de la clase (虎杖悠仁真实伤害()): su tirada va antes de la del acierto; si acierta, sin la defensa del
+	# slime y con el aviso del original. El 战士 tiene 60 de ataque, 90 de precisión y 170 de daño crítico.
+	var j := Jugador.crear(Jugador.CLASE_GUERRERO)
+	var azar := AzarGuion.new()
+	var clase := GuerreroDeCriticos.new()
+	clase.prob_verdadero = 10.0
+	var slime := Banco.enemigo_de_prueba(HABILIDADES_BASICAS)
+	var duelo := Duelo.new(j, clase, slime, azar)
+	var dichos: Array[Dictionary] = []
+	duelo.mensaje.connect(func(texto: Dictionary) -> void: dichos.append(texto))
+	azar.guion([1], [5.0, 99.0])
+	_igual(duelo.atacar_enemigo(50.0, 0.0, true), 30.0, "con la tirada por debajo (5 < 10): 60 × 50 %, sin defensa")
+	_igual(dichos.size(), 2, "dos avisos (%s)" % [dichos])
+	if dichos.size() == 2:
+		_cierto((dichos[0][Idioma.ZH] as String).ends_with("：这一下变成了真实伤害！（无视敌人的防御力）"), "el del daño verdadero, el del original (%s)" % dichos[0][Idioma.ZH])
+		_cierto((dichos[0][Idioma.ES] as String).ends_with(": ¡este golpe es daño verdadero! (ignora la defensa del enemigo)"), "en español (%s)" % dichos[0][Idioma.ES])
+		_igual(dichos[1][Idioma.ZH], "对史莱姆造成了30点伤害！", "y luego el del daño")
+	dichos.clear()
+	azar.guion([1], [50.0, 99.0])
+	_igual(duelo.atacar_enemigo(50.0, 0.0, true), 30.0 * RESTO_ENEMIGO, "con la tirada por encima, con defensa")
+	_igual(dichos.size(), 1, "y sin el aviso")
+	dichos.clear()
+	azar.guion([100], [5.0])
+	_igual(duelo.atacar_enemigo(50.0, 0.0, true), 0.0, "si falla, nada (y sin tirar el crítico)")
+	_igual(dichos.size(), 1, "solo el aviso de fallar, aunque saliera el daño verdadero")
+	_cierto(azar.sin_guion == 0 and azar.enteros.is_empty() and azar.reales.is_empty(), "daño verdadero: las tiradas justas")
+	# Una clase sin daño verdadero no tira nada de más.
+	var sin_nada := Duelo.new(j, Guerrero.new(), Banco.enemigo_de_prueba(HABILIDADES_BASICAS), azar)
+	azar.guion([1], [99.0])
+	_igual(sin_nada.atacar_enemigo(50.0, 0.0, true), 30.0 * RESTO_ENEMIGO, "un 战士 de siempre")
+	_cierto(azar.sin_guion == 0 and azar.reales.is_empty(), "sin la tirada del daño verdadero")
+
+	# Crítico seguro de la clase (el 赝拳): acierta y es crítico aunque las tiradas digan que no; se gasta en ese golpe. En un
+	# golpe que no puede ser crítico ni se pregunta.
+	clase.prob_verdadero = -1.0
+	clase.critico_seguro_preparado = true
+	azar.guion([100], [])
+	_igual(duelo.atacar_enemigo(50.0), 0.0, "un golpe que no puede ser crítico: no lo usa (y falla con 100)")
+	_cierto(clase.critico_seguro_preparado, "y sigue preparado")
+	azar.guion([100], [99.0])
+	_igual(duelo.atacar_enemigo(50.0, 0.0, true), 30.0 * 1.7 * RESTO_ENEMIGO, "el siguiente que puede: acierta con 100 y es crítico con 99")
+	_cierto(not clase.critico_seguro_preparado, "y se gasta")
+	azar.guion([100], [])
+	_igual(duelo.atacar_enemigo(50.0, 0.0, true), 0.0, "el siguiente, normal: falla con 100")
+	_cierto(azar.sin_guion == 0 and azar.enteros.is_empty() and azar.reales.is_empty(), "crítico seguro: las tiradas justas")
+
+	# Al entrar en un combate nuevo: antes de 清空战斗状态 (aún con el escudo de antes), como 虎杖悠仁新的战斗().
+	var crear_guerrero: Callable = Registro._clases[Jugador.CLASE_GUERRERO]
+	var vistas: Array[String] = []
+	Registro.registrar_clase(Jugador.CLASE_GUERRERO, func() -> ClaseJugador:
+		var de_prueba := GuerreroDeCriticos.new()
+		de_prueba.llamadas = vistas
+		return de_prueba
+	)
+	var con_escudo := Jugador.crear(Jugador.CLASE_GUERRERO)
+	con_escudo.escudo = 30.0
+	var nuevo := CombateATB.new(AzarGuion.new())
+	nuevo.anadir_personaje(con_escudo)
+	Registro.registrar_clase(Jugador.CLASE_GUERRERO, crear_guerrero)
+	_igual(vistas, ["empezar con escudo 30", "limpiar"] as Array[String], "al_empezar_el_combate(), y luego 清空战斗状态")
+	_igual(con_escudo.escudo, 0.0, "que le quita el escudo")
+	_cierto(Registro.crear_clase(Jugador.CLASE_GUERRERO) is Guerrero and not Registro.crear_clase(Jugador.CLASE_GUERRERO) is GuerreroDeCriticos,
+			"el 战士 del Registro, como estaba")
+
+	# Lo que gana de crítico el propio líder: a él, a su critico_de_equipo y dano_critico_de_equipo (la base los suma); a
+	# los compañeros, nada; con su estado; se quita al acabar.
+	var l := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 5), false,
+			[Vector2i(0, 2), Vector2i(0, 3)] as Array[Vector2i])
+	l.enemigos[0].velocidad = 5.0
+	var lider := GuerreroDeCriticos.new()
+	lider.critico_por_caido = 5.0
+	lider.dano_critico_por_caido = 20.0
+	l.guerrero.clase = lider
+	l.combate.elegir_lider(l.guerrero)
+	l.jugador.efecto_de_lider_desbloqueado = true
+	l.arrancar()
+	_igual([lider.critico_de_equipo, lider.dano_critico_de_equipo], [0.0, 0.0], "sin caídos, nada")
+	l.personajes[1].jugador.vida = 0.0
+	l.esperar(0.05)
+	_igual([lider.critico_de_equipo, lider.dano_critico_de_equipo], [5.0, 20.0], "con un caído: +5 y +20")
+	_igual(lider.prob_critico_en_combate(l.jugador), 10.0, "su crítico de combate: 5 + 5")
+	_igual(lider.dano_critico_en_combate(l.jugador), 190.0, "y su daño crítico: 170 + 20")
+	_igual([l.personajes[2].clase.critico_de_equipo, l.personajes[2].clase.dano_critico_de_equipo], [0.0, 0.0], "al compañero en pie, nada")
+	_igual(Idioma.unir(l.combate.textos_estado(l.guerrero), " | ")[Idioma.ZH], "队长效果:暴击率+5,暴击伤害+20", "su estado lo dice")
+	_igual(Idioma.unir(l.combate.textos_estado(l.guerrero), " | ")[Idioma.ES], "Efecto de líder: prob. de crítico +5, daño crítico +20", "en español")
+	_igual(Idioma.unir(l.combate.textos_estado(l.guerrero), " | ")[Idioma.EN], "Leader effect: crit rate +5, crit damage +20", "y en inglés")
+	_cierto(_efecto_de_lider_imposible(l.combate).is_empty(), "el reparto que miran los combates simulados, bien")
+	l.personajes[2].jugador.vida = 0.0
+	l.esperar(0.05)
+	_igual([lider.critico_de_equipo, lider.dano_critico_de_equipo], [10.0, 40.0], "con dos: +10 y +40")
+	l.enemigos[0].enemigo.vida = 0.0
+	l.esperar(0.05)
+	_cierto(l.combate.fase == CombateATB.Fase.TERMINADO, "gana")
+	_igual([lider.critico_de_equipo, lider.dano_critico_de_equipo], [0.0, 0.0], "y al acabar se quita")
+
+	# El tiempo lento: el reloj de juego corre a multiplicador × el menor ritmo que pida un personaje en pie.
+	var r := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 3)] as Array[Vector2i])
+	r.enemigos[0].velocidad = 5.0
+	var lento := GuerreroDeCriticos.new()
+	r.guerrero.clase = lento
+	r.arrancar()
+	_igual(r.combate.ritmo_del_tiempo(), 1.0, "sin nadie que lo pida, 1")
+	lento.ritmo = 0.25
+	_igual(r.combate.ritmo_del_tiempo(), 0.25, "uno pide ¼")
+	r.combate.multiplicador = 1.0
+	r.combate.avanzar(1.0)
+	_igual(r.combate.tiempo, 0.25, "1 s de reloj a ×1: 0,25 s de juego")
+	r.combate.multiplicador = 2.0
+	r.combate.avanzar(1.0)
+	_igual(r.combate.tiempo, 0.75, "a ×2, 0,5 s más")
+	var otro_lento := GuerreroDeCriticos.new()
+	otro_lento.ritmo = 0.25
+	r.personajes[1].clase = otro_lento
+	_igual(r.combate.ritmo_del_tiempo(), 0.25, "dos que piden ¼: ¼, sin multiplicarse")
+	otro_lento.ritmo = 0.5
+	_igual(r.combate.ritmo_del_tiempo(), 0.25, "con ¼ y ½, el menor")
+	r.jugador.vida = 0.0
+	_igual(r.combate.ritmo_del_tiempo(), 0.5, "el que cae ya no cuenta")
+	lento.ritmo = 1.0
+	otro_lento.ritmo = 1.0
+	r.combate.multiplicador = 1.0
+	r.combate.avanzar(1.0)
+	_igual(r.combate.tiempo, 1.75, "sin nadie, a su ritmo: 1 s más")
+
+	# El enemigo obligado: solo se ofrece ese, y una orden contra otro no se cumple (ni gasta nada).
+	var o := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(0, 3)] as Array[Vector2i],
+			Vector2i(0, 2), false)
+	for enemigo in o.enemigos:
+		enemigo.velocidad = 5.0
+	var con_obligado := GuerreroDeCriticos.new()
+	o.guerrero.clase = con_obligado
+	o.arrancar()
+	o.esperar(5.0)
+	_igual(o.combate.objetivos_al_alcance(o.guerrero).size(), 2, "sin obligado, los dos al alcance")
+	con_obligado.obligado = o.enemigos[1].enemigo
+	_igual(o.combate.objetivos_al_alcance(o.guerrero), [o.enemigos[1]] as Array[Unidad], "con uno obligado, solo ese")
+	_cierto(not o.combate.ordenar(o.guerrero, Duelo.Accion.BASICO, o.enemigos[0]), "una orden contra el otro no se cumple")
+	_cierto(o.combate.puede_actuar(o.guerrero), "y no gasta la acción")
+	o.azar.guion([100], [])
+	_cierto(o.combate.ordenar(o.guerrero, Duelo.Accion.BASICO, o.enemigos[1]), "contra el obligado, sí")
+	_cierto(o.sin_tiradas_pendientes(), "enemigo obligado: las tiradas justas")
+
+	# La acción que se acaba sola (Duelo.gastar_la_accion): empieza el enfriamiento entero en ese paso; si ya se está
+	# enfriando, nada.
+	var g := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false)
+	g.enemigos[0].velocidad = 5.0
+	var de_toques := GuerreroDeCriticos.new()
+	g.guerrero.clase = de_toques
+	g.arrancar()
+	g.esperar(5.0)
+	_cierto(g.combate.puede_actuar(g.guerrero), "listo")
+	de_toques.acabar_al_avanzar = true
+	g.esperar(0.05)
+	_igual(g.guerrero.enfriamiento, 4.95, "se acaba sola: su enfriamiento entero (5 s), y ya corre ese paso")
+	de_toques.acabar_al_avanzar = true
+	g.esperar(0.05)
+	_igual(g.guerrero.enfriamiento, 4.9, "enfriándose, nada")
+
+	# El crítico del gagagugu, solo el base (rama 虎杖悠仁 de 更新最终数值()): ni amuletos ni pasiva pre-avanzada.
+	var con_amuletos := Jugador.crear(Jugador.CLASE_GAGAGUGU)
+	con_amuletos.extra_prob_critico = 20.0
+	con_amuletos.extra_dano_critico = 50.0
+	con_amuletos.pre_avanzada_desbloqueada = true
+	con_amuletos.actualizar_stats_finales()
+	_igual([con_amuletos.prob_critico, con_amuletos.dano_critico], [10.0, 150.0], "gagagugu: crítico 10 y daño crítico 150, sin los amuletos")
+	var asesino := Jugador.crear(Jugador.CLASE_ASESINO)
+	asesino.extra_prob_critico = 20.0
+	asesino.actualizar_stats_finales()
+	_igual(asesino.prob_critico, 40.0, "el 刺客, con ellos: 20 + 20")
+
+
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
 ## además otros personajes (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre),
@@ -6991,6 +7232,8 @@ func _efecto_de_lider_imposible(combate: CombateATB) -> String:
 	var da_reduccion := 0.0
 	var gana_ataque := 0.0
 	var gana_velocidad := 0.0
+	var gana_critico := 0.0
+	var gana_dano_critico := 0.0
 	if lider != null and lider.viva() and lider.jugador.efecto_de_lider_desbloqueado:
 		da_ataque = lider.clase.ataque_para_companeros(lider.jugador)
 		da_defensa = lider.clase.defensa_para_companeros(lider.jugador)
@@ -7000,6 +7243,8 @@ func _efecto_de_lider_imposible(combate: CombateATB) -> String:
 		var companeros := combate.companeros_del_lider()
 		gana_ataque = lider.clase.ataque_del_propio_lider(lider.jugador, companeros)
 		gana_velocidad = lider.clase.velocidad_del_propio_lider(lider.jugador, companeros)
+		gana_critico = lider.clase.critico_del_propio_lider(lider.jugador, companeros)
+		gana_dano_critico = lider.clase.dano_critico_del_propio_lider(lider.jugador, companeros)
 	for personaje in combate.personajes:
 		var es_lider := personaje == lider
 		var recibe := not es_lider and personaje.viva()
@@ -7009,7 +7254,12 @@ func _efecto_de_lider_imposible(combate: CombateATB) -> String:
 		var bono := da_bono if recibe else 0.0
 		var reduccion := da_reduccion if recibe else 0.0
 		var velocidad := gana_velocidad if es_lider else 0.0
+		var critico := gana_critico if es_lider else 0.0
+		var dano_critico := gana_dano_critico if es_lider else 0.0
 		var clase := personaje.clase
+		if absf(clase.critico_de_equipo - critico) > TOLERANCIA or absf(clase.dano_critico_de_equipo - dano_critico) > TOLERANCIA:
+			return "crítico del líder mal repartido a un %s%s: %s / %s (le toca %s / %s)" % [personaje.jugador.clase,
+					" (el líder)" if es_lider else "", clase.critico_de_equipo, clase.dano_critico_de_equipo, critico, dano_critico]
 		if absf(clase.ataque_de_equipo - ataque) > TOLERANCIA or absf(clase.defensa_de_equipo - defensa) > TOLERANCIA \
 				or absf(personaje.odio_de_equipo - odio) > TOLERANCIA or absf(personaje.velocidad_de_equipo - velocidad) > TOLERANCIA \
 				or absf(clase.bono_dano_de_equipo - bono) > TOLERANCIA or absf(clase.reduccion_dano_de_equipo - reduccion) > TOLERANCIA:

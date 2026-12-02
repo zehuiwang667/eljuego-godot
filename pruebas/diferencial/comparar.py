@@ -259,8 +259,9 @@ def aplicar_cambios_del_usuario(juego):
 
     # 2026-11-16: números nuevos de 虎杖悠仁, los de descripciones_habilidades.json (decisión del usuario:
     # el básico da 10 de energía y el crítico sigue la versión nueva). 虎杖悠仁_暴击率最低 (1) es una clave
-    # nueva que el original no tiene: en él, el mínimo era el propio 虎杖悠仁_基础暴击率; al portar la
-    # clase hay que parchear también esa parte.
+    # nueva que el original no tiene: en él, el mínimo era el propio 虎杖悠仁_基础暴击率. El 虎杖悠仁 nuevo
+    # (gagagugu, fase 10) solo existe en tiempo real y no se compara: no hace falta parchear su 虎杖悠仁新的战斗()
+    # ni su vida de 125 (respuesta S2).
     juego["进阶职业_普攻获得能量"] = [20, 20, 15, 20, 10, 0]
     juego["虎杖悠仁_基础暴击率"] = 10
     juego["虎杖悠仁_暴击率倍率"] = 1.25
@@ -269,6 +270,17 @@ def aplicar_cambios_del_usuario(juego):
     juego["虎杖悠仁_暴击能量"] = 10
     juego["虎杖悠仁_新战斗暴击率倍率"] = 0.8
     aplicados.append("虎杖悠仁: básico 10 de energía y números de crítico nuevos (2026-11-16)")
+
+    # 2026-12-02: 虎杖悠仁 se llama «gagagugu» en todo lo que ve el jugador, igual en los tres idiomas (PDF del 2026-11-27,
+    # respuesta P8; en el port, la sección 名字 de datos_atb.json). 名() lee las dos tablas en cada llamada: basta con
+    # cambiar sus filas.
+    for fila in juego["名字翻译表"]:
+        if fila[0] == "虎杖悠仁":
+            fila[1] = fila[2] = "gagagugu"
+    for par in juego["中文显示名字表"]:
+        if par[0] == "虎杖悠仁":
+            par[1] = "gagagugu"
+    aplicados.append("虎杖悠仁 se llama gagagugu en lo que ve el jugador (2026-12-02)")
 
     return aplicados
 

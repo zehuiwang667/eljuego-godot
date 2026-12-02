@@ -291,6 +291,15 @@ func _preparar() -> void:
 		_nombres[fila[0]] = fila
 	for par: Array in Datos.lista(Datos.S_GENERAL, "中文显示名字表"):
 		_nombres_zh[par[0]] = par[1]
+	# Los que cambió el usuario (名字 de datos_atb.json: gagagugu), encima de los del original.
+	var cambiados: Variant = Datos.atb.get(Datos.A_NOMBRES, {})
+	if cambiados is Dictionary:
+		for original: String in cambiados:
+			if original == "出处":
+				continue
+			var nuevos: Array = (cambiados as Dictionary)[original]
+			_nombres[original] = [original, nuevos[1], nuevos[2]]
+			_nombres_zh[original] = nuevos[0]
 	var tabla_colores: Dictionary = Datos.tabla(Datos.S_GENERAL, "颜色表")
 	for tipo: String in tabla_colores:
 		var hex := _a_hex(tabla_colores[tipo])

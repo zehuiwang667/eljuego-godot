@@ -1393,55 +1393,55 @@
 	"造成(50%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
 	"造成(50%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
 	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗20能量",
-	"对敌人造成最多5次伤害，每次造成(37.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"对敌人造成最多5次伤害，每次造成(37.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量≥20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
 	"每次攻击有0%的概率变成真实伤害",
 	"每5秒恢复0%最大生命值",
-	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+	"暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
    ],
    [
 	"造成(60%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
 	"造成(60%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
 	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗18能量",
-	"对敌人造成最多5次伤害，每次造成(45%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"对敌人造成最多5次伤害，每次造成(45%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量≥20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
 	"每次攻击有2%的概率变成真实伤害",
 	"每5秒恢复1%最大生命值",
-	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+	"暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
    ],
    [
 	"造成(70%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
 	"造成(70%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
 	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗16能量",
-	"对敌人造成最多5次伤害，每次造成(52.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"对敌人造成最多5次伤害，每次造成(52.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量≥20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
 	"每次攻击有4%的概率变成真实伤害",
 	"每5秒恢复1.4%最大生命值",
-	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+	"暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
    ],
    [
 	"造成(80%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
 	"造成(80%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
 	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗14能量",
-	"对敌人造成最多5次伤害，每次造成(60%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"对敌人造成最多5次伤害，每次造成(60%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量≥20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
 	"每次攻击有6%的概率变成真实伤害",
 	"每5秒恢复1.75%最大生命值",
-	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+	"暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
    ],
    [
 	"造成(90%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
 	"造成(90%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
 	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗12能量",
-	"对敌人造成最多5次伤害，每次造成(67.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"对敌人造成最多5次伤害，每次造成(67.5%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量≥20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
 	"每次攻击有8%的概率变成真实伤害",
 	"每5秒恢复2.1%最大生命值",
-	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+	"暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
    ],
    [
 	"造成(100%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量",
 	"造成(100%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量",
 	"下次攻击必定暴击，仅触发进阶被动的回血效果，消耗10能量",
-	"对敌人造成最多5次伤害，每次造成(75%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量>20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
+	"对敌人造成最多5次伤害，每次造成(75%攻击力)点伤害，每次都可以触发全部进阶被动效果。第五击必定暴击(需要在一个大招内打满五下)。能量≥20就可以使用，每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招",
 	"每次攻击有10%的概率变成真实伤害",
 	"每5秒恢复2.5%最大生命值",
-	"普攻的暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
+	"暴击率从10开始，药水、护符、天赋都加不了暴击率和暴击伤害。每次暴击：恢复20%已损失生命值，暴击率×1.25（最多95），暴击伤害+25（最多400），额外+10能量。暴击的提升一直留到这一局结束；每进入一场新的战斗：暴击率×0.8（最低1），暴击伤害-10（最低150）"
    ]
   ],
   "西班牙语": [
@@ -1449,55 +1449,55 @@
 	"Hace (50% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
 	"Hace (50% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
 	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 20 de energía",
-	"Ataca al enemigo hasta 5 veces; cada golpe hace (37.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (37.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con 20 de energía o más; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
 	"Cada ataque tiene un 0% de probabilidades de convertirse en daño verdadero",
 	"Cada 5 segundos recuperas 0% de vida máxima",
-    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+    "La prob. de crítico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
    ],
    [
 	"Hace (60% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
 	"Hace (60% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
 	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 18 de energía",
-	"Ataca al enemigo hasta 5 veces; cada golpe hace (45% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (45% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con 20 de energía o más; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
 	"Cada ataque tiene un 2% de probabilidades de convertirse en daño verdadero",
 	"Cada 5 segundos recuperas 1% de vida máxima",
-    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+    "La prob. de crítico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
    ],
    [
 	"Hace (70% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
 	"Hace (70% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
 	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 16 de energía",
-	"Ataca al enemigo hasta 5 veces; cada golpe hace (52.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (52.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con 20 de energía o más; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
 	"Cada ataque tiene un 4% de probabilidades de convertirse en daño verdadero",
 	"Cada 5 segundos recuperas 1.4% de vida máxima",
-    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+    "La prob. de crítico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
    ],
    [
 	"Hace (80% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
 	"Hace (80% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
 	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 14 de energía",
-	"Ataca al enemigo hasta 5 veces; cada golpe hace (60% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (60% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con 20 de energía o más; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
 	"Cada ataque tiene un 6% de probabilidades de convertirse en daño verdadero",
 	"Cada 5 segundos recuperas 1.75% de vida máxima",
-    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+    "La prob. de crítico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
    ],
    [
 	"Hace (90% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
 	"Hace (90% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
 	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 12 de energía",
-	"Ataca al enemigo hasta 5 veces; cada golpe hace (67.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (67.5% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con 20 de energía o más; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
 	"Cada ataque tiene un 8% de probabilidades de convertirse en daño verdadero",
 	"Cada 5 segundos recuperas 2.1% de vida máxima",
-    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+    "La prob. de crítico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
    ],
    [
 	"Hace (100% del ataque + 20% de la vida actual del enemigo) de daño y te da 10 de energía",
 	"Hace (100% del ataque + 20% de la vida que le falta al enemigo) de daño y te da 10 de energía",
 	"Tu próximo ataque es crítico seguro y solo activa el efecto de curación de la pasiva avanzada. Gasta 10 de energía",
-	"Ataca al enemigo hasta 5 veces; cada golpe hace (75% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con más de 20 de energía; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
+	"Ataca al enemigo hasta 5 veces; cada golpe hace (75% del ataque) de daño y puede activar todos los efectos de la pasiva avanzada. El quinto golpe siempre es crítico (hay que dar los cinco dentro de un mismo ultimate). Se puede usar con 20 de energía o más; cada 20 de energía gastada (máximo 100) da un golpe más (máximo 5). Al activarlo, el tiempo va más lento: durante 2 segundos puedes pulsar seguido; si no pulsas, el ultimate termina solo",
 	"Cada ataque tiene un 10% de probabilidades de convertirse en daño verdadero",
 	"Cada 5 segundos recuperas 2.5% de vida máxima",
-    "La prob. de crítico del ataque básico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
+    "La prob. de crítico empieza en 10, y ni pociones, ni amuletos, ni talentos suben la prob. ni el daño crítico. Cada crítico: te curas el 20% de la vida que te falta, prob. de crítico ×1.25 (máx. 95), daño crítico +25 (máx. 400) y +10 de energía extra. Estas subidas duran hasta que acabe la partida; al empezar cada combate nuevo: prob. de crítico ×0.8 (mín. 1) y daño crítico -10 (mín. 150)"
    ]
   ],
   "英语": [
@@ -1505,55 +1505,55 @@
 	"Deals (50% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
 	"Deals (50% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
 	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 20 energy",
-	"Hits the enemy up to 5 times; each hit deals (37.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Hits the enemy up to 5 times; each hit deals (37.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with 20 or more energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
 	"Each attack has a 0% chance to become true damage",
 	"Every 5 seconds, you recover 0% max HP",
-    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+    "Crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
    ],
    [
 	"Deals (60% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
 	"Deals (60% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
 	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 18 energy",
-	"Hits the enemy up to 5 times; each hit deals (45% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Hits the enemy up to 5 times; each hit deals (45% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with 20 or more energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
 	"Each attack has a 2% chance to become true damage",
 	"Every 5 seconds, you recover 1% max HP",
-    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+    "Crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
    ],
    [
 	"Deals (70% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
 	"Deals (70% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
 	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 16 energy",
-	"Hits the enemy up to 5 times; each hit deals (52.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Hits the enemy up to 5 times; each hit deals (52.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with 20 or more energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
 	"Each attack has a 4% chance to become true damage",
 	"Every 5 seconds, you recover 1.4% max HP",
-    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+    "Crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
    ],
    [
 	"Deals (80% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
 	"Deals (80% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
 	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 14 energy",
-	"Hits the enemy up to 5 times; each hit deals (60% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Hits the enemy up to 5 times; each hit deals (60% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with 20 or more energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
 	"Each attack has a 6% chance to become true damage",
 	"Every 5 seconds, you recover 1.75% max HP",
-    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+    "Crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
    ],
    [
 	"Deals (90% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
 	"Deals (90% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
 	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 12 energy",
-	"Hits the enemy up to 5 times; each hit deals (67.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Hits the enemy up to 5 times; each hit deals (67.5% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with 20 or more energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
 	"Each attack has a 8% chance to become true damage",
 	"Every 5 seconds, you recover 2.1% max HP",
-    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+    "Crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
    ],
    [
 	"Deals (100% of attack + 20% of enemy's current HP) damage and gives you 10 energy",
 	"Deals (100% of attack + 20% of enemy's missing HP) damage and gives you 10 energy",
 	"Your next attack is a guaranteed crit and only triggers the healing effect of the advanced passive. Costs 10 energy",
-	"Hits the enemy up to 5 times; each hit deals (75% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with more than 20 energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
+	"Hits the enemy up to 5 times; each hit deals (75% of attack) damage and can trigger all advanced passive effects. The fifth hit always crits (you must land all five within one ultimate). Can be used with 20 or more energy; every 20 energy spent (max 100) adds one more hit (max 5). When activated, time slows down: for 2 seconds you can keep tapping; if you don't tap, the ultimate ends on its own",
 	"Each attack has a 10% chance to become true damage",
 	"Every 5 seconds, you recover 2.5% max HP",
-    "Basic attack crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
+    "Crit rate starts at 10, and potions, amulets and talents can't raise crit rate or crit damage. Each crit: heal 20% of your missing HP, crit rate ×1.25 (max 95), crit damage +25 (max 400) and +10 extra energy. These boosts last until the run ends; at the start of each new fight: crit rate ×0.8 (min 1) and crit damage -10 (min 150)"
    ]
   ]
  },

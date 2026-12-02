@@ -22,8 +22,8 @@ extends RefCounted
 ## Lo que en el original son ramas `if 职业 == "…"` dentro de 玩家最强一击(), 主动对策() y 对策检查()
 ## aquí son tres ganchos de ClaseJugador: golpes_previstos(), contramedida_activa() y
 ## contramedida_al_revisar(). Portar una clase es rellenarlos; este archivo no cambia.
-## Queda una lectura de clase sin gancho, porque depende de una mecánica que el Duelo todavía no
-## tiene: _esquiva_del_jugador() (虎杖悠仁). El bloqueo (前线装甲) ya lo dice la clase (ClaseJugador.bloqueo()).
+## Queda una lectura de clase sin gancho: _esquiva_del_jugador(), la esquiva del 虎杖悠仁 de eljuego.py, que el de ahora
+## (gagagugu, descripción nueva) no tiene. El bloqueo (前线装甲) ya lo dice la clase (ClaseJugador.bloqueo()).
 ##
 ## Las funciones sin guion bajo no cambian nada (son cálculos y preguntas): las usan los ganchos
 ## de clase y las pruebas. Dos de ellas, toca_endurecerse() y toca_absorber(), tiran un dado.
@@ -612,9 +612,9 @@ func _descubrir(contramedida: Contramedida) -> int:
 # ---------------------------------------------------------------------------------------------
 
 ## 玩家闪避概率(): % de que el jugador esquive un golpe que acierta. Solo lo mira el nivel 5.
-## PUNTO DE EXTENSIÓN: solo esquiva 虎杖悠仁 (技能1: 10–30 %; tras la definitiva, 100 %). Al portar
-## esa clase, con la esquiva de verdad en Duelo.atacar_jugador() (虎杖悠仁闪避了()), esto pasa a
-## preguntárselo a la clase.
+## En eljuego.py solo esquivaba el 虎杖悠仁 viejo (habilidad 1 y lo que dejaba la definitiva). El de ahora (gagagugu, fase
+## 10) no esquiva: es 0 para todas las clases, como cuenta el original con cualquier otra. Se quedará o se irá con la IA
+## nueva (fase 11).
 func _esquiva_del_jugador() -> float:
 	return 0.0
 

@@ -48,6 +48,10 @@ var alrededor: Callable
 ## una parte de cada golpe a este personaje (el efecto de líder del 坦克; → Duelo, o null si ahora no hay
 ## reparto). Por turnos, vacío.
 var lider_que_reparte: Callable
+## Tiempo real: con qué pedirle a CombateATB que empiece ya el enfriamiento de este personaje, como tras cualquier acción.
+## Lo usa una acción de varios toques que se acaba sola (la definitiva del gagagugu, al acabarse sus 2 s o al caer su
+## enemigo; ver ClaseJugador.enemigo_obligado()). Por turnos, vacío.
+var gastar_la_accion: Callable
 
 
 func _init(jugador_del_duelo: Jugador, clase_del_duelo: ClaseJugador, enemigo_del_duelo: Enemigo, azar_del_duelo: Azar) -> void:
@@ -69,6 +73,8 @@ static func limpiar_estado(jugador_a_limpiar: Jugador, su_clase: ClaseJugador) -
 	su_clase.defensa_de_equipo = 0.0
 	su_clase.bono_dano_de_equipo = 0.0
 	su_clase.reduccion_dano_de_equipo = 0.0
+	su_clase.critico_de_equipo = 0.0
+	su_clase.dano_critico_de_equipo = 0.0
 	su_clase.segundos_escudo = 0.0
 	jugador_a_limpiar.escudo = 0.0
 	jugador_a_limpiar.actualizar_stats_finales()
@@ -136,16 +142,21 @@ func _usar_habilidad(accion: int) -> bool:
 ## cuenta a la clase (暴击判定以后(), ClaseJugador.tras_decidir_critico()).
 ## `acierto_seguro` (solo tiempo real: los golpes que «no fallan» de la fase 9) acierta sin tirar el dado
 ## del acierto y no toca el crítico; `critico_seguro` es el del original (acierto y crítico al 100 %,
-## tirando los dados como él).
+## tirando los dados como él), y también lo es el golpe que la clase dice (ClaseJugador.critico_seguro_del_golpe(): el
+## 赝拳 del gagagugu). La clase puede volverlo daño verdadero (ClaseJugador.golpe_verdadero(), con su tirada antes de la
+## del acierto y su aviso si acierta: la pasiva 1 del gagagugu, 虎杖悠仁真实伤害()).
 func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_criticar: bool = false,
 		critico_seguro: bool = false, dano_verdadero: bool = false, acierto_seguro: bool = false) -> float:
+	if (puede_criticar or critico_seguro) and clase.critico_seguro_del_golpe(self):
+		critico_seguro = true
 	var dano_base := clase.ataque_en_combate(jugador) * multiplicador / 100.0 + dano_extra
 	var prob_critico := clase.prob_critico_en_combate(jugador) if puede_criticar else 0.0
 	var precision := jugador.precision
 	if critico_seguro:
 		prob_critico = 100.0
 		precision = 100.0
-	var defensa := 0.0 if dano_verdadero else enemigo.defensa
+	var verdadero_por_la_clase := clase.golpe_verdadero(self)
+	var defensa := 0.0 if dano_verdadero or verdadero_por_la_clase else enemigo.defensa
 
 	# 伤害计算公式(): primero el acierto; si falla, ni se tira el crítico.
 	ultimo_golpe_critico = false
@@ -161,6 +172,8 @@ func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_critica
 	if dano == 0.0:
 		decir("……但是落空了！")
 	else:
+		if verdadero_por_la_clase:
+			decir("{技能名(4)}：这一下变成了真实伤害！（无视敌人的防御力）")
 		dano *= Formulas.factor_bono_reduccion(bono_dano_hecho(), reduccion_dano_hecho())
 		var a_la_vida := dano
 		if enemigo.escudo > 0.0:
