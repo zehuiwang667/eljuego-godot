@@ -338,6 +338,10 @@ func _paso() -> void:
 	# Lo que dura segundos en las clases de los personajes (escudos, habilidades, enfriamientos de pasivas).
 	for personaje in _vivas(personajes):
 		personaje.clase.avanzar_tiempo(duelo_propio(personaje), PASO)
+	# Lo que pasa con el tiempo puede cambiar una vida fuera de una acción (la pasiva 2 del gagagugu cura cada 5 s): el efecto
+	# de líder que depende de las vidas (el 狂战士) se pone al día. Mientras las vidas no cambien, da lo mismo que antes.
+	if fase == Fase.EN_CURSO:
+		_repartir_efecto_de_lider()
 	# Lo que pasa con el tiempo puede tumbar a alguien (el escudo del 荆棘盾兵 estalla al acabarse), o dejar por
 	# debajo de 1 al jefe de una derrota de guion: se mira como tras una acción.
 	if _hay_caidos_en_el_campo() or (jefe_invencible != null and jefe_invencible.enemigo.vida < 1.0):

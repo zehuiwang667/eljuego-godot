@@ -34,7 +34,7 @@ extends Control
 ## REGISTRO) y se cierra. --auto juega sola hasta el final: sin pantalla, de golpe; con pantalla, a la
 ## velocidad del reloj. --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo). --clases:
 ## la clase de cada puesto, por su nombre original o su posición en el Registro (0 战士, 1 坦克, 2 刺客,
-## 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士). --equipo=N: N 战士 (lo de la fase 8; --clases manda). --lider: cuál es el líder
+## 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu). --equipo=N: N 战士 (lo de la fase 8; --clases manda). --lider: cuál es el líder
 ## (1–4; 0 = ninguno; de entrada, el 1). --efecto-lider: el líder tiene su efecto desbloqueado. --filas: la fila de
 ## cada personaje en la columna de la izquierda (--fila, la del primero); si no, las del medio. --depuracion: el
 ## modo desarrollador (los avisos de depuración en el registro, también en las líneas REGISTRO). --energia: la
@@ -91,6 +91,7 @@ const TEXTOS := {
 	"colocar": {"zh": "点左边一列的格子放下一个角色（点已经放好的角色可以换位置），然后按「开始」。", "es": "Haz clic en una casilla de la columna de la izquierda para poner al siguiente personaje (clic en uno ya puesto para cambiarlo de sitio) y pulsa «Empezar».", "en": "Click a square in the leftmost column to place the next character (click a placed one to move it), then press «Start»."},
 	"cuenta_atras": {"zh": "倒计时：%d", "es": "Cuenta atrás: %d", "en": "Countdown: %d"},
 	"reloj": {"zh": "时间：%.1f 秒", "es": "Tiempo: %.1f s", "en": "Time: %.1f s"},
+	"reloj_lento": {"zh": "（时间变慢 ×%s）", "es": " (tiempo lento ×%s)", "en": " (slow time ×%s)"},
 	"elige_enemigo": {"zh": "点一个敌人（标出来的在攻击距离内）", "es": "Haz clic en un enemigo (los marcados están a tu alcance)", "en": "Click an enemy (the marked ones are in range)"},
 	"elige_casilla": {"zh": "点一个标出来的格子", "es": "Haz clic en una casilla marcada", "en": "Click a marked square"},
 	"listo": {"zh": "可以行动", "es": "listo", "en": "ready"},
@@ -299,7 +300,14 @@ func _al_pulsar_accion(posicion: int) -> void:
 		_pendiente = MOVER
 	else:
 		var accion: int = Duelo.Accion.values()[posicion]
-		if _combate.necesita_objetivo(_elegido, accion):
+		var obligado := _enemigo_obligado(_elegido)
+		if _combate.necesita_objetivo(_elegido, accion) and obligado != null:
+			# Una acción de varios toques (la definitiva del gagagugu): cada pulsación pega al mismo enemigo.
+			if _combate.ordenar(_elegido, accion, obligado):
+				_pendiente = NINGUNA
+				if not _combate.puede_actuar(_elegido):
+					_elegido = null
+		elif _combate.necesita_objetivo(_elegido, accion):
 			_pendiente = accion
 		elif _combate.ordenar(_elegido, accion):
 			_pendiente = NINGUNA
@@ -346,6 +354,15 @@ func _al_tocar_tablero(evento: InputEvent) -> void:
 				_elegido = ocupante
 				_pendiente = NINGUNA
 	_refrescar()
+
+
+## La unidad del enemigo contra el que tiene que ir la acción de `personaje` (ClaseJugador.enemigo_obligado(): la
+## definitiva del gagagugu, golpe a golpe), si está al alcance; null si no hay ninguno obligado.
+func _enemigo_obligado(personaje: Unidad) -> Unidad:
+	if personaje.clase.enemigo_obligado(_combate.duelo_propio(personaje)) == null:
+		return null
+	var al_alcance := _combate.objetivos_al_alcance(personaje)
+	return al_alcance[0] if not al_alcance.is_empty() else null
 
 
 ## El primer personaje del equipo que aún no está en el campo (null si están todos).
@@ -400,6 +417,9 @@ func _refrescar() -> void:
 			_aviso.text = ""
 		_:
 			_reloj.text = _t("reloj") % _combate.tiempo
+			var ritmo := _combate.ritmo_del_tiempo()
+			if ritmo < 1.0:
+				_reloj.text += _t("reloj_lento") % Idioma.texto_valor(ritmo)
 			_aviso.text = _t("elige_casilla") if _pendiente == MOVER else (_t("elige_enemigo") if _pendiente != NINGUNA else "")
 	# Los botones del personaje: ocultos si no hay ninguno elegido (en la colocación no hay botones).
 	_fila_botones.visible = _elegido != null and _combate.fase != CombateATB.Fase.COLOCACION

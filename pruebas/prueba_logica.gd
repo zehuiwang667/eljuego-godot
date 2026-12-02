@@ -229,6 +229,7 @@ func _ready() -> void:
 		_probar_gagagugu_finta_y_pasivas,
 		_probar_gagagugu_definitiva,
 		_probar_gagagugu_lider,
+		_probar_combates_atb_con_el_gagagugu,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -2937,8 +2938,13 @@ func _sin_estado_de_combate(combate: Combate) -> bool:
 ## Si al personaje no le queda nada de combate: escudo, lo del líder y lo de su clase (en turnos y en segundos).
 func _sin_estado_de_clase(jugador: Jugador, clase: ClaseJugador) -> bool:
 	if jugador.escudo != 0.0 or clase.segundos_escudo != 0.0 or clase.ataque_de_equipo != 0.0 or clase.defensa_de_equipo != 0.0 \
-			or clase.bono_dano_de_equipo != 0.0 or clase.reduccion_dano_de_equipo != 0.0:
+			or clase.bono_dano_de_equipo != 0.0 or clase.reduccion_dano_de_equipo != 0.0 or clase.critico_de_equipo != 0.0 \
+			or clase.dano_critico_de_equipo != 0.0:
 		return false
+	if clase is Gagagugu:
+		var gagagugu := clase as Gagagugu
+		return not gagagugu.finta_preparada and not gagagugu.definitiva_en_curso() and gagagugu.golpes_de_la_definitiva == 0 \
+				and gagagugu.segundos_definitiva == 0.0 and gagagugu.segundos_pasiva_2 == 0.0
 	if clase is Guerrero:
 		var guerrero := clase as Guerrero
 		return guerrero.capas == 0 and guerrero.bono_definitiva == 0.0
@@ -7290,7 +7296,8 @@ func _probar_gagagugu_definitiva() -> void:
 	_igual(e.jugador.energia, 0.0, "sin energía")
 	_cierto(not (e.guerrero.clase as Gagagugu).definitiva_en_curso(), "se acaba")
 	_igual(e.guerrero.enfriamiento, 5.0 / 1.1, "con su enfriamiento")
-	_igual(e.leer(Idioma.ES)[-1], ">> 【Relevo de Puños】se acaba (2 golpes) y el tiempo vuelve a su ritmo.", "con su aviso")
+	var avisos_e := e.leer(Idioma.ES)
+	_igual(avisos_e.back() if not avisos_e.is_empty() else "", ">> 【Relevo de Puños】se acaba (2 golpes) y el tiempo vuelve a su ritmo.", "con su aviso")
 
 	# Se acaba con el tiempo: 2 s de juego (8 s de reloj a ×1) tras activarla; entonces empieza el enfriamiento.
 	var t := _banco_gagagugu()
@@ -7365,6 +7372,121 @@ func _probar_gagagugu_lider() -> void:
 	_igual([g.critico_de_equipo, g.dano_critico_de_equipo], [0.0, 0.0], "al acabar, nada")
 	_cierto(b.sin_tiradas_pendientes(), "efecto de líder: las tiradas justas")
 
+	# La curación de 喘口气 cambia una vida con el tiempo, fuera de una acción: el efecto de líder que depende de las vidas
+	# (un 狂战士 líder: +1 de ataque y de velocidad por cada 20 que le falten a un compañero) se pone al día en ese paso.
+	var k := _banco_gagagugu([Vector2i(0, 4)] as Array[Vector2i], [Jugador.CLASE_BERSERKER] as Array[String], 1)
+	var berserker := k.personajes[1]
+	k.jugador.pasiva_2_desbloqueada = true
+	k.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 5)
+	k.jugador.vida = 104.0
+	k.esperar(0.05)
+	_igual([berserker.clase.ataque_de_equipo, berserker.velocidad_de_equipo], [1.0, 1.0], "le faltan 21: el 狂战士 líder, +1 y +1")
+	k.esperar(4.9)
+	_igual(berserker.clase.ataque_de_equipo, 1.0, "a los 4,95 s, igual")
+	k.esperar(0.05)
+	_igual(k.jugador.vida, 104.0 + 3.125, "a los 5 s, 喘口气 (2,5 % de 125)")
+	_igual([berserker.clase.ataque_de_equipo, berserker.velocidad_de_equipo], [0.0, 0.0], "le faltan 17,875: en ese mismo paso, nada")
+
+
+## Fase 10: combates enteros (jugador automático) con gagagugu en equipos de 2–4, de clases al azar; y «misma semilla,
+## mismo combate» con una definitiva (el tiempo lento).
+func _probar_combates_atb_con_el_gagagugu() -> void:
+	_empezar("Tiempo real: combates enteros con gagagugu en el equipo")
+	var capitulos: Array = Datos.lista(Datos.S_CAPITULOS, "章节列表")
+	var tipos: Array[int] = [Encuentros.Tipo.NORMAL, Encuentros.Tipo.ELITE, Encuentros.Tipo.JEFE, Encuentros.Tipo.JEFE_IMPROVISADO]
+	var multiplicadores: Array = Datos.lista_atb(Datos.A_TIEMPO, "时间倍率")
+	var clases: Array[String] = [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO, Jugador.CLASE_GAGAGUGU]
+	var cuentas := {"combates": 0, "victorias": 0, "derrotas": 0, "mensajes": 0, "huecos": 0, "ordenes": 0, "de_lider": 0,
+			"con_critico_de_lider": 0, "con_tiempo_lento": 0}
+	var problemas: Array[String] = []
+	var marcas := {
+		"左拳": "你使用了【左拳】！",
+		"右拳": "你使用了【右拳】！",
+		"赝拳": "你使用了【赝拳】！",
+		"赝拳 ya preparado": ">> 【赝拳】的效果还在",
+		"definitiva": "你使用了【轮拳上阵】！",
+		"quinto golpe": "【轮拳上阵】第5下！",
+		"se acaba la definitiva": "】结束了（打了",
+		"daño verdadero": "直击灵魂：这一下变成了真实伤害",
+	}
+	# Los avisos de números, solo por depuración (y nunca en el registro). El del combate nuevo sale al añadir al personaje,
+	# antes de que _combate_atb_simulado() escuche: se prueba aparte (_probar_gagagugu_finta_y_pasivas()).
+	var marcas_de_depuracion := {
+		"crítico de la pasiva avanzada": ">> 进阶被动：暴击率",
+		"curación del crítico": ">> 进阶被动恢复了",
+		"喘口气": ">> 喘口气恢复了",
+	}
+	var vistas := {}
+	var en_el_registro := 0
+	var azar_de_clases := Azar.new(131)
+	# 120 combates y, si algo suyo aún no ha salido, los que hagan falta hasta verlo todo, como mucho 480.
+	for i in 480:
+		if i >= 120 and (marcas.keys() + marcas_de_depuracion.keys()).all(func(nombre: String) -> bool: return vistas.has(nombre)):
+			break
+		var semilla := 6000 + i
+		var equipo := 2 + i % 3
+		var de_este: Array[String] = []
+		for j in equipo:
+			de_este.append(clases[azar_de_clases.entero(0, clases.size() - 1)])
+		de_este[azar_de_clases.entero(0, equipo - 1)] = Jugador.CLASE_GAGAGUGU
+		var registro := _combate_atb_simulado(semilla, capitulos[i % capitulos.size()], tipos[i % tipos.size()],
+				float(multiplicadores[i % multiplicadores.size()]), 0.5, equipo, de_este)
+		cuentas["combates"] += 1
+		cuentas["mensajes"] += registro["mensajes"].size()
+		cuentas["ordenes"] += registro["ordenes"]
+		if registro["lider_activo"] == Jugador.CLASE_GAGAGUGU:
+			cuentas["de_lider"] += 1
+		if registro["critico_de_lider"] > 0.0:
+			cuentas["con_critico_de_lider"] += 1
+		if registro["trozos_lentos"] > 0:
+			cuentas["con_tiempo_lento"] += 1
+		for texto: Dictionary in registro["mensajes"] + registro["depuraciones"]:
+			for codigo in Idioma.CODIGOS:
+				if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+					cuentas["huecos"] += 1
+		for texto: Dictionary in registro["mensajes"]:
+			for nombre: String in marcas:
+				if (texto[Idioma.ZH] as String).contains(marcas[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+			for nombre: String in marcas_de_depuracion:
+				if (texto[Idioma.ZH] as String).contains(marcas_de_depuracion[nombre]):
+					en_el_registro += 1
+		for texto: Dictionary in registro["depuraciones"]:
+			for nombre: String in marcas_de_depuracion:
+				if (texto[Idioma.ZH] as String).contains(marcas_de_depuracion[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+		problemas.append_array(registro["problemas"])
+		cuentas["victorias" if registro["victoria"] else "derrotas"] += 1
+	_igual(problemas, [] as Array[String], "%d combates con gagagugu: terminan, sin estados imposibles" % cuentas["combates"])
+	_cierto(cuentas["victorias"] > 0 and cuentas["derrotas"] > 0, "hubo victorias y derrotas (%d / %d)" % [cuentas["victorias"], cuentas["derrotas"]])
+	_igual(cuentas["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % cuentas["mensajes"])
+	_cierto(cuentas["de_lider"] > 0, "gagagugu fue líder con su efecto (%d)" % cuentas["de_lider"])
+	_cierto(cuentas["con_critico_de_lider"] > 0, "y ganó crítico por compañeros caídos (%d combates)" % cuentas["con_critico_de_lider"])
+	_cierto(cuentas["con_tiempo_lento"] > 0, "el tiempo fue lento durante su definitiva (%d combates)" % cuentas["con_tiempo_lento"])
+	_igual(en_el_registro, 0, "los avisos de números nunca salen en el registro")
+	for nombre: String in marcas.keys() + marcas_de_depuracion.keys():
+		_cierto(vistas.get(nombre, 0) > 0, "se vio: %s (%d)" % [nombre, vistas.get(nombre, 0)])
+	print("    %d combates con gagagugu, %d victorias, %d órdenes, %d mensajes; vistos: %s; cuentas: %s" % [cuentas["combates"],
+			cuentas["victorias"], cuentas["ordenes"], cuentas["mensajes"], vistas, cuentas])
+	# La misma semilla da el mismo combate, vaya el reloj como vaya, también con el tiempo lento de su definitiva: la primera
+	# semilla (desde 6500) en que la usa, con gagagugu, un 刺客 y un 坦克.
+	var equipo_fijo: Array[String] = [Jugador.CLASE_GAGAGUGU, Jugador.CLASE_ASESINO, Jugador.CLASE_TANQUE]
+	var elegida := -1
+	for semilla in range(6500, 6600):
+		var prueba := _combate_atb_simulado(semilla, "第二章", Encuentros.Tipo.NORMAL, 1.0, CombateATB.PASO, 3, equipo_fijo)
+		if prueba["trozos_lentos"] > 0:
+			elegida = semilla
+			break
+	_cierto(elegida >= 0, "hay una semilla en que gagagugu usa la definitiva (la %d)" % elegida)
+	if elegida < 0:
+		return
+	var lento := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 1.0, 1.0 / 60.0, 3, equipo_fijo)
+	var rapido := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 3.0, 1.0, 3, equipo_fijo)
+	_cierto(lento["trozos_lentos"] > 0, "en pasos de 1/60 s se ve el tiempo lento")
+	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
+	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
@@ -7425,6 +7547,9 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var mas_deprisa_por_clase := {}
 	var mas_despacio_por_clase := {}
 	var ajustes_por_clase := {}
+	# El tiempo lento (la definitiva del gagagugu): en cuántos trozos iba lento; y el crítico que ganó el propio líder.
+	var trozos_lentos := 0
+	var critico_de_lider := 0.0
 	var objetivos := {}
 	var lider_activo := ""
 	if combate.lider != null and combate.lider.jugador.efecto_de_lider_desbloqueado:
@@ -7442,7 +7567,10 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			break
 		if combate.fase == CombateATB.Fase.EN_CURSO and combate.personajes_en_pie().size() < equipo:
 			siguio_con_caidos = true
+		if combate.fase == CombateATB.Fase.EN_CURSO and combate.ritmo_del_tiempo() < 1.0:
+			trozos_lentos += 1
 		for personaje in combate.personajes:
+			critico_de_lider = maxf(critico_de_lider, personaje.clase.critico_de_equipo)
 			if personaje == combate.lider:
 				propio_del_lider = maxf(propio_del_lider, personaje.clase.ataque_de_equipo)
 			else:
@@ -7485,7 +7613,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size(), "odio_de_equipo": odio_de_equipo, "lider_activo": lider_activo,
 			"propio_del_lider": propio_del_lider, "velocidad_de_mas": velocidad_de_mas, "ajustes": ajustes, "depuraciones": depuraciones,
 			"bono_dano_de_lider": bono_dano_de_lider, "reduccion_dano_de_lider": reduccion_dano_de_lider,
-			"mas_deprisa_por_clase": mas_deprisa_por_clase, "mas_despacio_por_clase": mas_despacio_por_clase, "ajustes_por_clase": ajustes_por_clase}
+			"mas_deprisa_por_clase": mas_deprisa_por_clase, "mas_despacio_por_clase": mas_despacio_por_clase, "ajustes_por_clase": ajustes_por_clase,
+			"trozos_lentos": trozos_lentos, "critico_de_lider": critico_de_lider}
 
 
 ## Un personaje de `clase` con pasivas, niveles y energía al azar (siete tiradas), como los de los combates
@@ -7548,6 +7677,19 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 		var problema_del_caballero := _caballero_imposible(personaje, caballero)
 		if not problema_del_caballero.is_empty():
 			return problema_del_caballero
+	# El gagagugu: con la definitiva en curso, listo, con 1–4 golpes y 0–2 s; sin ella, nada; su crítico y su daño crítico
+	# base, entre sus mínimos y sus topes; la pasiva 2, por debajo de su intervalo. El tiempo, lento solo si alguno pulsa.
+	var alguno_pulsa := false
+	for personaje in combate.personajes:
+		var gagagugu := personaje.clase as Gagagugu
+		if gagagugu == null:
+			continue
+		var problema_del_gagagugu := _gagagugu_imposible(personaje, gagagugu)
+		if not problema_del_gagagugu.is_empty():
+			return problema_del_gagagugu
+		alguno_pulsa = alguno_pulsa or (personaje.viva() and gagagugu.definitiva_en_curso())
+	if alguno_pulsa != (combate.ritmo_del_tiempo() < 1.0):
+		return "tiempo a %s con alguien pulsando la definitiva: %s" % [combate.ritmo_del_tiempo(), alguno_pulsa]
 	# El efecto de líder lo lleva al día CombateATB mientras dura el combate; al acabar se quita (清空战斗状态), y eso lo
 	# miran las comprobaciones del final de _combate_atb_simulado().
 	if combate.fase == CombateATB.Fase.EN_CURSO:
@@ -7573,6 +7715,29 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 				return "odio %s de un personaje para %s" % [valor, unidad.enemigo.nombre]
 		if unidad.objetivo != null and not combate.personajes.has(unidad.objetivo):
 			return "%s va a por alguien que no es del combate" % unidad.enemigo.nombre
+	return ""
+
+
+## Lo que nunca puede pasar con un gagagugu (ver _estado_imposible_atb()); "" si está bien.
+func _gagagugu_imposible(personaje: Unidad, gagagugu: Gagagugu) -> String:
+	var jugador := personaje.jugador
+	var maximo := roundi(ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_GAGAGUGU, "大招最多次数"))
+	var segundos := ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_GAGAGUGU, "大招点击秒数")
+	var en_curso := gagagugu.definitiva_en_curso()
+	var mal_la_definitiva := (en_curso and personaje.viva() and (not personaje.lista() or gagagugu.golpes_de_la_definitiva < 1
+			or gagagugu.golpes_de_la_definitiva >= maximo or gagagugu.segundos_definitiva <= 0.0 or gagagugu.segundos_definitiva > segundos + TOLERANCIA)) \
+			or (not en_curso and (gagagugu.golpes_de_la_definitiva != 0 or gagagugu.segundos_definitiva != 0.0))
+	var mal_el_critico := jugador.prob_critico_base < Datos.num(Datos.S_CLASES, "虎杖悠仁_暴击率最低") - TOLERANCIA \
+			or jugador.prob_critico_base > Datos.num(Datos.S_CLASES, "虎杖悠仁_暴击率上限") + TOLERANCIA \
+			or jugador.dano_critico_base < Datos.num(Datos.S_CLASES, "虎杖悠仁_基础暴击伤害") - TOLERANCIA \
+			or jugador.dano_critico_base > Datos.num(Datos.S_CLASES, "虎杖悠仁_暴击伤害上限") + TOLERANCIA \
+			or jugador.prob_critico != jugador.prob_critico_base or jugador.dano_critico != jugador.dano_critico_base
+	var mal_la_pasiva_2 := gagagugu.segundos_pasiva_2 < 0.0 \
+			or gagagugu.segundos_pasiva_2 >= ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_GAGAGUGU, "被动2间隔秒数")
+	if mal_la_definitiva or mal_el_critico or mal_la_pasiva_2:
+		return "gagagugu imposible: definitiva %s (%d golpes, %s s, listo %s), crítico %s / %s (final %s / %s), pasiva 2 %s s" % [
+				en_curso, gagagugu.golpes_de_la_definitiva, gagagugu.segundos_definitiva, personaje.lista(), jugador.prob_critico_base,
+				jugador.dano_critico_base, jugador.prob_critico, jugador.dano_critico, gagagugu.segundos_pasiva_2]
 	return ""
 
 
