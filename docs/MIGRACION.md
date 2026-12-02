@@ -175,7 +175,7 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
         2 jefe, 3 jefe improvisado)  --nivel=1  --multiplicador=2
         equipo: --clases=坦克,刺客,荆棘盾兵,战士 (la clase de cada puesto, por nombre o posición en el Registro:
-        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
+        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
         --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
         --filas=1,2,4 (fila de cada uno en la columna de la izquierda; --fila=2, la del primero)
         --depuracion (modo desarrollador: los avisos de depuración, como el robo de vida, en el registro y en las
@@ -185,6 +185,8 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         ejemplo del 前线装甲 (fase 10): --segundos=24 --semilla=1 --clases=前线装甲,坦克,刺客,荆棘盾兵 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
         ejemplo del 狂战士 (fase 10): --segundos=24 --semilla=1 --clases=狂战士,坦克,刺客,荆棘盾兵 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章 --depuracion
         (con --auto --semilla=2 --energia=100 usa la definitiva y, con --depuracion, sale su robo de vida)
+        ejemplo del 重装骑士 (fase 10): --segundos=8 --semilla=1 --clases=重装骑士,坦克,刺客 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
+        (los compañeros con «队长效果:造成的伤害+15%» y los botones con los nombres de 防御形态)
 Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
         opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)

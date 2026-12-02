@@ -223,6 +223,7 @@ func _ready() -> void:
 		_probar_caballero_formas,
 		_probar_caballero_definitivas,
 		_probar_caballero_lider,
+		_probar_combates_atb_con_el_caballero,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -6646,6 +6647,106 @@ func _probar_caballero_lider() -> void:
 	_cierto(b.sin_tiradas_pendientes(), "efecto de líder del 重装骑士: las tiradas justas")
 
 
+## Fase 10: combates enteros con el jugador automático y un 重装骑士 en equipos de 2 a 4 (con clases al azar entre las
+## siete), en los que tiene que salir todo lo suyo sin estados imposibles; y «misma semilla, mismo combate» con uno en
+## que cambia de forma (y de velocidad) mientras se enfría.
+func _probar_combates_atb_con_el_caballero() -> void:
+	_empezar("Tiempo real: combates enteros con el 重装骑士 en el equipo")
+	var capitulos: Array = Datos.lista(Datos.S_CAPITULOS, "章节列表")
+	var tipos: Array[int] = [Encuentros.Tipo.NORMAL, Encuentros.Tipo.ELITE, Encuentros.Tipo.JEFE, Encuentros.Tipo.JEFE_IMPROVISADO]
+	var multiplicadores: Array = Datos.lista_atb(Datos.A_TIEMPO, "时间倍率")
+	var clases: Array[String] = [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO]
+	var cuentas := {"combates": 0, "victorias": 0, "derrotas": 0, "mensajes": 0, "huecos": 0, "ordenes": 0, "de_lider": 0,
+			"dan_mas_dano": 0, "reciben_menos": 0, "mas_deprisa": 0, "mas_despacio": 0, "con_ajustes": 0}
+	var problemas: Array[String] = []
+	var marcas := {
+		"举盾": "你使用了【举盾】！获得了",
+		"举盾 con el escudo lleno": ">> 护盾已经满了!",
+		"转守为攻": "你使用了【转守为攻】！",
+		"pasa a 攻击形态": ">> 切换成了【攻击形态】！",
+		"转守为攻 sin daño": "秒内没有受到伤害，【转守为攻】的效果取消了",
+		"不倒城墙": "你使用了【不倒城墙】！",
+		"不倒城墙 se acaba": "【不倒城墙】的减伤结束了。",
+		"大力打击": "你使用了【大力打击】！",
+		"转攻为守": "你使用了【转攻为守】！",
+		"pasa a 防御形态": ">> 切换成了【防御形态】！",
+		"转攻为守 que falla": ">> 没打中，没有切换形态。",
+		"全力打击": "你使用了【全力打击】！",
+		"专一": "：接下来20秒",
+	}
+	var vistas := {}
+	var azar_de_clases := Azar.new(127)
+	# 120 combates y, si algo suyo aún no ha salido (全力打击 necesita estar en 攻击形态 con la energía llena, y el jugador
+	# automático casi nunca llega), los que hagan falta hasta verlo todo, como mucho 480.
+	for i in 480:
+		if i >= 120 and marcas.keys().all(func(nombre: String) -> bool: return vistas.has(nombre)):
+			break
+		var semilla := 5000 + i
+		var equipo := 2 + i % 3
+		var de_este: Array[String] = []
+		for j in equipo:
+			de_este.append(clases[azar_de_clases.entero(0, clases.size() - 1)])
+		de_este[azar_de_clases.entero(0, equipo - 1)] = Jugador.CLASE_CABALLERO
+		var registro := _combate_atb_simulado(semilla, capitulos[i % capitulos.size()], tipos[i % tipos.size()],
+				float(multiplicadores[i % multiplicadores.size()]), 0.5, equipo, de_este)
+		cuentas["combates"] += 1
+		cuentas["mensajes"] += registro["mensajes"].size()
+		cuentas["ordenes"] += registro["ordenes"]
+		if registro["lider_activo"] == Jugador.CLASE_CABALLERO:
+			cuentas["de_lider"] += 1
+		if registro["bono_dano_de_lider"] > 0.0:
+			cuentas["dan_mas_dano"] += 1
+		if registro["reduccion_dano_de_lider"] > 0.0:
+			cuentas["reciben_menos"] += 1
+		if registro["velocidad_de_mas"] > 0.0:
+			cuentas["mas_deprisa"] += 1
+		if registro["velocidad_de_menos"] > 0.0:
+			cuentas["mas_despacio"] += 1
+		if registro["ajustes"] > 0:
+			cuentas["con_ajustes"] += 1
+		for texto: Dictionary in registro["mensajes"] + registro["depuraciones"]:
+			for codigo in Idioma.CODIGOS:
+				if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+					cuentas["huecos"] += 1
+		for texto: Dictionary in registro["mensajes"]:
+			for nombre: String in marcas:
+				if (texto[Idioma.ZH] as String).contains(marcas[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+		problemas.append_array(registro["problemas"])
+		cuentas["victorias" if registro["victoria"] else "derrotas"] += 1
+	_igual(problemas, [] as Array[String], "%d combates con el 重装骑士: terminan, sin estados imposibles" % cuentas["combates"])
+	_cierto(cuentas["victorias"] > 0 and cuentas["derrotas"] > 0, "hubo victorias y derrotas (%d / %d)" % [cuentas["victorias"], cuentas["derrotas"]])
+	_igual(cuentas["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % cuentas["mensajes"])
+	_cierto(cuentas["de_lider"] > 0, "el 重装骑士 fue líder con su efecto (%d)" % cuentas["de_lider"])
+	_cierto(cuentas["dan_mas_dano"] > 0, "sus compañeros hicieron más daño (%d combates)" % cuentas["dan_mas_dano"])
+	_cierto(cuentas["reciben_menos"] > 0, "y recibieron menos (%d combates)" % cuentas["reciben_menos"])
+	_cierto(cuentas["mas_deprisa"] > 0, "alguien fue más deprisa que su velocidad de la tabla (%d combates)" % cuentas["mas_deprisa"])
+	_cierto(cuentas["mas_despacio"] > 0, "y más despacio (%d combates)" % cuentas["mas_despacio"])
+	_cierto(cuentas["con_ajustes"] > 0, "algún enfriamiento que corría se ajustó a una velocidad nueva (%d combates)" % cuentas["con_ajustes"])
+	for nombre: String in marcas:
+		_cierto(vistas.get(nombre, 0) > 0, "se vio: %s (%d)" % [nombre, vistas.get(nombre, 0)])
+	print("    %d combates con el 重装骑士, %d victorias, %d órdenes, %d mensajes; vistos: %s; cuentas: %s" % [cuentas["combates"],
+			cuentas["victorias"], cuentas["ordenes"], cuentas["mensajes"], vistas, cuentas])
+	# La misma semilla da el mismo combate, vaya el reloj como vaya, también cuando el 重装骑士 cambia de forma (y de
+	# velocidad) mientras se enfría: la primera semilla (desde 5500) en que pasa, con un 重装骑士, un 刺客 y un 坦克.
+	var equipo_fijo: Array[String] = [Jugador.CLASE_CABALLERO, Jugador.CLASE_ASESINO, Jugador.CLASE_TANQUE]
+	var elegida := -1
+	for semilla in range(5500, 5600):
+		var prueba := _combate_atb_simulado(semilla, "第二章", Encuentros.Tipo.NORMAL, 1.0, CombateATB.PASO, 3, equipo_fijo)
+		if prueba["ajustes"] > 0 and prueba["velocidad_de_mas"] > 0.0:
+			elegida = semilla
+			break
+	_cierto(elegida >= 0, "hay una semilla en que el 重装骑士 cambia de velocidad mientras se enfría (la %d)" % elegida)
+	if elegida < 0:
+		return
+	var lento := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 1.0, 1.0 / 60.0, 3, equipo_fijo)
+	var rapido := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 3.0, 1.0, 3, equipo_fijo)
+	_cierto(lento["ajustes"] > 0, "en pasos de 1/60 s se ve el ajuste")
+	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
+	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
+
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
 ## además otros personajes (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre),
@@ -6697,6 +6798,10 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var propio_del_lider := 0.0
 	var velocidad_de_mas := 0.0
 	var ajustes := 0
+	# El daño de más y de menos que reparte el líder (el 重装骑士, según su forma) y cuánto bajó la velocidad de alguien.
+	var bono_dano_de_lider := 0.0
+	var reduccion_dano_de_lider := 0.0
+	var velocidad_de_menos := 0.0
 	var objetivos := {}
 	var lider_activo := ""
 	if combate.lider != null and combate.lider.jugador.efecto_de_lider_desbloqueado:
@@ -6720,8 +6825,11 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			else:
 				bono_de_lider = maxf(bono_de_lider, personaje.clase.ataque_de_equipo)
 			odio_de_equipo = minf(odio_de_equipo, personaje.odio_de_equipo)
+			bono_dano_de_lider = maxf(bono_dano_de_lider, personaje.clase.bono_dano_de_equipo)
+			reduccion_dano_de_lider = maxf(reduccion_dano_de_lider, personaje.clase.reduccion_dano_de_equipo)
 			if personaje.viva():
 				velocidad_de_mas = maxf(velocidad_de_mas, personaje.velocidad_actual() - personaje.velocidad)
+				velocidad_de_menos = maxf(velocidad_de_menos, personaje.velocidad - personaje.velocidad_actual())
 		for unidad in combate.personajes + combate.enemigos:
 			if unidad.viva() and unidad.enfriamiento > 0.0 and unidad.velocidad_actual() != unidad.velocidad_del_enfriamiento:
 				ajustes += 1
@@ -6747,7 +6855,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	return {"mensajes": mensajes, "problemas": problemas, "victoria": combate.victoria, "forzada": hasta_el_final,
 			"tiempo": combate.tiempo, "ordenes": piloto.ordenes, "niveles": niveles, "siguio_con_caidos": siguio_con_caidos,
 			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size(), "odio_de_equipo": odio_de_equipo, "lider_activo": lider_activo,
-			"propio_del_lider": propio_del_lider, "velocidad_de_mas": velocidad_de_mas, "ajustes": ajustes, "depuraciones": depuraciones}
+			"propio_del_lider": propio_del_lider, "velocidad_de_mas": velocidad_de_mas, "ajustes": ajustes, "depuraciones": depuraciones,
+			"bono_dano_de_lider": bono_dano_de_lider, "reduccion_dano_de_lider": reduccion_dano_de_lider, "velocidad_de_menos": velocidad_de_menos}
 
 
 ## Un personaje de `clase` con pasivas, niveles y energía al azar (siete tiradas), como los de los combates
@@ -6801,6 +6910,15 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 		if berserker.segundos_habilidad_1 < 0.0 or berserker.segundos_habilidad_1 > duracion_habilidad_1 + TOLERANCIA \
 				or (berserker.segundos_habilidad_1 > 0.0) != (berserker.ataque_habilidad_1 > 0.0):
 			return "狂战士 imposible: habilidad 1 de %s con %s s" % [berserker.ataque_habilidad_1, berserker.segundos_habilidad_1]
+	# El 重装骑士: una de sus dos formas, con su velocidad; 转守为攻 preparada y 不倒城墙, solo en 防御形态 y justo mientras les
+	# quedan segundos (nunca más de los suyos); 专一, nunca más de los suyos.
+	for personaje in combate.personajes:
+		var caballero := personaje.clase as CaballeroAcorazado
+		if caballero == null or not personaje.viva():
+			continue
+		var problema_del_caballero := _caballero_imposible(personaje, caballero)
+		if not problema_del_caballero.is_empty():
+			return problema_del_caballero
 	# El efecto de líder lo lleva al día CombateATB mientras dura el combate; al acabar se quita (清空战斗状态), y eso lo
 	# miran las comprobaciones del final de _combate_atb_simulado().
 	if combate.fase == CombateATB.Fase.EN_CURSO:
@@ -6828,6 +6946,27 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 			return "%s va a por alguien que no es del combate" % unidad.enemigo.nombre
 	return ""
 
+
+## Lo que nunca puede pasar con un 重装骑士 en pie (ver _estado_imposible_atb()); "" si está bien.
+func _caballero_imposible(personaje: Unidad, caballero: CaballeroAcorazado) -> String:
+	var en_defensa := caballero.forma_actual == CaballeroAcorazado.FORMA_DEFENSA
+	if not en_defensa and caballero.forma_actual != CaballeroAcorazado.FORMA_ATAQUE:
+		return "重装骑士 imposible: forma «%s»" % caballero.forma_actual
+	var de_la_forma := personaje.velocidad * (1.0 + ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_CABALLERO,
+			caballero.forma_actual + "速度") / 100.0)
+	var segundos_2 := ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_CABALLERO, "技能2持续秒数")
+	var segundos_3 := ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_CABALLERO, "大招持续秒数")
+	var segundos_p1 := ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_CABALLERO, "被动1持续秒数")
+	if absf(personaje.velocidad_actual() - personaje.velocidad_de_equipo - de_la_forma) > TOLERANCIA \
+			or (caballero.reduccion_proximo_golpe > 0.0) != (caballero.segundos_habilidad_2 > 0.0) \
+			or caballero.segundos_habilidad_2 > segundos_2 + TOLERANCIA or (caballero.reduccion_proximo_golpe > 0.0 and not en_defensa) \
+			or (caballero.reduccion_definitiva > 0.0) != (caballero.segundos_definitiva > 0.0) \
+			or caballero.segundos_definitiva > segundos_3 + TOLERANCIA or (caballero.segundos_definitiva > 0.0 and not en_defensa) \
+			or caballero.segundos_pasiva_1 < 0.0 or caballero.segundos_pasiva_1 > segundos_p1 + TOLERANCIA:
+		return "重装骑士 imposible: %s a %s, 转守为攻 %s (%s s), 不倒城墙 %s (%s s), 专一 %s s" % [caballero.forma_actual,
+				personaje.velocidad_actual(), caballero.reduccion_proximo_golpe, caballero.segundos_habilidad_2,
+				caballero.reduccion_definitiva, caballero.segundos_definitiva, caballero.segundos_pasiva_1]
+	return ""
 
 ## El efecto de líder en pleno combate (si el líder sigue en pie y lo tiene desbloqueado): cada compañero en pie, justo
 ## lo que da el líder ahora; el líder, lo que gana él por cómo están sus compañeros (el 狂战士: ataque y velocidad); los

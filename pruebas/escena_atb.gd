@@ -1,6 +1,6 @@
 extends Control
 ## Escena de prueba (fea a propósito) del combate en tiempo real: un equipo de 1 a 4 personajes de las
-## clases portadas (战士, 坦克, 刺客, 荆棘盾兵, 前线装甲, 狂战士: las del Registro) contra los enemigos de un encuentro del
+## clases portadas (战士, 坦克, 刺客, 荆棘盾兵, 前线装甲, 狂战士, 重装骑士: las del Registro) contra los enemigos de un encuentro del
 ## original, en la rejilla de 8 × 6 dibujada. Aquí se puede repetir clase para probar; en el juego irá uno
 ## por linaje (respuesta E2; se aplicará al elegir el equipo, fase 13). No hay ninguna regla del juego: todo
 ## sale de CombateATB (por señales y preguntándole) y de Encuentros.
@@ -34,7 +34,7 @@ extends Control
 ## REGISTRO) y se cierra. --auto juega sola hasta el final: sin pantalla, de golpe; con pantalla, a la
 ## velocidad del reloj. --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo). --clases:
 ## la clase de cada puesto, por su nombre original o su posición en el Registro (0 战士, 1 坦克, 2 刺客,
-## 3 荆棘盾兵, 4 前线装甲, 5 狂战士). --equipo=N: N 战士 (lo de la fase 8; --clases manda). --lider: cuál es el líder
+## 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士). --equipo=N: N 战士 (lo de la fase 8; --clases manda). --lider: cuál es el líder
 ## (1–4; 0 = ninguno; de entrada, el 1). --efecto-lider: el líder tiene su efecto desbloqueado. --filas: la fila de
 ## cada personaje en la columna de la izquierda (--fila, la del primero); si no, las del medio. --depuracion: el
 ## modo desarrollador (los avisos de depuración en el registro, también en las líneas REGISTRO). --energia: la
@@ -406,7 +406,8 @@ func _refrescar() -> void:
 	if _fila_botones.visible:
 		var listo := _combate.puede_actuar(_elegido)
 		for i in Duelo.Accion.values().size():
-			_botones[i].text = "[%d] %s" % [i + 1, Idioma.nombre(_elegido.jugador.nombre_habilidad(i))]
+			# Con el nombre de la forma de ahora (las del 重装骑士).
+			_botones[i].text = "[%d] %s" % [i + 1, Idioma.nombre(_elegido.jugador.nombre_habilidad(i, _elegido.clase.forma()))]
 			_botones[i].disabled = not listo or not _combate.accion_disponible(_elegido, Duelo.Accion.values()[i])
 		_botones[-1].text = _t("mover")
 		_botones[-1].disabled = not listo or _combate.destinos(_elegido).is_empty()
