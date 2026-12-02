@@ -9,7 +9,8 @@
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
-  前线装甲 (2026-11-22), el 狂战士 (2026-11-27) y el 重装骑士 (2026-12-02); **siguiente: el 虎杖悠仁**. Habilidades propias de los enemigos (solo
+  前线装甲 (2026-11-22), el 狂战士 (2026-11-27), el 重装骑士 (2026-12-02) y el 虎杖悠仁 (que el jugador ve como «gagagugu»,
+  2026-12-02); **siguiente: el 拳脚武师**. Habilidades propias de los enemigos (solo
   diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29), los 3 normales del 3 (2026-12-01) y los 4
   眷属 (2026-12-02); los 41 que faltan llegarán en el PDF del usuario, a la vez que se siguen haciendo las clases (ver
   «Habilidades enemigas (2026-11-27)», en «Plan»).
@@ -44,7 +45,8 @@ res://
 │       ├─ escudero_de_espinas.gd  荆棘盾兵 (avanzada del Tanque)
 │       ├─ blindado_de_vanguardia.gd  前线装甲 (avanzada del Tanque; solo en tiempo real)
 │       ├─ berserker.gd        狂战士 (avanzada del Guerrero; solo en tiempo real)
-│       └─ caballero_acorazado.gd  重装骑士 (avanzada del Guerrero, con dos formas; solo en tiempo real)
+│       ├─ caballero_acorazado.gd  重装骑士 (avanzada del Guerrero, con dos formas; solo en tiempo real)
+│       └─ gagagugu.gd         虎杖悠仁, que el jugador ve como «gagagugu» (avanzada del Asesino; solo en tiempo real)
 ├─ atb/        el combate en tiempo real (fases 7 y 8), sin nodos de UI
 │   ├─ campo.gd        rejilla 8×6: casillas, distancias, alcance, movimiento, colocación
 │   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad (la de ahora), movimiento, alcance,
@@ -175,6 +177,27 @@ res://
     suma en 玩家造成伤害加成() / 玩家受到伤害减免() (topes de siempre; la IA los lee de ahí), y los quita 清空战斗状态.
   - **Repartir en el acto**: una clase cuyo efecto de líder cambia en mitad de una acción (el cambio de forma del
     重装骑士, también con el golpe de un enemigo) avisa con `Jugador.stats_cambiados`, y `CombateATB` reparte con esa señal.
+- Ganchos de la fase 10 (gagagugu), neutros por defecto:
+  - **Daño verdadero y crítico seguro de la clase**: `ClaseJugador.golpe_verdadero(duelo)` (`Duelo.atacar_enemigo()` lo pregunta
+    antes de la tirada del acierto, como 虎杖悠仁真实伤害(): la clase tira ahí su dado; si sale, sin la defensa del enemigo y
+    con el aviso del original) y `critico_seguro_del_golpe(duelo)` (el golpe que puede ser crítico que va a dar acierta y es
+    crítico seguro, como el 一定暴击 del original; la clase lo gasta en `tras_decidir_critico()`).
+  - **Combate nuevo**: `ClaseJugador.al_empezar_el_combate(duelo)`, que `CombateATB.anadir_personaje()` llama justo antes de
+    清空战斗状态, como 虎杖悠仁新的战斗() en 战斗事件().
+  - **El crítico del propio líder**: `critico_del_propio_lider()` y `dano_critico_del_propio_lider()` → `critico_de_equipo` /
+    `dano_critico_de_equipo` de `ClaseJugador` (la base los suma en `prob_critico_en_combate()` / `dano_critico_en_combate()`;
+    el gagagugu aplica además su tope). Estado del líder: «队长效果:暴击率+X,暴击伤害+Y».
+  - **Tiempo lento**: `ClaseJugador.ritmo_del_tiempo(duelo)` (1 = normal). `CombateATB.ritmo_del_tiempo()` es el menor de los
+    personajes en pie (sin multiplicarse) y `avanzar()` corre a multiplicador × ritmo; las duraciones siguen en segundos de
+    juego, así que la misma semilla da el mismo combate vaya el reloj como vaya. Servirá para los combos del 拳脚武师 (S5).
+  - **Acciones de varios toques**: `ClaseJugador.enemigo_obligado(duelo)` (la acción en curso va contra ese enemigo:
+    `objetivos_al_alcance()` solo ofrece ese y `ordenar()` no cumple otra) con `sigue_lista_tras()` para seguir lista, y el
+    Callable `Duelo.gastar_la_accion`, con el que la clase empieza su enfriamiento si la acción se acaba sola (desde
+    `avanzar_tiempo()`). La escena pega al obligado con cada pulsación del botón.
+  - **El efecto de líder, también tras el tiempo**: `CombateATB._paso()` lo reparte tras el `avanzar_tiempo()` de las clases
+    (la pasiva 2 del gagagugu cura fuera de una acción y el 狂战士 líder depende de las vidas). Con las pociones (fase 12),
+    lo mismo.
+  - **Nombres cambiados**: sección 名字 de datos_atb.json (gagagugu), que `Idioma` pone encima de 名字翻译表 y 中文显示名字表.
 - El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
 
 ## Cómo probar
@@ -189,7 +212,7 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
         2 jefe, 3 jefe improvisado)  --nivel=1  --multiplicador=2
         equipo: --clases=坦克,刺客,荆棘盾兵,战士 (la clase de cada puesto, por nombre o posición en el Registro:
-        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
+        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
         --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
         --filas=1,2,4 (fila de cada uno en la columna de la izquierda; --fila=2, la del primero)
         --depuracion (modo desarrollador: los avisos de depuración, como el robo de vida, en el registro y en las
@@ -201,6 +224,8 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         (con --auto --semilla=2 --energia=100 usa la definitiva y, con --depuracion, sale su robo de vida)
         ejemplo del 重装骑士 (fase 10): --segundos=8 --semilla=1 --clases=重装骑士,坦克,刺客 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
         (los compañeros con «队长效果:造成的伤害+15%» y los botones con los nombres de 防御形态)
+        ejemplo del gagagugu (fase 10): --segundos=10 --semilla=3 --clases=虎杖悠仁,坦克,刺客 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章 --energia=100
+        (con --auto se ve su definitiva golpe a golpe; con --depuracion, sus avisos de números: curaciones y crítico)
 Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
         opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
@@ -542,6 +567,8 @@ Lo que estaba anotado por clase:
 - **前线装甲** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 前线装甲 — hecho»).
 - **狂战士** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 狂战士 — hecho»): su habilidad 1 dura
   15 s con los ataques que quepan (en eljuego.py, los 2 ataques siguientes: no hace falta 狂战士攻击了一次()).
+- **虎杖悠仁 (gagagugu)** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 虎杖悠仁 (gagagugu) —
+  hecho»): su pasiva 2 cura cada 5 s de juego; su definitiva da 2 s de juego en total para pulsar, con el tiempo a ¼.
 - **重装骑士** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 重装骑士 — hecho»): 转守为攻 vale 5 s
   (en eljuego.py, el turno siguiente del enemigo), 不倒城墙 15 s (3 turnos del enemigo) y 专一 20 s desde el cambio de forma
   (el turno del cambio y el siguiente); su escudo dura 15 s.
@@ -582,9 +609,9 @@ queda para siempre.
   nivel 0 [50, 50, 20, 37.5, 0, 0] … nivel 5 [100, 100, 10, 75, 10, 2.5] (antes: [50, 50, 10, 25, 0, 0] …
   con otro significado: esquiva, energía ganada, esquiva tras la definitiva). Las cifras fijas de la
   descripción nueva (20 % de vida del enemigo en básico y habilidad 1, definitiva de hasta 5 golpes a 20
-  de energía cada uno, 2 s para pulsar, curación cada 5 s) **aún no tienen clave** en datos_juego.json:
-  añadirlas al portar la clase. El 虎杖 nuevo es otra clase distinta de la del original, así que no se
-  podrá comparar con la diferencial; la tabla no se parchea en `comparar.py`.
+  de energía cada uno, 2 s para pulsar, curación cada 5 s) no tenían clave en datos_juego.json: **desde el
+  2026-12-02 están en la sección 技能 de datos_atb.json** (fila 虎杖悠仁). El 虎杖 nuevo es otra clase distinta
+  de la del original, así que no se puede comparar con la diferencial; la tabla no se parchea en `comparar.py`.
   - Verificado: `prueba_logica` 25.161 comprobaciones (actualizada la de 转职 a 虎杖: crítico 10, básico
     10); diferencial semilla 1, 600 escenarios, sin diferencias.
 - **2026-11-16 — descripciones_habilidades.json corregido** (a petición del usuario, tras una revisión):
@@ -630,6 +657,19 @@ queda para siempre.
   - la IA de nivel 5 no sabe nada de él (se hará con la IA nueva, fase 11): en 攻击形态 no cuenta sus habilidades ni le
     aplica las contramedidas del original.
 
+- **2026-12-02 — 虎杖悠仁 en tiempo real, «gagagugu»** (respuestas del usuario, `DISENO_ATB.md`, «虎杖悠仁 (gagagugu) en tiempo
+  real (fase 10)»; solo existe en el combate en tiempo real):
+  - vida 125 al hacer el 转职 (S2, el PDF; en datos_juego.json, 100): fila de 转职固定数值 de datos_atb.json, 125 / 50 / 50;
+  - se llama **gagagugu** en los tres idiomas, en todo lo que ve el jugador (P8): sección 名字 de datos_atb.json; en
+    `comparar.py`, `aplicar_cambios_del_usuario()` cambia igual las filas de 名字翻译表 y 中文显示名字表 del original (hoy
+    ningún texto comparado lo nombra);
+  - la clase es la de la descripción nueva (otra que la de eljuego.py; ver el cambio del 2026-11-16): todos sus golpes
+    pueden ser críticos (G1), la definitiva se puede usar con 20 o más (G10); **descripciones_habilidades.json corregido** en
+    los tres idiomas y los 6 niveles («普攻的暴击率从10开始» → «暴击率从10开始», «能量>20» → «能量≥20»);
+  - el combate nuevo baja el crítico ya en el primero tras el 转职 (10 → 8: G7; en eljuego.py no se notaba);
+  - su pasiva 2 cura cada 5 s sin condiciones (G6; en eljuego.py, solo si no le habían dado ese turno);
+  - los avisos que solo dicen números (curaciones y crítico) van solo a depuración (G8).
+
 - **2026-11-29 — daño verdadero: también se salta el escudo** (respuesta del usuario a las dudas H27 y R5 de
   `ENEMIGOS.md`: «daño verdadero ignora defensa y escudo», en los dos bandos; las reducciones de daño sí le valen, R6). En
   eljuego.py, y en el port de ahora, el escudo lo para (`Combate.dano_extra_al_enemigo()`: «primero su escudo»; p. ej.,
@@ -674,7 +714,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder — **hecha (2026-11-22)**: sección «Fase 9 — … — hecha» | L1–L3 |
-| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho»; **重装骑士 hecho (2026-12-02)**: sección «Fase 10, 重装骑士 — hecho» | S1–S5 (S1 contestada para el 前线装甲, el 狂战士 y el 重装骑士; S3, contestada) |
+| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho»; **重装骑士 hecho (2026-12-02)**: sección «Fase 10, 重装骑士 — hecho»; **虎杖悠仁 (gagagugu) hecho (2026-12-02)**: sección «Fase 10, 虎杖悠仁 (gagagugu) — hecho» | S1–S5 (S1 contestada para el 前线装甲, el 狂战士 y el 重装骑士; S2, S3 y S5 contestadas: S5, el tiempo a ¼, también para el 拳脚武师 salvo que el usuario diga otra cosa) |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
 | 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
@@ -737,8 +777,8 @@ su 突破 (`Jugador.asesino_evolucion`). Efectos de líder que faltan y qué gan
 clase): 前线装甲 (hecho: `defensa_para_companeros()`); 重装骑士 (hecho: `bono_dano_para_companeros()` y
 `reduccion_dano_para_companeros()`, repartidos en el acto al cambiar de forma; sus formas cambian además la velocidad y el
 odio: `velocidad_de_la_clase()`, `odio_de_la_clase()`); 狂战士 (hecho: `ataque_del_propio_lider()` y
-`velocidad_del_propio_lider()`); 虎杖悠仁 (se mejora a sí mismo según los compañeros caídos: el mismo patrón, con un
-gancho de crítico sobre el propio líder);
+`velocidad_del_propio_lider()`); 虎杖悠仁 (hecho: `critico_del_propio_lider()` y `dano_critico_del_propio_lider()`, con el
+tope de su pasiva en la clase);
 拳脚武师 (cada ataque del equipo baja la defensa del objetivo, por capas con duración: como la pasiva 2 del 刺客, en
 el `Enemigo`); 商人 (revivir pagando oro en 3 s: depende de las monedas y de cómo se revive).
 

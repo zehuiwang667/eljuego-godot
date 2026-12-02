@@ -38,9 +38,10 @@ Sus historias son DLC (abajo). Las formas avanzadas son del mismo personaje: 阿
 (荆棘盾兵, 前线装甲), 缇奥克娜 (拳脚武师, 虎杖悠仁); el 商人 no tiene.
 
 **虎杖悠仁 → gagagugu** (2026-11-27): «刺客：虎杖悠仁 游戏内名称全改为：gagagugu» — en el juego, la forma avanzada
-del 刺客 se llama gagagugu en todas partes. **(mío)** Se cambia lo que ve el jugador (la fila de 虎杖悠仁 en
-名字翻译表, que usan 名() y los textos) al portar la clase en la fase 10; las claves internas (虎杖悠仁_…, nombres de
-la clase en datos y código) se quedan como están. Ver la duda P8.
+del 刺客 se llama gagagugu en todas partes. **Hecho en la fase 10 (2026-12-02)**: igual en chino, español e inglés, en
+todo lo que ve el jugador (sección 名字 de datos_atb.json, que `Idioma` pone encima de 名字翻译表 y 中文显示名字表; también en
+los textos que ya lo nombran con 名()); las claves internas (虎杖悠仁_…, el nombre de la clase en los datos) se quedan como
+están. Respuesta P8.
 
 ## Logros (成就)
 
@@ -120,8 +121,9 @@ El PDF escribe «天赋恶魔的低于»: en el original el talento se llama 恶
   人类 del 第七章 (= tú en el 第八章) y los dos 陌生人 del 第九章 和. ¿Es el 魔神 del 第八章, el 人类 del 第七章 (duda P4), los
   dos, o un combate nuevo contra una copia del propio líder?
 - P7. El logro 1008 dice «前锋装甲»; en todo lo demás es 前线装甲. ¿Errata?
-- P8. gagagugu: ¿igual en chino, español e inglés? ¿Se cambia también en los textos que ya hablan de 虎杖悠仁 (la
-  pasiva pre-avanzada del 刺客: «可转职：【虎杖悠仁】【拳脚武师】»)? (Con 名() sale solo al cambiar la fila.)
+- ~~P8. gagagugu: ¿igual en chino, español e inglés? ¿Se cambia también en los textos que ya hablan de 虎杖悠仁 (la
+  pasiva pre-avanzada del 刺客: «可转职：【虎杖悠仁】【拳脚武师】»)? (Con 名() sale solo al cambiar la fila.)~~ **Contestada el
+  2026-12-02**: igual en los tres idiomas, y también en esos textos (aceptó la propuesta). Hecho en la fase 10.
 - P9. (2026-11-27) El usuario: «en la historia 魔王 es el jugador del pasado, como en la primera vez no se ha
   guardado» (por eso sus habilidades salen de las listas de 4 jefes; `ENEMIGOS.md`). En eljuego.py el 魔王 no es un
   快照头目. ¿Pasa a serlo (con los números de una partida anterior, cuando la haya)? ¿De qué partida se guarda?
