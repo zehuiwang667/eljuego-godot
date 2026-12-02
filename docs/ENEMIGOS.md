@@ -23,7 +23,7 @@ todavía vacías.
 **2026-12-02** (por el chat: captura de su documento, la versión siguiente del PDF, y la explicación de cada mecánica):
 los 4 眷属, los cuatro de tipo 魔魂. El 怒, con su fila entera (sin activas; 虚体 y 容体); de los otros tres, solo el 被动2
 (附身敌人, 四个同样 y 死后分裂). Las demás casillas del 惧 y del 恨 las propone Claude («技能你可以自己做新的，或者用已经有的。
-单个技能就行，不需要技能池»). Metidos el mismo día en «Los cuatro 眷属», con las dudas H50–H59.
+单个技能就行，不需要技能池»). Metidos el mismo día en «Los cuatro 眷属», con las dudas H50–H59, que contestó enseguida.
 
 ## Cómo salen en una partida (original)
 
@@ -81,10 +81,10 @@ Algunos capítulos comparten lista (se dice en cada uno).
 | 魔神信徒 | Seguidor del Dios Demonio | normal | hechas (人族) |
 | 深渊犬 | Perro del Abismo | normal | hechas (魔族) |
 | 影子怪 | Monstruo Sombra | normal | hechas (魔魂) |
-| 眷属「哀」 | Siervo «Pena» | jefe, pisos 0, 4, 8 (también en los capítulos 4 y 5) | con dudas (魔魂) |
-| 眷属「怒」 | Siervo «Rabia» | jefe, pisos 1, 5, 9 (también en 4 y 5) | con dudas (魔魂) |
-| 眷属「惧」 | Siervo «Miedo» | jefe, pisos 2, 6 (también en 4 y 5) | propuesta mía, con dudas (魔魂) |
-| 眷属「恨」 | Siervo «Rencor» | jefe, pisos 3, 7 (también en 4 y 5) | propuesta mía, con dudas (魔魂) |
+| 眷属「哀」 | Siervo «Pena» | jefe, pisos 0, 4, 8 (también en los capítulos 4 y 5) | hechas (魔魂) |
+| 眷属「怒」 | Siervo «Rabia» | jefe, pisos 1, 5, 9 (también en 4 y 5) | hechas (魔魂) |
+| 眷属「惧」 | Siervo «Miedo» | jefe, pisos 2, 6 (también en 4 y 5) | hechas (魔魂) |
+| 眷属「恨」 | Siervo «Rencor» | jefe, pisos 3, 7 (también en 4 y 5) | hechas (魔魂) |
 | 魔神 | Dios Demonio | jefe final, piso 10 (2×2) | |
 
 ## 第四章「天神降临」 y 第五章「既视感」 (misma lista)
@@ -182,7 +182,7 @@ Lo que dicen el PDF y el usuario va tal cual; lo mío va marcado **(mío)**. Sin
 H1–H40 están metidas en las reglas y en cada habilidad (la referencia «(H7)» dice de qué duda sale), y también las de
 R1–R7, que salieron al meterlas. Al final están las preguntas de R1–R7 y H25–H40 con su respuesta (las de H1–H24, en
 el commit dc5b994). No queda ninguna duda abierta de los capítulos 1 y 2 ni de los normales del capítulo 3 (H41–H49 y
-R8–R10, contestadas el 2026-12-01). **Abiertas: H50–H59**, de los 4 眷属 (2026-12-02; abajo, en «Los cuatro 眷属»).
+R8–R10, contestadas el 2026-12-01) ni de los 4 眷属 (H50–H59, contestadas el 2026-12-02, en «Los cuatro 眷属»).
 
 ### Reglas generales
 
@@ -260,12 +260,12 @@ R8–R10, contestadas el 2026-12-01). **Abiertas: H50–H59**, de los 4 眷属 (
 | 魔魂 | 影子怪 | — | 附身 | 潜入 | — | 无成本 | 虚体 |
 | 魔魂 | 眷属「哀」 | — | — | — | — | 虚体 | 附身敌人 |
 | 魔魂 | 眷属「怒」 | — | — | — | — | 虚体 | 容体 |
-| 魔魂 | 眷属「惧」 | *打击* | *虚弱咒* | *噪音* | *—* | *畏战* | 四个同样 |
-| 魔魂 | 眷属「恨」 | *砍* | *扑* | *反击* | *报仇* | *积怨* | 死后分裂 |
+| 魔魂 | 眷属「惧」 | 打击 | 虚弱咒 | 噪音 | — | 畏战 | 四个同样 |
+| 魔魂 | 眷属「恨」 | 砍 | 扑 | 反击 | 报仇 | 积怨 | 死后分裂 |
 
-La captura del 2026-12-02 deja vacías las casillas del 哀, el 惧 y el 恨. Las del 哀 son como las del 怒 (H54, contestada).
-En cursiva, lo que propone Claude para las del 惧 y el 恨, pendiente de H59 (con 积怨, pasiva nueva). Cómo funcionan los
-cuatro, en «Los cuatro 眷属», más abajo.
+La captura del 2026-12-02 deja vacías las casillas del 哀, el 惧 y el 恨. Las del 哀 son como las del 怒 (H54); las del 惧
+y el 恨 las propuso Claude y el usuario las aceptó (H59; 积怨 es nueva). Cómo funcionan los cuatro, en «Los cuatro 眷属»,
+más abajo.
 
 Cambios respecto al PDF, pedidos por el usuario:
 - **黑骑士**: un solo 投掷 (el segundo era errata, H9).
@@ -295,7 +295,7 @@ faltaban y cambia dos filas, a propósito («esto está bien»): **断角** gana
   los 强咒 son los del 邪恶祝福. Lo demás, igual.
 - **眷属**: las 4 filas están, sin tipo ni habilidades (la del 「恨」 pone «眷属「恨f」», errata).
 
-Faltan 41: los de los capítulos 3–9, menos los 3 normales y los 4 眷属 del capítulo 3 (estos, con H50–H59 abiertas).
+Faltan 41: los de los capítulos 3–9, menos los 3 normales y los 4 眷属 del capítulo 3 (del capítulo 3 solo queda el 魔神).
 
 ### Qué hace cada una
 
@@ -414,7 +414,7 @@ X E X
 | 附身敌人 (被动2, 哀) | Como el 容体 del 怒, pero en monstruos (H54) y sin tope de posesiones: el monstruo poseído suma a los suyos el ataque y la defensa del 哀 (H55); salta cuando ese ha recibido el 25 % de la vida máxima del 哀; muere cuando no queda ningún monstruo vivo. Detalle en «Los cuatro 眷属» |
 | 四个同样 (被动2, 惧) | Sale partido en cuatro iguales; hay que tenerlos a los 4 muertos a la vez; si no, cada uno revive 15 s después de caer. Detalle en «Los cuatro 眷属» |
 | 死后分裂 (被动2, 恨) | Al morir se parte en cuatro trozos; si se juntan, revive; cada trozo matado le quita un 25 % de vida máxima; con 4 trozos matados, muere del todo. Detalle en «Los cuatro 眷属» |
-| 积怨 (被动1, 恨; **nueva, propuesta mía**, H59) | +25 % de ataque por cada trozo suyo que hayan matado (el +25 % de 疯狂); se queda al revivir |
+| 积怨 (被动1, 恨; nueva: la propuso Claude y el usuario la aceptó, H59) | +25 % de ataque por cada trozo suyo que hayan matado (el +25 % de 疯狂); se queda al revivir |
 
 ### Los cuatro 眷属 (capítulos 3–5; captura y texto del usuario del 2026-12-02)
 
@@ -479,13 +479,13 @@ Respuestas del 2026-12-02 (H50–H53):
 
 **眷属「惧」**: 被动2 **四个同样** (así en la captura; puede seguir debajo del botón de Word que lo tapa). «头目一分为四，需要同时
 击败4个才能彻底打败，否则会复活，每一个的复活时间是15秒。»: el jefe sale partido en cuatro iguales; para ganarle hay que tener a
-los 4 muertos a la vez; si no, reviven: cada uno, 15 s después de caer. Las demás casillas, propuesta mía (abajo).
+los 4 muertos a la vez; si no, reviven: cada uno, 15 s después de caer. Las demás casillas las propuso Claude (abajo;
+aceptadas). Respuesta del 2026-12-02 (H56): cada uno, con **¼ de la vida, el ataque y la defensa** del jefe, como 分裂 (los
+cuatro juntos suman un jefe).
 
 **(mío)**:
-- Cada uno, con **¼ de la vida, el ataque y la defensa** del jefe, como 分裂 (H56, contestada: los cuatro juntos suman un
-  jefe).
-- **(mío)** Los 4 salen desde el principio, como cuatro enemigos (con la escolta de 1 a 4, caben en los 8), en casillas
-  libres de las 2 últimas columnas.
+- Los 4 salen desde el principio, como cuatro enemigos (con la escolta de 1 a 4, caben en los 8), en casillas libres de
+  las 2 últimas columnas.
 - Cada uno lleva su reloj de 15 s desde que cae (corre con el multiplicador del tiempo, como todo). Al acabar, revive con
   toda su vida en su casilla (o en la libre más cercana), como recién salido: con el enfriamiento empezando y la energía a 0.
   Mientras espera, no ocupa casilla ni cuenta como vivo.
@@ -493,22 +493,22 @@ los 4 muertos a la vez; si no, reviven: cada uno, 15 s después de caer. Las dem
 
 **眷属「恨」**: 被动2 **死后分裂**. «死后分裂成四个，重新融合起来会复活，玩家需要把分裂体杀掉削弱眷属「恨」最大生命值。每次削弱25%，
 累计杀掉4个分裂体彻底死亡。»: al morir se parte en cuatro trozos; si se vuelven a juntar, revive; cada trozo que mata el
-jugador le baja un 25 % la vida máxima; con 4 trozos matados en total, muere del todo. Las demás casillas, propuesta mía
-(abajo).
+jugador le baja un 25 % la vida máxima; con 4 trozos matados en total, muere del todo. Las demás casillas las propuso
+Claude (abajo; aceptadas). Respuestas del 2026-12-02 (H56–H58):
+- Cada trozo, con **¼ de la vida máxima, el ataque y la defensa** del 恨 del principio (H56, como el 惧).
+- Se juntan **a los 15 s** de partirse, los que sigan vivos (H57: el reloj del 惧).
+- Al morir otra vez, se parte **en los cuartos que le quedan** (H58): con 2 trozos matados, en 2.
 
 **(mío)**:
-- Cada trozo, con **¼ de la vida máxima, el ataque y la defensa** del 恨 del principio (H56, contestada, como el 惧).
-- Se juntan **a los 15 s** de partirse, los que sigan vivos (H57, contestada: el reloj del 惧).
-- **(mío)** Los trozos salen en las casillas libres más cercanas a donde cayó, de su tipo (魔魂), solo con el 普攻 del 恨 y
-  sin 死后分裂 (un trozo muerto no vuelve).
-- **(mío)** Revive donde cayó (o en la casilla libre más cercana), con vida máxima = la del principio − 25 % por cada trozo
-  matado, vida actual = la suma de la de los trozos que se juntan (lo que se les pegó sin matarlos, se queda), y su ataque
-  y su defensa enteros (el usuario solo habla de bajar la vida máxima).
-- Al morir otra vez, se parte en tantos trozos como cuartos le quedan (H58).
+- Los trozos salen en las casillas libres más cercanas a donde cayó, de su tipo (魔魂), solo con el 普攻 del 恨 y sin
+  死后分裂 (un trozo muerto no vuelve).
+- Revive donde cayó (o en la casilla libre más cercana), con vida máxima = la del principio − 25 % por cada trozo matado,
+  vida actual = la suma de la de los trozos que se juntan (lo que se les pegó sin matarlos, se queda), y su ataque y su
+  defensa enteros (el usuario solo habla de bajar la vida máxima).
 - El combate no se gana mientras quede el 恨 o algún trozo.
 
-**Habilidades del 惧 y del 恨** (propuesta mía, H59). Una por casilla, como el 毒牙 («单个技能就行，不需要技能池»: entiendo que
-cada casilla lleva una sola, sin sorteo), de las que ya hay salvo una pasiva nueva para el 恨:
+**Habilidades del 惧 y del 恨** (las propuso Claude; el usuario las aceptó el 2026-12-02, H59). Una por casilla, como el 毒牙
+(«单个技能就行，不需要技能池»: cada casilla lleva una sola, sin sorteo), de las que ya hay salvo una pasiva nueva para el 恨:
 
 | | 普攻 | 技能1 | 技能2 | 大招 | 被动1 |
 |---|---|---|---|---|---|
@@ -521,13 +521,13 @@ cada casilla lleva una sola, sin sorteo), de las que ya hay salvo una pasiva nue
   serían demasiado.
 - **恨** (rencor): venganza. 砍 (puede bajar la defensa), 扑 (se lanza contra su objetivo), 反击 (devuelve el daño durante
   5 s: castiga rematarlo a lo loco), 报仇 (pega más cuanto más lo odia el objetivo) y **积怨**, nueva: +25 % de ataque por
-  cada trozo suyo que hayan matado (el +25 % de 疯狂); cuanto más débil, más peligroso. Si se prefiere una que ya existe,
-  疯狂.
+  cada trozo suyo que hayan matado (el +25 % de 疯狂); cuanto más débil, más peligroso.
 - Pasivas de otro grupo: 畏战 era 被动2 (el usuario ya las mueve: el 虚体 es 被动2 del 影子怪 y 被动1 del 怒).
 
-### Dudas H50–H59 (los 4 眷属, 2026-12-02; H50–H57 contestadas, las demás abiertas)
+### Dudas H50–H59 (los 4 眷属; contestadas el 2026-12-02)
 
-Cada una con mi propuesta y, las contestadas, con la respuesta (metida arriba).
+Cada una con mi propuesta y la respuesta (metida arriba). Valen las propuestas, salvo en H51 y H54, que el usuario cambió
+(lo suyo va entre comillas).
 
 - H50. 容体, «无法与之前的目标相同»: ¿solo el último que poseyó o ninguno de los anteriores? Propuesta: solo el último (con
   «ninguno», en cuanto cayera uno ya no podría hacer las 4). → **Solo el último.**
@@ -547,9 +547,9 @@ Cada una con mi propuesta y, las contestadas, con la respuesta (metida arriba).
   todo.**
 - H57. 恨: ¿cuándo y cómo se vuelven a juntar los trozos? Propuesta: a los 15 s de partirse, los que sigan vivos (el reloj
   del 惧); la otra, como 合并, yendo unos hacia otros. → **A los 15 s.**
-- H58. 恨: al morir otra vez, ¿en cuántos se parte? → Propuesta: **en los cuartos que le quedan** (4 − los ya matados).
+- H58. 恨: al morir otra vez, ¿en cuántos se parte? Propuesta: en los cuartos que le quedan (4 − los ya matados). → **Sí.**
 - H59. ¿Valen las habilidades propuestas para el 惧 y el 恨 (tabla de arriba)? Si «单个技能» era una sola en total, no una
-  por casilla, se quitan las demás.
+  por casilla, se quitan las demás. → **Sí, las dos, con 积怨** (no 疯狂).
 
 ### Dudas R1–R10 (salieron al meter las respuestas; R1–R4 contestadas el 2026-11-27, R5–R7 el 2026-11-29, R8–R10 el 2026-12-01)
 

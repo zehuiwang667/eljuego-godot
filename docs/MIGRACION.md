@@ -10,9 +10,9 @@
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
   前线装甲 (2026-11-22), el 狂战士 (2026-11-27) y el 重装骑士 (2026-12-02); **siguiente: el 虎杖悠仁**. Habilidades propias de los enemigos (solo
-  diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29) y los 3 normales del 3 (2026-12-01); los 45
-  que faltan llegarán en el PDF del usuario, a la vez que se siguen haciendo las clases (ver «Habilidades enemigas
-  (2026-11-27)», en «Plan»).
+  diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29), los 3 normales del 3 (2026-12-01) y los 4
+  眷属 (2026-12-02); los 41 que faltan llegarán en el PDF del usuario, a la vez que se siguen haciendo las clases (ver
+  «Habilidades enemigas (2026-11-27)», en «Plan»).
 
 ## Estructura del proyecto
 
@@ -713,6 +713,17 @@ enemigos que faltan llegarán en su PDF, cuando los diseñe, y se meten igual (d
 habilidades enemigas sigue yendo con todas, con la IA nueva (fase 11) o justo antes. Mientras tanto, la «IA de nivel 5»
 de cada clase se apoya en la IA de ahora, que se tirará: con el 重装骑士, el usuario decidió **dejar la suya para la fase
 11** (sus reglas del original, en «Fase 10, 重装骑士 — hecho»); con las clases que faltan, lo mismo salvo que diga otra cosa.
+
+**2026-12-02**: el usuario mandó por el chat (captura de su documento y texto) los 4 眷属, jefes de los capítulos 3–5, de
+tipo 魔魂. Pasados a `ENEMIGOS.md` («Los cuatro 眷属») con las dudas H50–H59, ya contestadas; las habilidades del 惧 y del
+恨 las propuso Claude (una por casilla, de las que hay, más 积怨, pasiva nueva) y el usuario las aceptó. Lo que más pesa al
+implementarlas: el **怒** posee personajes, que pasan a manejarlos la IA con todas sus habilidades (la IA tendrá que saber
+usar las de las 10 clases: fase 11), y **si posee al último personaje que controla el jugador, se pierde** (un equipo de
+uno pierde siempre contra él); el **哀** posee monstruos, les suma su ataque y su defensa y muere cuando no queda ningún
+otro; el **惧** son cuatro unidades con ¼ de todo que reviven a los 15 s si no caen a la vez; el **恨** se parte al morir
+en los cuartos que le quedan, que se juntan a los 15 s. Cambian otra vez la victoria y la derrota de `CombateATB` y los
+encuentros (anotado en `DISENO_ATB.md`). Siguiente, sin cambios: **el 虎杖悠仁**; los 41 enemigos que faltan llegarán en
+el PDF del usuario (dudas desde H60 y R11).
 
 Para la fase 10, de lo anotado antes (el 前线装甲 y el 狂战士 ya están; para las demás valen además los ganchos que
 añadieron: ver «Convenciones», «Ganchos de la fase 10» del uno y del otro —la velocidad que cambia, lo que gana el propio

@@ -379,6 +379,12 @@ El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que 
   encuentros (abajo). Sin programar.
 - **Curaciones enemigas** (H2, H43): la regla es orientativa: pesan más desde el capítulo 6, pero antes también puede
   haberlas (la primera, el 邪恶祝福 del 魔神信徒, del capítulo 3).
+- **Los 眷属** (jefes de los capítulos 3–5; H50–H59 de `ENEMIGOS.md`, 2026-12-02): el 怒 posee a un personaje, que pasa al
+  bando de los monstruos y lo maneja la IA con todas sus habilidades (su efecto de líder se apaga); **si posee al último
+  personaje que controla el jugador, se pierde el combate**. El 哀 posee monstruos y muere cuando no queda ningún otro. El
+  惧 son cuatro unidades que reviven a los 15 s de caer si no están las cuatro muertas a la vez. El 恨 se parte al morir en
+  trozos que, si siguen vivos a los 15 s, se juntan y lo reviven. Cambian la victoria y la derrota de `CombateATB` y los
+  encuentros (el 惧 sale como cuatro). Sin programar.
 
 ## Encuentros: cuántos enemigos salen (respuestas del 2026-11-20)
 
