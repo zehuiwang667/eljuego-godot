@@ -126,16 +126,16 @@ func dano_extra_basico(duelo: Duelo) -> float:
 	return duelo.enemigo.vida * _dato(&"普攻敌人当前生命值比例") / 100.0
 
 
-## 战斗暴击率(), rama gagagugu: con lo que gana de líder, sin pasar del tope de su pasiva (lo que pasa va al daño crítico).
-func prob_critico_en_combate(jugador: Jugador) -> float:
-	return jugador.prob_critico + critico_de_equipo - _critico_de_lider_que_sobra(jugador)
+## El crítico que gana de líder, sin pasar del tope de su pasiva (lo que pasa va al daño crítico). Es lo que suma a su
+## 战斗暴击率() y lo que enseña su estado.
+func critico_del_lider_en_combate(jugador: Jugador) -> float:
+	return critico_de_equipo - _critico_de_lider_que_sobra(jugador)
 
 
-## 战斗暴击伤害(), rama gagagugu: con lo que gana de líder y, por cada punto de crítico de líder que pasa del tope,
-## 超出上限每点暴击伤害 más (G11: sin el tope de 400 de su pasiva).
-func dano_critico_en_combate(jugador: Jugador) -> float:
-	return jugador.dano_critico + dano_critico_de_equipo \
-			+ _critico_de_lider_que_sobra(jugador) * dato_de_lider(Jugador.CLASE_GAGAGUGU, "超出上限每点暴击伤害")
+## El daño crítico que gana de líder y, por cada punto de crítico de líder que pasa del tope, 超出上限每点暴击伤害 más (G11:
+## sin el tope de 400 de su pasiva).
+func dano_critico_del_lider_en_combate(jugador: Jugador) -> float:
+	return dano_critico_de_equipo + _critico_de_lider_que_sobra(jugador) * dato_de_lider(Jugador.CLASE_GAGAGUGU, "超出上限每点暴击伤害")
 
 
 ## Lo que el crítico de líder pasa del tope de su pasiva (虎杖悠仁_暴击率上限). Si su crítico base ya estuviera por encima,
@@ -212,13 +212,15 @@ func _definitiva(duelo: Duelo) -> bool:
 	var dano := duelo.atacar_enemigo(jugador.valores_habilidad[V_DEFINITIVA], 0.0, true, golpes_de_la_definitiva == maximo)
 	if dano > 0.0:
 		jugador.energia -= coste_definitiva(jugador)
-	if golpes_que_quedan(jugador) <= 0 or enemigo_de_la_definitiva.vida <= 0.0:
+	# Si su enemigo cae, se acaba en el paso siguiente (_contar_la_definitiva()): hasta acabar la acción no se sabe si cae de
+	# verdad (el jefe de una derrota de guion vuelve a 1 de vida en CombateATB._tras_accion()).
+	if golpes_que_quedan(jugador) <= 0:
 		_acabar_la_definitiva(duelo)
 	return true
 
 
-## La definitiva se acaba (con su aviso): el tiempo vuelve a su ritmo. Si se acaba sola (tiempo, su enemigo cae por otro),
-## quien la acaba pide además el enfriamiento.
+## La definitiva se acaba (con su aviso): el tiempo vuelve a su ritmo. Si se acaba sola (tiempo, su enemigo cae), quien la
+## acaba pide además el enfriamiento.
 func _acabar_la_definitiva(duelo: Duelo) -> void:
 	duelo.decir(">> 【{技能名(3)}】结束了（打了{次数}下），时间恢复正常。", {"次数": golpes_de_la_definitiva})
 	enemigo_de_la_definitiva = null
@@ -332,7 +334,8 @@ func _contar_la_pasiva_2(duelo: Duelo, segundos: float) -> void:
 				Idioma.nombre_tres(jugador.nombre_habilidad(Jugador.Ranura.PASIVA_2)))
 
 
-## La definitiva en curso se acaba sola si cae su enemigo (por otro) o se acaban sus segundos, y empieza su enfriamiento.
+## La definitiva en curso se acaba sola si ha caído su enemigo (por un golpe suyo o de otro: se mira en el paso siguiente) o
+## se acaban sus segundos, y empieza su enfriamiento.
 func _contar_la_definitiva(duelo: Duelo, segundos: float) -> void:
 	if not definitiva_en_curso():
 		return

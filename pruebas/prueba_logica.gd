@@ -3039,6 +3039,7 @@ class GuerreroDeCriticos extends Guerrero:
 	var acabar_al_avanzar: bool = false
 	var critico_por_caido: float = 0.0
 	var dano_critico_por_caido: float = 0.0
+	var pasos_contados: int = 0
 
 	func golpe_verdadero(duelo: Duelo) -> bool:
 		return prob_verdadero >= 0.0 and duelo.azar.real(0.0, 100.0) < prob_verdadero
@@ -3063,6 +3064,7 @@ class GuerreroDeCriticos extends Guerrero:
 
 	func avanzar_tiempo(duelo: Duelo, segundos: float) -> void:
 		super(duelo, segundos)
+		pasos_contados += 1
 		if acabar_al_avanzar:
 			acabar_al_avanzar = false
 			duelo.gastar_la_accion.call()
@@ -3132,8 +3134,10 @@ func _probar_registro() -> void:
 	_cierto(Registro.crear_clase(Jugador.CLASE_ESCUDERO_ESPINAS) is EscuderoDeEspinas, "荆棘盾兵 → EscuderoDeEspinas")
 	_cierto(Registro.crear_clase(Jugador.CLASE_BLINDADO) is BlindadoDeVanguardia, "前线装甲 → BlindadoDeVanguardia")
 	_cierto(Registro.crear_clase(Jugador.CLASE_BERSERKER) is Berserker, "狂战士 → Berserker")
+	_cierto(Registro.crear_clase(Jugador.CLASE_GAGAGUGU) is Gagagugu, "虎杖悠仁 → Gagagugu")
 	_igual(Registro.clases(), [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
-			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO] as Array[String], "las siete clases portadas, en su orden")
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO, Jugador.CLASE_GAGAGUGU] as Array[String],
+			"las ocho clases portadas, en su orden")
 	_cierto(Combate.new(Jugador.crear(Jugador.CLASE_ASESINO)).clase is Asesino, "el combate por turnos crea la clase con el registro")
 	# Una clase nueva, como la daría de alta un mod, se crea igual (sin tocar el núcleo).
 	Registro.registrar_clase("测试职业", func() -> ClaseJugador: return ClaseDePrueba.new())
@@ -6985,6 +6989,22 @@ func _probar_ganchos_de_gagagugu() -> void:
 	de_toques.acabar_al_avanzar = true
 	g.esperar(0.05)
 	_igual(g.guerrero.enfriamiento, 4.9, "enfriándose, nada")
+	# Si al acabarse sola acaba el combate (su enemigo era el último), ya no se le cuenta tiempo a nadie más.
+	var f := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 3)] as Array[Vector2i])
+	f.enemigos[0].velocidad = 5.0
+	var acaba := GuerreroDeCriticos.new()
+	var detras := GuerreroDeCriticos.new()
+	f.guerrero.clase = acaba
+	f.personajes[1].clase = detras
+	f.arrancar()
+	f.esperar(5.0)
+	f.enemigos[0].enemigo.vida = 0.0
+	acaba.acabar_al_avanzar = true
+	var pasos := detras.pasos_contados
+	f.esperar(0.05)
+	_cierto(f.combate.fase == CombateATB.Fase.TERMINADO and f.combate.victoria, "la acción que se acaba sola acaba el combate (gana)")
+	_igual(detras.pasos_contados, pasos, "y al de detrás ya no se le cuenta ese paso")
 
 	# El crítico del gagagugu, solo el base (rama 虎杖悠仁 de 更新最终数值()): ni amuletos ni pasiva pre-avanzada.
 	var con_amuletos := Jugador.crear(Jugador.CLASE_GAGAGUGU)
@@ -7262,6 +7282,7 @@ func _probar_gagagugu_definitiva() -> void:
 	_cierto(b.combate.ordenar(u, Duelo.Accion.DEFINITIVA, slime), "el segundo golpe, que falla")
 	_igual(b.jugador.energia, 80.0, "no gasta energía")
 	_igual(g.golpes_de_la_definitiva, 2, "pero cuenta")
+	_igual(g.segundos_definitiva, 1.75, "y no vuelve a empezar los 2 s (cuentan en total)")
 	# El tercero es crítico (0 < 8): 18,75 × 1,5 × 0,75; la pasiva avanzada (sin vida que curar): crítico 8 → 10, daño
 	# crítico 150 → 175, +10 de energía; luego gasta sus 20.
 	b.azar.guion([1], [0.0])
@@ -7313,15 +7334,32 @@ func _probar_gagagugu_definitiva() -> void:
 	_igual(t.guerrero.enfriamiento, 5.0 / 1.1 - 0.05, "su enfriamiento empezó en ese paso")
 	_igual(t.combate.ritmo_del_tiempo(), 1.0, "y el tiempo vuelve a su ritmo")
 
-	# Se acaba si cae su enemigo: por un golpe suyo (sigue el otro slime) o por otro (en el paso siguiente).
+	# Se acaba si cae su enemigo, por un golpe suyo o de otro: en el paso siguiente, cuando ya se sabe si cae de verdad.
 	var m := _banco_gagagugu([], [], -1, true)
 	var primero := m.enemigos[0]
 	primero.enemigo.vida = 10.0
 	m.azar.guion([1], [99.0])
 	_cierto(m.combate.ordenar(m.guerrero, Duelo.Accion.DEFINITIVA, primero), "un golpe que lo tumba")
+	_cierto(m.combate.fase == CombateATB.Fase.EN_CURSO and not primero.esta_en_el_campo(), "cae, y el combate sigue con el otro slime")
+	_cierto((m.guerrero.clase as Gagagugu).definitiva_en_curso(), "la definitiva se acaba en el paso siguiente")
+	_igual(m.combate.objetivos_al_alcance(m.guerrero), [] as Array[Unidad], "mientras, no hay a quién pegar")
+	_esperar_juego(m, 0.05)
 	_cierto(not (m.guerrero.clase as Gagagugu).definitiva_en_curso(), "se acaba")
-	_igual(m.guerrero.enfriamiento, 5.0 / 1.1, "con su enfriamiento")
-	_cierto(m.combate.fase == CombateATB.Fase.EN_CURSO, "y el combate sigue con el otro slime")
+	_igual(m.guerrero.enfriamiento, 5.0 / 1.1 - 0.05, "con su enfriamiento, que ya corre ese paso")
+	_igual(m.combate.ritmo_del_tiempo(), 1.0, "y el tiempo vuelve a su ritmo")
+	# El jefe de una derrota de guion (一定输) no cae: vuelve a 1 de vida y la definitiva sigue.
+	var jefe := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false, [], Jugador.CLASE_GAGAGUGU)
+	jefe.enemigos[0].velocidad = 5.0
+	jefe.combate.forzar_derrota(jefe.enemigos[0])
+	jefe.arrancar()
+	jefe.jugador.energia = 100.0
+	jefe.esperar(4.55)
+	jefe.enemigos[0].enemigo.vida = 10.0
+	jefe.azar.guion([1], [99.0])
+	_cierto(jefe.combate.ordenar(jefe.guerrero, Duelo.Accion.DEFINITIVA, jefe.enemigos[0]), "contra el jefe de una derrota de guion")
+	_igual(jefe.enemigos[0].enemigo.vida, 1.0, "no baja de 1")
+	_esperar_juego(jefe, 0.05)
+	_cierto((jefe.guerrero.clase as Gagagugu).definitiva_en_curso() and jefe.combate.puede_actuar(jefe.guerrero), "no cae: la definitiva sigue")
 	var o := _banco_gagagugu([], [], -1, true)
 	o.azar.guion([1], [99.0])
 	_cierto(o.combate.ordenar(o.guerrero, Duelo.Accion.DEFINITIVA, o.enemigos[0]), "otra definitiva")
@@ -7355,6 +7393,7 @@ func _probar_gagagugu_lider() -> void:
 	b.jugador.actualizar_stats_finales()
 	_igual([g.prob_critico_en_combate(b.jugador), g.dano_critico_en_combate(b.jugador)], [95.0, 150.0 + 20.0 + 37.5],
 			"93,75 + 5 → 95; los 3,75 de más, +37,5 de daño crítico")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ZH], "队长效果:暴击率+1.25,暴击伤害+57.5", "su estado, lo que gana de verdad")
 	b.personajes[2].jugador.vida = 0.0
 	b.esperar(0.05)
 	_igual([g.critico_de_equipo, g.dano_critico_de_equipo], [10.0, 40.0], "con dos: +10 y +40")
@@ -7366,6 +7405,8 @@ func _probar_gagagugu_lider() -> void:
 	_cierto(b.combate.ordenar(u, Duelo.Accion.BASICO, slime), "un básico crítico")
 	_igual([b.jugador.prob_critico_base, b.jugador.dano_critico_base], [95.0, 175.0], "sus base: 95 (el tope) y 175")
 	_igual([g.prob_critico_en_combate(b.jugador), g.dano_critico_en_combate(b.jugador)], [95.0, 175.0 + 40.0 + 100.0], "en combate, 95 y 315")
+	_igual(Idioma.unir(b.combate.textos_estado(u), " | ")[Idioma.ES], "Efecto de líder: prob. de crítico +0, daño crítico +140",
+			"en el tope, su estado: +0 de crítico y +140 de daño crítico")
 	# Si cae él, se acaba lo suyo; al acabar el combate, también.
 	slime.enemigo.vida = 0.0
 	b.esperar(0.05)

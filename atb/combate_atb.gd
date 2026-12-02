@@ -335,13 +335,18 @@ func _paso() -> void:
 			enemigo.segundos_reduccion_de_su_dano = _menos_un_paso(enemigo.segundos_reduccion_de_su_dano)
 			if enemigo.segundos_reduccion_de_su_dano == 0.0:
 				enemigo.reduccion_de_su_dano = 0.0
-	# Lo que dura segundos en las clases de los personajes (escudos, habilidades, enfriamientos de pasivas).
+	# Lo que dura segundos en las clases de los personajes (escudos, habilidades, enfriamientos de pasivas). Una acción de
+	# varios toques que se acaba sola (la definitiva del gagagugu) puede acabar aquí el combate (Duelo.gastar_la_accion):
+	# entonces ya no se le cuenta tiempo a nadie más.
 	for personaje in _vivas(personajes):
+		if fase != Fase.EN_CURSO:
+			return
 		personaje.clase.avanzar_tiempo(duelo_propio(personaje), PASO)
+	if fase != Fase.EN_CURSO:
+		return
 	# Lo que pasa con el tiempo puede cambiar una vida fuera de una acción (la pasiva 2 del gagagugu cura cada 5 s): el efecto
 	# de líder que depende de las vidas (el 狂战士) se pone al día. Mientras las vidas no cambien, da lo mismo que antes.
-	if fase == Fase.EN_CURSO:
-		_repartir_efecto_de_lider()
+	_repartir_efecto_de_lider()
 	# Lo que pasa con el tiempo puede tumbar a alguien (el escudo del 荆棘盾兵 estalla al acabarse), o dejar por
 	# debajo de 1 al jefe de una derrota de guion: se mira como tras una acción.
 	if _hay_caidos_en_el_campo() or (jefe_invencible != null and jefe_invencible.enemigo.vida < 1.0):
@@ -741,9 +746,10 @@ func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 				"队长速度": personaje.velocidad_de_equipo,
 			}))
 		if clase.critico_de_equipo > 0.0 or clase.dano_critico_de_equipo > 0.0:
+			# Lo que gana de verdad (el gagagugu, con el tope de su pasiva: lo que pasa va al daño crítico).
 			textos.append(Idioma.formatear("队长效果:暴击率+{上色(数值文字(队长暴击率), '暴击率')},暴击伤害+{上色(数值文字(队长暴击伤害), '暴击伤害')}", {
-				"队长暴击率": clase.critico_de_equipo,
-				"队长暴击伤害": clase.dano_critico_de_equipo,
+				"队长暴击率": clase.critico_del_lider_en_combate(personaje.jugador),
+				"队长暴击伤害": clase.dano_critico_del_lider_en_combate(personaje.jugador),
 			}))
 	elif clase.ataque_de_equipo <= 0.0 and clase.defensa_de_equipo > 0.0:
 		textos.append(Idioma.formatear("队长效果:防御力+{上色(数值文字(队长防御力), '防御')}", {"队长防御力": clase.defensa_de_equipo}))

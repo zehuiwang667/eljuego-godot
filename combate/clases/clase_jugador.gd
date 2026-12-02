@@ -213,14 +213,25 @@ func defensa_de_la_clase(jugador: Jugador) -> float:
 	return jugador.defensa
 
 
-## 战斗暴击率(): con lo que gana de crítico si es el líder (critico_de_equipo; 0 si no).
+## 战斗暴击率(): con lo que gana de crítico si es el líder (critico_del_lider_en_combate(); 0 si no).
 func prob_critico_en_combate(jugador: Jugador) -> float:
-	return jugador.prob_critico + critico_de_equipo
+	return jugador.prob_critico + critico_del_lider_en_combate(jugador)
 
 
 ## 战斗暴击伤害(): ídem con el daño crítico.
 func dano_critico_en_combate(jugador: Jugador) -> float:
-	return jugador.dano_critico + dano_critico_de_equipo
+	return jugador.dano_critico + dano_critico_del_lider_en_combate(jugador)
+
+
+## Lo que suma de verdad a su crítico de combate lo que gana de líder (critico_de_equipo): por defecto, todo; una clase con
+## tope lo recorta (el gagagugu). Es también lo que enseña su estado.
+func critico_del_lider_en_combate(_jugador: Jugador) -> float:
+	return critico_de_equipo
+
+
+## Ídem con el daño crítico (el gagagugu le suma el crítico de líder que pasa de su tope).
+func dano_critico_del_lider_en_combate(_jugador: Jugador) -> float:
+	return dano_critico_de_equipo
 
 
 ## 普攻能暴击()
