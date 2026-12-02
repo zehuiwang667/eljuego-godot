@@ -6699,11 +6699,12 @@ func _probar_combates_atb_con_el_caballero() -> void:
 			cuentas["dan_mas_dano"] += 1
 		if registro["reduccion_dano_de_lider"] > 0.0:
 			cuentas["reciben_menos"] += 1
-		if registro["velocidad_de_mas"] > 0.0:
+		# La velocidad, solo la del 重装骑士 (un 狂战士 del equipo también la cambia; lo vio la revisión).
+		if (registro["mas_deprisa_por_clase"] as Dictionary).has(Jugador.CLASE_CABALLERO):
 			cuentas["mas_deprisa"] += 1
-		if registro["velocidad_de_menos"] > 0.0:
+		if (registro["mas_despacio_por_clase"] as Dictionary).has(Jugador.CLASE_CABALLERO):
 			cuentas["mas_despacio"] += 1
-		if registro["ajustes"] > 0:
+		if (registro["ajustes_por_clase"] as Dictionary).get(Jugador.CLASE_CABALLERO, 0) > 0:
 			cuentas["con_ajustes"] += 1
 		for texto: Dictionary in registro["mensajes"] + registro["depuraciones"]:
 			for codigo in Idioma.CODIGOS:
@@ -6721,9 +6722,9 @@ func _probar_combates_atb_con_el_caballero() -> void:
 	_cierto(cuentas["de_lider"] > 0, "el 重装骑士 fue líder con su efecto (%d)" % cuentas["de_lider"])
 	_cierto(cuentas["dan_mas_dano"] > 0, "sus compañeros hicieron más daño (%d combates)" % cuentas["dan_mas_dano"])
 	_cierto(cuentas["reciben_menos"] > 0, "y recibieron menos (%d combates)" % cuentas["reciben_menos"])
-	_cierto(cuentas["mas_deprisa"] > 0, "alguien fue más deprisa que su velocidad de la tabla (%d combates)" % cuentas["mas_deprisa"])
-	_cierto(cuentas["mas_despacio"] > 0, "y más despacio (%d combates)" % cuentas["mas_despacio"])
-	_cierto(cuentas["con_ajustes"] > 0, "algún enfriamiento que corría se ajustó a una velocidad nueva (%d combates)" % cuentas["con_ajustes"])
+	_cierto(cuentas["mas_deprisa"] > 0, "el 重装骑士 fue más deprisa que su velocidad de la tabla, en 攻击形态 (%d combates)" % cuentas["mas_deprisa"])
+	_cierto(cuentas["mas_despacio"] > 0, "y más despacio, en 防御形态 (%d combates)" % cuentas["mas_despacio"])
+	_cierto(cuentas["con_ajustes"] > 0, "y a un enfriamiento suyo que corría se le ajustó la velocidad nueva (%d combates)" % cuentas["con_ajustes"])
 	for nombre: String in marcas:
 		_cierto(vistas.get(nombre, 0) > 0, "se vio: %s (%d)" % [nombre, vistas.get(nombre, 0)])
 	print("    %d combates con el 重装骑士, %d victorias, %d órdenes, %d mensajes; vistos: %s; cuentas: %s" % [cuentas["combates"],
@@ -6734,7 +6735,7 @@ func _probar_combates_atb_con_el_caballero() -> void:
 	var elegida := -1
 	for semilla in range(5500, 5600):
 		var prueba := _combate_atb_simulado(semilla, "第二章", Encuentros.Tipo.NORMAL, 1.0, CombateATB.PASO, 3, equipo_fijo)
-		if prueba["ajustes"] > 0 and prueba["velocidad_de_mas"] > 0.0:
+		if (prueba["ajustes_por_clase"] as Dictionary).get(Jugador.CLASE_CABALLERO, 0) > 0:
 			elegida = semilla
 			break
 	_cierto(elegida >= 0, "hay una semilla en que el 重装骑士 cambia de velocidad mientras se enfría (la %d)" % elegida)
@@ -6742,7 +6743,7 @@ func _probar_combates_atb_con_el_caballero() -> void:
 		return
 	var lento := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 1.0, 1.0 / 60.0, 3, equipo_fijo)
 	var rapido := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 3.0, 1.0, 3, equipo_fijo)
-	_cierto(lento["ajustes"] > 0, "en pasos de 1/60 s se ve el ajuste")
+	_cierto((lento["ajustes_por_clase"] as Dictionary).get(Jugador.CLASE_CABALLERO, 0) > 0, "en pasos de 1/60 s se ve el ajuste del 重装骑士")
 	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
 	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
 
@@ -6798,10 +6799,14 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var propio_del_lider := 0.0
 	var velocidad_de_mas := 0.0
 	var ajustes := 0
-	# El daño de más y de menos que reparte el líder (el 重装骑士, según su forma) y cuánto bajó la velocidad de alguien.
+	# El daño de más y de menos que reparte el líder (el 重装骑士, según su forma) y, por clase, quién fue más deprisa o más
+	# despacio que su velocidad de la tabla y cuántas veces quedó pendiente de ajustar un enfriamiento suyo que corría (para
+	# saber de quién es: un 狂战士 y un 重装骑士 la cambian los dos).
 	var bono_dano_de_lider := 0.0
 	var reduccion_dano_de_lider := 0.0
-	var velocidad_de_menos := 0.0
+	var mas_deprisa_por_clase := {}
+	var mas_despacio_por_clase := {}
+	var ajustes_por_clase := {}
 	var objetivos := {}
 	var lider_activo := ""
 	if combate.lider != null and combate.lider.jugador.efecto_de_lider_desbloqueado:
@@ -6829,10 +6834,15 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			reduccion_dano_de_lider = maxf(reduccion_dano_de_lider, personaje.clase.reduccion_dano_de_equipo)
 			if personaje.viva():
 				velocidad_de_mas = maxf(velocidad_de_mas, personaje.velocidad_actual() - personaje.velocidad)
-				velocidad_de_menos = maxf(velocidad_de_menos, personaje.velocidad - personaje.velocidad_actual())
+				if personaje.velocidad_actual() > personaje.velocidad + TOLERANCIA:
+					mas_deprisa_por_clase[personaje.jugador.clase] = true
+				elif personaje.velocidad_actual() < personaje.velocidad - TOLERANCIA:
+					mas_despacio_por_clase[personaje.jugador.clase] = true
 		for unidad in combate.personajes + combate.enemigos:
 			if unidad.viva() and unidad.enfriamiento > 0.0 and unidad.velocidad_actual() != unidad.velocidad_del_enfriamiento:
 				ajustes += 1
+				if unidad.es_personaje():
+					ajustes_por_clase[unidad.jugador.clase] = ajustes_por_clase.get(unidad.jugador.clase, 0) + 1
 		for unidad in combate.enemigos:
 			if combate.objetivo_de(unidad) != null:
 				objetivos[unidad.objetivo] = true
@@ -6856,7 +6866,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			"tiempo": combate.tiempo, "ordenes": piloto.ordenes, "niveles": niveles, "siguio_con_caidos": siguio_con_caidos,
 			"bono_de_lider": bono_de_lider, "objetivos": objetivos.size(), "odio_de_equipo": odio_de_equipo, "lider_activo": lider_activo,
 			"propio_del_lider": propio_del_lider, "velocidad_de_mas": velocidad_de_mas, "ajustes": ajustes, "depuraciones": depuraciones,
-			"bono_dano_de_lider": bono_dano_de_lider, "reduccion_dano_de_lider": reduccion_dano_de_lider, "velocidad_de_menos": velocidad_de_menos}
+			"bono_dano_de_lider": bono_dano_de_lider, "reduccion_dano_de_lider": reduccion_dano_de_lider,
+			"mas_deprisa_por_clase": mas_deprisa_por_clase, "mas_despacio_por_clase": mas_despacio_por_clase, "ajustes_por_clase": ajustes_por_clase}
 
 
 ## Un personaje de `clase` con pasivas, niveles y energía al azar (siete tiradas), como los de los combates
