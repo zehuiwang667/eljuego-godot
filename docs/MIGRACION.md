@@ -1761,7 +1761,7 @@ simulados y captura; (4) arreglos de la revisión; (5) docs.
 ## Fase 10, 拳脚武师 — hecho (2026-12-04)
 
 Los 5 puntos de la estructura, tal cual (el usuario la aprobó sin cambios: «Sí, adelante»), en tres commits (76fbf37, 04f0cf4,
-f0ad319) más el de la revisión y los docs. Sus respuestas están en `DISENO_ATB.md`, «拳脚武师 en tiempo real (fase 10)»:
+f0ad319) más el de la revisión (9c07419) y los docs. Sus respuestas están en `DISENO_ATB.md`, «拳脚武师 en tiempo real (fase 10)»:
 aceptó la lista de propuestas y contestó cinco con AskUserQuestion; en tres no eligió la recomendada (los 2 s cuentan en total
 desde el primer crítico; si no pulsa, remata solo; si cae el líder, las capas que hay siguen hasta acabarse). Lo que se ve en el
 código no se repite aquí; las decisiones que no venían escritas:
@@ -1787,8 +1787,15 @@ código no se repite aquí; las decisiones que no venían escritas:
 - **Las pruebas** usan, para los combates simulados, un piloto que a veces deja pasar el tiempo del combo (`PilotoQueDuda`, una
   tirada suya por cada capa nueva: una de cada tres): con el de siempre, que pulsa en cuanto puede, el remate automático no
   saldría nunca.
-- **Revisión**: pendiente (un revisor de encargo acotado sobre 23ea4b3..f0ad319).
-- **Verificación** (partes 1–3): `prueba_logica` 27.572 comprobaciones tras la parte 2, sin `SCRIPT ERROR` (secciones «Tiempo real:
+- **Revisión** (un revisor de encargo acotado sobre 23ea4b3..f0ad319: fidelidad, seguridad del código compartido y las pruebas, con
+  los números a mano recalculados): nada en la fidelidad de la clase ni en el código compartido por turnos. Uno de gravedad media:
+  las capas bajan el tope del escudo de 变硬 pero no el escudo que ya tenía, y la comprobación de estados imposibles de los
+  combates simulados lo habría dado por malo (ahora mira el tope sin capas; y la estimación de 变硬 de la IA de ahora ya no puede
+  bajar un escudo que pase del tope de ahora). Un hueco de gravedad media: ninguna prueba distinguía que el remate fuese al
+  *último* enemigo. Y varios de gravedad baja (la postura que se queda en【脚】, el caído que no cuenta sus segundos, 变硬, la IA y
+  el bloque de estado con capas, el remate como golpe normal que puede ser crítico y pone su capa, el líder caído que no renueva
+  las capas). Todo arreglado o cubierto en 9c07419 (vistas en rojo las dos que lo pedían).
+- **Verificación**: `prueba_logica` 27.608 comprobaciones tras la revisión, sin `SCRIPT ERROR` (secciones «Tiempo real:
   defensa rota del enemigo, golpes del equipo para el líder y enemigos al alcance», «拳脚武师: datos, el 寸拳, 拳打 / 脚踢, el combo
   hasta el tope y el 拳脚并用», «… el combo en tiempo real», «… pasivas 1 (借力打力) y 2 (谢幕)», «… efecto de líder (defensa
   rota)» y «combates enteros con el 拳脚武师 en el equipo»), con los números a mano: 寸拳 22,5 × 0,75 = 16,875 sin crítico ni
@@ -1801,10 +1808,12 @@ código no se repite aquí; las decisiones que no venían escritas:
   (寸拳 507, 拳打 150, 脚踢 23, combos 37, 拳脚并用 16, sin crítico 136, el combo que se acaba 18, remates automáticos 14 y 2 sin
   nadie; de líder con su efecto en 38 combates, con capas en 37 y con las 3 en 22; el tope de 4 capas no salió: se prueba a
   mano), y «misma semilla, mismo combate» con un combo (×1 en pasos de 1/60 s y ×3 en pasos de 1 s). Diferencial sin ninguna
-  diferencia: semilla 17 × 3.000 tras la parte 1 (5.707.098 valores). `--auto` con el 拳脚武师 de líder (semilla 5: un combo que
-  acaba el 寸拳) y capturas con `--captura`, sin errores.
+  diferencia: semilla 17 × 3.000 tras la parte 1 (5.707.098 valores), semilla 18 × 3.000 sobre f0ad319 (5.653.623) y semilla 19 ×
+  3.000 sobre 9c07419 (5.700.761). `--auto` con el 拳脚武师 de líder (semilla 5: un combo que acaba el 寸拳) y capturas con
+  `--captura`, sin errores.
 - **Pendiente, para la fase que toque**: la última clase (siguiente, el 商人: clase base, sin 转职; su efecto de líder, revivir
-  pagando oro en 3 s, depende de las monedas y de cómo se revive); la IA nueva (fase 11) tendrá que saber de su combo, del tiempo
+  pagando oro en 3 s, depende de las monedas y de cómo se revive; al revivir a alguien habrá que decidir qué pasa con el estado de
+  clase que tenía al caer, como el combo de un 拳脚武师 que cayó en mitad: hoy se queda tal cual hasta que acaba el combate); la IA nueva (fase 11) tendrá que saber de su combo, del tiempo
   lento y de la defensa rota (las reglas de su IA de nivel 5 del original están en su estructura propuesta); con las pociones
   (fase 12), decidir si se pueden usar en mitad del combo.
 
