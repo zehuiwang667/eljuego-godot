@@ -1659,6 +1659,73 @@ pulsar son de tiempo de juego, no de reloj). Lo que se ve en el código no se re
   su definitiva y del tiempo lento; R5 (el daño verdadero que se salta el escudo), también para su pasiva 1; con las pociones (fase
   12), el reparto del efecto de líder en cada paso ya cubre las vidas que cambian con el tiempo.
 
+## Fase 10, 拳脚武师: estructura propuesta (2026-12-04)
+
+Con las respuestas del usuario (`DISENO_ATB.md`, «拳脚武师 en tiempo real (fase 10)»: 2 s de juego en total para pulsar; si no
+pulsa, remata solo; el remate va al último enemigo al que pegó o, si no está, al más cercano a su alcance; las capas del líder
+siguen si cae). Solo en tiempo real, como las otras cuatro de la fase 10. Del original: 拳脚武师出招(), 拳脚武师大招(),
+拳脚武师锁住了(), 大招能用(), 大招要多少能量(), 普攻能暴击(), 拳脚武师被动1伤害() y 被动2伤害(), sus ramas de 回合结束(),
+清空战斗状态() y 战斗状态文字(); el 转职 (stats fijos, sin energía) y el 突破 del 刺客 ya están portados.
+
+1. **Datos** (`datos_atb.json`, cada número con su 出处):
+   - **技能**, 拳脚武师: 连招时间流速 0.25 (S5), 连招点击秒数 2 (Q3);
+   - **队长效果**, 拳脚武师: 每层防御力降低 10, 持续秒数 5, 最多层数 3;
+   - textos nuevos en zh/es/en, los del original que hablan de turnos pasados a tiempo real: sin crítico «>> 没暴击，进入冷却。»;
+     el combo sigue «>> 连招！【连招】{n}/{máx}，换成【{姿势文字}】（时间变慢了，{剩余秒数}秒内接着出招）»; el combo se acaba
+     «>> 连招结束，【连招】归0。»; el remate automático «>> 时间到了，自动用【{技能名(3)}】收尾！» y, sin nadie a su alcance,
+     «>> 时间到了，身边没有敌人，连招结束，【连招】归0。»; su estado «【连招】{n}/{máx}(还剩{s}秒)»; el del enemigo con capas
+     «队长效果:防御力-X%(n/3层,还剩s秒)». Los demás, los del original (el de las 4 capas, las posturas, 拳脚并用…);
+   - descripciones_habilidades.json, en los tres idiomas y los 6 niveles, la frase de la pasiva avanzada: «(连招的时候时间变慢,
+     2秒内可以继续点击,不点击的话自动用【拳脚并用】收尾)».
+2. **Código compartido** (neutro por turnos: diferencial):
+   - `Enemigo`: las capas de defensa rota (capas, tope, % por capa, segundos) y `defensa_en_combate()`, la defensa con ellas,
+     que pasan a usar todos los que miran la defensa del enemigo en combate (`Duelo.atacar_enemigo()` y
+     `dano_extra_al_enemigo()`, `IAEnemigo`, la IA del 荆棘盾兵, 变硬 y su tope, el bloque del enemigo de `TextoEstado`);
+     `CombateATB._paso()` baja su cuenta (al acabarse se van todas, sin aviso) y `TextoEstado.estados_enemigo()` las enseña;
+   - gancho `ClaseJugador.tras_golpe_del_equipo(duelo, quien)`: lo que hace el líder cuando acierta un golpe de alguien de su
+     equipo, él incluido (`duelo`: el del líder con ese enemigo); `CombateATB._al_acertar()` se lo pide en el acto, tras el
+     daño de ese golpe, si el efecto de líder está activo;
+   - Callable `Duelo.al_alcance`: los duelos del personaje con los enemigos vivos a su alcance, el más cercano primero (a
+     igualdad, el que salió antes); lo usa el remate automático, que sale desde `avanzar_tiempo()`.
+3. **`combate/clases/artista_marcial.gd`** (`ArtistaMarcial extends ClaseJugador`), dado de alta en el Registro (posición 8):
+   - estado: postura (【拳】 / 【脚】), capas del combo, segundos que le quedan para pulsar y el último enemigo al que pegó;
+   - sin energía (`usa_energia()`, coste 0), 寸拳 sin crítico (`basico_puede_criticar()`), los cuatro golpes contra un enemigo;
+     lo que se ofrece (`accion_disponible()`: la habilidad de su postura con menos de 4 capas; 拳脚并用 con 1 o más, también
+     en `definitiva_disponible()`; el 寸拳 siempre);
+   - 拳打 / 脚踢 y 拳脚并用 con las pasivas 1 y 2, como en eljuego.py;
+   - el combo, con los ganchos que ya hay: `sigue_lista_tras()` (tras un crítico), `al_gastar_la_accion()` (si se acaba: capas a
+     0 con su aviso), `ritmo_del_tiempo()` (¼ mientras tenga capas), `puede_moverse()` (no con capas) y `avanzar_tiempo()` (los
+     2 s y el remate automático, que luego empieza el enfriamiento con `Duelo.gastar_la_accion`);
+   - su estado (postura; capas con los segundos que quedan) y su efecto de líder (`tras_golpe_del_equipo()`: una capa al
+     enemigo de ese golpe);
+   - IA de nivel 5: nada propio (fase 11); la de ahora le ve el 寸拳 sin crítico. Sus reglas del original, para entonces:
+     拳脚武师一回合伤害() (lo que puede hacer en un turno: hasta 4 críticos seguidos, cada uno con su probabilidad, y el remate
+     que más daño haga) y la rama de 主动对策() (变硬 si puede y no tiene escudo, «怕被你连招，先变硬！»; si no, el golpe que más
+     duela, «知道你很脆，想速战速决！»); 对策检查() no tiene rama suya.
+4. **Escena y piloto**: 拳脚武师 en `--clases=` (posición 8) y en el selector; los botones ya se apagan según
+   `accion_disponible()` y el reloj ya enseña el tiempo lento. El piloto no cambia (pulsa en cuanto puede); si en los combates
+   simulados no sale el remate automático, esa prueba usa un piloto que a veces deja pasar el tiempo.
+5. **Pruebas** (`prueba_logica`, vistas en rojo antes), con números a mano: 寸拳 sin crítico ni energía; 拳打 / 脚踢 con la
+   pasiva 1 y las capas de antes; el crítico que sigue (listo, cambia de postura, reloj a ¼, 2 s en total en tiempo de verdad);
+   sin crítico (enfriamiento, capas a 0, la postura se queda); el tope de 4; 拳脚并用 con las capas y la pasiva 2; el 寸拳 en
+   mitad del combo; sin moverse; otro enemigo tras caer el primero; el remate automático (al último, al más cercano, sin
+   nadie); el efecto de líder (1–3 capas, −10 / −20 / −30 % de la defensa, renovar, acabarse a los 5 s, el golpe que la pone no
+   la aprovecha, sus propios golpes, el daño extra no, el líder caído); el estado del enemigo; combates simulados con el
+   拳脚武师; «misma semilla, mismo combate» con un combo; la diferencial; captura con `--captura`.
+
+Decisiones mías, para que el usuario las corrija:
+- los 2 s empiezan con el primer crítico y los siguientes no los alargan; el «último enemigo» es el del último crítico (un
+  golpe sin crítico acaba el combo);
+- el remate automático es un golpe normal (puede fallar o ser crítico, sube el odio, cuenta para los efectos de líder) y luego
+  empieza su enfriamiento;
+- las capas del líder no salen en el registro (solo en el estado del enemigo, como el 扰乱 del 刺客 al acabarse); si cae el
+  líder, ni se ponen nuevas ni se renuevan las que hay;
+- la defensa rota vale también para 变硬 (lo que gana y su tope) y para lo que ve la IA de ahora;
+- si el 拳脚武师 cae en mitad del combo, el tiempo vuelve a su ritmo (solo cuentan los personajes en pie).
+
+Partes (un commit cada una): (1) datos, código compartido y diferencial; (2) la clase y sus pruebas; (3) escena, combates
+simulados y captura; (4) arreglos de la revisión; (5) docs.
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
