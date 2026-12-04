@@ -320,8 +320,9 @@ func _empezar_batalla() -> void:
 func _paso() -> void:
 	_pasos += 1
 	tiempo = _pasos * PASO
-	# Lo que dura segundos: los golpes seguidos del odio (bajan 1 cada 7,5 s), 嗜血, el enfriamiento de 变硬
-	# y lo que un enemigo hace de menos por la pasiva 2 de un 刺客 (se acaba sin aviso, como en el original).
+	# Lo que dura segundos: los golpes seguidos del odio (bajan 1 cada 7,5 s), 嗜血, el enfriamiento de 变硬,
+	# lo que un enemigo hace de menos por la pasiva 2 de un 刺客 (se acaba sin aviso, como en el original) y las capas de
+	# defensa rota del efecto de líder del 拳脚武师 (se van todas a la vez, sin aviso).
 	odio.avanzar(PASO)
 	for unidad in _vivas(enemigos):
 		var enemigo := unidad.enemigo
@@ -335,6 +336,10 @@ func _paso() -> void:
 			enemigo.segundos_reduccion_de_su_dano = _menos_un_paso(enemigo.segundos_reduccion_de_su_dano)
 			if enemigo.segundos_reduccion_de_su_dano == 0.0:
 				enemigo.reduccion_de_su_dano = 0.0
+		if enemigo.segundos_defensa_rota > 0.0:
+			enemigo.segundos_defensa_rota = _menos_un_paso(enemigo.segundos_defensa_rota)
+			if enemigo.segundos_defensa_rota == 0.0:
+				enemigo.quitar_defensa_rota()
 	# Lo que dura segundos en las clases de los personajes (escudos, habilidades, enfriamientos de pasivas). Una acción de
 	# varios toques que se acaba sola (la definitiva del gagagugu) puede acabar aquí el combate (Duelo.gastar_la_accion):
 	# entonces ya no se le cuenta tiempo a nadie más.
@@ -814,6 +819,7 @@ func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
 	# Un Callable a un método de este objeto no lo ata (solo guarda quién es): el duelo puede tenerlo.
 	duelo.alrededor = _duelos_alrededor.bind(posicion)
 	duelo.gastar_la_accion = _gastar_la_accion_de.bind(posicion)
+	duelo.al_alcance = _duelos_al_alcance.bind(posicion)
 	if enemigo != null:
 		var posicion_enemigo := enemigos.find(enemigo)
 		duelo.golpe_acertado.connect(_al_acertar.bind(posicion, posicion_enemigo))
@@ -851,12 +857,34 @@ func _duelos_alrededor(lado: int, posicion: int) -> Array[Duelo]:
 	return duelos
 
 
-## Un golpe de un personaje acertó a un enemigo: un golpe seguido más para el odio de esa pareja; si fue
-## crítico de un compañero del líder, se apunta para que el líder responda al acabar la acción.
+## Un golpe de un personaje acertó a un enemigo: un golpe seguido más para el odio de esa pareja; con el efecto de líder
+## activo, el líder hace en el acto lo suyo con cada golpe del equipo, también con los suyos
+## (ClaseJugador.tras_golpe_del_equipo(): el 拳脚武师 le rompe la defensa); y si fue crítico de un compañero del líder, se
+## apunta para que el líder responda al acabar la acción.
 func _al_acertar(_dano: float, critico: bool, posicion_personaje: int, posicion_enemigo: int) -> void:
 	odio.registrar_golpe(personajes[posicion_personaje], enemigos[posicion_enemigo])
+	if _lider_activo():
+		lider.clase.tras_golpe_del_equipo(duelo_entre(lider, enemigos[posicion_enemigo]), personajes[posicion_personaje].jugador)
 	if critico and personajes[posicion_personaje] != lider:
 		_criticos_de_companeros.append([posicion_personaje, posicion_enemigo])
+
+
+## Duelo.al_alcance: los duelos del personaje de `posicion` con los enemigos vivos a su alcance, el más cercano primero
+## (Campo.distancia(); a igualdad, el que salió antes, por su orden en `enemigos`).
+func _duelos_al_alcance(posicion: int) -> Array[Duelo]:
+	var personaje := personajes[posicion]
+	var al_alcance: Array[Unidad] = []
+	for enemigo in _vivas(enemigos):
+		if enemigo.esta_en_el_campo() and campo.alcanza(personaje, enemigo):
+			al_alcance.append(enemigo)
+	al_alcance.sort_custom(func(a: Unidad, b: Unidad) -> bool:
+		var hasta_a := Campo.distancia(personaje, a)
+		var hasta_b := Campo.distancia(personaje, b)
+		return hasta_a < hasta_b or (hasta_a == hasta_b and enemigos.find(a) < enemigos.find(b)))
+	var duelos: Array[Duelo] = []
+	for enemigo in al_alcance:
+		duelos.append(duelo_entre(personaje, enemigo))
+	return duelos
 
 
 static func _vivas(unidades: Array[Unidad]) -> Array[Unidad]:

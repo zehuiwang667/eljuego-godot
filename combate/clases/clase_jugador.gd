@@ -383,9 +383,9 @@ func contramedida_al_revisar(_ia: IAEnemigo, _casilla: Enemigo.Casilla, _amenaza
 # sus compañeros; los *_del_propio_lider(), para él (el 狂战士). Los de valores (ataque, defensa, odio,
 # velocidad, bono y reducción de daño) los reparte CombateATB tras cada acción y cuando cambian los stats de alguien
 # (ataque_de_equipo, defensa_de_equipo, bono_dano_de_equipo, reduccion_dano_de_equipo, critico_de_equipo,
-# dano_critico_de_equipo, Unidad.odio_de_equipo, Unidad.velocidad_de_equipo); los otros dos, en el momento: el reparto de
-# cada golpe a un compañero
-# (Duelo.atacar_jugador()) y la reacción a sus críticos.
+# dano_critico_de_equipo, Unidad.odio_de_equipo, Unidad.velocidad_de_equipo); los otros tres, en el momento: el reparto de
+# cada golpe a un compañero (Duelo.atacar_jugador()), la reacción a sus críticos y lo que hace cada golpe del equipo que
+# acierta (tras_golpe_del_equipo()).
 # ---------------------------------------------------------------------------------------------
 
 ## Ataque de combate que da a cada compañero. `jugador` es el del líder. Por defecto, nada.
@@ -426,6 +426,14 @@ func parte_de_dano_de_companeros(_jugador: Jugador) -> float:
 ## del líder con ese enemigo, que sigue vivo). CombateATB lo llama cuando acaba la acción del compañero,
 ## una vez por crítico. Por defecto, nada.
 func tras_critico_de_companero(_duelo: Duelo, _companero: Jugador) -> void:
+	pass
+
+
+## Lo que hace el líder cuando acierta un golpe de alguien de su equipo, él incluido (`quien`), al enemigo de `duelo` (el
+## duelo del líder con ese enemigo). Solo los golpes (Duelo.atacar_enemigo()), no el daño extra. CombateATB lo llama en el
+## acto, ya hecho el daño de ese golpe (lo que cambie vale desde el siguiente), mientras el efecto de líder valga. Por
+## defecto, nada. (El 拳脚武师: una capa de defensa rota en ese enemigo.)
+func tras_golpe_del_equipo(_duelo: Duelo, _quien: Jugador) -> void:
 	pass
 
 

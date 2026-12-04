@@ -230,6 +230,7 @@ func _ready() -> void:
 		_probar_gagagugu_definitiva,
 		_probar_gagagugu_lider,
 		_probar_combates_atb_con_el_gagagugu,
+		_probar_ganchos_del_artista_marcial,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -3040,6 +3041,12 @@ class GuerreroDeCriticos extends Guerrero:
 	var critico_por_caido: float = 0.0
 	var dano_critico_por_caido: float = 0.0
 	var pasos_contados: int = 0
+	## Lo que vio tras_golpe_del_equipo(), golpe a golpe: [quien (Jugador), si el duelo es el suyo (bool), la vida del enemigo].
+	## (Sin guardar el duelo: el duelo guarda la clase y no se liberarían.)
+	var golpes_del_equipo: Array = []
+
+	func tras_golpe_del_equipo(duelo: Duelo, quien: Jugador) -> void:
+		golpes_del_equipo.append([quien, duelo.clase == self, duelo.enemigo.vida])
 
 	func golpe_verdadero(duelo: Duelo) -> bool:
 		return prob_verdadero >= 0.0 and duelo.azar.real(0.0, 100.0) < prob_verdadero
@@ -7527,6 +7534,131 @@ func _probar_combates_atb_con_el_gagagugu() -> void:
 	_cierto(lento["trozos_lentos"] > 0, "en pasos de 1/60 s se ve el tiempo lento")
 	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
 	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
+
+## Fase 10, 拳脚武师: lo compartido que añade (la defensa rota del enemigo, el gancho de los golpes del equipo para el líder
+## y los enemigos al alcance, del más cercano al más lejano). Con clases de prueba: la suya va aparte.
+func _probar_ganchos_del_artista_marcial() -> void:
+	_empezar("Tiempo real: defensa rota del enemigo, golpes del equipo para el líder y enemigos al alcance")
+	# Las capas: cada una quita su % de la defensa del enemigo (sumadas), sin pasar del tope; todas a la vez se van.
+	var e := Banco.enemigo_de_prueba(HABILIDADES_BASICAS)
+	_igual(e.defensa_en_combate(), 50.0, "sin capas, su defensa")
+	e.romper_defensa(10.0, 3, 5.0)
+	_igual([e.capas_defensa_rota, e.segundos_defensa_rota], [1, 5.0], "una capa, 5 s")
+	_igual(e.defensa_en_combate(), 45.0, "50 × (1 − 10 %)")
+	e.romper_defensa(10.0, 3, 5.0)
+	_igual(e.defensa_en_combate(), 40.0, "dos capas: 50 × (1 − 20 %)")
+	e.romper_defensa(10.0, 3, 5.0)
+	e.romper_defensa(10.0, 3, 5.0)
+	_igual([e.capas_defensa_rota, e.tope_defensa_rota], [3, 3], "una cuarta no pasa del tope de 3")
+	_igual(e.defensa_en_combate(), 35.0, "tres capas: 50 × (1 − 30 %)")
+	_igual(e.defensa, 50.0, "su defensa no cambia")
+	_igual(e.escudo_maximo(), 52.5, "el tope del escudo de 变硬 (150 %) mira la de combate: 35 × 1,5")
+	e.quitar_defensa_rota()
+	_igual([e.capas_defensa_rota, e.segundos_defensa_rota, e.defensa_en_combate()], [0, 0.0, 50.0], "se van todas")
+
+	# El daño mira la defensa de combate: un golpe (60 × 50 % = 30) y el daño extra, con dos capas (defensa 40).
+	var j := Jugador.crear(Jugador.CLASE_GUERRERO)
+	var azar := AzarGuion.new()
+	var slime := Banco.enemigo_de_prueba(HABILIDADES_BASICAS)
+	slime.romper_defensa(10.0, 3, 5.0)
+	slime.romper_defensa(10.0, 3, 5.0)
+	var duelo := Duelo.new(j, Guerrero.new(), slime, azar)
+	azar.guion([1], [99.0])
+	_igual(duelo.atacar_enemigo(50.0), 30.0 * 150.0 / 190.0, "golpe: 30 × (1 − 40 / 190)")
+	_igual(duelo.dano_extra_al_enemigo(20.0, false, Idioma.igual("·")), 20.0 * 150.0 / 190.0, "daño extra: 20 × (1 − 40 / 190)")
+	_igual(duelo.dano_extra_al_enemigo(20.0, true, Idioma.igual("·")), 20.0, "el verdadero, sin defensa")
+	_cierto(azar.sin_guion == 0 and azar.enteros.is_empty() and azar.reales.is_empty(), "defensa rota: las tiradas justas")
+
+	# El gancho del líder: cada golpe del equipo que acierta, en el acto (ya hecho el daño), también los del líder; ni los
+	# que fallan ni el daño extra. El 战士 de detrás (en (1, 3)) también llega al slime de (1, 2).
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(1, 3)] as Array[Vector2i])
+	b.enemigos[0].velocidad = 5.0
+	var lider := GuerreroDeCriticos.new()
+	b.guerrero.clase = lider
+	b.combate.elegir_lider(b.guerrero)
+	b.jugador.efecto_de_lider_desbloqueado = true
+	b.arrancar()
+	b.esperar(5.0)
+	var objetivo := b.enemigos[0].enemigo
+	b.azar.guion([1], [99.0])
+	_cierto(b.combate.ordenar(b.personajes[1], Duelo.Accion.BASICO, b.enemigos[0]), "el compañero pega")
+	_igual(lider.golpes_del_equipo.size(), 1, "el líder se entera de ese golpe")
+	if lider.golpes_del_equipo.size() == 1:
+		_cierto(lider.golpes_del_equipo[0][0] == b.personajes[1].jugador, "de quién es")
+		_cierto(lider.golpes_del_equipo[0][1], "con el duelo del líder con ese enemigo")
+		_igual(lider.golpes_del_equipo[0][2], 200.0 - 22.5, "ya hecho el daño (30 × 0,75)")
+	b.azar.guion([1], [99.0])
+	b.combate.ordenar(b.guerrero, Duelo.Accion.BASICO, b.enemigos[0])
+	_igual(lider.golpes_del_equipo.size(), 2, "y de los suyos")
+	if lider.golpes_del_equipo.size() == 2:
+		_cierto(lider.golpes_del_equipo[1][0] == b.jugador, "él")
+	b.esperar(5.0)
+	b.azar.guion([100], [])
+	b.combate.ordenar(b.personajes[1], Duelo.Accion.BASICO, b.enemigos[0])
+	_igual(lider.golpes_del_equipo.size(), 2, "un golpe que falla, nada")
+	b.combate.duelo_entre(b.personajes[1], b.enemigos[0]).dano_extra_al_enemigo(10.0, false, Idioma.igual("·"))
+	_igual(lider.golpes_del_equipo.size(), 2, "el daño extra, nada")
+	b.jugador.efecto_de_lider_desbloqueado = false
+	b.azar.guion([1], [99.0])
+	b.combate.ordenar(b.guerrero, Duelo.Accion.BASICO, b.enemigos[0])
+	_igual(lider.golpes_del_equipo.size(), 2, "sin el efecto desbloqueado, nada")
+	b.jugador.efecto_de_lider_desbloqueado = true
+	b.jugador.vida = 0.0
+	b.esperar(5.0)
+	b.azar.guion([1], [99.0])
+	b.combate.ordenar(b.personajes[1], Duelo.Accion.BASICO, b.enemigos[0])
+	_igual(lider.golpes_del_equipo.size(), 2, "con el líder caído, nada")
+	_cierto(objetivo.vida < 200.0 - 22.5 * 3.0 + TOLERANCIA, "los golpes que acertaron, hechos")
+	_cierto(b.sin_tiradas_pendientes(), "gancho del líder: las tiradas justas")
+
+	# CombateATB baja la cuenta de las capas: al acabarse se van todas, sin aviso; el estado del enemigo las enseña.
+	var c := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false)
+	c.enemigos[0].velocidad = 5.0
+	c.guerrero.velocidad = 5.0
+	c.arrancar()
+	var rota := c.enemigos[0].enemigo
+	rota.romper_defensa(10.0, 3, 5.0)
+	rota.romper_defensa(10.0, 3, 5.0)
+	var estado := Idioma.unir(TextoEstado.estados_enemigo(rota), " | ")
+	_igual(estado[Idioma.ZH], "队长效果:防御力-20%(2/3层,还剩5秒)", "su estado")
+	_igual(estado[Idioma.ES], "Efecto de líder: defensa -20% (2/3 capas, quedan 5 s)", "en español")
+	_igual(estado[Idioma.EN], "Leader effect: defense -20% (2/3 stacks, 5 s left)", "y en inglés")
+	c.esperar(4.95)
+	_igual([rota.capas_defensa_rota, rota.defensa_en_combate()], [2, 40.0], "a los 4,95 s siguen")
+	c.leer(Idioma.ZH)
+	c.esperar(0.05)
+	_igual([rota.capas_defensa_rota, rota.segundos_defensa_rota, rota.defensa_en_combate()], [0, 0.0, 50.0], "a los 5 s se van todas")
+	_igual(c.leer(Idioma.ZH), [] as Array[String], "sin aviso")
+	_igual(TextoEstado.estados_enemigo(rota), [] as Array[Dictionary], "y ya no salen en su estado")
+
+	# Los enemigos al alcance, del más cercano al más lejano (a igualdad, el que salió antes); los de fuera, no. Con alcance
+	# 30 (3 casillas) desde (0, 2): A en (3, 2) a 3, B en (1, 2) a 1, C en (0, 4) a 2, D en (0, 1) a 1 y E en (4, 2) a 4.
+	var lejos := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS],
+			[Vector2i(3, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(0, 1), Vector2i(4, 2)] as Array[Vector2i], Vector2i(0, 2), false)
+	lejos.guerrero.alcance = 30.0
+	lejos.arrancar()
+	var en_orden: Array[Enemigo] = []
+	for de_uno in lejos.combate.duelo_propio(lejos.guerrero).duelos_al_alcance():
+		en_orden.append(de_uno.enemigo)
+	var esperado: Array[Enemigo] = [lejos.enemigos[1].enemigo, lejos.enemigos[3].enemigo, lejos.enemigos[2].enemigo, lejos.enemigos[0].enemigo]
+	_cierto(en_orden == esperado, "B y D (a 1, en su orden), C (a 2) y A (a 3); E (a 4) no llega")
+	lejos.enemigos[1].enemigo.vida = 0.0
+	lejos.esperar(0.05)
+	en_orden.clear()
+	for de_uno in lejos.combate.duelo_propio(lejos.guerrero).duelos_al_alcance():
+		en_orden.append(de_uno.enemigo)
+	var quedan: Array[Enemigo] = [lejos.enemigos[3].enemigo, lejos.enemigos[2].enemigo, lejos.enemigos[0].enemigo]
+	_cierto(en_orden == quedan, "el que cae ya no sale")
+	_cierto(lejos.combate.duelo_propio(lejos.guerrero).duelos_al_alcance()[0] == lejos.combate.duelo_entre(lejos.guerrero, lejos.enemigos[3]),
+			"son los duelos de siempre con cada enemigo")
+	# Por turnos (sin campo), el propio duelo si su enemigo sigue vivo.
+	var por_turnos := Duelo.new(j, Guerrero.new(), Banco.enemigo_de_prueba(HABILIDADES_BASICAS), AzarGuion.new())
+	var solo_el_suyo: Array[Duelo] = [por_turnos]
+	_cierto(por_turnos.duelos_al_alcance() == solo_el_suyo, "por turnos, el propio duelo")
+	por_turnos.enemigo.vida = 0.0
+	_cierto(por_turnos.duelos_al_alcance().is_empty(), "con su enemigo caído, ninguno")
 
 
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles

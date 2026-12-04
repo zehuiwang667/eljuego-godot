@@ -142,7 +142,7 @@ static func _pastar(duelo: Duelo, habilidad: String, _golpe: float) -> void:
 ## turnos × los segundos de cada uno (regla del usuario: 3 turnos = 15 s).
 static func _endurecerse(duelo: Duelo, _habilidad: String, _golpe: float) -> void:
 	var enemigo := duelo.enemigo
-	var ganado := maxf(0.0, minf(enemigo.defensa * _dato("敌人_变硬") / 100.0, enemigo.escudo_maximo() - enemigo.escudo))
+	var ganado := maxf(0.0, minf(enemigo.defensa_en_combate() * _dato("敌人_变硬") / 100.0, enemigo.escudo_maximo() - enemigo.escudo))
 	enemigo.escudo += ganado
 	enemigo.energia -= _dato("敌人_变硬消耗能量")
 	var turnos := roundi(_dato("敌人_变硬冷却回合"))

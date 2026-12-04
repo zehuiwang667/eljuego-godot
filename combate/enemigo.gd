@@ -97,6 +97,14 @@ var reduccion_de_su_dano: float = 0.0
 var segundos_reduccion_de_su_dano: float = 0.0  ## Los segundos que le quedan (0 = nada).
 ## De qué habilidad sale ({zh, es, en}), para su línea de estado.
 var origen_reduccion_de_su_dano: Dictionary = {}
+## Solo en tiempo real: las capas de «defensa rota» que le pone el efecto de líder del 拳脚武师 (una por cada golpe del
+## equipo que le da, sin pasar de `tope_defensa_rota`). Cada una le quita `defensa_rota_por_capa` % de su defensa
+## (defensa_en_combate()); se van todas a la vez cuando pasan `segundos_defensa_rota` sin otro golpe que las renueve (las
+## baja CombateATB, como el 嗜血). Por turnos, siempre 0.
+var capas_defensa_rota: int = 0
+var tope_defensa_rota: int = 0
+var defensa_rota_por_capa: float = 0.0
+var segundos_defensa_rota: float = 0.0  ## Los segundos que les quedan (0 = nada).
 var definitiva_aguantada: int = 0  ## 敌人_忍住大招: turnos seguidos pudiendo usar la definitiva sin usarla
 
 # Lo que piensa la IA en cada decisión.
@@ -210,7 +218,29 @@ func endurecerse_enfriandose() -> bool:
 
 ## 敌人护盾上限(): el escudo de «变硬» no pasa de este tope.
 func escudo_maximo() -> float:
-	return defensa * Datos.num(Datos.S_HABILIDADES_ENEMIGO, "敌人_变硬护盾上限") / 100.0
+	return defensa_en_combate() * Datos.num(Datos.S_HABILIDADES_ENEMIGO, "敌人_变硬护盾上限") / 100.0
+
+
+## 敌人_当前防御力 dentro del combate: su defensa menos lo que le quitan las capas de defensa rota (en tiempo real; sin capas,
+## la de siempre). Es la que miran el daño que recibe, su 变硬 y la IA.
+func defensa_en_combate() -> float:
+	if capas_defensa_rota <= 0:
+		return defensa
+	return defensa * maxf(0.0, 1.0 - capas_defensa_rota * defensa_rota_por_capa / 100.0)
+
+
+## Una capa más de defensa rota, de `por_capa` % (sin pasar de `tope`), y vuelve a empezar la cuenta de `segundos` de todas.
+func romper_defensa(por_capa: float, tope: int, segundos: float) -> void:
+	defensa_rota_por_capa = por_capa
+	tope_defensa_rota = tope
+	capas_defensa_rota = mini(capas_defensa_rota + 1, tope)
+	segundos_defensa_rota = segundos
+
+
+## Se le acaban las capas de defensa rota (todas a la vez).
+func quitar_defensa_rota() -> void:
+	capas_defensa_rota = 0
+	segundos_defensa_rota = 0.0
 
 
 ## 敌人能用(): tiene energía y usarla sirve de algo (no pasta con la vida llena, no se endurece

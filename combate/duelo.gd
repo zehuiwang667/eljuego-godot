@@ -52,6 +52,9 @@ var lider_que_reparte: Callable
 ## Lo usa una acción de varios toques que se acaba sola (la definitiva del gagagugu, al acabarse sus 2 s o al caer su
 ## enemigo; ver ClaseJugador.enemigo_obligado()). Por turnos, vacío.
 var gastar_la_accion: Callable
+## Tiempo real: con qué pedirle a CombateATB los duelos de este personaje con los enemigos vivos a su alcance, el más cercano
+## primero (→ Array[Duelo]; ver duelos_al_alcance()). Lo usa el remate automático del 拳脚武师. Por turnos, vacío.
+var al_alcance: Callable
 
 
 func _init(jugador_del_duelo: Jugador, clase_del_duelo: ClaseJugador, enemigo_del_duelo: Enemigo, azar_del_duelo: Azar) -> void:
@@ -116,6 +119,17 @@ func duelos_alrededor(lado: int) -> Array[Duelo]:
 	return duelos
 
 
+## Los duelos de este personaje con los enemigos vivos a su alcance (tiempo real; Campo.alcanza()), el más cercano primero
+## (Campo.distancia(); a igualdad, el que salió antes). Por turnos, este mismo, si su enemigo sigue vivo: es el único que hay.
+func duelos_al_alcance() -> Array[Duelo]:
+	var duelos: Array[Duelo] = []
+	if al_alcance.is_valid():
+		duelos.assign(al_alcance.call())
+	elif enemigo != null and enemigo.vida > 0.0:
+		duelos.append(self)
+	return duelos
+
+
 ## 玩家普攻(): golpe que puede ser crítico; si acierta da energía (la de más de su clase incluida: la pasiva 2 del
 ## 重装骑士).
 func _ataque_basico() -> void:
@@ -156,7 +170,7 @@ func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_critica
 		prob_critico = 100.0
 		precision = 100.0
 	var verdadero_por_la_clase := clase.golpe_verdadero(self)
-	var defensa := 0.0 if dano_verdadero or verdadero_por_la_clase else enemigo.defensa
+	var defensa := 0.0 if dano_verdadero or verdadero_por_la_clase else enemigo.defensa_en_combate()
 
 	# 伤害计算公式(): primero el acierto; si falla, ni se tira el crítico.
 	ultimo_golpe_critico = false
@@ -199,7 +213,7 @@ func dano_extra_al_enemigo(dano_base: float, dano_verdadero: bool, origen: Dicti
 		return 0.0
 	var dano := dano_base
 	if not dano_verdadero:
-		dano *= Formulas.resto_tras_defensa(enemigo.defensa)
+		dano *= Formulas.resto_tras_defensa(enemigo.defensa_en_combate())
 	dano *= Formulas.factor_bono_reduccion(0.0, reduccion_dano_hecho())
 	var a_la_vida := dano
 	if enemigo.escudo > 0.0:

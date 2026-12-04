@@ -385,5 +385,5 @@ func ataque_sin_espinas(ia: IAEnemigo) -> int:
 ## Daño de 玩家额外伤害() tal como lo calcula la IA: la defensa del enemigo lo reduce y no le suman los
 ## bonos de daño hecho (las reducciones sí le restan).
 func _dano_extra_previsto(ia: IAEnemigo, dano_base: float) -> float:
-	return dano_base * Formulas.resto_tras_defensa(ia.enemigo.defensa) \
+	return dano_base * Formulas.resto_tras_defensa(ia.enemigo.defensa_en_combate()) \
 			* Formulas.factor_bono_reduccion(0.0, ia.duelo.reduccion_dano_hecho())

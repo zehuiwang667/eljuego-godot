@@ -175,7 +175,7 @@ func _nivel_3() -> void:
 	var puntos := 0
 	puntos += _comparar(enemigo.vida + enemigo.escudo, jugador.vida + jugador.escudo) * 1
 	puntos += _comparar(enemigo.ataque_en_combate(), clase.ataque_en_combate(jugador)) * 2
-	puntos += _comparar(enemigo.defensa, clase.defensa_en_combate(jugador)) * 2
+	puntos += _comparar(enemigo.defensa_en_combate(), clase.defensa_en_combate(jugador)) * 2
 	puntos += _comparar(enemigo.precision, jugador.precision) * 1
 	puntos += _comparar(enemigo.prob_critico, jugador.prob_critico) * 1
 	puntos += _comparar(enemigo.dano_critico, jugador.dano_critico) * 1
@@ -258,7 +258,7 @@ func dano_basico_del_jugador() -> float:
 	var dano := clase.ataque_en_combate(jugador) * jugador.valores_habilidad[0] / 100.0 + clase.dano_extra_basico(duelo)
 	if clase.basico_puede_criticar():
 		dano = dano * Formulas.critico_medio(clase.prob_critico_en_combate(jugador), clase.dano_critico_en_combate(jugador))
-	dano = dano * Formulas.resto_tras_defensa(enemigo.defensa)
+	dano = dano * Formulas.resto_tras_defensa(enemigo.defensa_en_combate())
 	dano = dano * Formulas.factor_bono_reduccion(duelo.bono_dano_hecho(), duelo.reduccion_dano_hecho())
 	return dano
 
@@ -272,7 +272,7 @@ func vida_tras_salvarse(habilidad: String) -> float:
 		var rango := HabilidadesEnemigo.rango_pastar(habilidad)
 		vida = minf(vida + enemigo.vida_max * (rango.x + rango.y) / 2.0 / 100.0, enemigo.vida_max)
 	elif habilidad == HabilidadesEnemigo.ENDURECERSE:
-		escudo = minf(escudo + enemigo.defensa * _de_habilidad("敌人_变硬") / 100.0, enemigo.escudo_maximo())
+		escudo = minf(escudo + enemigo.defensa_en_combate() * _de_habilidad("敌人_变硬") / 100.0, enemigo.escudo_maximo())
 	elif habilidad == HabilidadesEnemigo.ABSORBER:
 		vida = minf(vida + dano_esperado(HabilidadesEnemigo.ABSORBER, false) * _de_habilidad("敌人_汲取恢复") / 100.0, enemigo.vida_max)
 	return vida + escudo
@@ -364,7 +364,7 @@ func dano_de_golpe_del_jugador(dano_base: float, puede_criticar: bool = false, c
 	elif puede_criticar:
 		dano = dano * Formulas.critico_medio(clase.prob_critico_en_combate(jugador), clase.dano_critico_en_combate(jugador))
 	if not dano_verdadero:
-		dano = dano * Formulas.resto_tras_defensa(enemigo.defensa)
+		dano = dano * Formulas.resto_tras_defensa(enemigo.defensa_en_combate())
 	return dano * Formulas.factor_bono_reduccion(duelo.bono_dano_hecho(), duelo.reduccion_dano_hecho())
 
 

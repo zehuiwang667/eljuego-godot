@@ -53,7 +53,7 @@ static func enemigo(duelo: Duelo) -> Dictionary:
 		"敌人_最大生命值": e.vida_max,
 		"敌人_当前能量": e.energia,
 		"敌人战斗攻击力()": e.ataque_en_combate(),
-		"敌人_当前防御力": e.defensa,
+		"敌人_当前防御力": e.defensa_en_combate(),
 		"敌人_当前命中率": e.precision,
 		"敌人_当前暴击率": e.prob_critico,
 		"敌人_当前暴击伤害": e.dano_critico,
@@ -94,6 +94,14 @@ static func estados_enemigo(e: Enemigo) -> Array[Dictionary]:
 			"来源": e.origen_reduccion_de_su_dano,
 			"减少": e.reduccion_de_su_dano,
 			"剩余秒数": segundos_que_quedan(e.segundos_reduccion_de_su_dano),
+		}))
+	# Tiempo real: las capas de defensa rota del efecto de líder del 拳脚武师.
+	if e.capas_defensa_rota > 0 and e.segundos_defensa_rota > 0.0:
+		estados.append(Idioma.formatear("队长效果:防御力-{上色(数值文字(降低), '防御')}%({层数}/{最多层数}层,还剩{剩余秒数}秒)", {
+			"降低": e.capas_defensa_rota * e.defensa_rota_por_capa,
+			"层数": e.capas_defensa_rota,
+			"最多层数": e.tope_defensa_rota,
+			"剩余秒数": segundos_que_quedan(e.segundos_defensa_rota),
 		}))
 	return estados
 
@@ -139,7 +147,7 @@ static func descripcion_habilidad_enemigo(e: Enemigo, habilidad: String) -> Dict
 						"; en enfriamiento (faltan %d turnos)" % e.enfriamiento_endurecerse,
 						"; on cooldown (%d turns left)" % e.enfriamiento_endurecerse)
 			return Idioma.formatear("获得{上色(round(敌人_当前防御力 * 敌人_变硬 / 100), '护盾')}点护盾(最多叠到{上色(round(敌人护盾上限()), '护盾')}点),消耗{上色(敌人_变硬消耗能量, '能量')}点能量,冷却{敌人_变硬冷却回合}回合(用的那回合算第1回合){冷却说明[0]}", {
-				"敌人_当前防御力 * 敌人_变硬 / 100": e.defensa * Datos.num(seccion, "敌人_变硬") / 100.0,
+				"敌人_当前防御力 * 敌人_变硬 / 100": e.defensa_en_combate() * Datos.num(seccion, "敌人_变硬") / 100.0,
 				"敌人护盾上限()": e.escudo_maximo(),
 				"敌人_变硬消耗能量": coste,
 				"敌人_变硬冷却回合": Datos.num(seccion, "敌人_变硬冷却回合"),
