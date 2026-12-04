@@ -505,6 +505,52 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
   portar esas clases.)~~ **Contestada el 2026-12-02** con el 虎杖: a ¼ de lo que iba; para los combos del 拳脚武师, lo
   mismo salvo que el usuario diga otra cosa.
 
+**Para el 拳脚武师, fase 10 (2026-12-04)**: dudas con la propuesta de Claude (el usuario contesta solo las que cambie); Q3, Q5
+y Q9 van además en preguntas aparte (AskUserQuestion). Lo de eljuego.py (拳脚武师出招(), 拳脚武师大招(), 拳脚武师锁住了(),
+大招能用(), 回合结束(), 清空战斗状态(), 战斗状态文字()) coincide con descripciones_habilidades.json salvo donde se dice.
+- S1 (stats). Propuesta: los de eljuego.py, que ya son fijos: al hacer el 转职, vida 70, ataque 30, defensa 65, crítico 20 y
+  daño crítico 150 (el PDF no da otros: «—»); sin energía (el 转职 la deja a 0 y el básico no da). Ya lo hace
+  `Jugador.evolucionar()`: no hace falta fila en 转职固定数值. Velocidad 120, movimiento 10, alcance 10, odio 90 (el PDF; ya
+  en datos_atb.json).
+- Q1. Golpes, como en eljuego.py: 寸拳 (básico), % del ataque, no puede ser crítico; 拳打 / 脚踢, % del ataque + la pasiva 1
+  (% del ataque × las capas de【连招】de antes del golpe), pueden ser críticos; 拳脚并用, % del ataque × capas + la pasiva 2
+  (% de la vida que le falta al enemigo antes del golpe), puede ser crítico. Nada gasta ni da energía. Propuesta: así.
+- Q2. «不结束回合» (regla del usuario: sigue sin enfriamiento). Propuesta: un 拳打 / 脚踢 crítico (+1 capa, cambia de postura)
+  lo deja listo, sin enfriamiento, con el tiempo del combate a ¼ (S5, como el gagagugu); «结束回合» = la acción se gasta:
+  empieza su enfriamiento y el【连招】vuelve a 0 (con el aviso de 回合结束()). Acaban el combo: un 拳打 / 脚踢 sin crítico
+  (fallar también cuenta), el 拳脚并用, el 寸拳 y que se acabe el tiempo para pulsar (Q3).
+- Q3. Cuánto dura el tiempo lento y qué pasa si no pulsa (pregunta aparte). Propuesta: cada crítico abre 2 s de tiempo de
+  juego (8 s de verdad a ×1, con el tiempo a ¼) para la orden siguiente, y se renuevan con cada crítico; si se acaban sin
+  orden, el combo se acaba como si no hubiera sido crítico (capas a 0 y empieza el enfriamiento). La descripción ganaría los
+  segundos en los tres idiomas (como la del gagagugu: «X秒内可以继续点击，不点击的话…»).
+- Q4. Qué puede hacer en mitad del combo. Propuesta: como en eljuego.py, el 拳打 / 脚踢 de la postura nueva (con menos de 4
+  capas), el 拳脚并用 y el 寸拳 (que acaba el combo; la descripción dice «4层以后只能放【拳脚并用】», pero el original deja
+  también el básico); no se mueve (como en la definitiva del gagagugu); a los demás personajes se les puede mandar.
+- Q5. A quién pega cada golpe del combo (pregunta aparte). Propuesta: a cualquier enemigo a su alcance (en eljuego.py solo
+  había uno); si cae al que pegaba, el combo sigue contra otro mientras dure el tiempo; sin nadie al alcance, se acaba el
+  tiempo y con él el combo.
+- Q6. Posturas. Propuesta: como en eljuego.py: cada combate empieza en【拳】; solo cambia con un crítico de 拳打 / 脚踢; al
+  acabarse el combo **no** vuelve a【拳】(si el 脚踢 no fue crítico, la vez siguiente sigue en【脚】, solo con 脚踢); solo se
+  ofrece la habilidad de su postura (con 4 capas, ninguna de las dos).
+- Q7. Efecto de líder, qué golpes cuentan. Propuesta: cada golpe que acierta de cualquiera del equipo, **él incluido** (el PDF
+  dice «del equipo», sin el «menos él» de otros efectos), le pone una capa al enemigo al que da (en un área, a cada uno); un
+  golpe que para entero el escudo del enemigo cuenta (como para el odio); el daño que no es un golpe (devolver, estallidos)
+  no pone capas.
+- Q8. Efecto de líder, cómo funcionan las capas. Propuesta: −10 % de su defensa por capa, sumadas (3 capas: −30 %); el golpe
+  que pone la capa no la aprovecha (vale desde el siguiente); las capas de un enemigo comparten una cuenta de 5 s que vuelve
+  a empezar con cada golpe, y al acabarse se van todas a la vez, sin aviso (como el 扰乱 del 刺客). La defensa baja para todo
+  lo que la mira (los golpes, el daño extra, la IA de ahora, su línea de estado), y las capas salen en el estado del enemigo.
+- Q9. Si cae el líder (pregunta aparte). Propuesta: las capas se van en el acto de todos los enemigos («si cae el líder, su
+  efecto se acaba», respuesta de la fase 8).
+- Q10. Cifras sin clave, a datos_atb.json: el tiempo a ¼ (技能: 连招时间流速 0,25), los segundos para pulsar (Q3), y
+  队长效果: 每层防御力降低 10, 持续秒数 5, 最多层数 3. El tope de 4 capas ya tiene clave (拳脚武师_最多连招). Propuesta: así.
+- Q11. Textos que hablan de turnos (« >> 没暴击，这个回合结束了。», «（这个回合还没结束，接着选）», « >> 回合结束，【连招】归0。»).
+  Propuesta: en tiempo real, textos nuevos en los tres idiomas que hablen de enfriamiento y de segundos (van en la propuesta
+  de estructura); los demás, los del original.
+- Ya decidido (prompt del usuario): la IA de nivel 5 contra él, para la fase 11 (sus reglas del original, 拳脚武师一回合伤害()
+  y la rama de 主动对策() con 变硬, se apuntan en MIGRACION.md); la IA de ahora solo le ve el 寸拳. El 突破 del 刺客 por 4
+  críticos seguidos y el 转职 ya están portados y no cambian.
+
 **Para la IA**
 - A2. Números de la IA nueva: ¿cuánta vida es «poca» para retirarse?, ¿cuánto menos le influye el odio en
   los niveles 3, 4 y 5?, ¿qué es exactamente «拉扯» y «走位»?, ¿«理解角色的技能机制» es lo que hace hoy el
