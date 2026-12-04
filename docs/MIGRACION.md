@@ -9,8 +9,8 @@
   «Forma de trabajar» al final, y los `docs/DISENO_*.md`. Las fases 1–5 de abajo son el port 1:1 por turnos;
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
-  前线装甲 (2026-11-22), el 狂战士 (2026-11-27), el 重装骑士 (2026-12-02) y el 虎杖悠仁 (que el jugador ve como «gagagugu»,
-  2026-12-02); **siguiente: el 拳脚武师**. Habilidades propias de los enemigos (solo
+  前线装甲 (2026-11-22), el 狂战士 (2026-11-27), el 重装骑士 (2026-12-02), el 虎杖悠仁 (que el jugador ve como «gagagugu»,
+  2026-12-02) y el 拳脚武师 (2026-12-04); **siguiente: el 商人**, la última. Habilidades propias de los enemigos (solo
   diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29), los 3 normales del 3 (2026-12-01) y los 4
   眷属 (2026-12-02); los 41 que faltan llegarán en el PDF del usuario, a la vez que se siguen haciendo las clases (ver
   «Habilidades enemigas (2026-11-27)», en «Plan»).
@@ -46,7 +46,8 @@ res://
 │       ├─ blindado_de_vanguardia.gd  前线装甲 (avanzada del Tanque; solo en tiempo real)
 │       ├─ berserker.gd        狂战士 (avanzada del Guerrero; solo en tiempo real)
 │       ├─ caballero_acorazado.gd  重装骑士 (avanzada del Guerrero, con dos formas; solo en tiempo real)
-│       └─ gagagugu.gd         虎杖悠仁, que el jugador ve como «gagagugu» (avanzada del Asesino; solo en tiempo real)
+│       ├─ gagagugu.gd         虎杖悠仁, que el jugador ve como «gagagugu» (avanzada del Asesino; solo en tiempo real)
+│       └─ artista_marcial.gd  拳脚武师 (avanzada del Asesino, con posturas y combo; solo en tiempo real)
 ├─ atb/        el combate en tiempo real (fases 7 y 8), sin nodos de UI
 │   ├─ campo.gd        rejilla 8×6: casillas, distancias, alcance, movimiento, colocación
 │   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad (la de ahora), movimiento, alcance,
@@ -198,6 +199,19 @@ res://
     (la pasiva 2 del gagagugu cura fuera de una acción y el 狂战士 líder depende de las vidas). Con las pociones (fase 12),
     lo mismo.
   - **Nombres cambiados**: sección 名字 de datos_atb.json (gagagugu), que `Idioma` pone encima de 名字翻译表 y 中文显示名字表.
+- Ganchos de la fase 10 (拳脚武师), neutros por defecto:
+  - **Defensa rota del enemigo**: capas en el `Enemigo` (`romper_defensa()`, `quitar_defensa_rota()`: cada una quita un % de su
+    defensa, hasta un tope, con una cuenta de segundos que vuelve a empezar con cada capa; las baja `CombateATB._paso()` y se van
+    todas a la vez) y `Enemigo.defensa_en_combate()`, que es la que miran todos los que usan la defensa del enemigo en combate
+    (golpes y daño extra del `Duelo`, `IAEnemigo`, la IA del 荆棘盾兵, 变硬 y su tope, `TextoEstado`, con su línea de estado). Sin
+    capas da la defensa de siempre: por turnos no cambia nada.
+  - **Lo que hace el líder con cada golpe del equipo**: `ClaseJugador.tras_golpe_del_equipo(duelo, quien)`, que
+    `CombateATB._al_acertar()` le pide al líder en el acto con cada golpe del equipo que acierta (los suyos también; ya hecho su
+    daño), mientras el efecto de líder valga. No el daño extra (no es un golpe).
+  - **Enemigos al alcance**: el Callable `Duelo.al_alcance` y `Duelo.duelos_al_alcance()`: los duelos del personaje con los
+    enemigos vivos a su alcance, del más cercano al más lejano (a igualdad, el que salió antes). Lo usa el remate automático.
+  - Su combo usa los ganchos de antes: `sigue_lista_tras()`, `al_gastar_la_accion()` (lo que no sigue el combo lo acaba),
+    `ritmo_del_tiempo()`, `puede_moverse()` y `Duelo.gastar_la_accion` desde `avanzar_tiempo()`.
 - El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
 
 ## Cómo probar
@@ -212,7 +226,7 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
         2 jefe, 3 jefe improvisado)  --nivel=1  --multiplicador=2
         equipo: --clases=坦克,刺客,荆棘盾兵,战士 (la clase de cada puesto, por nombre o posición en el Registro:
-        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
+        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu, 8 拳脚武师; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
         --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
         --filas=1,2,4 (fila de cada uno en la columna de la izquierda; --fila=2, la del primero)
         --depuracion (modo desarrollador: los avisos de depuración, como el robo de vida, en el registro y en las
@@ -226,6 +240,8 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         (los compañeros con «队长效果:造成的伤害+15%» y los botones con los nombres de 防御形态)
         ejemplo del gagagugu (fase 10): --segundos=10 --semilla=3 --clases=虎杖悠仁,坦克,刺客 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章 --energia=100
         (con --auto se ve su definitiva golpe a golpe; con --depuracion, sus avisos de números: curaciones y crítico)
+        ejemplo del 拳脚武师 (fase 10): --auto --semilla=5 --clases=拳脚武师,坦克,刺客 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
+        (un combo que acaba el 寸拳; su estado, la postura y «energía —»; las capas de defensa rota, en el estado de los enemigos)
 Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
         opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
@@ -550,7 +566,8 @@ Lo demás (números, fórmulas, escudos, lo que pasa en cada golpe) no depende d
 **Ya en segundos** en descripciones_habilidades.json (lo cambió el usuario): escudo del Tanque 15 s y su
 habilidad 2 «10秒内»; pasiva 2 del Asesino 5 s; escudo del 商人 10 s; habilidad 1 del 狂战士 15 s; 重装骑士:
 escudo 15 s, habilidad 2 5 s, definitiva 15 s, pasiva 1 20 s; 荆棘盾兵: escudo 15 s, habilidad 2 15 s,
-pasiva 1 con enfriamiento de 20 s; 虎杖悠仁: pasiva 2 cada 5 s y definitiva con 2 s para pulsar.
+pasiva 1 con enfriamiento de 20 s; 虎杖悠仁: pasiva 2 cada 5 s y definitiva con 2 s para pulsar; 拳脚武师: combo con 2 s
+para pulsar (2026-12-04).
 **Regla del usuario** (comentario de descripciones_habilidades.json, 前线装甲): «等冷却好了就算一回合» — para
 el 前线装甲, un turno es hasta que se le acaba el enfriamiento; su definitiva no entra en enfriamiento, deja
 elegir la habilidad 1 o 2 y después sí. Lo mismo para el 拳脚武师: «不结束回合» = sigue sin enfriamiento.
@@ -567,6 +584,9 @@ Lo que estaba anotado por clase:
 - **前线装甲** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 前线装甲 — hecho»).
 - **狂战士** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 狂战士 — hecho»): su habilidad 1 dura
   15 s con los ataques que quepan (en eljuego.py, los 2 ataques siguientes: no hace falta 狂战士攻击了一次()).
+- **拳脚武师** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 拳脚武师 — hecho»): «不结束回合» = sigue
+  listo, sin enfriamiento, con el tiempo a ¼; 2 s de juego en total desde el primer crítico para seguir el combo y, si se acaban,
+  remata solo; «结束回合» = empieza el enfriamiento y el combo vuelve a 0. Su efecto de líder dura 5 s por enemigo.
 - **虎杖悠仁 (gagagugu)** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 虎杖悠仁 (gagagugu) —
   hecho»): su pasiva 2 cura cada 5 s de juego; su definitiva da 2 s de juego en total para pulsar, con el tiempo a ¼.
 - **重装骑士** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 重装骑士 — hecho»): 转守为攻 vale 5 s
@@ -670,6 +690,17 @@ queda para siempre.
   - su pasiva 2 cura cada 5 s sin condiciones (G6; en eljuego.py, solo si no le habían dado ese turno);
   - los avisos que solo dicen números (curaciones y crítico) van solo a depuración (G8).
 
+- **2026-12-04 — 拳脚武师 en tiempo real** (respuestas del usuario, `DISENO_ATB.md`, «拳脚武师 en tiempo real (fase 10)»; solo
+  existe en el combate en tiempo real, así que no se parchea nada en `comparar.py`):
+  - stats: los de eljuego.py, que ya eran fijos (70 / 30 / 65, crítico 20, daño crítico 150; sin energía): nada nuevo;
+  - «不结束回合» = sigue listo, sin enfriamiento, con el tiempo a ¼; 2 s de juego en total desde el primer crítico para seguir;
+    si se acaban, **sale solo el 拳脚并用** (al último enemigo al que pegó o, si ya no está, al más cercano a su alcance; sin
+    nadie, el combo se pierde); en mitad del combo, cualquier enemigo a su alcance, y no se mueve (en eljuego.py solo había un
+    enemigo y no hay tiempo). **descripciones_habilidades.json corregido** en los tres idiomas y los 6 niveles (la frase de la
+    pasiva avanzada gana los 2 s y el remate automático);
+  - efecto de líder: cada golpe del equipo que acierta, él incluido, pone una capa de −10 % de defensa en ese enemigo (hasta
+    3; 5 s que vuelven a empezar con cada golpe); si cae el líder, las capas que hay siguen hasta acabarse.
+
 - **2026-11-29 — daño verdadero: también se salta el escudo** (respuesta del usuario a las dudas H27 y R5 de
   `ENEMIGOS.md`: «daño verdadero ignora defensa y escudo», en los dos bandos; las reducciones de daño sí le valen, R6). En
   eljuego.py, y en el port de ahora, el escudo lo para (`Combate.dano_extra_al_enemigo()`: «primero su escudo»; p. ej.,
@@ -714,7 +745,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder — **hecha (2026-11-22)**: sección «Fase 9 — … — hecha» | L1–L3 |
-| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho»; **重装骑士 hecho (2026-12-02)**: sección «Fase 10, 重装骑士 — hecho»; **虎杖悠仁 (gagagugu) hecho (2026-12-02)**: sección «Fase 10, 虎杖悠仁 (gagagugu) — hecho» | S1–S5 (S1 contestada para el 前线装甲, el 狂战士 y el 重装骑士; S2, S3 y S5 contestadas: S5, el tiempo a ¼, también para el 拳脚武师 salvo que el usuario diga otra cosa) |
+| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho»; **重装骑士 hecho (2026-12-02)**: sección «Fase 10, 重装骑士 — hecho»; **虎杖悠仁 (gagagugu) hecho (2026-12-02)**: sección «Fase 10, 虎杖悠仁 (gagagugu) — hecho»; **拳脚武师 hecho (2026-12-04)**: sección «Fase 10, 拳脚武师 — hecho» | S1–S5 (S1 contestada para el 前线装甲, el 狂战士, el 重装骑士 y el 拳脚武师, que se queda con los de eljuego.py; S2, S3 y S5 contestadas: S5, el tiempo a ¼, también para los combos del 拳脚武师) |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
 | 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
@@ -779,8 +810,8 @@ clase): 前线装甲 (hecho: `defensa_para_companeros()`); 重装骑士 (hecho: 
 odio: `velocidad_de_la_clase()`, `odio_de_la_clase()`); 狂战士 (hecho: `ataque_del_propio_lider()` y
 `velocidad_del_propio_lider()`); 虎杖悠仁 (hecho: `critico_del_propio_lider()` y `dano_critico_del_propio_lider()`, con el
 tope de su pasiva en la clase);
-拳脚武师 (cada ataque del equipo baja la defensa del objetivo, por capas con duración: como la pasiva 2 del 刺客, en
-el `Enemigo`); 商人 (revivir pagando oro en 3 s: depende de las monedas y de cómo se revive).
+拳脚武师 (hecho: las capas de defensa rota en el `Enemigo`, puestas por `tras_golpe_del_equipo()`); 商人 (revivir pagando oro
+en 3 s: depende de las monedas y de cómo se revive).
 
 Sigue pendiente de antes (irá en la fase que toque):
 - Del 转职: lo del entrenamiento (锻炼) que lleva a él —找突破, 能转职, 满级再升级 (condiciones secretas, tres
@@ -1661,7 +1692,8 @@ pulsar son de tiempo de juego, no de reloj). Lo que se ve en el código no se re
 
 ## Fase 10, 拳脚武师: estructura propuesta (2026-12-04)
 
-Con las respuestas del usuario (`DISENO_ATB.md`, «拳脚武师 en tiempo real (fase 10)»: 2 s de juego en total para pulsar; si no
+Aprobada por el usuario sin cambios («Sí, adelante»). Con las respuestas del usuario (`DISENO_ATB.md`, «拳脚武师 en tiempo real
+(fase 10)»: 2 s de juego en total para pulsar; si no
 pulsa, remata solo; el remate va al último enemigo al que pegó o, si no está, al más cercano a su alcance; las capas del líder
 siguen si cae). Solo en tiempo real, como las otras cuatro de la fase 10. Del original: 拳脚武师出招(), 拳脚武师大招(),
 拳脚武师锁住了(), 大招能用(), 大招要多少能量(), 普攻能暴击(), 拳脚武师被动1伤害() y 被动2伤害(), sus ramas de 回合结束(),
@@ -1725,6 +1757,56 @@ Decisiones mías, para que el usuario las corrija:
 
 Partes (un commit cada una): (1) datos, código compartido y diferencial; (2) la clase y sus pruebas; (3) escena, combates
 simulados y captura; (4) arreglos de la revisión; (5) docs.
+
+## Fase 10, 拳脚武师 — hecho (2026-12-04)
+
+Los 5 puntos de la estructura, tal cual (el usuario la aprobó sin cambios: «Sí, adelante»), en tres commits (76fbf37, 04f0cf4,
+f0ad319) más el de la revisión y los docs. Sus respuestas están en `DISENO_ATB.md`, «拳脚武师 en tiempo real (fase 10)»:
+aceptó la lista de propuestas y contestó cinco con AskUserQuestion; en tres no eligió la recomendada (los 2 s cuentan en total
+desde el primer crítico; si no pulsa, remata solo; si cae el líder, las capas que hay siguen hasta acabarse). Lo que se ve en el
+código no se repite aquí; las decisiones que no venían escritas:
+
+- **Solo en tiempo real**, como las otras cuatro de la fase 10: no está en `escena_prueba` ni en la diferencial (que sigue
+  comparando lo compartido). El 转职 (stats fijos de 拳脚武师_X, sin energía) y el 突破 del 刺客 ya estaban portados.
+- **El combo con los ganchos que ya había**: un 拳打 / 脚踢 crítico deja al personaje listo (`sigue_lista_tras()`), con el tiempo
+  a ¼ (`ritmo_del_tiempo()`) y sin moverse; cualquier otra acción que sale (también el 寸拳 y moverse) acaba el combo en
+  `al_gastar_la_accion()`, con el aviso de 回合结束() pasado a tiempo real. Los 2 s los cuenta la clase en segundos de juego desde
+  el primer crítico; al acabarse, el remate automático sale desde `avanzar_tiempo()` y pide el enfriamiento con
+  `Duelo.gastar_la_accion`, como la definitiva del gagagugu.
+- **El remate automático** busca a su enemigo con `Duelo.duelos_al_alcance()` (nuevo: los duelos con los enemigos vivos a su
+  alcance, del más cercano al más lejano, a igualdad el que salió antes): el último al que pegó si está en la lista; si no, el
+  primero; sin nadie, el combo se pierde con su aviso. Es un golpe normal (puede fallar o ser crítico, sube el odio, cuenta para
+  los efectos de líder).
+- **La defensa rota** (efecto de líder) vive en el `Enemigo` (capas, tope, % por capa, segundos) y la pone el gancho nuevo
+  `ClaseJugador.tras_golpe_del_equipo()`, que `CombateATB._al_acertar()` le pide al líder en el acto con cada golpe que acierta
+  (ya hecho su daño: la capa vale desde el siguiente). `Enemigo.defensa_en_combate()` la aplica en todo lo que mira la defensa del
+  enemigo (golpes, daño extra, la IA de ahora, 变硬 y su tope, los textos); sin capas da la defensa de siempre (por turnos, nada
+  cambia: diferencial sin diferencias). Las capas no salen en el registro, solo en el estado del enemigo; si cae el líder, ni se
+  ponen nuevas ni se renuevan, y las que hay se acaban a sus 5 s.
+- **La escena** enseña «—» de energía para una clase que no la usa (有能量条()).
+- **Las pruebas** usan, para los combates simulados, un piloto que a veces deja pasar el tiempo del combo (`PilotoQueDuda`, una
+  tirada suya por cada capa nueva: una de cada tres): con el de siempre, que pulsa en cuanto puede, el remate automático no
+  saldría nunca.
+- **Revisión**: pendiente (un revisor de encargo acotado sobre 23ea4b3..f0ad319).
+- **Verificación** (partes 1–3): `prueba_logica` 27.572 comprobaciones tras la parte 2, sin `SCRIPT ERROR` (secciones «Tiempo real:
+  defensa rota del enemigo, golpes del equipo para el líder y enemigos al alcance», «拳脚武师: datos, el 寸拳, 拳打 / 脚踢, el combo
+  hasta el tope y el 拳脚并用», «… el combo en tiempo real», «… pasivas 1 (借力打力) y 2 (谢幕)», «… efecto de líder (defensa
+  rota)» y «combates enteros con el 拳脚武师 en el equipo»), con los números a mano: 寸拳 22,5 × 0,75 = 16,875 sin crítico ni
+  energía; 拳打 15 → 11,25 y su crítico 16,875; 拳脚并用 con 4 capas 60 → 45; la pasiva 1 (15 + 7,5) × 1,5 × 0,75 y (15 + 15) ×
+  0,75; la pasiva 2 (15 + 8 % de lo que le falta) × 0,75; 1 s de reloj = 0,25 s de juego, los 2 s que no se alargan, el remate
+  automático (22,5 al último; al más cercano a igualdad, el que salió antes; sin nadie, perdido) con el enfriamiento ya corriendo
+  ese paso; la defensa rota 50 → 45 → 40 → 35 (y el tope de 变硬, 52,5), golpes con ella (30 × 150 / 190, 22,5 × 150 / 195, 60 ×
+  150 / 185), a los 4,95 s siguen y a los 5 s se van, el líder caído. Vistas en rojo: lo compartido sin comportamiento (16
+  fallos) y la clase con un esqueleto vacío (70). 120 combates simulados con el 拳脚武师 en equipos de 2–4, sin estados imposibles
+  (寸拳 507, 拳打 150, 脚踢 23, combos 37, 拳脚并用 16, sin crítico 136, el combo que se acaba 18, remates automáticos 14 y 2 sin
+  nadie; de líder con su efecto en 38 combates, con capas en 37 y con las 3 en 22; el tope de 4 capas no salió: se prueba a
+  mano), y «misma semilla, mismo combate» con un combo (×1 en pasos de 1/60 s y ×3 en pasos de 1 s). Diferencial sin ninguna
+  diferencia: semilla 17 × 3.000 tras la parte 1 (5.707.098 valores). `--auto` con el 拳脚武师 de líder (semilla 5: un combo que
+  acaba el 寸拳) y capturas con `--captura`, sin errores.
+- **Pendiente, para la fase que toque**: la última clase (siguiente, el 商人: clase base, sin 转职; su efecto de líder, revivir
+  pagando oro en 3 s, depende de las monedas y de cómo se revive); la IA nueva (fase 11) tendrá que saber de su combo, del tiempo
+  lento y de la defensa rota (las reglas de su IA de nivel 5 del original están en su estructura propuesta); con las pociones
+  (fase 12), decidir si se pueden usar en mitad del combo.
 
 ## Forma de trabajar (desde el 2026-11-20)
 
