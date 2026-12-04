@@ -1566,7 +1566,7 @@
 	"造成(50%攻击力×【连招】层数)点伤害,可以暴击。【连招】归0,结束回合",
 	"【拳打】、【脚踢】的伤害 + 攻击力的0%×【连招】层数",
 	"【拳脚并用】的伤害 + 敌人已损失生命值的0%",
-    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,2秒内可以继续点击,不点击的话自动用【拳脚并用】收尾)"
    ],
    [
 	"造成(90%攻击力)点伤害,不能暴击",
@@ -1575,7 +1575,7 @@
 	"造成(60%攻击力×【连招】层数 + 8%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
 	"【拳打】、【脚踢】的伤害 + 攻击力的25%×【连招】层数",
 	"【拳脚并用】的伤害 + 敌人已损失生命值的8%",
-    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,2秒内可以继续点击,不点击的话自动用【拳脚并用】收尾)"
    ],
    [
 	"造成(105%攻击力)点伤害,不能暴击",
@@ -1584,7 +1584,7 @@
 	"造成(70%攻击力×【连招】层数 + 10%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
 	"【拳打】、【脚踢】的伤害 + 攻击力的31.25%×【连招】层数",
 	"【拳脚并用】的伤害 + 敌人已损失生命值的10%",
-    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,2秒内可以继续点击,不点击的话自动用【拳脚并用】收尾)"
    ],
    [
 	"造成(120%攻击力)点伤害,不能暴击",
@@ -1593,7 +1593,7 @@
 	"造成(80%攻击力×【连招】层数 + 12%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
 	"【拳打】、【脚踢】的伤害 + 攻击力的37.5%×【连招】层数",
 	"【拳脚并用】的伤害 + 敌人已损失生命值的12%",
-    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,2秒内可以继续点击,不点击的话自动用【拳脚并用】收尾)"
    ],
    [
 	"造成(135%攻击力)点伤害,不能暴击",
@@ -1602,7 +1602,7 @@
 	"造成(90%攻击力×【连招】层数 + 14%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
 	"【拳打】、【脚踢】的伤害 + 攻击力的43.75%×【连招】层数",
 	"【拳脚并用】的伤害 + 敌人已损失生命值的14%",
-    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,2秒内可以继续点击,不点击的话自动用【拳脚并用】收尾)"
    ],
    [
 	"造成(150%攻击力)点伤害,不能暴击",
@@ -1611,7 +1611,7 @@
 	"造成(100%攻击力×【连招】层数 + 16%敌人已损失生命值)点伤害,可以暴击。【连招】归0,结束回合",
 	"【拳打】、【脚踢】的伤害 + 攻击力的50%×【连招】层数",
 	"【拳脚并用】的伤害 + 敌人已损失生命值的16%",
-    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,可以继续点击)"
+    "每场战斗从【拳】姿势开始(只能用【拳打】)。【拳打】/【脚踢】暴击了 → 不结束回合,【连招】+1,解锁【拳脚并用】,换姿势;没暴击或者用了【拳脚并用】 → 结束回合,【连招】归0。【连招】最多4层(4层以后只能放【拳脚并用】)(连招的时候时间变慢,2秒内可以继续点击,不点击的话自动用【拳脚并用】收尾)"
    ]
   ],
   "西班牙语": [
@@ -1622,7 +1622,7 @@
 	"Hace (50% del ataque × capas de【Combo】) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
 	"【Puñetazo】y【Patada】: daño + 0% del ataque ×【Combo】",
 	"【Puños y Patadas】: daño + 0% de la vida que le falta al enemigo",
-    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y durante 2 s puedes seguir pulsando; si no pulsas, remata solo con【Puños y Patadas】)"
    ],
    [
 	"Hace (90% del ataque) de daño, no puede ser crítico",
@@ -1631,7 +1631,7 @@
 	"Hace (60% del ataque × capas de【Combo】 + 8% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
 	"【Puñetazo】y【Patada】: daño + 25% del ataque ×【Combo】",
 	"【Puños y Patadas】: daño + 8% de la vida que le falta al enemigo",
-    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y durante 2 s puedes seguir pulsando; si no pulsas, remata solo con【Puños y Patadas】)"
    ],
    [
 	"Hace (105% del ataque) de daño, no puede ser crítico",
@@ -1640,7 +1640,7 @@
 	"Hace (70% del ataque × capas de【Combo】 + 10% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
 	"【Puñetazo】y【Patada】: daño + 31.25% del ataque ×【Combo】",
 	"【Puños y Patadas】: daño + 10% de la vida que le falta al enemigo",
-    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y durante 2 s puedes seguir pulsando; si no pulsas, remata solo con【Puños y Patadas】)"
    ],
    [
 	"Hace (120% del ataque) de daño, no puede ser crítico",
@@ -1649,7 +1649,7 @@
 	"Hace (80% del ataque × capas de【Combo】 + 12% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
 	"【Puñetazo】y【Patada】: daño + 37.5% del ataque ×【Combo】",
 	"【Puños y Patadas】: daño + 12% de la vida que le falta al enemigo",
-    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y durante 2 s puedes seguir pulsando; si no pulsas, remata solo con【Puños y Patadas】)"
    ],
    [
 	"Hace (135% del ataque) de daño, no puede ser crítico",
@@ -1658,7 +1658,7 @@
 	"Hace (90% del ataque × capas de【Combo】 + 14% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
 	"【Puñetazo】y【Patada】: daño + 43.75% del ataque ×【Combo】",
 	"【Puños y Patadas】: daño + 14% de la vida que le falta al enemigo",
-    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y durante 2 s puedes seguir pulsando; si no pulsas, remata solo con【Puños y Patadas】)"
    ],
    [
 	"Hace (150% del ataque) de daño, no puede ser crítico",
@@ -1667,7 +1667,7 @@
 	"Hace (100% del ataque × capas de【Combo】 + 16% de la vida que le falta al enemigo) de daño y puede ser crítico. 【Combo】vuelve a 0 y se acaba tu turno",
 	"【Puñetazo】y【Patada】: daño + 50% del ataque ×【Combo】",
 	"【Puños y Patadas】: daño + 16% de la vida que le falta al enemigo",
-    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y puedes seguir pulsando)"
+    "Cada combate empieza en postura【Puño】(solo【Puñetazo】). Si【Puñetazo】/【Patada】es crítico → no acaba tu turno, 【Combo】+1 y se desbloquea【Puños y Patadas】; cambias de postura. Si no es crítico o usas【Puños y Patadas】 → acaba tu turno y【Combo】vuelve a 0. 【Combo】máximo 4 capas (con 4 capas solo puedes usar【Puños y Patadas】) (en combo, el tiempo se ralentiza y durante 2 s puedes seguir pulsando; si no pulsas, remata solo con【Puños y Patadas】)"
    ]
   ],
   "英语": [
@@ -1678,7 +1678,7 @@
 	"Deals (50% of attack ×【Combo】stacks) damage and can crit. 【Combo】goes back to 0 and your turn ends",
 	"【Punch】and【Kick】damage: + 0% of attack ×【Combo】",
 	"【Fists and Feet】damage: + 0% of the enemy's missing HP",
-    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping for 2 s; if you don't, it finishes on its own with【Fists and Feet】)"
    ],
    [
 	"Deals (90% of attack) damage, can't crit",
@@ -1687,7 +1687,7 @@
 	"Deals (60% of attack ×【Combo】stacks + 8% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
 	"【Punch】and【Kick】damage: + 25% of attack ×【Combo】",
 	"【Fists and Feet】damage: + 8% of the enemy's missing HP",
-    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping for 2 s; if you don't, it finishes on its own with【Fists and Feet】)"
    ],
    [
 	"Deals (105% of attack) damage, can't crit",
@@ -1696,7 +1696,7 @@
 	"Deals (70% of attack ×【Combo】stacks + 10% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
 	"【Punch】and【Kick】damage: + 31.25% of attack ×【Combo】",
 	"【Fists and Feet】damage: + 10% of the enemy's missing HP",
-    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping for 2 s; if you don't, it finishes on its own with【Fists and Feet】)"
    ],
    [
 	"Deals (120% of attack) damage, can't crit",
@@ -1705,7 +1705,7 @@
 	"Deals (80% of attack ×【Combo】stacks + 12% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
 	"【Punch】and【Kick】damage: + 37.5% of attack ×【Combo】",
 	"【Fists and Feet】damage: + 12% of the enemy's missing HP",
-    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping for 2 s; if you don't, it finishes on its own with【Fists and Feet】)"
    ],
    [
 	"Deals (135% of attack) damage, can't crit",
@@ -1714,7 +1714,7 @@
 	"Deals (90% of attack ×【Combo】stacks + 14% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
 	"【Punch】and【Kick】damage: + 43.75% of attack ×【Combo】",
 	"【Fists and Feet】damage: + 14% of the enemy's missing HP",
-    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping for 2 s; if you don't, it finishes on its own with【Fists and Feet】)"
    ],
    [
 	"Deals (150% of attack) damage, can't crit",
@@ -1723,7 +1723,7 @@
 	"Deals (100% of attack ×【Combo】stacks + 16% of the enemy's missing HP) damage and can crit. 【Combo】goes back to 0 and your turn ends",
 	"【Punch】and【Kick】damage: + 50% of attack ×【Combo】",
 	"【Fists and Feet】damage: + 16% of the enemy's missing HP",
-    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping)"
+    "Every fight starts in【Fist】stance(only【Punch】). If【Punch】/【Kick】crits → your turn doesn't end, 【Combo】+1 and【Fists and Feet】unlocks; you switch stance. If it doesn't crit or you use【Fists and Feet】 → your turn ends and【Combo】goes back to 0. 【Combo】max 4 stacks (at 4 stacks you can only use【Fists and Feet】) (during a combo, time slows down and you can keep tapping for 2 s; if you don't, it finishes on its own with【Fists and Feet】)"
    ]
   ]
  }
