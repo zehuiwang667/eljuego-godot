@@ -7643,6 +7643,25 @@ func _probar_ganchos_del_artista_marcial() -> void:
 	_igual(c.leer(Idioma.ZH), [] as Array[String], "sin aviso")
 	_igual(TextoEstado.estados_enemigo(rota), [] as Array[Dictionary], "y ya no salen en su estado")
 
+	# Con dos capas (defensa 40), 变硬 gana 40 × 75 % = 30 (su tope, 40 × 150 % = 60); la IA de ahora cuenta el básico del 战士
+	# (30, crítico medio 1 + 5 % × 0,7) con esa defensa; su bloque de estado la enseña. Un escudo que ya pasaba del tope de ahora
+	# (70, de antes de las capas) ni 变硬 lo baja ni la cuenta de la IA.
+	var duro := Banco.enemigo_de_prueba(CON_ENDURECERSE)
+	duro.energia = 100.0
+	duro.romper_defensa(10.0, 3, 5.0)
+	duro.romper_defensa(10.0, 3, 5.0)
+	var con_duro := Duelo.new(j, Guerrero.new(), duro, AzarGuion.new())
+	HabilidadesEnemigo.ejecutar(con_duro, HabilidadesEnemigo.ENDURECERSE)
+	_igual(duro.escudo, 30.0, "变硬 con dos capas: 40 × 75 %")
+	var ia_con_capas := IAEnemigo.new(con_duro)
+	_igual(ia_con_capas.dano_basico_del_jugador(), 30.0 * 1.035 * 150.0 / 190.0, "la IA de ahora, con la defensa en 40")
+	_cierto((TextoEstado.enemigo(con_duro)[Idioma.ZH] as String).contains("防御力:【40】"), "el bloque del enemigo, con la defensa en 40")
+	duro.escudo = 70.0
+	_igual(ia_con_capas.vida_tras_salvarse(HabilidadesEnemigo.ENDURECERSE), 270.0, "la IA no cuenta que 变硬 le baje el escudo (200 + 70)")
+	duro.energia = 100.0
+	HabilidadesEnemigo.ejecutar(con_duro, HabilidadesEnemigo.ENDURECERSE)
+	_igual(duro.escudo, 70.0, "y 变硬 no se lo baja")
+
 	# Los enemigos al alcance, del más cercano al más lejano (a igualdad, el que salió antes); los de fuera, no. Con alcance
 	# 30 (3 casillas) desde (0, 2): A en (3, 2) a 3, B en (1, 2) a 1, C en (0, 4) a 2, D en (0, 1) a 1 y E en (4, 2) a 4.
 	var lejos := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS, HABILIDADES_BASICAS],
@@ -7865,6 +7884,39 @@ func _probar_artista_marcial_combo() -> void:
 	_igual(c.enemigos[2].enemigo.vida, 200.0, "el de (0, 1), nada")
 	_igual(artista_c.capas_combo, 0, "y se acaba")
 	_cierto(c.sin_tiradas_pendientes(), "remate al más cercano: las tiradas justas")
+	# El remate va al último al que pegó: con los tres slimes a 1 (en (1, 2), (0, 3) y (0, 1)), críticos al de (0, 3) y al de
+	# (0, 1): el remate, al de (0, 1), aunque el primero de la lista sea el de (1, 2) y el combo empezara con el de (0, 3).
+	var u := _banco_artista([], [], -1, [Vector2i(0, 3), Vector2i(0, 1)] as Array[Vector2i])
+	u.azar.guion([1, 1], [0.0, 0.0])
+	u.combate.ordenar(u.guerrero, Duelo.Accion.HABILIDAD_1, u.enemigos[1])
+	u.combate.ordenar(u.guerrero, Duelo.Accion.HABILIDAD_2, u.enemigos[2])
+	u.azar.guion([1], [99.0])
+	_esperar_juego(u, 2.0)
+	_igual([u.enemigos[0].enemigo.vida, u.enemigos[1].enemigo.vida, u.enemigos[2].enemigo.vida], [200.0, 200.0 - 16.875, 200.0 - 16.875 - 22.5],
+			"el remate (30 × 50 % × 2 → 22,5), al último")
+	_cierto(u.sin_tiradas_pendientes(), "remate al último: las tiradas justas")
+	# Es un golpe normal: puede ser crítico y, con él de líder, pone su capa de defensa rota (también la usa: defensa 45).
+	var w := _banco_artista([], [], 0)
+	w.azar.guion([1], [0.0])
+	w.combate.ordenar(w.guerrero, Duelo.Accion.HABILIDAD_1, w.enemigos[0])
+	var antes_del_remate := w.enemigos[0].enemigo.vida
+	w.leer(Idioma.ZH)
+	w.azar.guion([1], [0.0])
+	_esperar_juego(w, 2.0)
+	_igual(antes_del_remate - w.enemigos[0].enemigo.vida, 15.0 * 1.5 * 150.0 / 195.0, "el remate crítico: 15 × 1,5 contra la defensa en 45")
+	_cierto(w.leer(Idioma.ZH).has("暴击！"), "con su «暴击！»")
+	_igual(w.enemigos[0].enemigo.capas_defensa_rota, 2, "y su capa: dos")
+	_cierto(w.sin_tiradas_pendientes(), "remate crítico: las tiradas justas")
+	# La postura se queda donde esté al acabarse el combo: crítico de 拳打 (pasa a【脚】) y 脚踢 sin crítico → sigue en【脚】.
+	var x := _banco_artista()
+	var artista_x := x.guerrero.clase as ArtistaMarcial
+	x.azar.guion([1, 1], [0.0, 99.0])
+	x.combate.ordenar(x.guerrero, Duelo.Accion.HABILIDAD_1, x.enemigos[0])
+	x.combate.ordenar(x.guerrero, Duelo.Accion.HABILIDAD_2, x.enemigos[0])
+	_igual([artista_x.capas_combo, artista_x.postura], [0, ArtistaMarcial.PIE], "acabado el combo, sigue en【脚】")
+	x.esperar(4.2)
+	_igual(_disponibles(x), [true, false, true, false], "y la vez siguiente, 寸拳 y 脚踢")
+	_cierto(x.sin_tiradas_pendientes(), "postura: las tiradas justas")
 	# A cualquiera a su alcance en mitad del combo: un 脚踢 al de (0, 1).
 	c.esperar(5.0)
 	c.azar.guion([1], [0.0])
@@ -7916,6 +7968,10 @@ func _probar_artista_marcial_combo() -> void:
 	_igual(e.combate.ritmo_del_tiempo(), 0.25, "a ¼")
 	e.jugador.vida = 0.0
 	_igual(e.combate.ritmo_del_tiempo(), 1.0, "cae él: a su ritmo")
+	e.leer(Idioma.ZH)
+	e.esperar(3.0)
+	_cierto(artista_e.en_combo() and artista_e.segundos_combo == 2.0, "el caído ni cuenta sus segundos ni remata (avanzar_tiempo(), solo los de en pie)")
+	_cierto(not "\n".join(e.leer(Idioma.ZH)).contains("时间到了"), "sin remate")
 	var f := _banco_artista()
 	var artista_f := f.guerrero.clase as ArtistaMarcial
 	f.enemigos[0].enemigo.vida = 10.0
@@ -7923,7 +7979,6 @@ func _probar_artista_marcial_combo() -> void:
 	f.combate.ordenar(f.guerrero, Duelo.Accion.HABILIDAD_1, f.enemigos[0])
 	_cierto(f.combate.fase == CombateATB.Fase.TERMINADO and f.combate.victoria, "un crítico que gana el combate")
 	_igual([artista_f.capas_combo, artista_f.postura, artista_f.segundos_combo], [0, ArtistaMarcial.PUNO, 0.0], "清空战斗状态: sin combo, en【拳】")
-	_cierto(artista_e.en_combo(), "(el caído conserva su combo hasta que acabe el combate)")
 
 
 ## Fase 10: las pasivas del 拳脚武师: la 1 (拳打 y 脚踢, % del ataque × las capas de antes del golpe) y la 2 (拳脚并用, % de la vida
@@ -8022,18 +8077,23 @@ func _probar_artista_marcial_lider() -> void:
 	c.combate.ordenar(c.guerrero, Duelo.Accion.DEFINITIVA, c.enemigos[0])
 	_igual(antes - otro.vida, 30.0 * 0.5 * 4.0 * 150.0 / 185.0, "拳脚并用 con 4 capas contra la defensa en 35: 60 × (1 − 35 / 185)")
 	# Si cae el líder, las que hay siguen hasta acabarse, y los golpes ya no ponen ni renuevan.
-	var d := _banco_artista([Vector2i(1, 3)] as Array[Vector2i], [], 0)
+	# Dos 战士, en (1, 3) y (1, 1), al lado del slime.
+	var d := _banco_artista([Vector2i(1, 3), Vector2i(1, 1)] as Array[Vector2i], [], 0)
 	var rota := d.enemigos[0].enemigo
 	d.esperar(0.8)
 	d.azar.guion([1], [99.0])
 	d.combate.ordenar(d.personajes[1], Duelo.Accion.BASICO, d.enemigos[0])
 	_igual(rota.capas_defensa_rota, 1, "una capa")
 	d.jugador.vida = 0.0
-	d.esperar(2.0)
+	d.esperar(1.0)
 	_igual([rota.capas_defensa_rota, rota.defensa_en_combate()], [1, 45.0], "cae el líder: la capa sigue")
-	d.esperar(3.0)
 	d.azar.guion([1], [99.0])
-	_cierto(d.combate.ordenar(d.personajes[1], Duelo.Accion.BASICO, d.enemigos[0]), "el 战士 vuelve a pegar")
+	_cierto(d.combate.ordenar(d.personajes[2], Duelo.Accion.BASICO, d.enemigos[0]), "el otro 战士 pega")
+	_igual(rota.capas_defensa_rota, 1, "ya no pone otra")
+	_igual(rota.segundos_defensa_rota, 4.0, "ni la renueva (le quedan 4 s)")
+	d.esperar(4.0)
+	d.azar.guion([1], [99.0])
+	_cierto(d.combate.ordenar(d.personajes[1], Duelo.Accion.BASICO, d.enemigos[0]), "el primero vuelve a pegar")
 	_igual(rota.capas_defensa_rota, 0, "a los 5 s se fue, y su golpe ya no pone otra")
 	# Sin el efecto desbloqueado, o si el 拳脚武师 no es el líder, nada.
 	var g := _banco_artista([Vector2i(1, 3)] as Array[Vector2i])
@@ -8329,7 +8389,9 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 			ocupadas[casilla] = true
 		if not unidad.es_personaje():
 			var e := unidad.enemigo
-			if e.energia < 0.0 or e.energia > e.energia_max or e.escudo > e.escudo_maximo() + TOLERANCIA:
+			# El tope del escudo, sin las capas de defensa rota: bajan el tope de 变硬, no el escudo que ya tenía.
+			var tope_del_escudo := e.defensa * Datos.num(Datos.S_HABILIDADES_ENEMIGO, "敌人_变硬护盾上限") / 100.0
+			if e.energia < 0.0 or e.energia > e.energia_max or e.escudo > tope_del_escudo + TOLERANCIA:
 				return "%s: energía %s, escudo %s" % [e.nombre, e.energia, e.escudo]
 		elif unidad.jugador.energia < 0.0 or unidad.jugador.energia > unidad.jugador.energia_max:
 			return "energía del personaje %s" % unidad.jugador.energia

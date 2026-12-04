@@ -272,7 +272,9 @@ func vida_tras_salvarse(habilidad: String) -> float:
 		var rango := HabilidadesEnemigo.rango_pastar(habilidad)
 		vida = minf(vida + enemigo.vida_max * (rango.x + rango.y) / 2.0 / 100.0, enemigo.vida_max)
 	elif habilidad == HabilidadesEnemigo.ENDURECERSE:
-		escudo = minf(escudo + enemigo.defensa_en_combate() * _de_habilidad("敌人_变硬") / 100.0, enemigo.escudo_maximo())
+		# 变硬 nunca le quita escudo (HabilidadesEnemigo._endurecerse()): con capas de defensa rota (tiempo real), el que ya tenía
+		# puede pasar del tope de ahora. Sin ellas, el escudo nunca pasa del tope y esto es lo de siempre.
+		escudo = maxf(escudo, minf(escudo + enemigo.defensa_en_combate() * _de_habilidad("敌人_变硬") / 100.0, enemigo.escudo_maximo()))
 	elif habilidad == HabilidadesEnemigo.ABSORBER:
 		vida = minf(vida + dano_esperado(HabilidadesEnemigo.ABSORBER, false) * _de_habilidad("敌人_汲取恢复") / 100.0, enemigo.vida_max)
 	return vida + escudo
