@@ -34,7 +34,8 @@ extends Control
 ## REGISTRO) y se cierra. --auto juega sola hasta el final: sin pantalla, de golpe; con pantalla, a la
 ## velocidad del reloj. --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo). --clases:
 ## la clase de cada puesto, por su nombre original o su posición en el Registro (0 战士, 1 坦克, 2 刺客,
-## 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu). --equipo=N: N 战士 (lo de la fase 8; --clases manda). --lider: cuál es el líder
+## 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu, 8 拳脚武师). --equipo=N: N 战士 (lo de la fase 8; --clases
+## manda). --lider: cuál es el líder
 ## (1–4; 0 = ninguno; de entrada, el 1). --efecto-lider: el líder tiene su efecto desbloqueado. --filas: la fila de
 ## cada personaje en la columna de la izquierda (--fila, la del primero); si no, las del medio. --depuracion: el
 ## modo desarrollador (los avisos de depuración en el registro, también en las líneas REGISTRO). --energia: la
@@ -475,11 +476,13 @@ func _texto_estado() -> String:
 		if unidad == _combate.lider:
 			nombre = "★ " + nombre
 		var vida := "%s %s" % [_t("vida"), Idioma.texto_vida_y_escudo(unidad.vida(), _escudo(unidad), unidad.vida_maxima())]
-		var energia := unidad.jugador.energia if unidad.es_personaje() else unidad.enemigo.energia
+		var energia := str(roundi(unidad.jugador.energia if unidad.es_personaje() else unidad.enemigo.energia))
+		if unidad.es_personaje() and not unidad.clase.usa_energia():
+			energia = "—"  # 有能量条(): el 拳脚武师 no la usa
 		var cuando := _t("listo") if unidad.lista() else _t("enfriamiento") % unidad.enfriamiento
 		if not unidad.viva():
 			cuando = "✝"
-		var linea := "[b]%s[/b]  %s  |  %s %d  |  %s %d  |  %s %d  |  %s" % [nombre, vida, _t("energia"), roundi(energia),
+		var linea := "[b]%s[/b]  %s  |  %s %s  |  %s %d  |  %s %d  |  %s" % [nombre, vida, _t("energia"), energia,
 				_t("velocidad"), roundi(unidad.velocidad_actual()), _t("movimiento"), roundi(unidad.movimiento), cuando]
 		var efectos: Array[Dictionary] = []
 		if unidad.es_personaje():

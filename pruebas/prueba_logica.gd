@@ -235,6 +235,7 @@ func _ready() -> void:
 		_probar_artista_marcial_combo,
 		_probar_artista_marcial_pasivas,
 		_probar_artista_marcial_lider,
+		_probar_combates_atb_con_el_artista,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -8045,13 +8046,134 @@ func _probar_artista_marcial_lider() -> void:
 	_igual(h.enemigos[0].enemigo.capas_defensa_rota, 0, "con el 战士 de líder, nada")
 	_cierto(d.sin_tiradas_pendientes() and g.sin_tiradas_pendientes() and h.sin_tiradas_pendientes(), "las tiradas justas")
 
+
+
+## Fase 10: combates enteros con el 拳脚武师 en equipos de 2–4 (clases al azar entre las nueve), con el piloto que a veces deja
+## pasar el tiempo del combo: sin estados imposibles, y sale todo lo suyo; «misma semilla, mismo combate» con un combo.
+func _probar_combates_atb_con_el_artista() -> void:
+	_empezar("Tiempo real: combates enteros con el 拳脚武师 en el equipo")
+	var capitulos: Array = Datos.lista(Datos.S_CAPITULOS, "章节列表")
+	var tipos: Array[int] = [Encuentros.Tipo.NORMAL, Encuentros.Tipo.ELITE, Encuentros.Tipo.JEFE, Encuentros.Tipo.JEFE_IMPROVISADO]
+	var multiplicadores: Array = Datos.lista_atb(Datos.A_TIEMPO, "时间倍率")
+	var clases: Array[String] = [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO, Jugador.CLASE_GAGAGUGU, Jugador.CLASE_ARTISTA_MARCIAL]
+	var cuentas := {"combates": 0, "victorias": 0, "derrotas": 0, "mensajes": 0, "huecos": 0, "ordenes": 0, "de_lider": 0,
+			"con_defensa_rota": 0, "con_tres_capas": 0, "con_tiempo_lento": 0, "esperas": 0}
+	var problemas: Array[String] = []
+	var marcas := {
+		"寸拳": "你使用了【寸拳】！",
+		"拳打": "你使用了【拳打】！",
+		"脚踢": "你使用了【脚踢】！",
+		"combo": ">> 连招！【连招】",
+		"拳脚并用": "你使用了【拳脚并用】！",
+		"sin crítico": ">> 没暴击，进入冷却。",
+		"se acaba el combo": ">> 连招结束，【连招】归0。",
+		"remate automático": ">> 时间到了，自动用【拳脚并用】收尾！",
+	}
+	# Lo que puede no salir en unos cientos de combates (se cuenta, y se prueba a mano en _probar_artista_marcial_combo()).
+	# El tope de 4 capas pide cuatro críticos seguidos con el piloto eligiendo cada vez el golpe de la postura.
+	var marcas_raras := {"combo al tope": "（满了，用【拳脚并用】收尾吧!）", "remate sin nadie al alcance": ">> 时间到了，身边没有敌人"}
+	var vistas := {}
+	var azar_de_clases := Azar.new(149)
+	# 120 combates y, si algo suyo aún no ha salido, los que hagan falta hasta verlo todo, como mucho 480.
+	for i in 480:
+		if i >= 120 and marcas.keys().all(func(nombre: String) -> bool: return vistas.has(nombre)) and cuentas["con_tres_capas"] > 0:
+			break
+		var semilla := 7000 + i
+		var equipo := 2 + i % 3
+		var de_este: Array[String] = []
+		for j in equipo:
+			de_este.append(clases[azar_de_clases.entero(0, clases.size() - 1)])
+		de_este[azar_de_clases.entero(0, equipo - 1)] = Jugador.CLASE_ARTISTA_MARCIAL
+		var registro := _combate_atb_simulado(semilla, capitulos[i % capitulos.size()], tipos[i % tipos.size()],
+				float(multiplicadores[i % multiplicadores.size()]), 0.5, equipo, de_este, true)
+		cuentas["combates"] += 1
+		cuentas["mensajes"] += registro["mensajes"].size()
+		cuentas["ordenes"] += registro["ordenes"]
+		cuentas["esperas"] += registro["esperas"]
+		if registro["lider_activo"] == Jugador.CLASE_ARTISTA_MARCIAL:
+			cuentas["de_lider"] += 1
+		if registro["capas_defensa_rota"] > 0:
+			cuentas["con_defensa_rota"] += 1
+		if registro["capas_defensa_rota"] >= 3:
+			cuentas["con_tres_capas"] += 1
+		if registro["trozos_lentos"] > 0:
+			cuentas["con_tiempo_lento"] += 1
+		for texto: Dictionary in registro["mensajes"] + registro["depuraciones"]:
+			for codigo in Idioma.CODIGOS:
+				if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+					cuentas["huecos"] += 1
+		for texto: Dictionary in registro["mensajes"]:
+			for nombre: String in marcas:
+				if (texto[Idioma.ZH] as String).contains(marcas[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+			for nombre: String in marcas_raras:
+				if (texto[Idioma.ZH] as String).contains(marcas_raras[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+		problemas.append_array(registro["problemas"])
+		cuentas["victorias" if registro["victoria"] else "derrotas"] += 1
+	_igual(problemas, [] as Array[String], "%d combates con el 拳脚武师: terminan, sin estados imposibles" % cuentas["combates"])
+	_cierto(cuentas["victorias"] > 0 and cuentas["derrotas"] > 0, "hubo victorias y derrotas (%d / %d)" % [cuentas["victorias"], cuentas["derrotas"]])
+	_igual(cuentas["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % cuentas["mensajes"])
+	for nombre: String in marcas:
+		_cierto(vistas.get(nombre, 0) > 0, "sale «%s»" % nombre)
+	_cierto(cuentas["de_lider"] > 0 and cuentas["con_defensa_rota"] > 0, "de líder con su efecto (%d) y con capas de defensa rota (%d)" % [
+			cuentas["de_lider"], cuentas["con_defensa_rota"]])
+	_cierto(cuentas["con_tres_capas"] > 0, "alguna vez con las 3 capas (%d)" % cuentas["con_tres_capas"])
+	_cierto(cuentas["con_tiempo_lento"] > 0 and cuentas["esperas"] > 0, "con el tiempo lento (%d) y dejándolo pasar (%d)" % [
+			cuentas["con_tiempo_lento"], cuentas["esperas"]])
+	print("    %s; %s" % [cuentas, vistas])
+
+	# Misma semilla, mismo combate, con un combo: ×1 en pasos de 1/60 s y ×3 en pasos de 1 s.
+	var equipo_fijo: Array[String] = [Jugador.CLASE_ARTISTA_MARCIAL, Jugador.CLASE_TANQUE, Jugador.CLASE_GUERRERO]
+	var elegida := -1
+	for semilla in range(7600, 7640):
+		var prueba := _combate_atb_simulado(semilla, "第二章", Encuentros.Tipo.NORMAL, 1.0, 0.5, 3, equipo_fijo, true)
+		if prueba["mensajes"].any(func(texto: Dictionary) -> bool: return (texto[Idioma.ZH] as String).contains(">> 连招！【连招】")):
+			elegida = semilla
+			break
+	_cierto(elegida >= 0, "hay una semilla en que el 拳脚武师 hace un combo (la %d)" % elegida)
+	if elegida < 0:
+		return
+	var lento := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 1.0, 1.0 / 60.0, 3, equipo_fijo, true)
+	var rapido := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.NORMAL, 3.0, 1.0, 3, equipo_fijo, true)
+	_cierto(lento["trozos_lentos"] > 0, "en pasos de 1/60 s se ve el tiempo lento")
+	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
+	_igual(rapido["tiempo"], lento["tiempo"], "y acaba en el mismo segundo")
+
+
+## Un jugador automático para los combates simulados del 拳脚武师: en mitad de un combo, con cada capa nueva tira su dado y,
+## una vez de cada tres, deja pasar el tiempo hasta que se acaba (así sale el remate automático). Con los demás, y fuera del
+## combo, como PilotoATB. Las tiradas son las suyas: no cambian las del combate.
+class PilotoQueDuda extends PilotoATB:
+	## Cuántas veces dejó pasar el tiempo.
+	var esperas: int = 0
+	var _capas_vistas := {}  # Unidad → las capas del combo con las que decidió
+	var _esperando := {}  # Unidad → si deja pasar el tiempo en lo que queda de este combo
+
+	func actuar(personaje: Unidad) -> void:
+		var artista := personaje.clase as ArtistaMarcial
+		if artista != null and artista.en_combo():
+			if _capas_vistas.get(personaje, -1) != artista.capas_combo:
+				_capas_vistas[personaje] = artista.capas_combo
+				_esperando[personaje] = azar.entero(1, 3) == 1
+				if _esperando[personaje]:
+					esperas += 1
+			if _esperando[personaje]:
+				return
+		elif artista != null:
+			_capas_vistas.erase(personaje)
+			_esperando.erase(personaje)
+		super(personaje)
+
+
 ## Juega un combate entero con el jugador automático y devuelve lo que pasó y los estados imposibles
 ## que se vieron por el camino (cada `trozo` segundos reales, a `multiplicador`). Con `equipo` > 1 lleva
 ## además otros personajes (sus tiradas van detrás de las del primero: con 1 sale el combate de siempre),
 ## uno de ellos de líder, con el efecto desbloqueado en dos de cada tres semillas. La clase de cada uno sale
 ## de `clases` (en orden; los que falten, 战士: sin `clases`, los combates de las fases 7 y 8).
 func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplicador: float, trozo: float, equipo: int = 1,
-		clases: Array[String] = []) -> Dictionary:
+		clases: Array[String] = [], piloto_que_duda: bool = false) -> Dictionary:
 	var azar := Azar.new(semilla)
 	var piso := azar.entero(Encuentros.primer_piso(capitulo), Encuentros.ultimo_piso(capitulo))
 	var jugador := _personaje_al_azar(azar, clases[0] if not clases.is_empty() else Jugador.CLASE_GUERRERO, semilla)
@@ -8080,7 +8202,7 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 		mensajes.append(texto)
 		quienes.append(personaje))
 	combate.depuracion.connect(func(texto: Dictionary, _personaje: Unidad) -> void: depuraciones.append(texto))
-	var piloto := PilotoATB.new(combate, semilla)
+	var piloto: PilotoATB = PilotoQueDuda.new(combate, semilla) if piloto_que_duda else PilotoATB.new(combate, semilla)
 	var niveles: Array[int] = []
 	for unidad in combate.enemigos:
 		niveles.append(unidad.enemigo.nivel_ia)
@@ -8107,6 +8229,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	# El tiempo lento (la definitiva del gagagugu): en cuántos trozos iba lento; y el crítico que ganó el propio líder.
 	var trozos_lentos := 0
 	var critico_de_lider := 0.0
+	# Las capas de defensa rota (el efecto de líder del 拳脚武师): las más que llegó a tener un enemigo.
+	var capas_defensa_rota := 0
 	var objetivos := {}
 	var lider_activo := ""
 	if combate.lider != null and combate.lider.jugador.efecto_de_lider_desbloqueado:
@@ -8149,6 +8273,7 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 		for unidad in combate.enemigos:
 			if combate.objetivo_de(unidad) != null:
 				objetivos[unidad.objetivo] = true
+			capas_defensa_rota = maxi(capas_defensa_rota, unidad.enemigo.capas_defensa_rota)
 	if combate.fase != CombateATB.Fase.TERMINADO:
 		problemas.append("%s: no termina (%.0f s)" % [donde, combate.tiempo])
 	elif combate.victoria == combate.personajes_en_pie().is_empty():
@@ -8171,7 +8296,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			"propio_del_lider": propio_del_lider, "velocidad_de_mas": velocidad_de_mas, "ajustes": ajustes, "depuraciones": depuraciones,
 			"bono_dano_de_lider": bono_dano_de_lider, "reduccion_dano_de_lider": reduccion_dano_de_lider,
 			"mas_deprisa_por_clase": mas_deprisa_por_clase, "mas_despacio_por_clase": mas_despacio_por_clase, "ajustes_por_clase": ajustes_por_clase,
-			"trozos_lentos": trozos_lentos, "critico_de_lider": critico_de_lider}
+			"trozos_lentos": trozos_lentos, "critico_de_lider": critico_de_lider, "capas_defensa_rota": capas_defensa_rota,
+			"esperas": (piloto as PilotoQueDuda).esperas if piloto_que_duda else 0}
 
 
 ## Un personaje de `clase` con pasivas, niveles y energía al azar (siete tiradas), como los de los combates
@@ -8235,7 +8361,8 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 		if not problema_del_caballero.is_empty():
 			return problema_del_caballero
 	# El gagagugu: con la definitiva en curso, listo, con 1–4 golpes y 0–2 s; sin ella, nada; su crítico y su daño crítico
-	# base, entre sus mínimos y sus topes; la pasiva 2, por debajo de su intervalo. El tiempo, lento solo si alguno pulsa.
+	# base, entre sus mínimos y sus topes; la pasiva 2, por debajo de su intervalo. El 拳脚武师: ver _artista_imposible(). El
+	# tiempo, lento solo si alguno pulsa (la definitiva del gagagugu, el combo del 拳脚武师).
 	var alguno_pulsa := false
 	for personaje in combate.personajes:
 		var gagagugu := personaje.clase as Gagagugu
@@ -8245,6 +8372,14 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 		if not problema_del_gagagugu.is_empty():
 			return problema_del_gagagugu
 		alguno_pulsa = alguno_pulsa or (personaje.viva() and gagagugu.definitiva_en_curso())
+	for personaje in combate.personajes:
+		var artista := personaje.clase as ArtistaMarcial
+		if artista == null:
+			continue
+		var problema_del_artista := _artista_imposible(personaje, artista)
+		if not problema_del_artista.is_empty():
+			return problema_del_artista
+		alguno_pulsa = alguno_pulsa or (personaje.viva() and artista.en_combo())
 	if alguno_pulsa != (combate.ritmo_del_tiempo() < 1.0):
 		return "tiempo a %s con alguien pulsando la definitiva: %s" % [combate.ritmo_del_tiempo(), alguno_pulsa]
 	# El efecto de líder lo lleva al día CombateATB mientras dura el combate; al acabar se quita (清空战斗状态), y eso lo
@@ -8272,6 +8407,16 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 				return "odio %s de un personaje para %s" % [valor, unidad.enemigo.nombre]
 		if unidad.objetivo != null and not combate.personajes.has(unidad.objetivo):
 			return "%s va a por alguien que no es del combate" % unidad.enemigo.nombre
+	# Las capas de defensa rota: entre 0 y su tope, con su cuenta en marcha (como mucho, 持续秒数) y la defensa que dicen.
+	var segundos_de_capas := ClaseJugador.dato_de_lider(Jugador.CLASE_ARTISTA_MARCIAL, "持续秒数")
+	for unidad in combate.enemigos:
+		var rota := unidad.enemigo
+		if rota.capas_defensa_rota < 0 or rota.capas_defensa_rota > maxi(rota.tope_defensa_rota, 0) \
+				or (rota.capas_defensa_rota > 0 and (rota.segundos_defensa_rota <= 0.0 or rota.segundos_defensa_rota > segundos_de_capas + TOLERANCIA)) \
+				or (rota.capas_defensa_rota == 0 and rota.segundos_defensa_rota != 0.0) \
+				or absf(rota.defensa_en_combate() - rota.defensa * (1.0 - rota.capas_defensa_rota * rota.defensa_rota_por_capa / 100.0)) > TOLERANCIA:
+			return "defensa rota imposible en %s: %d capas (tope %d), %s s, defensa %s de %s" % [rota.nombre, rota.capas_defensa_rota,
+					rota.tope_defensa_rota, rota.segundos_defensa_rota, rota.defensa_en_combate(), rota.defensa]
 	return ""
 
 
@@ -8295,6 +8440,23 @@ func _gagagugu_imposible(personaje: Unidad, gagagugu: Gagagugu) -> String:
 		return "gagagugu imposible: definitiva %s (%d golpes, %s s, listo %s), crítico %s / %s (final %s / %s), pasiva 2 %s s" % [
 				en_curso, gagagugu.golpes_de_la_definitiva, gagagugu.segundos_definitiva, personaje.lista(), jugador.prob_critico_base,
 				jugador.dano_critico_base, jugador.prob_critico, jugador.dano_critico, gagagugu.segundos_pasiva_2]
+	return ""
+
+
+
+## Lo que nunca puede pasar con un 拳脚武师 (ver _estado_imposible_atb()); "" si está bien: su postura es 【拳】 o 【脚】; sus
+## capas, entre 0 y el tope; en pie y en mitad del combo, listo, con 0–2 s para seguir y el enemigo del combo; sin combo, ni
+## segundos ni enemigo.
+func _artista_imposible(personaje: Unidad, artista: ArtistaMarcial) -> String:
+	var segundos := ClaseJugador.dato_de_tiempo_real(Jugador.CLASE_ARTISTA_MARCIAL, "连招点击秒数")
+	var mal_la_postura := artista.postura != ArtistaMarcial.PUNO and artista.postura != ArtistaMarcial.PIE
+	var mal_las_capas := artista.capas_combo < 0 or artista.capas_combo > ArtistaMarcial.capas_maximas()
+	var mal_el_combo := (artista.en_combo() and personaje.viva() and (not personaje.lista() or artista.segundos_combo <= 0.0
+			or artista.segundos_combo > segundos + TOLERANCIA or artista.enemigo_del_combo == null)) \
+			or (not artista.en_combo() and (artista.segundos_combo != 0.0 or artista.enemigo_del_combo != null))
+	if mal_la_postura or mal_las_capas or mal_el_combo:
+		return "拳脚武师 imposible: postura %s, %d capas, %s s, enemigo del combo %s, listo %s" % [artista.postura, artista.capas_combo,
+				artista.segundos_combo, artista.enemigo_del_combo != null, personaje.lista()]
 	return ""
 
 
