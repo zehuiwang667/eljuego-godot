@@ -244,6 +244,7 @@ func _ready() -> void:
 		_probar_mercader_recompensa,
 		_probar_mercader_avanzada,
 		_probar_mercader_revivir,
+		_probar_combates_atb_con_el_mercader,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -2955,6 +2956,8 @@ func _sin_estado_de_clase(jugador: Jugador, clase: ClaseJugador) -> bool:
 			or clase.bono_dano_de_equipo != 0.0 or clase.reduccion_dano_de_equipo != 0.0 or clase.critico_de_equipo != 0.0 \
 			or clase.dano_critico_de_equipo != 0.0:
 		return false
+	if clase is Mercader:
+		return (clase as Mercader).segundos_avanzada == 0.0
 	if clase is ArtistaMarcial:
 		var artista := clase as ArtistaMarcial
 		return artista.postura == ArtistaMarcial.PUNO and artista.capas_combo == 0 and artista.segundos_combo == 0.0 \
@@ -8255,6 +8258,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var piso := azar.entero(Encuentros.primer_piso(capitulo), Encuentros.ultimo_piso(capitulo))
 	var jugador := _personaje_al_azar(azar, clases[0] if not clases.is_empty() else Jugador.CLASE_GUERRERO, semilla)
 	var combate := CombateATB.new(azar)
+	# La bolsa del equipo: la usan el 悬赏 y el efecto de líder del 商人 (los demás no tiran ni gastan nada con ella).
+	combate.monedas = 200
 	var guerrero := combate.anadir_personaje(jugador)
 	# Algunos combates de jefe, con derrota de guion (como la decidirá la sala: al jefe no le toca 自爆).
 	var forzada := semilla % 15 == 7 and (tipo == Encuentros.Tipo.JEFE or tipo == Encuentros.Tipo.JEFE_IMPROVISADO)
@@ -8308,6 +8313,9 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 	var critico_de_lider := 0.0
 	# Las capas de defensa rota (el efecto de líder del 拳脚武师): las más que llegó a tener un enemigo.
 	var capas_defensa_rota := 0
+	# Lo del 商人: el aturdimiento más largo que llegó a tener un enemigo y si alguno tuvo su 悬赏.
+	var aturdido_mas := 0.0
+	var con_recompensa := false
 	var objetivos := {}
 	var lider_activo := ""
 	if combate.lider != null and combate.lider.jugador.efecto_de_lider_desbloqueado:
@@ -8351,6 +8359,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			if combate.objetivo_de(unidad) != null:
 				objetivos[unidad.objetivo] = true
 			capas_defensa_rota = maxi(capas_defensa_rota, unidad.enemigo.capas_defensa_rota)
+			aturdido_mas = maxf(aturdido_mas, unidad.segundos_aturdida)
+			con_recompensa = con_recompensa or unidad.enemigo.tiene_recompensa()
 	if combate.fase != CombateATB.Fase.TERMINADO:
 		problemas.append("%s: no termina (%.0f s)" % [donde, combate.tiempo])
 	elif combate.victoria == combate.personajes_en_pie().is_empty():
@@ -8374,7 +8384,8 @@ func _combate_atb_simulado(semilla: int, capitulo: String, tipo: int, multiplica
 			"bono_dano_de_lider": bono_dano_de_lider, "reduccion_dano_de_lider": reduccion_dano_de_lider,
 			"mas_deprisa_por_clase": mas_deprisa_por_clase, "mas_despacio_por_clase": mas_despacio_por_clase, "ajustes_por_clase": ajustes_por_clase,
 			"trozos_lentos": trozos_lentos, "critico_de_lider": critico_de_lider, "capas_defensa_rota": capas_defensa_rota,
-			"esperas": (piloto as PilotoQueDuda).esperas if piloto_que_duda else 0}
+			"esperas": (piloto as PilotoQueDuda).esperas if piloto_que_duda else 0, "aturdido_mas": aturdido_mas,
+			"con_recompensa": con_recompensa, "monedas": combate.monedas, "revividos": piloto.revividos}
 
 
 ## Un personaje de `clase` con pasivas, niveles y energía al azar (siete tiradas), como los de los combates
@@ -8383,6 +8394,7 @@ func _personaje_al_azar(azar: Azar, clase: String, marca: int) -> Jugador:
 	var jugador := Jugador.crear(clase)
 	jugador.pasiva_1_desbloqueada = marca % 2 == 0
 	jugador.pasiva_2_desbloqueada = marca % 3 == 0
+	jugador.pasiva_avanzada_comprada = marca % 2 == 1
 	for ranura in 6:
 		jugador.poner_nivel(ranura, azar.entero(0, 5))
 	jugador.energia = azar.entero(0, 100)
@@ -8395,6 +8407,22 @@ func _estado_imposible_atb(combate: CombateATB) -> String:
 	todas.append_array(combate.personajes)
 	todas.append_array(combate.enemigos)
 	var ocupadas := {}
+	if combate.monedas < 0:
+		return "la bolsa en %d" % combate.monedas
+	# Lo del 商人: aturdir, el 悬赏 (uno por 商人, solo en enemigos en pie) y los caídos que se pueden revivir.
+	var recompensas := {}
+	for unidad in todas:
+		if unidad.segundos_aturdida < 0.0 or (not unidad.viva() and unidad.segundos_aturdida > 0.0):
+			return "%s: aturdida %s s (en pie: %s)" % [unidad.nombre_original(), unidad.segundos_aturdida, unidad.viva()]
+		if not unidad.es_personaje() and unidad.enemigo.tiene_recompensa():
+			if not unidad.viva():
+				return "%s: caído con 悬赏" % unidad.nombre_original()
+			if recompensas.has(unidad.enemigo.recompensa_de):
+				return "dos 悬赏 del mismo 商人"
+			recompensas[unidad.enemigo.recompensa_de] = true
+	for caida in combate.revivibles():
+		if caida.personaje.viva() or caida.personaje == combate.lider or caida.segundos <= 0.0 or caida.precio <= 0:
+			return "revivir imposible: %s (en pie %s, %s s, %d G)" % [caida.personaje.nombre_original(), caida.personaje.viva(), caida.segundos, caida.precio]
 	for unidad in todas:
 		if unidad.viva() != unidad.esta_en_el_campo():
 			return "%s: %s pero %s" % [unidad.nombre_original(), "viva" if unidad.viva() else "caída", "en el campo" if unidad.esta_en_el_campo() else "fuera"]
@@ -9207,6 +9235,7 @@ func _probar_mercader_avanzada() -> void:
 	caido.esperar(3.0)
 	_igual(caido.jugador.energia, 0.0, "caído, no le da energía")
 
+
 ## Fase 10: el efecto de líder del 商人 (revivir pagando de la bolsa del equipo durante 3 s tras caer un compañero).
 func _probar_mercader_revivir() -> void:
 	_empezar("商人: efecto de líder (revivir pagando)")
@@ -9318,3 +9347,98 @@ func _probar_mercader_revivir() -> void:
 	otro.esperar(0.05)
 	_cierto(otro.combate.revivibles().is_empty(), "con otro líder (un 战士), nada")
 
+
+## Fase 10: combates enteros con el 商人 en equipos de 2–4 (clases al azar entre las diez): sin estados imposibles, y sale
+## todo lo suyo (las dos habilidades, la definitiva y el oro, el aturdimiento, la curación, revivir); «misma semilla, mismo
+## combate» con aturdimientos y una revivida.
+func _probar_combates_atb_con_el_mercader() -> void:
+	_empezar("Tiempo real: combates enteros con el 商人 en el equipo")
+	var capitulos: Array = Datos.lista(Datos.S_CAPITULOS, "章节列表")
+	var tipos: Array[int] = [Encuentros.Tipo.NORMAL, Encuentros.Tipo.ELITE, Encuentros.Tipo.JEFE, Encuentros.Tipo.JEFE_IMPROVISADO]
+	var multiplicadores: Array = Datos.lista_atb(Datos.A_TIEMPO, "时间倍率")
+	# Las diez del juego (no Registro.clases(): en la pasada entera ya tiene también la clase de prueba de los mods).
+	var clases: Array[String] = [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO, Jugador.CLASE_GAGAGUGU, Jugador.CLASE_ARTISTA_MARCIAL,
+			Jugador.CLASE_MERCADER]
+	var cuentas := {"combates": 0, "victorias": 0, "derrotas": 0, "mensajes": 0, "huecos": 0, "ordenes": 0, "de_lider": 0,
+			"con_aturdidos": 0, "con_recompensa": 0, "revividos": 0}
+	var problemas: Array[String] = []
+	var marcas := {
+		"人身保险": "使用了【人身保险】！",
+		"人身保险 a sí mismo": "你对自己使用了【人身保险】！",
+		"砸钱": "你使用了【砸钱】！",
+		"aturde": "被砸晕了",
+		"悬赏令": "你使用了【悬赏令】！",
+		"pasa a otro": ">> 之前的悬赏撤销了。",
+		"悬赏完成": ">> 悬赏完成！",
+		"se puede revivir": "秒内花",
+		"revive": "复活了！",
+	}
+	var marcas_de_depuracion := {"curado": ">> 人身保险：", "快速理赔": "的冷却减少了", "赏金猎人": "眩晕了"}
+	var vistas := {}
+	var azar_de_clases := Azar.new(151)
+	for i in 480:
+		var todo_visto := marcas.keys().all(func(nombre: String) -> bool: return vistas.has(nombre)) \
+				and marcas_de_depuracion.keys().all(func(nombre: String) -> bool: return vistas.has(nombre))
+		if i >= 120 and todo_visto:
+			break
+		var semilla := 9000 + i
+		var equipo := 2 + i % 3
+		var de_este: Array[String] = []
+		for j in equipo:
+			de_este.append(clases[azar_de_clases.entero(0, clases.size() - 1)])
+		de_este[azar_de_clases.entero(0, equipo - 1)] = Jugador.CLASE_MERCADER
+		var registro := _combate_atb_simulado(semilla, capitulos[i % capitulos.size()], tipos[i % tipos.size()],
+				float(multiplicadores[i % multiplicadores.size()]), 0.5, equipo, de_este)
+		cuentas["combates"] += 1
+		cuentas["mensajes"] += registro["mensajes"].size()
+		cuentas["ordenes"] += registro["ordenes"]
+		cuentas["revividos"] += registro["revividos"]
+		if registro["lider_activo"] == Jugador.CLASE_MERCADER:
+			cuentas["de_lider"] += 1
+		if registro["aturdido_mas"] > 0.0:
+			cuentas["con_aturdidos"] += 1
+		if registro["con_recompensa"]:
+			cuentas["con_recompensa"] += 1
+		for texto: Dictionary in registro["mensajes"] + registro["depuraciones"]:
+			for codigo in Idioma.CODIGOS:
+				if not texto.has(codigo) or (texto[codigo] as String).is_empty() or (texto[codigo] as String).contains("{"):
+					cuentas["huecos"] += 1
+		for texto: Dictionary in registro["mensajes"]:
+			for nombre: String in marcas:
+				if (texto[Idioma.ZH] as String).contains(marcas[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+		for texto: Dictionary in registro["depuraciones"]:
+			for nombre: String in marcas_de_depuracion:
+				if (texto[Idioma.ZH] as String).contains(marcas_de_depuracion[nombre]):
+					vistas[nombre] = vistas.get(nombre, 0) + 1
+		problemas.append_array(registro["problemas"])
+		cuentas["victorias" if registro["victoria"] else "derrotas"] += 1
+	_igual(problemas, [] as Array[String], "%d combates con el 商人: terminan, sin estados imposibles" % cuentas["combates"])
+	_cierto(cuentas["victorias"] > 0 and cuentas["derrotas"] > 0, "hubo victorias y derrotas (%d / %d)" % [cuentas["victorias"], cuentas["derrotas"]])
+	_igual(cuentas["huecos"], 0, "ningún mensaje con huecos o sin algún idioma (de %d)" % cuentas["mensajes"])
+	for nombre: String in marcas:
+		_cierto(vistas.get(nombre, 0) > 0, "sale «%s»" % nombre)
+	for nombre: String in marcas_de_depuracion:
+		_cierto(vistas.get(nombre, 0) > 0, "sale «%s» (depuración)" % nombre)
+	_cierto(cuentas["de_lider"] > 0 and cuentas["revividos"] > 0, "de líder con su efecto (%d) y reviviendo (%d)" % [
+			cuentas["de_lider"], cuentas["revividos"]])
+	_cierto(cuentas["con_aturdidos"] > 0 and cuentas["con_recompensa"] > 0, "con enemigos aturdidos (%d) y con 悬赏 (%d)" % [
+			cuentas["con_aturdidos"], cuentas["con_recompensa"]])
+	print("    %s; %s" % [cuentas, vistas])
+
+	# Misma semilla, mismo combate, con aturdimientos y una revivida: ×1 en pasos de 1/60 s y ×3 en pasos de 1 s.
+	var equipo_fijo: Array[String] = [Jugador.CLASE_MERCADER, Jugador.CLASE_GUERRERO, Jugador.CLASE_ASESINO]
+	var elegida := -1
+	for semilla in range(9600, 9700):
+		var prueba := _combate_atb_simulado(semilla, "第二章", Encuentros.Tipo.JEFE, 1.0, 0.5, 3, equipo_fijo)
+		if prueba["revividos"] > 0 and prueba["aturdido_mas"] > 0.0:
+			elegida = semilla
+			break
+	_cierto(elegida >= 0, "hay una semilla con aturdimientos y una revivida (la %d)" % elegida)
+	if elegida < 0:
+		return
+	var lento := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.JEFE, 1.0, 1.0 / 60.0, 3, equipo_fijo)
+	var rapido := _combate_atb_simulado(elegida, "第二章", Encuentros.Tipo.JEFE, 3.0, 1.0, 3, equipo_fijo)
+	_igual(rapido["mensajes"], lento["mensajes"], "misma semilla, mismo combate (×1 en pasos de 1/60 s y ×3 en pasos de 1 s)")
+	_igual([rapido["tiempo"], rapido["monedas"]], [lento["tiempo"], lento["monedas"]], "y acaba en el mismo segundo, con la misma bolsa")

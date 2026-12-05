@@ -1,6 +1,6 @@
 extends Control
 ## Escena de prueba (fea a propósito) del combate en tiempo real: un equipo de 1 a 4 personajes de las
-## clases portadas (战士, 坦克, 刺客, 荆棘盾兵, 前线装甲, 狂战士, 重装骑士: las del Registro) contra los enemigos de un encuentro del
+## clases portadas (las diez del Registro) contra los enemigos de un encuentro del
 ## original, en la rejilla de 8 × 6 dibujada. Aquí se puede repetir clase para probar; en el juego irá uno
 ## por linaje (respuesta E2; se aplicará al elegir el equipo, fase 13). No hay ninguna regla del juego: todo
 ## sale de CombateATB (por señales y preguntándole) y de Encuentros.
@@ -14,7 +14,10 @@ extends Control
 ##     y empieza la cuenta atrás de 3 s.
 ##   · Clic en un personaje para ver sus botones. Una habilidad sobre sí mismo sale en el acto; una
 ##     contra un enemigo espera a que se haga clic en un enemigo (los que están al alcance salen
-##     marcados). «Mover» espera a que se haga clic en una casilla marcada. Clic derecho: cancelar.
+##     marcados); una que va a un compañero (el 技能1 del 商人), a que se haga clic en un compañero o en él
+##     mismo (también marcados). «Mover» espera a que se haga clic en una casilla marcada. Clic derecho: cancelar.
+##   · La bolsa de oro del equipo sale arriba del estado; cuando cae un compañero y el líder lo puede revivir (el
+##     efecto de líder del 商人), sale un botón con lo que cuesta y los segundos que quedan.
 ##   · El tiempo corre mientras se elige; el multiplicador cambia lo deprisa que corre.
 ##   · El líder lleva ★. Cada enemigo tiene una raya hasta el personaje al que va; en su estado, el % de
 ##     odio de cada personaje (lo probable que sea que lo elija la próxima vez que actúe). Con equipo, cada
@@ -27,19 +30,21 @@ extends Control
 ##     Godot --path . -- --captura=C:/ruta/imagen.png [--segundos=12] [--semilla=7] [--idioma=zh]
 ##             [--capitulo=第一章] [--piso=3] [--tipo=2] [--nivel=1] [--multiplicador=1]
 ##             [--clases=坦克,刺客,荆棘盾兵,战士] [--equipo=3] [--lider=1] [--efecto-lider] [--filas=1,2,4]
-##             [--depuracion] [--energia=100]
+##             [--depuracion] [--energia=100] [--monedas=200] [--pasivas]
 ##     Godot --headless --path . -- --auto [lo mismo]
 ## --captura juega sola (el jugador automático de las pruebas, PilotoATB, que juega cualquier clase) los
 ## segundos de juego que diga --segundos, guarda la imagen, escribe el registro por la salida (líneas
 ## REGISTRO) y se cierra. --auto juega sola hasta el final: sin pantalla, de golpe; con pantalla, a la
 ## velocidad del reloj. --tipo: 0 normal, 1 élite, 2 jefe, 3 jefe improvisado (Encuentros.Tipo). --clases:
 ## la clase de cada puesto, por su nombre original o su posición en el Registro (0 战士, 1 坦克, 2 刺客,
-## 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu, 8 拳脚武师). --equipo=N: N 战士 (lo de la fase 8; --clases
-## manda). --lider: cuál es el líder
+## 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu, 8 拳脚武师, 9 商人). --equipo=N: N 战士 (lo de la fase 8;
+## --clases manda). --lider: cuál es el líder
 ## (1–4; 0 = ninguno; de entrada, el 1). --efecto-lider: el líder tiene su efecto desbloqueado. --filas: la fila de
 ## cada personaje en la columna de la izquierda (--fila, la del primero); si no, las del medio. --depuracion: el
 ## modo desarrollador (los avisos de depuración en el registro, también en las líneas REGISTRO). --energia: la
-## energía con la que empieza cada personaje (de entrada, 0; sirve para probar las definitivas).
+## energía con la que empieza cada personaje (de entrada, 0; sirve para probar las definitivas). --monedas: la bolsa del
+## equipo al empezar (de entrada, la suma de las monedas de los personajes). --pasivas: todos con las pasivas 1 y 2
+## desbloqueadas y, el 商人, con su 进阶 comprado.
 
 const TAM_CASILLA := 64
 const MARGEN_TABLERO := 8
@@ -95,6 +100,10 @@ const TEXTOS := {
 	"reloj_lento": {"zh": "（时间变慢 ×%s）", "es": " (tiempo lento ×%s)", "en": " (slow time ×%s)"},
 	"elige_enemigo": {"zh": "点一个敌人（标出来的在攻击距离内）", "es": "Haz clic en un enemigo (los marcados están a tu alcance)", "en": "Click an enemy (the marked ones are in range)"},
 	"elige_casilla": {"zh": "点一个标出来的格子", "es": "Haz clic en una casilla marcada", "en": "Click a marked square"},
+	"elige_companero": {"zh": "点一个队友或者自己（标出来的在攻击距离内）", "es": "Haz clic en un compañero o en ti (los marcados están a tu alcance)", "en": "Click an ally or yourself (the marked ones are in range)"},
+	"bolsa": {"zh": "金币：%dG", "es": "Bolsa: %d G", "en": "Purse: %d G"},
+	"revivir": {"zh": "复活%s（%dG，还剩%s秒）", "es": "Revivir a %s (%d G, quedan %s s)", "en": "Revive %s (%d G, %s s left)"},
+	"aturdido": {"zh": "眩晕 %.1f 秒", "es": "aturdido %.1f s", "en": "stunned %.1f s"},
 	"listo": {"zh": "可以行动", "es": "listo", "en": "ready"},
 	"enfriamiento": {"zh": "冷却 %.1f 秒", "es": "enfriamiento %.1f s", "en": "cooldown %.1f s"},
 	"vida": {"zh": "生命", "es": "vida", "en": "HP"},
@@ -139,6 +148,9 @@ var _efecto_lider_inicial: bool = false
 var _depuracion_inicial: bool = false
 ## La energía con la que empieza cada personaje (--energia).
 var _energia_inicial: float = 0.0
+## --monedas (−1 = la suma de las monedas de los personajes) y --pasivas.
+var _monedas_inicial: int = -1
+var _pasivas_inicial: bool = false
 
 var _capitulos: Array[String] = []
 var _multiplicadores: Array = []
@@ -167,6 +179,8 @@ var _aviso: Label
 var _tablero: Control
 var _botones: Array[Button] = []  ## Las cuatro acciones (Duelo.Accion) y «Mover», en ese orden.
 var _fila_botones: HBoxContainer
+## Un botón por cada compañero caído al que se puede revivir (CombateATB.revivibles()).
+var _fila_revivir: HFlowContainer
 var _vista_registro: RichTextLabel
 var _estado: RichTextLabel
 
@@ -219,8 +233,17 @@ func _nuevo_combate() -> void:
 		jugador.actualizar_habilidades()
 		jugador.actualizar_stats_finales()
 		jugador.energia = _energia_inicial
+		if _pasivas_inicial:
+			jugador.pasiva_1_desbloqueada = true
+			jugador.pasiva_2_desbloqueada = true
+			jugador.pasiva_avanzada_comprada = true
 		_combate.anadir_personaje(jugador)
 	var cuantos := _combate.personajes.size()
+	# La bolsa del equipo (hasta la partida, fase 13): la de --monedas o la suma de las de los personajes.
+	var bolsa := 0
+	for personaje in _combate.personajes:
+		bolsa += personaje.jugador.monedas
+	_combate.monedas = _monedas_inicial if _monedas_inicial >= 0 else bolsa
 	if _lider.selected >= 1 and _lider.selected <= cuantos:
 		_combate.elegir_lider(_combate.personajes[_lider.selected - 1])
 		_combate.lider.jugador.efecto_de_lider_desbloqueado = _efecto_lider.button_pressed
@@ -302,7 +325,10 @@ func _al_pulsar_accion(posicion: int) -> void:
 	else:
 		var accion: int = Duelo.Accion.values()[posicion]
 		var obligado := _enemigo_obligado(_elegido)
-		if _combate.necesita_objetivo(_elegido, accion) and obligado != null:
+		if _combate.necesita_companero(_elegido, accion):
+			# A un compañero (el 技能1 del 商人): espera a que se haga clic en uno (o en él mismo).
+			_pendiente = accion
+		elif _combate.necesita_objetivo(_elegido, accion) and obligado != null:
 			# Una acción de varios toques (la definitiva del gagagugu): cada pulsación pega al mismo enemigo.
 			if _combate.ordenar(_elegido, accion, obligado):
 				_pendiente = NINGUNA
@@ -346,6 +372,11 @@ func _al_tocar_tablero(evento: InputEvent) -> void:
 				if _combate.mover_personaje(_elegido, casilla):
 					_elegido = null
 					_pendiente = NINGUNA
+			elif _pendiente != NINGUNA and ocupante != null and ocupante.es_personaje() and _combate.necesita_companero(_elegido, _pendiente):
+				if _combate.ordenar(_elegido, _pendiente, ocupante):
+					_pendiente = NINGUNA
+					if not _combate.puede_actuar(_elegido):
+						_elegido = null
 			elif _pendiente != NINGUNA and ocupante != null and not ocupante.es_personaje():
 				if _combate.ordenar(_elegido, _pendiente, ocupante):
 					_pendiente = NINGUNA
@@ -383,7 +414,8 @@ func _refrescar() -> void:
 		return
 	# Una acción que esperaba su enemigo y ya no va contra nadie (la habilidad 1 del 前线装甲 cuando se acaban los
 	# 7 s de su definitiva): se olvida, hay que volver a pulsarla.
-	if _pendiente != NINGUNA and _pendiente != MOVER and (_elegido == null or not _combate.necesita_objetivo(_elegido, _pendiente)):
+	if _pendiente != NINGUNA and _pendiente != MOVER and (_elegido == null or not (_combate.necesita_objetivo(_elegido, _pendiente)
+			or _combate.necesita_companero(_elegido, _pendiente))):
 		_pendiente = NINGUNA
 	_etiqueta_capitulo.text = _t("capitulo")
 	for i in _capitulos.size():
@@ -422,6 +454,8 @@ func _refrescar() -> void:
 			if ritmo < 1.0:
 				_reloj.text += _t("reloj_lento") % Idioma.texto_valor(ritmo)
 			_aviso.text = _t("elige_casilla") if _pendiente == MOVER else (_t("elige_enemigo") if _pendiente != NINGUNA else "")
+			if _pendiente != NINGUNA and _pendiente != MOVER and _elegido != null and _combate.necesita_companero(_elegido, _pendiente):
+				_aviso.text = _t("elige_companero")
 	# Los botones del personaje: ocultos si no hay ninguno elegido (en la colocación no hay botones).
 	_fila_botones.visible = _elegido != null and _combate.fase != CombateATB.Fase.COLOCACION
 	if _fila_botones.visible:
@@ -432,6 +466,7 @@ func _refrescar() -> void:
 			_botones[i].disabled = not listo or not _combate.accion_disponible(_elegido, Duelo.Accion.values()[i])
 		_botones[-1].text = _t("mover")
 		_botones[-1].disabled = not listo or _combate.destinos(_elegido).is_empty()
+	_refrescar_revivir()
 	_estado.text = _texto_estado()
 	if _registro.size() != _lineas_mostradas or Idioma.actual != _idioma_mostrado:
 		_vista_registro.text = "\n".join(_lineas_del_registro())
@@ -439,6 +474,34 @@ func _refrescar() -> void:
 		_idioma_mostrado = Idioma.actual
 	_tablero.queue_redraw()
 
+
+
+## Los botones de revivir: uno por cada compañero caído al que aún se puede revivir (efecto de líder del 商人), con lo que
+## cuesta y los segundos que quedan; sin oro bastante, apagado.
+func _refrescar_revivir() -> void:
+	var caidas: Array[CombateATB.Caida] = []
+	if _combate.fase == CombateATB.Fase.EN_CURSO:
+		caidas = _combate.revivibles()
+	while _fila_revivir.get_child_count() > caidas.size():
+		var sobra := _fila_revivir.get_child(_fila_revivir.get_child_count() - 1)
+		_fila_revivir.remove_child(sobra)
+		sobra.queue_free()
+	while _fila_revivir.get_child_count() < caidas.size():
+		var boton := Button.new()
+		boton.pressed.connect(_al_pulsar_revivir.bind(_fila_revivir.get_child_count()))
+		_fila_revivir.add_child(boton)
+	for i in caidas.size():
+		var boton := _fila_revivir.get_child(i) as Button
+		boton.text = _t("revivir") % [_nombre(caidas[i].personaje), caidas[i].precio,
+				Idioma.texto_valor(TextoEstado.decimas_que_quedan(caidas[i].segundos))]
+		boton.disabled = _combate.monedas < caidas[i].precio
+
+
+func _al_pulsar_revivir(posicion: int) -> void:
+	var caidas := _combate.revivibles()
+	if posicion < caidas.size():
+		_combate.revivir(caidas[posicion].personaje)
+	_refrescar()
 
 ## El registro en el idioma de ahora; con equipo, cada línea de un personaje lleva su nombre delante. Los avisos
 ## de depuración, solo en modo desarrollador y marcados.
@@ -471,6 +534,7 @@ func _nombre(unidad: Unidad) -> String:
 
 func _texto_estado() -> String:
 	var lineas := PackedStringArray()
+	lineas.append(_t("bolsa") % _combate.monedas)
 	for unidad in _combate.personajes + _combate.enemigos:
 		var nombre := _nombre(unidad)
 		if unidad == _combate.lider:
@@ -480,6 +544,8 @@ func _texto_estado() -> String:
 		if unidad.es_personaje() and not unidad.clase.usa_energia():
 			energia = "—"  # 有能量条(): el 拳脚武师 no la usa
 		var cuando := _t("listo") if unidad.lista() else _t("enfriamiento") % unidad.enfriamiento
+		if unidad.aturdida():
+			cuando = _t("aturdido") % unidad.segundos_aturdida
 		if not unidad.viva():
 			cuando = "✝"
 		var linea := "[b]%s[/b]  %s  |  %s %s  |  %s %d  |  %s %d  |  %s" % [nombre, vida, _t("energia"), energia,
@@ -488,7 +554,7 @@ func _texto_estado() -> String:
 		if unidad.es_personaje():
 			efectos = _combate.textos_estado(unidad)
 		else:
-			efectos = TextoEstado.estados_enemigo(unidad.enemigo)
+			efectos = _combate.textos_estado_enemigo(unidad)
 			var habilidades := PackedStringArray()
 			for habilidad in unidad.enemigo.habilidades:
 				habilidades.append(Idioma.nombre(habilidad))
@@ -540,7 +606,10 @@ func _dibujar_tablero() -> void:
 					COLOR_OBJETIVO, 2.0)
 	var al_alcance: Array[Unidad] = []
 	if _pendiente != NINGUNA and _pendiente != MOVER and _elegido != null:
-		al_alcance = _combate.objetivos_al_alcance(_elegido)
+		if _combate.necesita_companero(_elegido, _pendiente):
+			al_alcance = _combate.companeros_al_alcance(_elegido)
+		else:
+			al_alcance = _combate.objetivos_al_alcance(_elegido)
 	for unidad in _combate.personajes + _combate.enemigos:
 		if not unidad.esta_en_el_campo():
 			continue
@@ -711,6 +780,9 @@ func _construir_interfaz() -> void:
 		boton.pressed.connect(_al_pulsar_accion.bind(posicion))
 		_fila_botones.add_child(boton)
 		_botones.append(boton)
+	_fila_revivir = HFlowContainer.new()
+	_fila_revivir.custom_minimum_size.x = _tablero.custom_minimum_size.x
+	izquierda.add_child(_fila_revivir)
 	cuerpo.add_child(VSeparator.new())
 	var derecha := VBoxContainer.new()
 	derecha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -797,6 +869,10 @@ func _leer_argumentos() -> void:
 			_depuracion_inicial = true
 		elif argumento.begins_with("--energia="):
 			_energia_inicial = argumento.trim_prefix("--energia=").to_float()
+		elif argumento.begins_with("--monedas="):
+			_monedas_inicial = maxi(0, argumento.trim_prefix("--monedas=").to_int())
+		elif argumento == "--pasivas":
+			_pasivas_inicial = true
 
 
 ## Si entre los argumentos hay uno que empieza por `prefijo`.

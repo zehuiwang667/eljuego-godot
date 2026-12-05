@@ -3,17 +3,20 @@ extends RefCounted
 ## Un jugador automático para el combate en tiempo real: lo usan las pruebas (combates enteros con
 ## semilla) y la escena de prueba con --auto. No es lógica del juego.
 ##
-## Al final de cada paso del reloj (CombateATB.reloj_avanzado), cada personaje listo del equipo, por
+## Al final de cada paso del reloj (CombateATB.reloj_avanzado), primero revive a los caídos que se pueda
+## (el efecto de líder del 商人, siempre que haya oro) y luego cada personaje listo del equipo, por
 ## orden, recibe una orden al azar entre las que puede dar, con su propio azar (para no cambiar las
 ## tiradas del combate): si tiene enemigos al alcance, sobre todo pegarles; si no, sobre todo acercarse
-## al más cercano (sin pasar por encima de sus compañeros: Campo.destinos()). Los caídos ya no reciben
-## órdenes. Como actúa siempre dentro de un paso, la misma semilla da el mismo combate aunque el reloj
-## se avance a trozos distintos.
+## al más cercano (sin pasar por encima de sus compañeros: Campo.destinos()); una acción que va a un
+## compañero (el 技能1 del 商人), a uno al azar de los que tiene a su alcance, él incluido. Los caídos ya no
+## reciben órdenes. Como actúa siempre dentro de un paso, la misma semilla da el mismo combate aunque el
+## reloj se avance a trozos distintos.
 
 var combate: CombateATB
 var azar: Azar
-## Cuántas órdenes ha dado (para las pruebas).
+## Cuántas órdenes ha dado y a cuántos ha revivido (para las pruebas).
 var ordenes: int = 0
+var revividos: int = 0
 
 
 func _init(combate_a_jugar: CombateATB, semilla: int) -> void:
@@ -23,6 +26,9 @@ func _init(combate_a_jugar: CombateATB, semilla: int) -> void:
 
 
 func _al_avanzar_el_reloj() -> void:
+	for caida in combate.revivibles():
+		if combate.monedas >= caida.precio and combate.revivir(caida.personaje):
+			revividos += 1
 	for personaje in combate.personajes:
 		if combate.puede_actuar(personaje):
 			actuar(personaje)
@@ -38,7 +44,10 @@ func actuar(personaje: Unidad) -> void:
 		if not personaje.clase.accion_disponible(combate.duelo_propio(personaje), accion):
 			continue
 		var peso := 50.0 if accion == Duelo.Accion.BASICO else 15.0
-		if combate.necesita_objetivo(personaje, accion):
+		if combate.necesita_companero(personaje, accion):
+			var companeros := combate.companeros_al_alcance(personaje)
+			opciones.append(combate.ordenar.bind(personaje, accion, companeros[azar.entero(0, companeros.size() - 1)]))
+		elif combate.necesita_objetivo(personaje, accion):
 			if al_alcance.is_empty():
 				continue
 			var objetivo: Unidad = al_alcance[azar.entero(0, al_alcance.size() - 1)]
