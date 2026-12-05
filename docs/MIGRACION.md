@@ -1817,6 +1817,91 @@ código no se repite aquí; las decisiones que no venían escritas:
   lento y de la defensa rota (las reglas de su IA de nivel 5 del original están en su estructura propuesta); con las pociones
   (fase 12), decidir si se pueden usar en mitad del combo.
 
+## Fase 10, 商人: estructura propuesta (2026-12-05)
+
+Con las respuestas del usuario (`DISENO_ATB.md`, «商人 en tiempo real (fase 10)»: aceptó N1–N16 y contestó las cuatro preguntas,
+las cuatro distintas de la recomendada: el 进阶被动 se compra una vez y ya es el 进阶, sin 准进阶; los aturdimientos no se suman,
+se queda el más largo; revivir cuesta 50 + caídas de antes × 25; el 技能1 también le cura a él, con su 被动1). Es el 商人 nuevo
+del 2026-12-05, no el de eljuego.py (de este solo quedan los stats de `商人()`). Solo en tiempo real, como las otras cinco de la
+fase 10.
+
+1. **Datos** (`datos_atb.json`, cada número con su 出处; `datos_juego.json` no se toca):
+   - **初始数值改动** (nuevo), 商人: 普攻获得能量 15 (`Jugador.crear()` lo pone encima de 职业初始数值);
+   - **技能等级** (nuevo), 商人: 技能位置 [0, 1, 1, 2, 2, 3, 3, 4, 5] y la tabla de N2 (básico %, cura fija, cura % de su vida
+     máxima, 技能2 %, segundos de aturdimiento, 悬赏 % de daño, 悬赏 oro, 被动1 %, 被动2 s), que `Jugador` usa en vez de
+     等级表_商人 / 技能位置_商人;
+   - **技能**, 商人: 技能1消耗能量 25, 技能2消耗能量 30, 进阶被动间隔秒数 3, 进阶被动获得能量 5;
+   - **队长效果**, 商人: 复活秒数 3, 复活基础花费 50, 每次阵亡加价 25, 复活生命值比例 50, 每人最多复活次数 2;
+   - **技能名字** (nuevo), 商人: 1 人身保险, 2 砸钱, 3 悬赏令, 4 快速理赔, 5 赏金猎人 (`Jugador.nombre_habilidad()` lo pone
+     encima de 技能名字表), y en **名字** los tres nuevos con es / en (N13);
+   - textos nuevos en zh/es/en (文本): usar el 技能1 (en otro y en sí mismo), lo curado y el enfriamiento quitado (depuración), el
+     aturdimiento del 技能2, el 悬赏 (ponerlo, pasarlo a otro, cobrarlo), el aturdimiento del 被动2 (depuración), revivir, y los
+     estados «眩晕(还剩X秒)» y «悬赏:受到的伤害+X%»;
+   - `descripciones_habilidades.json`, su fila 商人 entera, en los tres idiomas y los 6 niveles (manda el chino; es y en lo
+     copian): las 7 líneas nuevas con los números de N2 («恢复» en el 技能1; la línea 7, el 进阶被动).
+2. **Código compartido** (neutro por turnos: diferencial):
+   - **Aturdir** en la `Unidad` (para los dos bandos): `segundos_aturdida`, `aturdir(s)` (se queda el más largo) y `lista()`, que
+     ya no lo está mientras dura; `CombateATB._paso()` no le baja el enfriamiento mientras está aturdida (baja el aturdimiento y,
+     si se acaba ya lista, avisa con `unidad_lista`); al caer se quita. Estado: «眩晕(还剩X秒)», también de los enemigos
+     (`CombateATB.textos_estado_enemigo()`, que la escena usa en vez de `TextoEstado.estados_enemigo()`).
+   - **El 悬赏 en el `Enemigo`** (quién lo puso, % de daño de más, aturdimiento por daño, oro) y `Enemigo.dano_recibido_de_mas()`:
+     el `Duelo` lo suma al bono de daño de cada golpe (`bono_dano_al_enemigo()`) y del daño extra (que hasta ahora no llevaba
+     bono), con el tope de siempre; también la IA de ahora (`IAEnemigo` y la estimación del 荆棘盾兵). Sin 悬赏 da 0: por turnos
+     nada cambia.
+   - **Daño al enemigo**: señal nueva del `Duelo` para el daño extra (los golpes ya avisan con `golpe_acertado`); con las dos,
+     `CombateATB` aturde al enemigo del 悬赏 (被动2). Al caer un enemigo con 悬赏 (salvo en una derrota), cobra el oro.
+   - **La bolsa del equipo**: `CombateATB.monedas` (la pone quien crea el combate; señal `monedas_cambiadas`),
+     `oro_extra_del_equipo()` (el del líder; sin líder, el del primero; N15) y ganar oro como 获得金币() (con el redondeo de
+     Python, `Idioma.redondear()`).
+   - **Acciones sobre un compañero** (la primera: el 技能1): `ClaseJugador.accion_con_companero()` y
+     `usar_habilidad_con_companero(duelo, accion, companero)` (el duelo propio del compañero), `Duelo.usar_con_companero()`,
+     `CombateATB.companeros_al_alcance()` (en pie y a su alcance, él incluido), `necesita_companero()` y `ordenar()` con un
+     personaje de objetivo. Callables nuevos del `Duelo`: `acortar_enfriamiento` (el % de lo que le queda; al que está actuando, del
+     enfriamiento que empieza al acabar), `aturdir` (al enemigo del duelo) y `poner_recompensa` (quita el 悬赏 de antes de ese
+     商人 y lo pone en el enemigo del duelo).
+   - **Revivir** (efecto de líder; ganchos neutros de `ClaseJugador`: `segundos_para_revivir()`, `precio_de_revivir(caídas de
+     antes)`, `vida_al_revivir()`, `veces_que_revive_a_cada_uno()`): `CombateATB` apunta cada caída de un compañero del líder
+     (precio fijado al caer, con las caídas del equipo de antes) y la cuenta de 3 s; `revivibles()` para la pantalla y
+     `revivir(personaje)`: paga de la bolsa; vuelve a su casilla o, si está ocupada, a la libre más cercana (`Campo`, nuevo); 50 %
+     de la vida; energía que tenía; estado limpio (`Duelo.limpiar_estado()`, sin `al_empezar_el_combate()`); enfriamiento entero;
+     señal `unidad_revivida`. Si cae el líder, se acaban todas las cuentas.
+   - **`Jugador`**: `CLASE_MERCADER`, lo de datos de arriba (energía del básico, tabla de niveles, nombres) y
+     `pasiva_avanzada_comprada` (商人进阶被动解锁 de eljuego.py: el 进阶 del 商人, que se compra; cómo y por cuánto, fase 13).
+3. **`combate/clases/mercader.gd`** (`Mercader extends ClaseJugador`), dado de alta en el Registro (posición 9):
+   - básico (40~80 %, 15 de energía) con lo de siempre; 技能1 (N4, N5) con `usar_habilidad_con_companero()`; 技能2 (N6): golpe que
+     gasta los 30 solo si acierta y aturde; definitiva (N8): el 悬赏, sin tirada, gasta 100; 被动2 (N11): los segundos que lleva el
+     悬赏; 进阶被动 (N12) en `avanzar_tiempo()`, si está comprado;
+   - `accion_disponible()` (sin energía no se ofrecen); su efecto de líder (los cuatro ganchos de revivir);
+   - IA de nivel 5: nada propio (fase 11); la de ahora le ve el básico.
+4. **Escena y piloto**: 商人 en `--clases=` (posición 9) y en el selector; elegir compañero (tras el botón, clic en un compañero o
+   en él); la bolsa a la vista y `--monedas=N` (por defecto, la suma de las monedas de los personajes); un botón por cada caído
+   que se puede revivir (precio y segundos); `--pasivas` (desbloquea las pasivas 1 y 2 y el 进阶 del 商人, para verlas); el
+   estado de los enemigos con el aturdimiento y el 悬赏. El piloto cura a un compañero al azar de su alcance (él incluido) y
+   revive siempre que puede.
+5. **Pruebas** (`prueba_logica`, vistas en rojo antes), con números a mano: stats y 15 de energía; tabla y nombres en los tres
+   idiomas; básico a 2 casillas y en diagonal; 技能1 (cantidad, tope, bono del 狂战士, a sí mismo, sin energía, sin odio); 被动1
+   (4 → 2 s; a sí mismo, el enfriamiento que empieza; listo, nada); 技能2 (acierta, crítico, falla: sin gasto ni aturdir; parado
+   por el escudo: aturde); aturdir (para el enfriamiento, no actúa, el más largo, listo, se acaba y avisa, al caer, estado); 悬赏
+   (golpes, daño extra, verdadero, tope, la IA, cambiar de enemigo, el oro con el oro extra del líder y el redondeo, muerte por
+   daño extra, el 商人 caído, derrota); 被动2; 进阶被动; la regla del líder; revivir (3 s, 50 / 75…, 2 veces, sin oro, el líder
+   que cae, casilla, vida, energía, estado limpio —un combo del 拳脚武师 a medias—, enfriamiento, odio); combates simulados con el
+   商人 en equipos de 2–4, sin estados imposibles; «misma semilla, mismo combate» con aturdimientos y revividas; la diferencial;
+   captura con `--captura`.
+
+Decisiones mías, para que el usuario las corrija:
+- el precio de revivir se fija al caer (si cae otro mientras tanto, no cambia); con dos caídas a la vez, la primera de la lista
+  del equipo cuenta antes;
+- la casilla libre más cercana: la de menos pasos de 4 direcciones; a igualdad, la de más a la izquierda y luego la de más arriba;
+- el 石拳 (fase 11) seguirá la regla nueva (se queda el más largo), para que todo el juego tenga una sola; su H38 decía «en
+  enfriamiento, cada golpe suma»;
+- un enemigo con 悬赏 que cae en una derrota no paga (de los enemigos caídos entonces no se dice nada);
+- el oro del 悬赏 sale en el registro como del 商人 que lo puso;
+- la bolsa de la escena empieza con la suma de las monedas de los personajes (solo para probar; con cuánto empieza la partida de
+  un equipo, fase 13).
+
+Partes (un commit cada una): (1) datos, código compartido sin revivir, `Jugador` y diferencial; (2) la clase y sus pruebas;
+(3) revivir y sus pruebas; (4) escena, piloto, combates simulados y captura; (5) arreglos de la revisión; (6) docs.
+
 ## Forma de trabajar (desde el 2026-11-20)
 
 - **Agentes** (el usuario los permite desde el 2026-11-20; antes no se usaban):
