@@ -470,9 +470,21 @@ O sea: la suerte (幸运) y el oro extra (获得额外金币加成) solo cuentan
 un 战士 de líder y un 商人 de compañero, aunque el 商人 tenga más, se usan los del 战士. La poción de suerte, la beba quien la
 beba, solo le vale al líder. (En eljuego.py había un solo personaje, así que es un cambio del usuario.)
 
-### 商人 en tiempo real (fase 10): dudas N1–N16, con las propuestas de Claude (2026-12-05; sin contestar)
+### 商人 en tiempo real (fase 10), respuestas del 2026-12-05
 
-Las preguntas 1–4 (abajo) van aparte, con AskUserQuestion. Lo demás son propuestas: el usuario contesta solo las que cambie.
+El usuario contestó las cuatro preguntas con AskUserQuestion (en las cuatro, distinto de la recomendada) y no cambió las
+propuestas N1–N16. Lo que cambian sus respuestas va dentro de cada punto, marcado **(respuesta)**; arriba, sus cuatro respuestas:
+
+- **进阶被动** (pregunta 1): «no tiene 准进阶，al comprarlo ya es 进阶。»: el 商人 no tiene 准进阶; su mejora se compra una vez y ya
+  es el 进阶 (el 进阶被动 nuevo, +5 de energía cada 3 s). El 准进阶 viejo (oro +25 %, 30 G) y los efectos del 进阶 viejo (oro +25 %,
+  suerte +7, calidades bajas ÷2) desaparecen. En combate vale solo si está comprado (en eljuego.py, 商人进阶被动解锁). Su precio,
+  con el 锻炼 (fase 13): en eljuego.py eran 30 G el 准进阶 y luego 50 G el 进阶.
+- **Aturdir** (pregunta 2): **se queda el más largo**: varios aturdimientos nunca se suman; uno nuevo solo cuenta si dura más
+  que lo que le queda al de ahora, esté enfriándose o listo (no la regla del 石拳, H38, que suma en enfriamiento).
+- **Revivir** (pregunta 3): **solo cuentan las caídas de antes**: 50 + (caídas del equipo en ese combate antes de la suya) × 25:
+  la primera, 50 G; la segunda, 75 G…
+- **技能1** (pregunta 4): **también a sí mismo, y con el 被动1 también para él** (escrito por el usuario en «Other»).
+
 
 - **N1. Stats**: los de eljuego.py (`商人()`: vida 80, ataque 45, defensa 45, acierto 85, crítico 5, daño crítico 150, suerte 3,
   oro extra 25 %, 20 monedas), con **15 de energía por básico** (no 25); velocidad 90, movimiento 10, alcance 20, odio 110 (la
@@ -487,19 +499,19 @@ Las preguntas 1–4 (abajo) van aparte, con AskUserQuestion. Lo demás son propu
   puede pegar por encima de otra unidad (C11; el campo ya lo hace así).
 - **N4. 技能1 = curar** («恢复» en el chino del JSON; «cura» / «heals»): 15~40 + 10~20 % de la vida máxima **del 商人**, sin
   pasar de la del compañero; la sube el bono de curación del que la recibe (la pasiva 2 del 狂战士). A un compañero en pie a su
-  alcance (20) (a sí mismo: pregunta 4). No falla, no es crítico y no es un golpe (no sube el odio ni pone capas del 拳脚武师).
+  alcance (20), **él incluido (respuesta)**. No falla, no es crítico y no es un golpe (no sube el odio ni pone capas del 拳脚武师).
   Gasta 25 de energía (sin ellos no se ofrece) y la acción. Se puede usar aunque el compañero tenga la vida llena (por el 被动1).
   En el registro, la línea de usarla; lo curado, solo en depuración (como las curaciones del gagagugu, G8).
 - **N5. 被动1**: le quita al compañero que cura el 25~50 % de lo que le queda de enfriamiento en ese momento (4 s por delante,
-  con el 50 %, → 2 s); si ya está listo, nada. Solo con el 技能1. Sin línea propia en el registro (en depuración, sí).
+  con el 50 %, → 2 s); si ya está listo, nada. Solo con el 技能1. **Con él mismo también (respuesta)**: a él le quita ese % del enfriamiento que empieza al acabar la acción. Sin línea propia en el registro (en depuración, sí).
 - **N6. 技能2**: golpe de 50~100 % a un enemigo a su alcance, que puede fallar y ser crítico; como los demás golpes con coste de
   eljuego.py (刺客技能1()), necesita 30 de energía y **solo los gasta si acierta**. Si acierta (aunque su escudo pare el golpe
   entero), lo aturde 1~2 s, con una línea en el registro; si falla, nada.
 - **N7. Aturdir (眩晕)**, un solo mecanismo en la `Unidad`, para los dos bandos (el 石拳 lo usará en la fase 11):
   «冷却暂停，无法行动» = mientras dura, **su enfriamiento no baja y no puede hacer nada** (un enemigo no actúa; un personaje no
   recibe órdenes: ni habilidades, ni pociones, ni moverse). Lo demás que cuenta segundos sigue (嗜血, el enfriamiento de 变硬,
-  las capas…). Es tiempo de juego fijo: no cambia con la velocidad (sí con el multiplicador y el tiempo lento, como todo). En
-  su estado, «眩晕(还剩X秒)». Cómo se juntan varios: pregunta 2. Esto cambia una propuesta mía del 石拳 (`ENEMIGOS.md`: «el
+  las capas…). **Varios no se suman: se queda el más largo (respuesta)**. Es tiempo de juego fijo: no cambia con la velocidad (sí con el multiplicador y el tiempo lento, como todo). En
+  su estado, «眩晕(还剩X秒)». Esto cambia una propuesta mía del 石拳 (`ENEMIGOS.md`: «el
   1,5 s que se suma al enfriamiento se ajusta con la velocidad»): parado, ya no se ajusta. Qué hace con las acciones de varios
   toques de los personajes (gagagugu, 拳脚武师, 前线装甲), con la fase 11.
 - **N8. 大招 (悬赏)**: a un enemigo vivo a su alcance; no falla y no es un golpe (no hace daño, no sube el odio, no pone
@@ -519,7 +531,7 @@ Las preguntas 1–4 (abajo) van aparte, con AskUserQuestion. Lo demás son propu
   fallado no. Sin línea en el registro (se ve en su estado; en depuración, sí).
 - **N12. 进阶被动** (+5 de energía cada 3 s): es la línea 7 de su fila del JSON (la que hoy es su 准进阶, «获得的金币+25%»). Cuenta
   cada 3 s de juego desde que empieza la batalla (como la pasiva 2 del gagagugu), también enfriándose o aturdido; caído, no;
-  sin aviso (se ve en la barra). Cómo se consigue: pregunta 1.
+  sin aviso (se ve en la barra). **Se compra una vez y ya es el 进阶; no hay 准进阶 (respuesta)**.
 - **N13. Nombres** (zh / es / en): 技能1 **人身保险** (el viejo de su habilidad 2: «Seguro de Vida» / «Life Insurance»); 技能2
   **砸钱** (el viejo de su habilidad 1: «Lluvia de Dinero» / «Make It Rain»); 大招 **悬赏令** («Se Busca» / «Wanted»; el efecto,
   悬赏: «Recompensa» / «Bounty»); 被动1 **快速理赔** («Pago Exprés» / «Fast Payout»); 被动2 **赏金猎人** («Cazarrecompensas» /
@@ -536,7 +548,7 @@ Las preguntas 1–4 (abajo) van aparte, con AskUserQuestion. Lo demás son propu
   y la pantalla (enseñar solo los del líder).
 - **N16. Efecto de líder (revivir pagando)**:
   - durante **3 s de juego** tras caer un compañero (no el propio líder), si el líder 商人 sigue en pie y lo tiene desbloqueado,
-    se puede pagar de la bolsa del equipo (50 + caídas del equipo × 25) G (pregunta 3) para revivirlo con el 50 % de su vida
+    se puede pagar de la bolsa del equipo (50 + caídas del equipo **antes de la suya** × 25) G **(respuesta)** para revivirlo con el 50 % de su vida
     máxima; no gasta la acción del líder (aunque se esté enfriando o esté aturdido); cada compañero, como mucho 2 veces por
     combate; sin oro bastante, no se ofrece; si caen dos, cada uno con sus 3 s; si cae el líder en esos 3 s, ya no;
   - en la pantalla, un botón por cada uno («复活{队友}({X}G)», con los segundos que quedan); el tiempo no se para; si con una
@@ -547,11 +559,6 @@ Las preguntas 1–4 (abajo) van aparte, con AskUserQuestion. Lo demás son propu
     que cambia de un combate a otro (el crítico del gagagugu no baja); y con el enfriamiento entero, como al empezar la batalla.
     Cuenta otra vez como en pie para todo (efectos de líder, odio). Una línea en el registro.
 - **IA de nivel 5** contra él: para la fase 11, como con las otras clases (la de ahora solo le ve el básico).
-
-Preguntas aparte (AskUserQuestion): **1.** cómo se consigue el 进阶被动 y qué pasa con el 准进阶 (oro +25 %, 30 G) y el 进阶
-(50 G: oro +25 %, suerte +7, calidades bajas ÷2) viejos; **2.** si los aturdimientos de un enemigo que se está enfriando se
-suman (la regla del 石拳) o se queda el más largo; **3.** si la caída que se revive cuenta en el precio (la primera, 75 G o
-50 G); **4.** si el 技能1 puede curarle a él.
 
 ### Reglas de combate que salen de las habilidades enemigas (respuestas del 2026-11-29 y del 2026-12-01)
 
