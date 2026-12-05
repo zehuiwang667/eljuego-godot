@@ -239,6 +239,10 @@ func _ready() -> void:
 		_probar_mercader_en_los_datos,
 		_probar_ganchos_del_mercader,
 		_probar_companeros_del_mercader,
+		_probar_mercader,
+		_probar_mercader_curar,
+		_probar_mercader_recompensa,
+		_probar_mercader_avanzada,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -3155,9 +3159,10 @@ func _probar_registro() -> void:
 	_cierto(Registro.crear_clase(Jugador.CLASE_BERSERKER) is Berserker, "狂战士 → Berserker")
 	_cierto(Registro.crear_clase(Jugador.CLASE_GAGAGUGU) is Gagagugu, "虎杖悠仁 → Gagagugu")
 	_cierto(Registro.crear_clase(Jugador.CLASE_ARTISTA_MARCIAL) is ArtistaMarcial, "拳脚武师 → ArtistaMarcial")
+	_cierto(Registro.crear_clase(Jugador.CLASE_MERCADER) is Mercader, "商人 → Mercader")
 	_igual(Registro.clases(), [Jugador.CLASE_GUERRERO, Jugador.CLASE_TANQUE, Jugador.CLASE_ASESINO, Jugador.CLASE_ESCUDERO_ESPINAS,
-			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO, Jugador.CLASE_GAGAGUGU, Jugador.CLASE_ARTISTA_MARCIAL]
-			as Array[String], "las nueve clases portadas, en su orden")
+			Jugador.CLASE_BLINDADO, Jugador.CLASE_BERSERKER, Jugador.CLASE_CABALLERO, Jugador.CLASE_GAGAGUGU, Jugador.CLASE_ARTISTA_MARCIAL,
+			Jugador.CLASE_MERCADER] as Array[String], "las diez clases portadas, en su orden")
 	_cierto(Combate.new(Jugador.crear(Jugador.CLASE_ASESINO)).clase is Asesino, "el combate por turnos crea la clase con el registro")
 	# Una clase nueva, como la daría de alta un mod, se crea igual (sin tocar el núcleo).
 	Registro.registrar_clase("测试职业", func() -> ClaseJugador: return ClaseDePrueba.new())
@@ -3476,6 +3481,7 @@ class BancoATB extends RefCounted:
 		combate.batalla_empezada.connect(_al_empezar)
 		combate.unidad_lista.connect(_al_estar_lista)
 		combate.unidad_caida.connect(_al_caer)
+		combate.unidad_revivida.connect(_al_revivir)
 		combate.combate_terminado.connect(_al_terminar)
 		combate.monedas_cambiadas.connect(_al_cambiar_monedas)
 		jugador = Jugador.crear(clase_zh)
@@ -3545,6 +3551,9 @@ class BancoATB extends RefCounted:
 
 	func _al_cambiar_monedas(monedas: int) -> void:
 		eventos.append("monedas %d" % monedas)
+
+	func _al_revivir(unidad: Unidad) -> void:
+		eventos.append("revive " + unidad.nombre_original())
 
 	## Deja pasar `segundos` de juego (con el multiplicador a 1).
 	func esperar(segundos: float) -> void:
@@ -8935,4 +8944,265 @@ func _probar_companeros_del_mercader() -> void:
 	b.esperar(0.05)
 	var solo_el: Array[Unidad] = [b.guerrero]
 	_cierto(c.companeros_al_alcance(b.guerrero) == solo_el, "un caído, no")
+
+
+## Fase 10: el 商人 en (0, 2) y un slime a dos casillas, en (2, 2) (le llega: alcance 20), tan lento que no actúa (100 s), ya
+## listo (velocidad 90: enfriamiento de 5 / 0,9 s, a los 5,6 s). Con `companeros`, otros personajes (de `clases_companeros`; si
+## no, 战士) y, con `lider` ≥ 0, ese de líder con el efecto desbloqueado. Con `otros_slimes`, más slimes en esas casillas. Sin
+## pasivas desbloqueadas ni el 进阶 comprado. Con 45 de ataque, 85 de precisión, 5 de crítico y 150 de daño crítico, un golpe de
+## un X % le hace al slime (defensa 50) 45 × X % × 0,75, y × 1,5 si es crítico.
+func _banco_mercader(companeros: Array[Vector2i] = [], clases_companeros: Array[String] = [], lider: int = -1,
+		otros_slimes: Array[Vector2i] = []) -> BancoATB:
+	var habilidades: Array = [HABILIDADES_BASICAS]
+	var esquinas: Array[Vector2i] = [Vector2i(2, 2)]
+	for esquina in otros_slimes:
+		habilidades.append(HABILIDADES_BASICAS)
+		esquinas.append(esquina)
+	var b := BancoATB.new(habilidades, esquinas, Vector2i(0, 2), false, companeros, Jugador.CLASE_MERCADER, clases_companeros)
+	for enemigo in b.enemigos:
+		enemigo.velocidad = 5.0
+	if lider >= 0:
+		b.combate.elegir_lider(b.personajes[lider])
+		b.personajes[lider].jugador.efecto_de_lider_desbloqueado = true
+	b.arrancar()
+	b.esperar(5.6)
+	b.leer(Idioma.ES)
+	b.leer_depuracion(Idioma.ES)
+	return b
+
+
+## Fase 10: el 商人: el Registro, el básico a distancia, lo que se ofrece según la energía y el 砸钱 (golpe que aturde).
+func _probar_mercader() -> void:
+	_empezar("商人: el Registro, el básico a distancia, lo que se ofrece y 砸钱 (golpe que aturde)")
+	_igual(Registro.clases().find(Jugador.CLASE_MERCADER), 9, "posición 9 del Registro")
+	_cierto(Registro.crear_clase(Jugador.CLASE_MERCADER) is Mercader, "su clase")
+	# Slimes: A en (2, 2) (a 2 en línea), B en (1, 3) (en diagonal: a 2) y C en (3, 2) (a 3: no le llega).
+	var b := _banco_mercader([], [], -1, [Vector2i(1, 3), Vector2i(3, 2)])
+	var c := b.combate
+	var a := b.enemigos[0]
+	var d := b.enemigos[1]
+	var lejos := b.enemigos[2]
+	var al_alcance: Array[Unidad] = [a, d]
+	_cierto(c.objetivos_al_alcance(b.guerrero) == al_alcance, "a dos casillas en línea y en diagonal, sí; a tres, no")
+	_cierto(not c.necesita_objetivo(b.guerrero, Duelo.Accion.HABILIDAD_1) and c.necesita_companero(b.guerrero, Duelo.Accion.HABILIDAD_1),
+			"la habilidad 1 va a un compañero")
+	_cierto(c.necesita_objetivo(b.guerrero, Duelo.Accion.HABILIDAD_2) and c.necesita_objetivo(b.guerrero, Duelo.Accion.DEFINITIVA),
+			"la 2 y la definitiva, a un enemigo")
+	var ofrecidas := func(energia: float) -> Array[bool]:
+		b.jugador.energia = energia
+		var cuales: Array[bool] = []
+		for accion: int in Duelo.Accion.values():
+			cuales.append(c.accion_disponible(b.guerrero, accion))
+		return cuales
+	_igual(ofrecidas.call(0.0), [true, false, false, false] as Array[bool], "sin energía, solo el básico")
+	_igual(ofrecidas.call(24.0), [true, false, false, false] as Array[bool], "con 24, tampoco la 1")
+	_igual(ofrecidas.call(25.0), [true, true, false, false] as Array[bool], "con 25, la 1")
+	_igual(ofrecidas.call(30.0), [true, true, true, false] as Array[bool], "con 30, también la 2")
+	_igual(ofrecidas.call(100.0), [true, true, true, true] as Array[bool], "con 100, también la definitiva")
+	_cierto(not c.ordenar(b.guerrero, Duelo.Accion.BASICO, lejos), "al de tres casillas, no")
+	# Básico: 45 × 40 % × 0,75 = 13,5 y 15 de energía; si falla, nada.
+	b.jugador.energia = 0.0
+	b.azar.guion([1], [99.0])
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.BASICO, d), "pega en diagonal")
+	_igual(d.enemigo.vida, 200.0 - 13.5, "básico: 45 × 40 % × 0,75")
+	_igual(b.jugador.energia, 15.0, "y 15 de energía")
+	b.esperar(5.6)
+	b.azar.guion([100], [])
+	c.ordenar(b.guerrero, Duelo.Accion.BASICO, a)
+	_cierto(a.enemigo.vida == 200.0 and b.jugador.energia == 15.0, "si falla, ni daño ni energía")
+	# 砸钱: 45 × 50 % × 0,75 = 16,875; acierta: gasta los 30 y aturde 1 s (nivel 0).
+	b.esperar(5.6)
+	b.leer(Idioma.ZH)
+	b.jugador.energia = 30.0
+	b.azar.guion([1], [99.0])
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_2, a), "砸钱")
+	_igual(a.enemigo.vida, 200.0 - 16.875, "45 × 50 % × 0,75")
+	_igual([b.jugador.energia, a.segundos_aturdida], [0.0, 1.0], "gasta los 30 y lo aturde 1 s")
+	var lineas := b.leer(Idioma.ZH)
+	_igual([lineas[0], lineas[-1]], ["你使用了【砸钱】！", ">> 史莱姆被砸晕了，1秒内无法行动！"], "sus líneas")
+	# Si falla: ni gasta ni aturde.
+	b.esperar(5.6)
+	b.jugador.energia = 30.0
+	b.azar.guion([100], [])
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_2, d), "falla: gasta la acción")
+	_cierto(b.jugador.energia == 30.0 and d.segundos_aturdida == 0.0 and not b.combate.puede_actuar(b.guerrero),
+			"ni la energía ni aturde (la acción, sí)")
+	# Nivel 5, crítico: 45 × 100 % × 0,75 × 1,5 = 50,625, y 2 s; aunque su escudo pare el golpe entero, aturde.
+	b.esperar(5.6)
+	b.jugador.poner_nivel(Jugador.Ranura.HABILIDAD_2, 5)
+	b.jugador.energia = 30.0
+	var antes := a.enemigo.vida
+	b.azar.guion([1], [0.0])
+	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_2, a)
+	_igual(antes - a.enemigo.vida, 50.625, "nivel 5, crítico: 45 × 100 % × 0,75 × 1,5")
+	_igual(a.segundos_aturdida, 2.0, "y 2 s")
+	b.esperar(5.6)
+	b.jugador.energia = 30.0
+	d.enemigo.escudo = 500.0
+	b.azar.guion([1], [99.0])
+	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_2, d)
+	_cierto(d.enemigo.vida == 200.0 - 13.5 and d.enemigo.escudo < 500.0 and d.segundos_aturdida == 2.0, "con el escudo, aturde igual")
+	_cierto(b.sin_tiradas_pendientes(), "商人: las tiradas justas")
+
+
+## Fase 10: el 商人: 人身保险 (cura a un compañero a su alcance o a sí mismo) y 快速理赔 (le quita parte del enfriamiento).
+func _probar_mercader_curar() -> void:
+	_empezar("商人: 人身保险 (curar a un compañero o a sí mismo) y 快速理赔")
+	# El 战士, al lado (0, 3); el 狂战士, en (1, 2) (al lado); otro 战士, en (0, 5) (a 3: no le llega).
+	var b := _banco_mercader([Vector2i(0, 3), Vector2i(1, 2), Vector2i(0, 5)],
+			[Jugador.CLASE_GUERRERO, Jugador.CLASE_BERSERKER, Jugador.CLASE_GUERRERO])
+	var c := b.combate
+	var guerrero := b.personajes[1]
+	var berserker := b.personajes[2]
+	var lejos := b.personajes[3]
+	var al_alcance: Array[Unidad] = [b.guerrero, guerrero, berserker]
+	_cierto(c.companeros_al_alcance(b.guerrero) == al_alcance, "él y los de al lado")
+	var odio_antes := c.odio_de(b.guerrero, b.enemigos[0])
+	b.jugador.energia = 25.0
+	guerrero.jugador.vida = 50.0
+	guerrero.enfriamiento = 4.0
+	_cierto(not c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, lejos), "al de lejos, no")
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, guerrero), "al de al lado, sí")
+	_igual(guerrero.jugador.vida, 73.0, "15 + 10 % de 80 = 23")
+	_igual(b.jugador.energia, 0.0, "gasta los 25")
+	_igual(guerrero.enfriamiento, 4.0, "sin la pasiva 1, su enfriamiento no cambia")
+	_igual(c.odio_de(b.guerrero, b.enemigos[0]), odio_antes, "no es un golpe: el odio no sube")
+	_igual(b.leer(Idioma.ZH), ["你对战士使用了【人身保险】！"] as Array[String], "su línea")
+	_igual(b.leer_depuracion(Idioma.ZH), [">> 人身保险：战士恢复了23点生命值！"] as Array[String], "lo curado, en depuración")
+	_cierto(b.sin_tiradas_pendientes(), "no tira dados")
+	# Sin pasar de su vida máxima.
+	b.esperar(5.6)
+	b.jugador.energia = 25.0
+	guerrero.jugador.vida = guerrero.jugador.vida_maxima() - 5.0
+	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, guerrero)
+	_igual(guerrero.jugador.vida, guerrero.jugador.vida_maxima(), "le cura lo que le falta, 5")
+	_igual(b.leer_depuracion(Idioma.ES), [">> Seguro de Vida: ¡Guerrero recupera 5 de vida!"] as Array[String], "en español")
+	# El bono de curación del que la recibe (la pasiva 2 del 狂战士 a nivel 5: +25 %): 23 × 1,25.
+	b.esperar(5.6)
+	berserker.jugador.pasiva_2_desbloqueada = true
+	berserker.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 5)
+	berserker.jugador.vida = 100.0
+	b.jugador.energia = 25.0
+	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, berserker)
+	_igual(berserker.jugador.vida, 100.0 + 23.0 * 1.25, "con el bono de curación del 狂战士")
+	# Nivel 5 (40 + 20 % de 80 = 56) y la pasiva 1 a nivel 5 (50 %): 4 → 2 s.
+	b.esperar(5.6)
+	b.leer_depuracion(Idioma.ZH)
+	for ranura: int in [Jugador.Ranura.HABILIDAD_1, Jugador.Ranura.PASIVA_1]:
+		b.jugador.poner_nivel(ranura, 5)
+	b.jugador.pasiva_1_desbloqueada = true
+	b.jugador.energia = 25.0
+	guerrero.jugador.vida = 10.0
+	guerrero.enfriamiento = 4.0
+	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, guerrero)
+	_igual(guerrero.jugador.vida, 66.0, "nivel 5: 40 + 20 % de 80")
+	_igual(guerrero.enfriamiento, 2.0, "快速理赔 a nivel 5: le quita la mitad (4 → 2 s)")
+	_igual(b.leer_depuracion(Idioma.ZH), [">> 人身保险：战士恢复了56点生命值！", ">> 快速理赔：战士的冷却减少了50%。"] as Array[String],
+			"en depuración")
+	# A sí mismo, con la pasiva 1 a nivel 2 (31,25 %): el enfriamiento que empieza, 5 / 0,9 × 0,6875.
+	b.esperar(5.6)
+	b.leer(Idioma.ES)
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_1, 2)
+	b.jugador.vida = 30.0
+	b.jugador.energia = 25.0
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, b.guerrero), "a sí mismo")
+	_igual(b.jugador.vida, 80.0, "le cura lo que le falta (30 + 56 → 80)")
+	_igual(b.guerrero.enfriamiento, 5.0 / 0.9 * 0.6875, "y su enfriamiento: 31,25 % menos")
+	_igual(b.leer(Idioma.ES), ["¡Usas【Seguro de Vida】contigo!"] as Array[String], "su línea")
+	# Sin energía, no.
+	b.esperar(5.6)
+	b.jugador.energia = 24.0
+	_cierto(not c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, guerrero) and c.puede_actuar(b.guerrero), "con 24, no (y no gasta nada)")
+
+
+## Fase 10: el 商人: 悬赏令 (el 悬赏), 赏金猎人 (aturde con cada daño) y el oro que paga al caer.
+func _probar_mercader_recompensa() -> void:
+	_empezar("商人: 悬赏令, 赏金猎人 y el oro del 悬赏")
+	# Slimes: A en (2, 2) y B en (1, 3).
+	var b := _banco_mercader([], [], -1, [Vector2i(1, 3)])
+	var c := b.combate
+	var a := b.enemigos[0]
+	var d := b.enemigos[1]
+	c.monedas = 0
+	var odio_antes := c.odio_de(b.guerrero, a)
+	b.jugador.energia = 100.0
+	_cierto(c.ordenar(b.guerrero, Duelo.Accion.DEFINITIVA, a), "悬赏令")
+	_cierto(a.enemigo.recompensa_de == b.jugador, "el 悬赏 es suyo")
+	_igual([a.enemigo.recompensa_dano_de_mas, a.enemigo.recompensa_aturdimiento, a.enemigo.recompensa_oro], [10.0, 0.0, 10.0],
+			"nivel 0: +10 %, 10 de oro; sin la pasiva 2, sin aturdir")
+	_igual(b.jugador.energia, 0.0, "gasta la energía llena")
+	_cierto(b.sin_tiradas_pendientes() and c.odio_de(b.guerrero, a) == odio_antes, "no tira dados ni es un golpe (el odio no sube)")
+	_igual(b.leer(Idioma.ZH), ["你使用了【悬赏令】！", ">> 悬赏史莱姆：受到的伤害+10%，倒下时赏金10G！"] as Array[String], "sus líneas")
+	# En otro, con la pasiva 2 a nivel 1 (0,1 s por daño): se lo quita al de antes.
+	b.esperar(5.6)
+	b.jugador.pasiva_2_desbloqueada = true
+	b.jugador.poner_nivel(Jugador.Ranura.PASIVA_2, 1)
+	b.jugador.energia = 100.0
+	c.ordenar(b.guerrero, Duelo.Accion.DEFINITIVA, d)
+	_cierto(not a.enemigo.tiene_recompensa() and d.enemigo.recompensa_de == b.jugador, "pasa al nuevo")
+	_igual(d.enemigo.recompensa_aturdimiento, 0.1, "con la pasiva 2: 0,1 s")
+	_igual(b.leer(Idioma.ES), ["¡Usas【Se Busca】!", ">> Se retira la recompensa de antes.",
+			">> ¡Se busca a Slime: recibe +10% de daño y, si cae, paga 10 G!"] as Array[String], "en español")
+	# Cada golpe que le da lo aturde 0,1 s y le hace un 10 % más: 13,5 × 1,1.
+	b.esperar(5.6)
+	b.azar.guion([1], [99.0])
+	c.ordenar(b.guerrero, Duelo.Accion.BASICO, d)
+	_igual(d.enemigo.vida, 200.0 - 13.5 * 1.1, "básico: 13,5 × 1,1")
+	_igual(d.segundos_aturdida, 0.1, "y lo aturde 0,1 s")
+	_igual(Idioma.unir(c.textos_estado_enemigo(d), " | ")[Idioma.ZH], "悬赏:受到的伤害+10%,赏金10G | 眩晕(还剩0.1秒)", "su estado")
+	# Al caer paga a la bolsa: sin líder, con el oro extra del primero (el 商人, 25 %): 10 × 1,25 = 12,5 → 12.
+	b.esperar(5.6)
+	d.enemigo.vida = 1.0
+	b.leer(Idioma.ZH)
+	b.azar.guion([1], [99.0])
+	c.ordenar(b.guerrero, Duelo.Accion.BASICO, d)
+	_igual(c.monedas, 12, "12,5 → 12")
+	_igual(b.leer(Idioma.ZH).slice(-2), [">> 悬赏完成！", ">> 获得了12枚金币！（当前持有金币: 12G）"] as Array[String], "sus líneas")
+	# En el mismo, lo vuelve a poner (gasta igual).
+	b.esperar(5.6)
+	b.jugador.energia = 100.0
+	c.ordenar(b.guerrero, Duelo.Accion.DEFINITIVA, a)
+	b.esperar(5.6)
+	b.jugador.energia = 100.0
+	c.ordenar(b.guerrero, Duelo.Accion.DEFINITIVA, a)
+	_cierto(a.enemigo.recompensa_de == b.jugador and b.jugador.energia == 0.0, "en el mismo: sigue con él y gasta")
+	_cierto(not b.leer(Idioma.ZH).has(">> 之前的悬赏撤销了。"), "sin decir que quita otro")
+	_cierto(b.sin_tiradas_pendientes(), "悬赏: las tiradas justas")
+
+
+## Fase 10: el 商人: el 进阶被动 (5 de energía cada 3 s de juego desde que empieza la batalla, si está comprado).
+func _probar_mercader_avanzada() -> void:
+	_empezar("商人: el 进阶被动 (energía cada 3 s, si está comprado)")
+	var b := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(2, 2)] as Array[Vector2i], Vector2i(0, 2), false, [] as Array[Vector2i],
+			Jugador.CLASE_MERCADER)
+	b.enemigos[0].velocidad = 5.0
+	b.jugador.pasiva_avanzada_comprada = true
+	b.arrancar()
+	b.esperar(2.95)
+	_igual(b.jugador.energia, 0.0, "a los 2,95 s, nada")
+	b.esperar(0.05)
+	_igual(b.jugador.energia, 5.0, "a los 3 s, 5")
+	b.guerrero.aturdir(3.0)
+	b.esperar(3.0)
+	_igual(b.jugador.energia, 10.0, "a los 6 s, otros 5 (también aturdido)")
+	b.jugador.energia = 100.0
+	b.esperar(3.0)
+	_igual(b.jugador.energia, 100.0, "llena, no pasa de 100")
+	_igual(b.leer_depuracion(Idioma.ZH), [] as Array[String], "sin avisos")
+	# Sin comprar, nada.
+	var sin := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(2, 2)] as Array[Vector2i], Vector2i(0, 2), false, [] as Array[Vector2i],
+			Jugador.CLASE_MERCADER)
+	sin.enemigos[0].velocidad = 5.0
+	sin.arrancar()
+	sin.esperar(6.0)
+	_igual(sin.jugador.energia, 0.0, "sin comprar, nada")
+	# Caído, no cuenta (otro 商人 en pie para que siga el combate).
+	var caido := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(2, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 4)] as Array[Vector2i], Jugador.CLASE_MERCADER)
+	caido.enemigos[0].velocidad = 5.0
+	caido.jugador.pasiva_avanzada_comprada = true
+	caido.arrancar()
+	caido.jugador.vida = 0.0
+	caido.esperar(3.0)
+	_igual(caido.jugador.energia, 0.0, "caído, no le da energía")
 

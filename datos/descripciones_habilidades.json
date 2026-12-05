@@ -512,170 +512,170 @@
  "商人": {
   "中文": [
    [
-	"造成(50%攻击力)点伤害并获得25点能量",
-	"消耗20%金币并造成(1000%花的金币)点真实伤害",
-	"消耗20%金币并获得(1000%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
-	"获得10枚临时金币,最多10枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
-	"商店多0瓶药水、0个护符可以买",
-	"花掉的金币返还0%",
-    "获得的金币+25%。"
+	"造成(40%攻击力)点远程伤害并获得15点能量",
+	"为攻击距离内的一名队友(也可以是自己)恢复(15点+10%自身最大生命值)生命值。消耗25点能量",
+	"对攻击距离内的一名敌人造成(50%攻击力)点伤害并使其眩晕1秒(眩晕期间冷却暂停,无法行动)。消耗30点能量",
+	"对攻击距离内的一名敌人施加【悬赏】,持续至目标死亡。拥有【悬赏】的目标受到的伤害+10%,死亡时获得10金币。再次使用会移除上一个目标的【悬赏】并对新目标施加【悬赏】。消耗100点能量",
+	"对队友(或自己)使用【人身保险】时,减少其0%当前冷却",
+	"拥有【悬赏】的目标每次受到伤害会眩晕0秒",
+    "每3秒获得5点能量。"
    ],
    [
-	"造成(60%攻击力)点伤害并获得25点能量",
-	"消耗20%金币并造成(1100%花的金币)点真实伤害",
-	"消耗20%金币并获得(1100%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
-	"获得20枚临时金币,最多20枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
-	"商店多1瓶药水、1个护符可以买",
-	"花掉的金币返还5%",
-    "获得的金币+25%。"
+	"造成(48%攻击力)点远程伤害并获得15点能量",
+	"为攻击距离内的一名队友(也可以是自己)恢复(20点+12%自身最大生命值)生命值。消耗25点能量",
+	"对攻击距离内的一名敌人造成(60%攻击力)点伤害并使其眩晕1.2秒(眩晕期间冷却暂停,无法行动)。消耗30点能量",
+	"对攻击距离内的一名敌人施加【悬赏】,持续至目标死亡。拥有【悬赏】的目标受到的伤害+12%,死亡时获得13金币。再次使用会移除上一个目标的【悬赏】并对新目标施加【悬赏】。消耗100点能量",
+	"对队友(或自己)使用【人身保险】时,减少其25%当前冷却",
+	"拥有【悬赏】的目标每次受到伤害会眩晕0.1秒",
+    "每3秒获得5点能量。"
    ],
    [
-	"造成(70%攻击力)点伤害并获得25点能量",
-	"消耗20%金币并造成(1200%花的金币)点真实伤害",
-	"消耗20%金币并获得(1200%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
-	"获得30枚临时金币,最多30枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
-	"商店多2瓶药水、2个护符可以买",
-	"花掉的金币返还10%",
-    "获得的金币+25%。"
+	"造成(56%攻击力)点远程伤害并获得15点能量",
+	"为攻击距离内的一名队友(也可以是自己)恢复(25点+14%自身最大生命值)生命值。消耗25点能量",
+	"对攻击距离内的一名敌人造成(70%攻击力)点伤害并使其眩晕1.4秒(眩晕期间冷却暂停,无法行动)。消耗30点能量",
+	"对攻击距离内的一名敌人施加【悬赏】,持续至目标死亡。拥有【悬赏】的目标受到的伤害+14%,死亡时获得16金币。再次使用会移除上一个目标的【悬赏】并对新目标施加【悬赏】。消耗100点能量",
+	"对队友(或自己)使用【人身保险】时,减少其31.25%当前冷却",
+	"拥有【悬赏】的目标每次受到伤害会眩晕0.2秒",
+    "每3秒获得5点能量。"
    ],
    [
-	"造成(80%攻击力)点伤害并获得25点能量",
-	"消耗20%金币并造成(1300%花的金币)点真实伤害",
-	"消耗20%金币并获得(1300%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
-	"获得40枚临时金币,最多40枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
-	"商店多3瓶药水、3个护符可以买",
-	"花掉的金币返还15%",
-    "获得的金币+25%。"
+	"造成(64%攻击力)点远程伤害并获得15点能量",
+	"为攻击距离内的一名队友(也可以是自己)恢复(30点+16%自身最大生命值)生命值。消耗25点能量",
+	"对攻击距离内的一名敌人造成(80%攻击力)点伤害并使其眩晕1.6秒(眩晕期间冷却暂停,无法行动)。消耗30点能量",
+	"对攻击距离内的一名敌人施加【悬赏】,持续至目标死亡。拥有【悬赏】的目标受到的伤害+16%,死亡时获得19金币。再次使用会移除上一个目标的【悬赏】并对新目标施加【悬赏】。消耗100点能量",
+	"对队友(或自己)使用【人身保险】时,减少其37.5%当前冷却",
+	"拥有【悬赏】的目标每次受到伤害会眩晕0.3秒",
+    "每3秒获得5点能量。"
    ],
    [
-	"造成(90%攻击力)点伤害并获得25点能量",
-	"消耗20%金币并造成(1400%花的金币)点真实伤害",
-	"消耗20%金币并获得(1400%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
-	"获得50枚临时金币,最多50枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
-	"商店多4瓶药水、4个护符可以买",
-	"花掉的金币返还20%",
-    "获得的金币+25%。"
+	"造成(72%攻击力)点远程伤害并获得15点能量",
+	"为攻击距离内的一名队友(也可以是自己)恢复(35点+18%自身最大生命值)生命值。消耗25点能量",
+	"对攻击距离内的一名敌人造成(90%攻击力)点伤害并使其眩晕1.8秒(眩晕期间冷却暂停,无法行动)。消耗30点能量",
+	"对攻击距离内的一名敌人施加【悬赏】,持续至目标死亡。拥有【悬赏】的目标受到的伤害+18%,死亡时获得22金币。再次使用会移除上一个目标的【悬赏】并对新目标施加【悬赏】。消耗100点能量",
+	"对队友(或自己)使用【人身保险】时,减少其43.75%当前冷却",
+	"拥有【悬赏】的目标每次受到伤害会眩晕0.4秒",
+    "每3秒获得5点能量。"
    ],
    [
-	"造成(100%攻击力)点伤害并获得25点能量",
-	"消耗20%金币并造成(1500%花的金币)点真实伤害",
-	"消耗20%金币并获得(1500%花的金币)点护盾,持续10秒,重新使用仅刷新持续时间,不叠加",
-	"获得60枚临时金币,最多60枚。使用技能时将优先消耗临时金币,对战结束移除所有临时金币。消耗100点能量",
-	"商店多5瓶药水、5个护符可以买",
-	"花掉的金币返还25%",
-    "获得的金币+25%。"
+	"造成(80%攻击力)点远程伤害并获得15点能量",
+	"为攻击距离内的一名队友(也可以是自己)恢复(40点+20%自身最大生命值)生命值。消耗25点能量",
+	"对攻击距离内的一名敌人造成(100%攻击力)点伤害并使其眩晕2秒(眩晕期间冷却暂停,无法行动)。消耗30点能量",
+	"对攻击距离内的一名敌人施加【悬赏】,持续至目标死亡。拥有【悬赏】的目标受到的伤害+20%,死亡时获得25金币。再次使用会移除上一个目标的【悬赏】并对新目标施加【悬赏】。消耗100点能量",
+	"对队友(或自己)使用【人身保险】时,减少其50%当前冷却",
+	"拥有【悬赏】的目标每次受到伤害会眩晕0.5秒",
+    "每3秒获得5点能量。"
    ]
   ],
   "西班牙语": [
    [
-	"Hace (50% del ataque) de daño y te da 25 de energía",
-	"Gasta el 20% de tus monedas y hace (1000% de las monedas gastadas) de daño verdadero",
-	"Gasta el 20% de tus monedas y te da (1000% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
-	"Ganas 10 monedas temporales, máximo 10. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
-	"En la tienda puedes comprar 0 pociones y 0 amuletos más",
-	"Te devuelve el 0% de las monedas que gastas",
-    "Monedas que ganas +25%."
+	"Hace (40% del ataque) de daño a distancia y te da 15 de energía",
+	"Cura (15 + 10% de tu vida máxima) de vida a un compañero a tu alcance (también a ti). Gasta 25 de energía",
+	"Hace (50% del ataque) de daño a un enemigo a tu alcance y lo aturde 1 segundos (mientras está aturdido, su enfriamiento se para y no puede actuar). Gasta 30 de energía",
+	"Pone【Recompensa】a un enemigo a tu alcance hasta que muere. Con【Recompensa】recibe +10% de daño y, al morir, ganas 10 monedas. Si la vuelves a usar, se la quitas al de antes y se la pones al nuevo. Gasta 100 de energía",
+	"Al usar【Seguro de Vida】con un compañero (o contigo), le quita el 0% del enfriamiento que le queda",
+	"Cada vez que el enemigo con【Recompensa】recibe daño, queda aturdido 0 segundos",
+    "Ganas 5 de energía cada 3 segundos."
    ],
    [
-	"Hace (60% del ataque) de daño y te da 25 de energía",
-	"Gasta el 20% de tus monedas y hace (1100% de las monedas gastadas) de daño verdadero",
-	"Gasta el 20% de tus monedas y te da (1100% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
-	"Ganas 20 monedas temporales, máximo 20. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
-	"En la tienda puedes comprar 1 pociones y 1 amuletos más",
-	"Te devuelve el 5% de las monedas que gastas",
-    "Monedas que ganas +25%."
+	"Hace (48% del ataque) de daño a distancia y te da 15 de energía",
+	"Cura (20 + 12% de tu vida máxima) de vida a un compañero a tu alcance (también a ti). Gasta 25 de energía",
+	"Hace (60% del ataque) de daño a un enemigo a tu alcance y lo aturde 1.2 segundos (mientras está aturdido, su enfriamiento se para y no puede actuar). Gasta 30 de energía",
+	"Pone【Recompensa】a un enemigo a tu alcance hasta que muere. Con【Recompensa】recibe +12% de daño y, al morir, ganas 13 monedas. Si la vuelves a usar, se la quitas al de antes y se la pones al nuevo. Gasta 100 de energía",
+	"Al usar【Seguro de Vida】con un compañero (o contigo), le quita el 25% del enfriamiento que le queda",
+	"Cada vez que el enemigo con【Recompensa】recibe daño, queda aturdido 0.1 segundos",
+    "Ganas 5 de energía cada 3 segundos."
    ],
    [
-	"Hace (70% del ataque) de daño y te da 25 de energía",
-	"Gasta el 20% de tus monedas y hace (1200% de las monedas gastadas) de daño verdadero",
-	"Gasta el 20% de tus monedas y te da (1200% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
-	"Ganas 30 monedas temporales, máximo 30. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
-	"En la tienda puedes comprar 2 pociones y 2 amuletos más",
-	"Te devuelve el 10% de las monedas que gastas",
-    "Monedas que ganas +25%."
+	"Hace (56% del ataque) de daño a distancia y te da 15 de energía",
+	"Cura (25 + 14% de tu vida máxima) de vida a un compañero a tu alcance (también a ti). Gasta 25 de energía",
+	"Hace (70% del ataque) de daño a un enemigo a tu alcance y lo aturde 1.4 segundos (mientras está aturdido, su enfriamiento se para y no puede actuar). Gasta 30 de energía",
+	"Pone【Recompensa】a un enemigo a tu alcance hasta que muere. Con【Recompensa】recibe +14% de daño y, al morir, ganas 16 monedas. Si la vuelves a usar, se la quitas al de antes y se la pones al nuevo. Gasta 100 de energía",
+	"Al usar【Seguro de Vida】con un compañero (o contigo), le quita el 31.25% del enfriamiento que le queda",
+	"Cada vez que el enemigo con【Recompensa】recibe daño, queda aturdido 0.2 segundos",
+    "Ganas 5 de energía cada 3 segundos."
    ],
    [
-	"Hace (80% del ataque) de daño y te da 25 de energía",
-	"Gasta el 20% de tus monedas y hace (1300% de las monedas gastadas) de daño verdadero",
-	"Gasta el 20% de tus monedas y te da (1300% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
-	"Ganas 40 monedas temporales, máximo 40. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
-	"En la tienda puedes comprar 3 pociones y 3 amuletos más",
-	"Te devuelve el 15% de las monedas que gastas",
-    "Monedas que ganas +25%."
+	"Hace (64% del ataque) de daño a distancia y te da 15 de energía",
+	"Cura (30 + 16% de tu vida máxima) de vida a un compañero a tu alcance (también a ti). Gasta 25 de energía",
+	"Hace (80% del ataque) de daño a un enemigo a tu alcance y lo aturde 1.6 segundos (mientras está aturdido, su enfriamiento se para y no puede actuar). Gasta 30 de energía",
+	"Pone【Recompensa】a un enemigo a tu alcance hasta que muere. Con【Recompensa】recibe +16% de daño y, al morir, ganas 19 monedas. Si la vuelves a usar, se la quitas al de antes y se la pones al nuevo. Gasta 100 de energía",
+	"Al usar【Seguro de Vida】con un compañero (o contigo), le quita el 37.5% del enfriamiento que le queda",
+	"Cada vez que el enemigo con【Recompensa】recibe daño, queda aturdido 0.3 segundos",
+    "Ganas 5 de energía cada 3 segundos."
    ],
    [
-	"Hace (90% del ataque) de daño y te da 25 de energía",
-	"Gasta el 20% de tus monedas y hace (1400% de las monedas gastadas) de daño verdadero",
-	"Gasta el 20% de tus monedas y te da (1400% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
-	"Ganas 50 monedas temporales, máximo 50. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
-	"En la tienda puedes comprar 4 pociones y 4 amuletos más",
-	"Te devuelve el 20% de las monedas que gastas",
-    "Monedas que ganas +25%."
+	"Hace (72% del ataque) de daño a distancia y te da 15 de energía",
+	"Cura (35 + 18% de tu vida máxima) de vida a un compañero a tu alcance (también a ti). Gasta 25 de energía",
+	"Hace (90% del ataque) de daño a un enemigo a tu alcance y lo aturde 1.8 segundos (mientras está aturdido, su enfriamiento se para y no puede actuar). Gasta 30 de energía",
+	"Pone【Recompensa】a un enemigo a tu alcance hasta que muere. Con【Recompensa】recibe +18% de daño y, al morir, ganas 22 monedas. Si la vuelves a usar, se la quitas al de antes y se la pones al nuevo. Gasta 100 de energía",
+	"Al usar【Seguro de Vida】con un compañero (o contigo), le quita el 43.75% del enfriamiento que le queda",
+	"Cada vez que el enemigo con【Recompensa】recibe daño, queda aturdido 0.4 segundos",
+    "Ganas 5 de energía cada 3 segundos."
    ],
    [
-	"Hace (100% del ataque) de daño y te da 25 de energía",
-	"Gasta el 20% de tus monedas y hace (1500% de las monedas gastadas) de daño verdadero",
-	"Gasta el 20% de tus monedas y te da (1500% de las monedas gastadas) de escudo durante 10 segundos. Si la vuelves a usar, solo se renueva la duración y no se acumula",
-	"Ganas 60 monedas temporales, máximo 60. Las habilidades gastan primero las temporales. Al acabar el combate desaparecen todas. Gasta 100 de energía",
-	"En la tienda puedes comprar 5 pociones y 5 amuletos más",
-	"Te devuelve el 25% de las monedas que gastas",
-    "Monedas que ganas +25%."
+	"Hace (80% del ataque) de daño a distancia y te da 15 de energía",
+	"Cura (40 + 20% de tu vida máxima) de vida a un compañero a tu alcance (también a ti). Gasta 25 de energía",
+	"Hace (100% del ataque) de daño a un enemigo a tu alcance y lo aturde 2 segundos (mientras está aturdido, su enfriamiento se para y no puede actuar). Gasta 30 de energía",
+	"Pone【Recompensa】a un enemigo a tu alcance hasta que muere. Con【Recompensa】recibe +20% de daño y, al morir, ganas 25 monedas. Si la vuelves a usar, se la quitas al de antes y se la pones al nuevo. Gasta 100 de energía",
+	"Al usar【Seguro de Vida】con un compañero (o contigo), le quita el 50% del enfriamiento que le queda",
+	"Cada vez que el enemigo con【Recompensa】recibe daño, queda aturdido 0.5 segundos",
+    "Ganas 5 de energía cada 3 segundos."
    ]
   ],
   "英语": [
    [
-	"Deals (50% of attack) damage and gives you 25 energy",
-	"Spends 20% of your coins and deals (1000% of the coins spent) true damage",
-	"Spends 20% of your coins and gives you (1000% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
-	"Gain 10 temporary coins, max 10. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
-	"In the shop you can buy 0 more potions and 0 more amulets",
-	"Gives back 0% of the coins you spend",
-    "Coins you earn +25%."
+	"Deals (40% of attack) ranged damage and gives you 15 energy",
+	"Heals (15 + 10% of your max HP) HP to an ally in range (or yourself). Costs 25 energy",
+	"Deals (50% of attack) damage to an enemy in range and stuns it for 1 seconds (while stunned, its cooldown stops and it can't act). Costs 30 energy",
+	"Puts【Bounty】on an enemy in range until it dies. With【Bounty】it takes +10% damage and, when it dies, you get 10 coins. Using it again removes it from the previous target and puts it on the new one. Costs 100 energy",
+	"When you use【Life Insurance】on an ally (or yourself), it cuts 0% of their remaining cooldown",
+	"Each time the enemy with【Bounty】takes damage, it's stunned for 0 seconds",
+    "Gain 5 energy every 3 seconds."
    ],
    [
-	"Deals (60% of attack) damage and gives you 25 energy",
-	"Spends 20% of your coins and deals (1100% of the coins spent) true damage",
-	"Spends 20% of your coins and gives you (1100% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
-	"Gain 20 temporary coins, max 20. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
-	"In the shop you can buy 1 more potions and 1 more amulets",
-	"Gives back 5% of the coins you spend",
-    "Coins you earn +25%."
+	"Deals (48% of attack) ranged damage and gives you 15 energy",
+	"Heals (20 + 12% of your max HP) HP to an ally in range (or yourself). Costs 25 energy",
+	"Deals (60% of attack) damage to an enemy in range and stuns it for 1.2 seconds (while stunned, its cooldown stops and it can't act). Costs 30 energy",
+	"Puts【Bounty】on an enemy in range until it dies. With【Bounty】it takes +12% damage and, when it dies, you get 13 coins. Using it again removes it from the previous target and puts it on the new one. Costs 100 energy",
+	"When you use【Life Insurance】on an ally (or yourself), it cuts 25% of their remaining cooldown",
+	"Each time the enemy with【Bounty】takes damage, it's stunned for 0.1 seconds",
+    "Gain 5 energy every 3 seconds."
    ],
    [
-	"Deals (70% of attack) damage and gives you 25 energy",
-	"Spends 20% of your coins and deals (1200% of the coins spent) true damage",
-	"Spends 20% of your coins and gives you (1200% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
-	"Gain 30 temporary coins, max 30. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
-	"In the shop you can buy 2 more potions and 2 more amulets",
-	"Gives back 10% of the coins you spend",
-    "Coins you earn +25%."
+	"Deals (56% of attack) ranged damage and gives you 15 energy",
+	"Heals (25 + 14% of your max HP) HP to an ally in range (or yourself). Costs 25 energy",
+	"Deals (70% of attack) damage to an enemy in range and stuns it for 1.4 seconds (while stunned, its cooldown stops and it can't act). Costs 30 energy",
+	"Puts【Bounty】on an enemy in range until it dies. With【Bounty】it takes +14% damage and, when it dies, you get 16 coins. Using it again removes it from the previous target and puts it on the new one. Costs 100 energy",
+	"When you use【Life Insurance】on an ally (or yourself), it cuts 31.25% of their remaining cooldown",
+	"Each time the enemy with【Bounty】takes damage, it's stunned for 0.2 seconds",
+    "Gain 5 energy every 3 seconds."
    ],
    [
-	"Deals (80% of attack) damage and gives you 25 energy",
-	"Spends 20% of your coins and deals (1300% of the coins spent) true damage",
-	"Spends 20% of your coins and gives you (1300% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
-	"Gain 40 temporary coins, max 40. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
-	"In the shop you can buy 3 more potions and 3 more amulets",
-	"Gives back 15% of the coins you spend",
-    "Coins you earn +25%."
+	"Deals (64% of attack) ranged damage and gives you 15 energy",
+	"Heals (30 + 16% of your max HP) HP to an ally in range (or yourself). Costs 25 energy",
+	"Deals (80% of attack) damage to an enemy in range and stuns it for 1.6 seconds (while stunned, its cooldown stops and it can't act). Costs 30 energy",
+	"Puts【Bounty】on an enemy in range until it dies. With【Bounty】it takes +16% damage and, when it dies, you get 19 coins. Using it again removes it from the previous target and puts it on the new one. Costs 100 energy",
+	"When you use【Life Insurance】on an ally (or yourself), it cuts 37.5% of their remaining cooldown",
+	"Each time the enemy with【Bounty】takes damage, it's stunned for 0.3 seconds",
+    "Gain 5 energy every 3 seconds."
    ],
    [
-	"Deals (90% of attack) damage and gives you 25 energy",
-	"Spends 20% of your coins and deals (1400% of the coins spent) true damage",
-	"Spends 20% of your coins and gives you (1400% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
-	"Gain 50 temporary coins, max 50. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
-	"In the shop you can buy 4 more potions and 4 more amulets",
-	"Gives back 20% of the coins you spend",
-    "Coins you earn +25%."
+	"Deals (72% of attack) ranged damage and gives you 15 energy",
+	"Heals (35 + 18% of your max HP) HP to an ally in range (or yourself). Costs 25 energy",
+	"Deals (90% of attack) damage to an enemy in range and stuns it for 1.8 seconds (while stunned, its cooldown stops and it can't act). Costs 30 energy",
+	"Puts【Bounty】on an enemy in range until it dies. With【Bounty】it takes +18% damage and, when it dies, you get 22 coins. Using it again removes it from the previous target and puts it on the new one. Costs 100 energy",
+	"When you use【Life Insurance】on an ally (or yourself), it cuts 43.75% of their remaining cooldown",
+	"Each time the enemy with【Bounty】takes damage, it's stunned for 0.4 seconds",
+    "Gain 5 energy every 3 seconds."
    ],
    [
-	"Deals (100% of attack) damage and gives you 25 energy",
-	"Spends 20% of your coins and deals (1500% of the coins spent) true damage",
-	"Spends 20% of your coins and gives you (1500% of the coins spent) shield for 10 seconds. Using it again only refreshes the duration and doesn't stack",
-	"Gain 60 temporary coins, max 60. Skills spend temporary coins first. They all disappear when the fight ends. Costs 100 energy",
-	"In the shop you can buy 5 more potions and 5 more amulets",
-	"Gives back 25% of the coins you spend",
-    "Coins you earn +25%."
+	"Deals (80% of attack) ranged damage and gives you 15 energy",
+	"Heals (40 + 20% of your max HP) HP to an ally in range (or yourself). Costs 25 energy",
+	"Deals (100% of attack) damage to an enemy in range and stuns it for 2 seconds (while stunned, its cooldown stops and it can't act). Costs 30 energy",
+	"Puts【Bounty】on an enemy in range until it dies. With【Bounty】it takes +20% damage and, when it dies, you get 25 coins. Using it again removes it from the previous target and puts it on the new one. Costs 100 energy",
+	"When you use【Life Insurance】on an ally (or yourself), it cuts 50% of their remaining cooldown",
+	"Each time the enemy with【Bounty】takes damage, it's stunned for 0.5 seconds",
+    "Gain 5 energy every 3 seconds."
    ]
   ]
  },

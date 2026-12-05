@@ -280,6 +280,13 @@
 		{"函数": "TextoEstado.estados_enemigo", "zh": "悬赏:受到的伤害+{上色(数值文字(悬赏加成), '伤害')}%,赏金{上色(数值文字(悬赏金币), '金币')}G", "es": "Recompensa: daño recibido +{上色(数值文字(悬赏加成), '伤害')}%, {上色(数值文字(悬赏金币), '金币')} G", "en": "Bounty: damage taken +{上色(数值文字(悬赏加成), '伤害')}%, {上色(数值文字(悬赏金币), '金币')} G"},
 		{"函数": "CombateATB._texto_aturdida", "zh": "眩晕(还剩{数值文字(剩余秒数)}秒)", "es": "Aturdido (quedan {数值文字(剩余秒数)} s)", "en": "Stunned ({数值文字(剩余秒数)} s left)"},
 		{"函数": "CombateATB._cobrar_recompensa", "zh": ">> 悬赏完成！", "es": ">> ¡Recompensa cobrada!", "en": ">> Bounty collected!"},
-		{"函数": "CombateATB._aturdir_por_recompensa (depuración)", "zh": ">> {技能}：{敌人名字}眩晕了{数值文字(秒数)}秒。", "es": ">> {技能}: {敌人名字文字()} queda aturdido {数值文字(秒数)} s.", "en": ">> {技能}: {敌人名字文字()} is stunned for {数值文字(秒数)} s."}
+		{"函数": "CombateATB._aturdir_por_recompensa (depuración)", "zh": ">> {技能}：{敌人名字}眩晕了{数值文字(秒数)}秒。", "es": ">> {技能}: {敌人名字文字()} queda aturdido {数值文字(秒数)} s.", "en": ">> {技能}: {敌人名字文字()} is stunned for {数值文字(秒数)} s."},
+		{"函数": "Mercader._curar", "zh": "你对{队友}使用了【{技能名(1)}】！", "es": "¡Usas【{技能名(1)}】con {队友}!", "en": "You use【{技能名(1)}】on {队友}!"},
+		{"函数": "Mercader._curar", "zh": "你对自己使用了【{技能名(1)}】！", "es": "¡Usas【{技能名(1)}】contigo!", "en": "You use【{技能名(1)}】on yourself!"},
+		{"函数": "Mercader._curar (depuración)", "zh": ">> {技能名(1)}：{队友}恢复了{上色(round(恢复量), '生命')}点生命值！", "es": ">> {技能名(1)}: ¡{队友} recupera {上色(round(恢复量), '生命')} de vida!", "en": ">> {技能名(1)}: {队友} recovers {上色(round(恢复量), '生命')} HP!"},
+		{"函数": "Mercader._curar (depuración)", "zh": ">> {技能名(4)}：{队友}的冷却减少了{数值文字(比例)}%。", "es": ">> {技能名(4)}: el enfriamiento de {队友} baja un {数值文字(比例)}%.", "en": ">> {技能名(4)}: {队友}'s cooldown drops by {数值文字(比例)}%."},
+		{"函数": "Mercader._golpe_que_aturde", "zh": ">> {敌人名字}被砸晕了，{数值文字(秒数)}秒内无法行动！", "es": ">> ¡{敌人名字文字()} queda aturdido: no puede actuar en {数值文字(秒数)} s!", "en": ">> {敌人名字文字()} is stunned: it can't act for {数值文字(秒数)} s!"},
+		{"函数": "Mercader._poner_recompensa", "zh": ">> 之前的悬赏撤销了。", "es": ">> Se retira la recompensa de antes.", "en": ">> The previous bounty is withdrawn."},
+		{"函数": "Mercader._poner_recompensa", "zh": ">> 悬赏{敌人名字}：受到的伤害+{上色(数值文字(悬赏加成), '伤害')}%，倒下时赏金{上色(数值文字(悬赏金币), '金币')}G！", "es": ">> ¡Se busca a {敌人名字文字()}: recibe +{上色(数值文字(悬赏加成), '伤害')}% de daño y, si cae, paga {上色(数值文字(悬赏金币), '金币')} G!", "en": ">> {敌人名字文字()} is wanted: it takes +{上色(数值文字(悬赏加成), '伤害')}% damage and pays {上色(数值文字(悬赏金币), '金币')} G when it falls!"}
 	]
 }

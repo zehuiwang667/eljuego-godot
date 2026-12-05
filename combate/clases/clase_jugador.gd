@@ -472,6 +472,28 @@ func dano_critico_del_propio_lider(_jugador: Jugador, _companeros: Array[Jugador
 	return 0.0
 
 
+## Revivir (el efecto de líder del 商人): durante cuántos segundos de juego tras caer un compañero (no el propio líder) se puede
+## pagar para revivirlo (CombateATB.revivir()). 0 = su efecto de líder no revive. Por defecto, 0.
+func segundos_para_revivir(_jugador: Jugador) -> float:
+	return 0.0
+
+
+## Lo que cuesta revivir a un compañero, en oro de la bolsa del equipo, con `caidas_de_antes` caídas del equipo en este combate
+## antes de la suya. Por defecto, nada.
+func precio_de_revivir(_jugador: Jugador, _caidas_de_antes: int) -> int:
+	return 0
+
+
+## Con qué vida vuelve, en % de su vida máxima. Por defecto, nada.
+func vida_al_revivir(_jugador: Jugador) -> float:
+	return 0.0
+
+
+## Cuántas veces como mucho puede revivir a cada compañero en un combate. Por defecto, ninguna.
+func veces_que_revive_a_cada_uno(_jugador: Jugador) -> int:
+	return 0
+
+
 ## Un número de la fila de `clase` en 队长效果 de datos_atb.json.
 static func dato_de_lider(clase: String, clave: String) -> float:
 	return float(Datos.tabla_atb(Datos.A_LIDER, clase)[clave])

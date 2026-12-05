@@ -78,6 +78,26 @@ signal reloj_avanzado(tiempo_de_juego: float)
 signal combate_terminado(victoria: bool)
 ## Cambió la bolsa de oro del equipo (`monedas`).
 signal monedas_cambiadas(monedas: int)
+## `unidad`, un personaje caído, ha vuelto al campo (revivir()).
+signal unidad_revivida(unidad: Unidad)
+
+
+## Un compañero del líder que ha caído y al que aún se puede revivir pagando (el efecto de líder del 商人): para la pantalla
+## (revivibles()) y para revivir().
+class Caida extends RefCounted:
+	var personaje: Unidad
+	## Donde estaba al caer (su esquina): allí vuelve, o a la casilla libre más cercana.
+	var casilla: Vector2i
+	## Los segundos de juego que quedan para pagar.
+	var segundos: float
+	## Lo que cuesta, fijado al caer.
+	var precio: int
+
+	func _init(quien: Unidad, donde: Vector2i, cuanto_dura: float, cuanto_cuesta: int) -> void:
+		personaje = quien
+		casilla = donde
+		segundos = cuanto_dura
+		precio = cuanto_cuesta
 
 enum Fase { COLOCACION, CUENTA_ATRAS, EN_CURSO, TERMINADO }
 
@@ -877,6 +897,18 @@ func _cobrar_recompensa(unidad: Unidad) -> void:
 	enemigo.quitar_recompensa()
 	mensaje.emit(Idioma.formatear(">> 悬赏完成！"), de)
 	ganar_monedas(oro, de)
+
+
+## Para la pantalla: los compañeros caídos a los que aún se puede revivir pagando (el efecto de líder del 商人), en el orden en
+## que cayeron, con lo que cuesta cada uno y los segundos que quedan.
+func revivibles() -> Array[Caida]:
+	return []
+
+
+## Revive a `personaje` pagando de la bolsa (efecto de líder: ClaseJugador.segundos_para_revivir()…). false, sin cambiar nada, si
+## no se puede (no está entre los revivibles, no hay oro bastante, el líder ya no está en pie…).
+func revivir(_personaje: Unidad) -> bool:
+	return false
 
 
 ## La unidad del equipo de `jugador` (null si no es de este combate).
