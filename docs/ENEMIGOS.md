@@ -282,7 +282,9 @@ Cambios respecto al PDF, pedidos por el usuario:
   habilidades seguirían siendo estas (duda P9 de `DISENO_PROGRESION.md`).
 - **石拳**: su 大招 es **陨石** (la tabla ponía 石墙林立, que no está descrito: «石墙林立 替换成 陨石») y su 被动1 es **坚硬**,
   con lo que el PDF describe como 坚毅 («坚毅 替换成 坚硬»).
-- **眩晕** (石拳): en enfriamiento, +1,5 s, como cuando está listo (el PDF ponía +1 s): «en los dos casos 1.5s» (H37).
+- **眩晕** (石拳): en enfriamiento, +1,5 s, como cuando está listo (el PDF ponía +1 s): «en los dos casos 1.5s» (H37). **2026-12-05**:
+  con el 商人, aturdir es un solo mecanismo para todo el juego (`DISENO_ATB.md`, «Reglas de combate…»): el enfriamiento se para 1,5 s y
+  no puede actuar; varios no se suman, se queda el más largo (en vez de lo de H38).
 
 **Respecto a la 1.ª versión del PDF** (`docs/diseno/2026-11-27_角色故事和更多内容.pdf`), la 2.ª trae los tres 魔将 que
 faltaban y cambia dos filas, a propósito («esto está bien»): **断角** gana 孤狼 de 被动2 y **鸦羽** se queda solo con 打击 de
@@ -405,7 +407,7 @@ X E X
 | 汲取 (被动2) | Sus habilidades activas roban el 15 % del daño que hacen (las pasivas, como 流血, no) |
 | 容器 (被动2) | Al morir, revive dentro de un monstruo vivo al azar (H22), que hereda todas sus habilidades (容器 incluida) y sus números (la vida, en la misma proporción) |
 | 病根 (被动2) | Cada vez que un personaje recibe daño de su 普攻 (el 黑死咒, también los saltos; no el de los portadores ni el 普攻 de otros monstruos; H32), gana una capa de «病状»: dura 30 s, cada capa nueva renueva el tiempo, hasta 3. Al llegar a 3 se le quitan todas y gana «病入膏肓» (no se acumula): durante 20 s, el daño de 普攻 que le haga el que le puso los 病状 («也就是自己»: él) es daño verdadero (H27). Volver a llegar a 3 capas renueva los 20 s |
-| 眩晕 (被动2) | Cuando cualquiera de sus habilidades («任意技能»: también el 普攻, 重击, y el 大招, 陨石) le hace daño a un personaje, aunque el escudo lo pare entero, lo aturde 1,5 s (H37): si está en enfriamiento, su enfriamiento actual +1,5 s (el PDF ponía +1 s: «en los dos casos 1.5s», H37), y cada golpe suma el suyo; si ya lo tiene acabado, no puede actuar durante 1,5 s, y otro golpe mientras tanto vuelve a empezar el 1,5 s, sin sumarse (H38). **(mío)** No puede hacer ninguna acción: ni habilidad, ni poción, ni moverse |
+| 眩晕 (被动2) | Cuando cualquiera de sus habilidades («任意技能»: también el 普攻, 重击, y el 大招, 陨石) le hace daño a un personaje, aunque el escudo lo pare entero, lo aturde 1,5 s (H37): si está en enfriamiento, su enfriamiento actual +1,5 s (el PDF ponía +1 s: «en los dos casos 1.5s», H37), y cada golpe suma el suyo; si ya lo tiene acabado, no puede actuar durante 1,5 s, y otro golpe mientras tanto vuelve a empezar el 1,5 s, sin sumarse (H38). **(mío)** No puede hacer ninguna acción: ni habilidad, ni poción, ni moverse. **2026-12-05**: un solo mecanismo para todo el juego (el del 商人): el enfriamiento se para 1,5 s y varios no se suman, se queda el más largo |
 | 火种 (被动2) | Cuando un objetivo tiene a la vez «可燃物», «助燃物» y «引火源», muere al momento. **(mío)** Es una muerte como cualquier otra: si algo lo revive (el efecto de líder del 商人, cuando se haga), vuelve sin las marcas |
 | 无成本 | Ninguna de sus habilidades gasta energía. (El 影子怪 no tiene 普攻, así que nunca gana energía: sin esto no podría usar 附身 ni 潜入) |
 | 狂犬 (被动2) | Daño que hace +10 %: a todo el de sus habilidades, no al 流血 (vida perdida, R4; H44). Las unidades que invoca también ganan «狂犬»: los 2 básicos de su 号召, como una pasiva más, y se la quedan aunque él muera (H44) |
@@ -645,6 +647,6 @@ que salió de la respuesta a H45. Las respuestas están metidas en las reglas y 
 - 突刺 solo con el objetivo en línea recta (si no, no le daría); 横扫, con el objetivo en una de las 4 casillas vecinas.
 - Las 13 de ahora se quitan del todo al implementarlas: `HabilidadesEnemigo`, las casillas de `Enemigo` y la IA de ahora
   (`IAEnemigo`, con la parte de «IA de nivel 5» de cada clase) se rehacen con la IA nueva.
-- 眩晕: el 1,5 s que se suma al enfriamiento que corre cuenta desde ahí como el resto (si cambia la velocidad, se ajusta
-  con él, como dice «Velocidad que cambia en pleno combate» en `DISENO_ATB.md`); el 1,5 s sin actuar de uno que estaba
-  listo es tiempo fijo (solo lo cambia el multiplicador del tiempo).
+- ~~眩晕: el 1,5 s que se suma al enfriamiento que corre cuenta desde ahí como el resto (si cambia la velocidad, se ajusta
+  con él…)~~ **Hecho distinto el 2026-12-05** con el 商人: aturdido, el enfriamiento se para (tiempo fijo de juego, no cambia con la
+  velocidad) y varios no se suman (`Unidad.aturdir()`).

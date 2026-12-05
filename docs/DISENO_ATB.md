@@ -569,7 +569,9 @@ El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que 
   respecto a eljuego.py»), sin programar todavía.
 - **Áreas y contagios de los monstruos** (H25, H26, R7; también 突刺): dan solo a personajes y no fallan.
 - **Aturdir** (眩晕, del 魔将「石拳」; H37, H38): 1,5 s. En enfriamiento, se suman al que está corriendo; listo, 1,5 s sin
-  poder hacer ninguna acción (otro golpe vuelve a empezar el 1,5 s).
+  poder hacer ninguna acción (otro golpe vuelve a empezar el 1,5 s). **Cambiado el 2026-12-05** con el 商人 (pregunta 2 y la
+  estructura aprobada): un solo mecanismo para todo el juego, «冷却暂停，无法行动»: mientras dura, el enfriamiento se para y no se
+  puede actuar; **varios no se suman, se queda el más largo**, esté enfriándose o listo. El 石拳 lo usará así en la fase 11.
 - **Cómo se gana con 影子怪** (normal del capítulo 3; H45, R8, R10): no recibe daño (虚体) y cuenta como muerto en cuanto se
   mete en alguien (附身 en un monstruo, 潜入 en un personaje); sus efectos siguen. Si muere el último de los demás monstruos
   y quedan 影子怪 sueltos, mueren solos y se gana. Cambia la victoria de `CombateATB` (hoy: ningún enemigo vivo) y los
@@ -628,7 +630,8 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 **Para el núcleo ATB (tiempo, campo, movimiento)**: ninguna bloquea la fase 7.
 - C4. El reloj del PDF («某些关卡则为倒计时»): ¿hay combates con límite de tiempo? ¿Qué pasa al llegar a 0?
 - C9. 2×2 de 魔神 y 天神: ¿cómo cuentan la distancia y el alcance (desde su casilla más cercana)?
-- C11. Con alcance 20, ¿se puede pegar por encima de una unidad que está en medio?
+- ~~C11. Con alcance 20, ¿se puede pegar por encima de una unidad que está en medio?~~ **Contestada el 2026-12-05** con el 商人 (N3):
+  sí, nada lo tapa (como ya hacía el campo).
 
 **Para el odio y el equipo**
 - T1–T4 y E1–E3: contestadas el 2026-11-21 (ver «Respuestas del usuario»).

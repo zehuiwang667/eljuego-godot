@@ -10,7 +10,8 @@
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
   前线装甲 (2026-11-22), el 狂战士 (2026-11-27), el 重装骑士 (2026-12-02), el 虎杖悠仁 (que el jugador ve como «gagagugu»,
-  2026-12-02) y el 拳脚武师 (2026-12-04); **siguiente: el 商人**, la última. Habilidades propias de los enemigos (solo
+  2026-12-02), el 拳脚武师 (2026-12-04) y el 商人 (el nuevo del usuario, 2026-12-05): **la fase 10 está acabada**; lo
+  siguiente, a decidir con el usuario (ver «Plan»). Habilidades propias de los enemigos (solo
   diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29), los 3 normales del 3 (2026-12-01) y los 4
   眷属 (2026-12-02); los 41 que faltan llegarán en el PDF del usuario, a la vez que se siguen haciendo las clases (ver
   «Habilidades enemigas (2026-11-27)», en «Plan»).
@@ -47,7 +48,8 @@ res://
 │       ├─ berserker.gd        狂战士 (avanzada del Guerrero; solo en tiempo real)
 │       ├─ caballero_acorazado.gd  重装骑士 (avanzada del Guerrero, con dos formas; solo en tiempo real)
 │       ├─ gagagugu.gd         虎杖悠仁, que el jugador ve como «gagagugu» (avanzada del Asesino; solo en tiempo real)
-│       └─ artista_marcial.gd  拳脚武师 (avanzada del Asesino, con posturas y combo; solo en tiempo real)
+│       ├─ artista_marcial.gd  拳脚武师 (avanzada del Asesino, con posturas y combo; solo en tiempo real)
+│       └─ mercader.gd         商人 (el nuevo del usuario, 2026-12-05: cura, aturde, 悬赏 y revivir; solo en tiempo real)
 ├─ atb/        el combate en tiempo real (fases 7 y 8), sin nodos de UI
 │   ├─ campo.gd        rejilla 8×6: casillas, distancias, alcance, movimiento, colocación
 │   ├─ unidad.gd       un personaje o un enemigo en el campo: casilla, tamaño, velocidad (la de ahora), movimiento, alcance,
@@ -212,6 +214,32 @@ res://
     enemigos vivos a su alcance, del más cercano al más lejano (a igualdad, el que salió antes). Lo usa el remate automático.
   - Su combo usa los ganchos de antes: `sigue_lista_tras()`, `al_gastar_la_accion()` (lo que no sigue el combo lo acaba),
     `ritmo_del_tiempo()`, `puede_moverse()` y `Duelo.gastar_la_accion` desde `avanzar_tiempo()`.
+- Ganchos de la fase 10 (商人), neutros por defecto (sin 悬赏, sin aturdir y sin acciones sobre compañeros, todo da lo de antes):
+  - **Aturdir** (眩晕, para los dos bandos): `Unidad.segundos_aturdida`, `aturdir(s)` (varios no se suman: se queda el más largo;
+    respuesta del usuario del 2026-12-05) y `lista()`, que no lo está mientras dura; `CombateATB._paso()` no le baja el enfriamiento
+    («冷却暂停»), baja el aturdimiento y, si se acaba ya sin enfriamiento, avisa con `unidad_lista`; al caer se quita. Estado:
+    `CombateATB.textos_estado()` / `textos_estado_enemigo()` (la escena usa este para los enemigos), en décimas
+    (`TextoEstado.decimas_que_quedan()`). Con la fase 11 lo usará el 石拳 (con la misma regla: ver `ENEMIGOS.md`).
+  - **Lo que un enemigo recibe de más** (el 悬赏 del 商人): `Enemigo.recompensa_*` y `dano_recibido_de_mas()`; el `Duelo` lo suma al bono
+    de cada golpe (`bono_dano_al_enemigo()`) y del daño extra (`bono_del_enemigo()`, que antes no llevaba bono), con el tope de siempre;
+    también la IA de ahora (`IAEnemigo` y la estimación del 荆棘盾兵). Señal nueva `Duelo.dano_extra_hecho` (el daño sin golpe; los
+    golpes ya avisaban con `golpe_acertado`): con las dos, `CombateATB` aturde al del 悬赏. Al caer (salvo en una derrota) cobra su oro.
+  - **La bolsa del equipo**: `CombateATB.monedas` (una para todos; la pone quien crea el combate) con la señal `monedas_cambiadas`;
+    `ganar_monedas()` es 获得金币() (redondeo de Python, la línea del original) con `oro_extra_del_equipo()`: **solo el del líder**
+    (regla del usuario del 2026-12-05), aunque haya caído; sin líder (solo en las pruebas), el del primero.
+  - **Acciones sobre un compañero**: `ClaseJugador.accion_con_companero()` y `usar_habilidad_con_companero(duelo, accion, companero)`
+    (el duelo propio del compañero), `Duelo.usar_con_companero()`, `CombateATB.companeros_al_alcance()` (en pie y a su alcance, él
+    incluido), `necesita_companero()` y `ordenar()` con un personaje de objetivo. Callables nuevos del `Duelo`: `acortar_enfriamiento`
+    (un % de lo que le queda; si es el que está actuando, del enfriamiento que empieza al acabar la acción: `_actuando`,
+    `_recorte_pendiente`), `aturdir` (al enemigo del duelo) y `poner_recompensa` (quita el 悬赏 de ese personaje del enemigo que lo
+    tuviera y lo pone en el del duelo).
+  - **Revivir** (efecto de líder): ganchos `segundos_para_revivir()`, `precio_de_revivir(caídas de antes)`, `vida_al_revivir()` y
+    `veces_que_revive_a_cada_uno()`; `CombateATB` apunta cada caída de un compañero del líder (`Caida`, con el precio fijado al caer y
+    los segundos que quedan; `revivibles()`), y `revivir()` paga de la bolsa y lo vuelve a poner (`Campo.esquina_libre_cercana()`),
+    con `Duelo.limpiar_estado()` (no `al_empezar_el_combate()`), el enfriamiento entero y la señal `unidad_revivida`.
+  - **Datos de una clase que cambia lo de eljuego.py** (datos_atb.json): `初始数值改动` (encima de 职业初始数值: el básico del 商人 da 15),
+    `技能等级` (su tabla de niveles, en vez de 等级表_X / 技能位置_X) y `技能名字` (sus nombres, en vez de 技能名字表; las traducciones
+    nuevas, en `名字`). `Jugador.pasiva_avanzada_comprada`: el 进阶 del 商人, que se compra (商人进阶被动解锁 de eljuego.py).
 - El azar pasa siempre por `Azar` (semilla opcional); las pruebas lo sustituyen por tiradas escritas a mano.
 
 ## Cómo probar
@@ -226,7 +254,7 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         opcionales de escena_atb: --capitulo=第三章  --piso=10 (del juego)  --tipo=2 (0 normal, 1 élite,
         2 jefe, 3 jefe improvisado)  --nivel=1  --multiplicador=2
         equipo: --clases=坦克,刺客,荆棘盾兵,战士 (la clase de cada puesto, por nombre o posición en el Registro:
-        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu, 8 拳脚武师; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
+        0 战士, 1 坦克, 2 刺客, 3 荆棘盾兵, 4 前线装甲, 5 狂战士, 6 重装骑士, 7 虎杖悠仁 = gagagugu, 8 拳脚武师, 9 商人; se pueden repetir)  --equipo=4 (4 战士, lo de la fase 8)
         --lider=1 (1–4; 0 = sin líder)  --efecto-lider (desbloqueado)
         --filas=1,2,4 (fila de cada uno en la columna de la izquierda; --fila=2, la del primero)
         --depuracion (modo desarrollador: los avisos de depuración, como el robo de vida, en el registro y en las
@@ -242,6 +270,10 @@ Godot --headless --path . -- --auto --semilla=7 --idioma=es                     
         (con --auto se ve su definitiva golpe a golpe; con --depuracion, sus avisos de números: curaciones y crítico)
         ejemplo del 拳脚武师 (fase 10): --auto --semilla=5 --clases=拳脚武师,坦克,刺客 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章
         (un combo que acaba el 寸拳; su estado, la postura y «energía —»; las capas de defensa rota, en el estado de los enemigos)
+        --monedas=200 (la bolsa del equipo al empezar; de entrada, la suma de las monedas de los personajes)  --pasivas (las pasivas
+        1 y 2 de todos y el 进阶 del 商人)
+        ejemplo del 商人 (fase 10): --auto --semilla=2 --clases=商人,战士,刺客 --lider=1 --efecto-lider --tipo=2 --capitulo=第二章 --pasivas --energia=100 --depuracion
+        (cura a un compañero —lo curado, en depuración—, pone el 悬赏 y cobra su oro; el 技能1 se ordena con clic en un compañero)
 Godot --path . res://pruebas/escena_prueba.tscn -- --captura=C:/ruta/imagen.png --semilla=7 --idioma=es   (turnos)
         opcionales de la captura por turnos: --acciones=2,2,1,3  --piso=8  --nivel-ia=5  --contramedidas
         --clase=1 (posición en CLASES_PORTADAS de escena_prueba.gd: 0 Guerrero, 1 Tanque, 2 Asesino, 3 荆棘盾兵)
@@ -564,7 +596,7 @@ Decisión (el usuario dejó decidir las tareas y la forma de trabajar; el ATB lo
 Lo demás (números, fórmulas, escudos, lo que pasa en cada golpe) no depende de que haya turnos.
 
 **Ya en segundos** en descripciones_habilidades.json (lo cambió el usuario): escudo del Tanque 15 s y su
-habilidad 2 «10秒内»; pasiva 2 del Asesino 5 s; escudo del 商人 10 s; habilidad 1 del 狂战士 15 s; 重装骑士:
+habilidad 2 «10秒内»; pasiva 2 del Asesino 5 s; (el escudo de 10 s del 商人 viejo ya no existe: 2026-12-05); habilidad 1 del 狂战士 15 s; 重装骑士:
 escudo 15 s, habilidad 2 5 s, definitiva 15 s, pasiva 1 20 s; 荆棘盾兵: escudo 15 s, habilidad 2 15 s,
 pasiva 1 con enfriamiento de 20 s; 虎杖悠仁: pasiva 2 cada 5 s y definitiva con 2 s para pulsar; 拳脚武师: combo con 2 s
 para pulsar (2026-12-04).
@@ -584,6 +616,8 @@ Lo que estaba anotado por clase:
 - **前线装甲** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 前线装甲 — hecho»).
 - **狂战士** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 狂战士 — hecho»): su habilidad 1 dura
   15 s con los ataques que quepan (en eljuego.py, los 2 ataques siguientes: no hace falta 狂战士攻击了一次()).
+- **商人** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 商人 — hecho»): es el nuevo del usuario (otra clase
+  que la de eljuego.py); su aturdimiento, el 进阶被动 (cada 3 s de juego) y revivir (3 s de juego) cuentan segundos de juego.
 - **拳脚武师** — **hecho en la fase 10**, directamente en tiempo real (sección «Fase 10, 拳脚武师 — hecho»): «不结束回合» = sigue
   listo, sin enfriamiento, con el tiempo a ¼; 2 s de juego en total desde el primer crítico para seguir el combo y, si se acaban,
   remata solo; «结束回合» = empieza el enfriamiento y el combo vuelve a 0. Su efecto de líder dura 5 s por enemigo.
@@ -701,6 +735,20 @@ queda para siempre.
   - efecto de líder: cada golpe del equipo que acierta, él incluido, pone una capa de −10 % de defensa en ese enemigo (hasta
     3; 5 s que vuelven a empezar con cada golpe); si cae el líder, las capas que hay siguen hasta acabarse.
 
+- **2026-12-05 — 商人 nuevo** (mensaje del usuario y respuestas, `DISENO_ATB.md`, «商人 nuevo…» y «商人 en tiempo real (fase 10)»; solo
+  existe en el combate en tiempo real y no está en la diferencial):
+  - sustituye al de eljuego.py, como el gagagugu: sus habilidades viejas (pagar con oro, oro temporal, escudo de 10 s, pociones y
+    amuletos de más en la tienda, devolver oro), su 准进阶 (oro +25 %) y su 进阶 (oro +25 %, suerte +7, calidades bajas ÷2)
+    desaparecen; quedan sus stats de `商人()`, con **15 de energía por básico** (no 25: `初始数值改动` de datos_atb.json). Habilidades
+    nuevas (nombres N13: 人身保险, 砸钱, 悬赏令, 快速理赔, 赏金猎人), con su tabla de niveles en `技能等级` de datos_atb.json
+    (datos_juego.json no se toca); **descripciones_habilidades.json, su fila entera nueva** en los tres idiomas y los 6 niveles;
+  - **su 进阶被动** (+5 de energía cada 3 s) **se compra una vez y ya es el 进阶; no hay 准进阶** (cómo y por cuánto, fase 13);
+  - **aturdir**: varios no se suman, se queda el más largo (también para el 石拳 de la fase 11, en vez de su H38);
+  - su efecto de líder: **solo cuentan las caídas de antes** (la primera, 50 G).
+- **2026-12-05 — la suerte y el oro extra solo cuentan los del líder** (regla general del usuario: en eljuego.py había un solo
+  personaje). Hoy solo lo usa el combate (el oro del 悬赏: `CombateATB.oro_extra_del_equipo()`); lo demás, en las fases 12–13 (ver
+  «Plan»).
+
 - **2026-11-29 — daño verdadero: también se salta el escudo** (respuesta del usuario a las dudas H27 y R5 de
   `ENEMIGOS.md`: «daño verdadero ignora defensa y escudo», en los dos bandos; las reducciones de daño sí le valen, R6). En
   eljuego.py, y en el port de ahora, el escudo lo para (`Combate.dano_extra_al_enemigo()`: «primero su escudo»; p. ej.,
@@ -745,7 +793,7 @@ estructura y visto bueno del usuario. Cada fase necesita las respuestas a unas d
 | 7 | Núcleo ATB con un solo personaje (战士) contra los enemigos del original: rejilla 8×6, colocación, cuenta atrás, enfriamiento por velocidad, multiplicador del tiempo, moverse, alcance, habilidades, encuentros por piso, victoria y derrota, señales; escena de prueba fea — **hecha (2026-11-21)**: sección «Fase 7 — núcleo ATB — hecha» | — |
 | 8 | Equipo y odio: hasta 4 personajes, odio completo, efectos de líder de las clases que haya — **hecha (2026-11-21)**: sección «Fase 8 — equipo y odio — hecha» | T1–T4, E1–E3 |
 | 9 | Las 3 clases ya portadas, a tiempo real (Tanque, Asesino, 荆棘盾兵), con las duraciones de descripciones_habilidades.json, y sus efectos de líder — **hecha (2026-11-22)**: sección «Fase 9 — … — hecha» | L1–L3 |
-| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho»; **重装骑士 hecho (2026-12-02)**: sección «Fase 10, 重装骑士 — hecho»; **虎杖悠仁 (gagagugu) hecho (2026-12-02)**: sección «Fase 10, 虎杖悠仁 (gagagugu) — hecho»; **拳脚武师 hecho (2026-12-04)**: sección «Fase 10, 拳脚武师 — hecho» | S1–S5 (S1 contestada para el 前线装甲, el 狂战士, el 重装骑士 y el 拳脚武师, que se queda con los de eljuego.py; S2, S3 y S5 contestadas: S5, el tiempo a ¼, también para los combos del 拳脚武师) |
+| 10 | Las 6 que faltan, directamente en ATB: 前线装甲 → 狂战士 → 重装骑士 → 虎杖悠仁 → 拳脚武师 → 商人 — **前线装甲 hecho (2026-11-22)**: sección «Fase 10, 前线装甲 — hecho»; **狂战士 hecho (2026-11-27)**: sección «Fase 10, 狂战士 — hecho»; **重装骑士 hecho (2026-12-02)**: sección «Fase 10, 重装骑士 — hecho»; **虎杖悠仁 (gagagugu) hecho (2026-12-02)**: sección «Fase 10, 虎杖悠仁 (gagagugu) — hecho»; **拳脚武师 hecho (2026-12-04)**: sección «Fase 10, 拳脚武师 — hecho»; **商人 hecho (2026-12-05)**: sección «Fase 10, 商人 — hecho». **Fase 10 acabada** | S1–S5 (S1 contestada para el 前线装甲, el 狂战士, el 重装骑士 y el 拳脚武师, que se queda con los de eljuego.py; S2, S3 y S5 contestadas: S5, el tiempo a ¼, también para los combos del 拳脚武师) |
 | 11 | IA enemiga nueva (niveles 0–5 y etiquetas) | A1–A3 |
 | 12 | Mochila, joyas y pociones | M1–M7 |
 | 13 | Recorrido de la partida: salas, campamento (tienda, banco, almacén, venta), talentos, capítulos, rutas y finales, logros nuevos, guardado, flujo de pantallas | B1–B6, W1–W2, V1, X1–X3, P1–P5 |
@@ -802,7 +850,7 @@ líder, la curación, la depuración—, y las secciones «Fase 10, … — hech
 sirve si la IA de ahora se queda (duda A1); los ganchos `al_recibir_dano()` y `tras_decidir_critico()` siguen
 valiendo; lo que cuenta turnos en `fin_de_turno()` se cuenta en segundos en `avanzar_tiempo()` (fase 9: ver
 «Convenciones»), con las duraciones de descripciones_habilidades.json en la sección 技能 de datos_atb.json; un
-escudo que dura usa `duracion_escudo()` / `escudo_ganado()` (商人 10 s, 重装骑士 15 s); un área, `duelos_alrededor()`;
+escudo que dura usa `duracion_escudo()` / `escudo_ganado()` (重装骑士 15 s); un área, `duelos_alrededor()`;
 las avanzadas se crean con `Jugador.evolucionar()` mientras no cambie el 转职 (duda S1); las del Asesino salen de
 su 突破 (`Jugador.asesino_evolucion`). Efectos de líder que faltan y qué gancho podrían usar (a decidir con cada
 clase): 前线装甲 (hecho: `defensa_para_companeros()`); 重装骑士 (hecho: `bono_dano_para_companeros()` y
@@ -810,8 +858,17 @@ clase): 前线装甲 (hecho: `defensa_para_companeros()`); 重装骑士 (hecho: 
 odio: `velocidad_de_la_clase()`, `odio_de_la_clase()`); 狂战士 (hecho: `ataque_del_propio_lider()` y
 `velocidad_del_propio_lider()`); 虎杖悠仁 (hecho: `critico_del_propio_lider()` y `dano_critico_del_propio_lider()`, con el
 tope de su pasiva en la clase);
-拳脚武师 (hecho: las capas de defensa rota en el `Enemigo`, puestas por `tras_golpe_del_equipo()`); 商人 (revivir pagando oro
-en 3 s: depende de las monedas y de cómo se revive).
+拳脚武师 (hecho: las capas de defensa rota en el `Enemigo`, puestas por `tras_golpe_del_equipo()`); 商人 (hecho: revivir pagando de
+la bolsa del equipo en 3 s, `CombateATB.revivir()` con sus cuatro ganchos).
+
+**2026-12-05 (regla del usuario): la suerte (幸运) y el oro extra (获得额外金币加成) solo cuentan los del líder**; los de los demás no
+valen para nada, y la poción de suerte, la beba quien la beba, le vale al líder. Hecho ya lo que pide el combate (el oro del 悬赏, con
+`CombateATB.oro_extra_del_equipo()`: el del líder aunque haya caído; sin líder, solo en las pruebas, el del primero). Para las fases
+12–13: la poción de suerte (al líder), las joyas y talentos con suerte u oro extra (solo cuentan en el líder), los sorteos de joyas
+y pociones (幸运调整权重() con la suerte del líder), todo 获得金币() (recompensas, eventos, cofres: el oro extra del líder), una sola
+bolsa para el equipo (las `monedas` de cada `Jugador` se juntan: con cuánto empieza la partida de un equipo), la pantalla (enseñar
+solo los del líder), qué pasa al acabar un combate con los caídos y el precio del 进阶 del 商人 en el 锻炼 (en eljuego.py, 30 G el 准进阶
+y luego 50 G el 进阶; ahora es una sola compra).
 
 Sigue pendiente de antes (irá en la fase que toque):
 - Del 转职: lo del entrenamiento (锻炼) que lleva a él —找突破, 能转职, 满级再升级 (condiciones secretas, tres
