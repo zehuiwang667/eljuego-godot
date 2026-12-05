@@ -39,6 +39,9 @@ var velocidad_del_enfriamiento: float = 0.0
 ## Segundos de juego que le quedan aturdida (眩晕): «冷却暂停，无法行动» (el 商人 nuevo del usuario, 2026-12-05): mientras
 ## dura, su enfriamiento no baja (CombateATB._paso()) y no está lista para actuar. 0 = no lo está.
 var segundos_aturdida: float = 0.0
+## El % que se le quitará al próximo enfriamiento que empiece (CombateATB._gastar_accion()): el 被动1 del 商人 cuando se cura a sí
+## mismo. 0 = nada.
+var recorte_del_proximo_enfriamiento: float = 0.0
 ## Lo que un enemigo decidió hacer y aún no ha podido (ver IAATB): una Enemigo.Casilla o SIN_JUGADA.
 var jugada_pendiente: int = SIN_JUGADA
 ## Solo los enemigos: el personaje al que va (lo sortea por odio cada vez que va a actuar; ver IAATB).

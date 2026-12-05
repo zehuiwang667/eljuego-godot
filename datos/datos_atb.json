@@ -279,7 +279,7 @@
 		{"函数": "ArtistaMarcial._rematar_solo", "zh": ">> 时间到了，身边没有敌人，连招结束，【连招】归0。", "es": ">> Se acaba el tiempo y no hay nadie a tu alcance: se acaba el combo y el【Combo】vuelve a 0.", "en": ">> Time's up and no one is in reach: the combo ends and【Combo】goes back to 0."},
 		{"函数": "ArtistaMarcial.textos_estado", "zh": "【连招】{拳脚武师_连招}/{拳脚武师_最多连招}(还剩{剩余秒数}秒)", "es": "【Combo】{拳脚武师_连招}/{拳脚武师_最多连招} (quedan {剩余秒数} s)", "en": "【Combo】{拳脚武师_连招}/{拳脚武师_最多连招} ({剩余秒数} s left)"},
 		{"函数": "TextoEstado.estados_enemigo", "zh": "队长效果:防御力-{上色(数值文字(降低), '防御')}%({层数}/{最多层数}层,还剩{剩余秒数}秒)", "es": "Efecto de líder: defensa -{上色(数值文字(降低), '防御')}% ({层数}/{最多层数} capas, quedan {剩余秒数} s)", "en": "Leader effect: defense -{上色(数值文字(降低), '防御')}% ({层数}/{最多层数} stacks, {剩余秒数} s left)"},
-		{"函数": "TextoEstado.estados_enemigo", "zh": "悬赏:受到的伤害+{上色(数值文字(悬赏加成), '伤害')}%,赏金{上色(数值文字(悬赏金币), '金币')}G", "es": "Recompensa: daño recibido +{上色(数值文字(悬赏加成), '伤害')}%, {上色(数值文字(悬赏金币), '金币')} G", "en": "Bounty: damage taken +{上色(数值文字(悬赏加成), '伤害')}%, {上色(数值文字(悬赏金币), '金币')} G"},
+		{"函数": "TextoEstado.estados_enemigo", "zh": "悬赏:受到的伤害+{上色(数值文字(悬赏加成), '伤害')}%", "es": "Recompensa: daño recibido +{上色(数值文字(悬赏加成), '伤害')}%", "en": "Bounty: damage taken +{上色(数值文字(悬赏加成), '伤害')}%"},
 		{"函数": "CombateATB._texto_aturdida", "zh": "眩晕(还剩{数值文字(剩余秒数)}秒)", "es": "Aturdido (quedan {数值文字(剩余秒数)} s)", "en": "Stunned ({数值文字(剩余秒数)} s left)"},
 		{"函数": "CombateATB._cobrar_recompensa", "zh": ">> 悬赏完成！", "es": ">> ¡Recompensa cobrada!", "en": ">> Bounty collected!"},
 		{"函数": "CombateATB._aturdir_por_recompensa (depuración)", "zh": ">> {技能}：{敌人名字}眩晕了{数值文字(秒数)}秒。", "es": ">> {技能}: {敌人名字文字()} queda aturdido {数值文字(秒数)} s.", "en": ">> {技能}: {敌人名字文字()} is stunned for {数值文字(秒数)} s."},

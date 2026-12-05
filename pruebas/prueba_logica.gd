@@ -3473,6 +3473,8 @@ class BancoATB extends RefCounted:
 	## Los avisos de depuración (CombateATB.depuracion), aparte del registro, y de quién es cada uno.
 	var depuraciones: Array[Dictionary] = []
 	var depuraciones_de: Array[Unidad] = []
+	## Cada aviso de vida de un personaje: [unidad, vida, si estaba en el campo, su enfriamiento] (lo que ve quien se entera).
+	var vidas: Array = []
 
 	func _init(habilidades: Array, esquinas: Array[Vector2i], esquina_guerrero: Vector2i = Vector2i(0, 2), empezar_ya: bool = true,
 			companeros: Array[Vector2i] = [], clase_zh: String = Jugador.CLASE_GUERRERO, clases_companeros: Array[String] = []) -> void:
@@ -3488,6 +3490,7 @@ class BancoATB extends RefCounted:
 		combate.unidad_revivida.connect(_al_revivir)
 		combate.combate_terminado.connect(_al_terminar)
 		combate.monedas_cambiadas.connect(_al_cambiar_monedas)
+		combate.vida_cambiada.connect(_al_cambiar_vida)
 		jugador = Jugador.crear(clase_zh)
 		guerrero = combate.anadir_personaje(jugador)
 		clase = guerrero.clase as Guerrero
@@ -3558,6 +3561,10 @@ class BancoATB extends RefCounted:
 
 	func _al_revivir(unidad: Unidad) -> void:
 		eventos.append("revive " + unidad.nombre_original())
+
+	func _al_cambiar_vida(unidad: Unidad, vida: float, _vida_max: float) -> void:
+		if unidad.es_personaje():
+			vidas.append([unidad, vida, unidad.esta_en_el_campo(), unidad.enfriamiento])
 
 	## Deja pasar `segundos` de juego (con el multiplicador a 1).
 	func esperar(segundos: float) -> void:
@@ -8706,11 +8713,11 @@ class GuerreroQueCura extends Guerrero:
 	func accion_disponible(_duelo: Duelo, accion: int) -> bool:
 		return not bloquear_cura or accion != Duelo.Accion.HABILIDAD_1
 
-	func usar_habilidad_con_companero(_duelo: Duelo, accion: int, companero: Duelo) -> bool:
+	func usar_habilidad_con_companero(duelo: Duelo, accion: int, companero: Duelo) -> bool:
 		if accion != Duelo.Accion.HABILIDAD_1:
 			return false
 		companero.jugador.vida += 10.0
-		companero.acortar_enfriamiento.call(50.0)
+		companero.acortar_enfriamiento.call(50.0, companero.jugador == duelo.jugador)
 		return true
 
 
@@ -8839,7 +8846,7 @@ func _probar_ganchos_del_mercader() -> void:
 			"también en lo que calcula del daño extra del 荆棘盾兵")
 	var de_estado := Idioma.unir(TextoEstado.estados_enemigo(e), " | ")
 	_igual([de_estado[Idioma.ZH], de_estado[Idioma.ES], de_estado[Idioma.EN]],
-			["悬赏:受到的伤害+20%,赏金25G", "Recompensa: daño recibido +20%, 25 G", "Bounty: damage taken +20%, 25 G"], "su estado")
+			["悬赏:受到的伤害+20%", "Recompensa: daño recibido +20%", "Bounty: damage taken +20%"], "su estado")
 	e.quitar_recompensa()
 	_cierto(not e.tiene_recompensa() and e.dano_recibido_de_mas() == 0.0 and e.recompensa_oro == 0.0, "se le quita")
 	_cierto(azar.sin_guion == 0 and azar.enteros.is_empty() and azar.reales.is_empty(), "悬赏: las tiradas justas")
@@ -8904,6 +8911,25 @@ func _probar_ganchos_del_mercader() -> void:
 	_igual(r.combate.monedas, 143, "el del otro, 12,5 → 12 (aunque haya caído el que lo puso)")
 	var en_ingles := r.leer(Idioma.EN)
 	_igual(en_ingles.slice(-2), [">> Bounty collected!", ">> You get 12 coins! (Coins: 143G)"] as Array[String], "en inglés")
+	# Muere por daño extra (devolver, estallidos): también paga.
+	var x := BancoATB.new([HABILIDADES_BASICAS, HABILIDADES_BASICAS], [Vector2i(1, 2), Vector2i(1, 3)] as Array[Vector2i], Vector2i(0, 2), false)
+	for enemigo in x.enemigos:
+		enemigo.velocidad = 5.0
+	x.arrancar()
+	x.combate.monedas = 0
+	x.jugador.extra_monedas = 0.0
+	x.combate.duelo_entre(x.guerrero, x.enemigos[0]).poner_recompensa.call(10.0, 0.0, 15.0)
+	x.enemigos[0].enemigo.vida = 1.0
+	x.combate.duelo_entre(x.guerrero, x.enemigos[0]).dano_extra_al_enemigo(50.0, false, Idioma.igual("·"))
+	x.esperar(0.05)
+	_igual(x.combate.monedas, 15, "muerto por daño extra, paga (15, sin oro extra)")
+	# El combate se acaba (perdido) con un enemigo aturdido y con 悬赏 que sigue en pie: se le quitan.
+	x.combate.duelo_entre(x.guerrero, x.enemigos[1]).poner_recompensa.call(10.0, 0.5, 15.0)
+	x.enemigos[1].aturdir(3.0)
+	x.jugador.vida = 0.0
+	x.esperar(0.05)
+	_cierto(x.combate.fase == CombateATB.Fase.TERMINADO and not x.enemigos[1].enemigo.tiene_recompensa()
+			and x.enemigos[1].segundos_aturdida == 0.0 and x.combate.monedas == 15, "al acabar el combate, sin 悬赏 ni aturdimiento (y sin pagar)")
 
 	# Con líder, el oro extra es el suyo (no el del primero), también si ha caído; y en una derrota, nada.
 	var l := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(1, 2)] as Array[Vector2i], Vector2i(0, 2), false, [Vector2i(0, 3)] as Array[Vector2i])
@@ -8968,6 +8994,7 @@ func _probar_companeros_del_mercader() -> void:
 	b.esperar(2.5)
 	_cierto(c.puede_actuar(cerca), "el de al lado, listo")
 	_cierto(c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, cerca) and cerca.enfriamiento == 0.0, "listo, sigue listo")
+	_cierto(not c.duelo_propio(cerca).acortar_enfriamiento.call(50.0, false), "y acortarlo no le quita nada (false)")
 	# Un caído no se puede elegir.
 	cerca.jugador.vida = 0.0
 	b.esperar(0.05)
@@ -9071,6 +9098,15 @@ func _probar_mercader() -> void:
 	b.azar.guion([1], [99.0])
 	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_2, d)
 	_cierto(d.enemigo.vida == 200.0 - 13.5 and d.enemigo.escudo < 500.0 and d.segundos_aturdida == 2.0, "con el escudo, aturde igual")
+	# Si ya estaba aturdido más tiempo, se queda el más largo y no sale su línea.
+	b.esperar(5.6)
+	d.aturdir(5.0)
+	b.leer(Idioma.ZH)
+	b.jugador.energia = 30.0
+	b.azar.guion([1], [99.0])
+	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_2, d)
+	_cierto(d.segundos_aturdida == 5.0 and not b.leer(Idioma.ZH).any(func(linea: String) -> bool: return linea.contains("被砸晕了")),
+			"ya aturdido 5 s: se queda en 5 y sin su línea")
 	_cierto(b.sin_tiradas_pendientes(), "商人: las tiradas justas")
 
 
@@ -9138,6 +9174,13 @@ func _probar_mercader_curar() -> void:
 	_igual(b.jugador.vida, 80.0, "le cura lo que le falta (30 + 56 → 80)")
 	_igual(b.guerrero.enfriamiento, 5.0 / 0.9 * 0.6875, "y su enfriamiento: 31,25 % menos")
 	_igual(b.leer(Idioma.ES), ["¡Usas【Seguro de Vida】contigo!"] as Array[String], "su línea")
+	# A uno listo, el 快速理赔 no le quita nada: sin su línea.
+	b.esperar(5.6)
+	b.leer_depuracion(Idioma.ZH)
+	b.jugador.energia = 25.0
+	guerrero.jugador.vida = guerrero.jugador.vida_maxima()
+	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_1, guerrero)
+	_igual(b.leer_depuracion(Idioma.ZH), [">> 人身保险：战士恢复了0点生命值！"] as Array[String], "a uno listo, sin la línea del 快速理赔")
 	# Sin energía, no.
 	b.esperar(5.6)
 	b.jugador.energia = 24.0
@@ -9178,7 +9221,13 @@ func _probar_mercader_recompensa() -> void:
 	c.ordenar(b.guerrero, Duelo.Accion.BASICO, d)
 	_igual(d.enemigo.vida, 200.0 - 13.5 * 1.1, "básico: 13,5 × 1,1")
 	_igual(d.segundos_aturdida, 0.1, "y lo aturde 0,1 s")
-	_igual(Idioma.unir(c.textos_estado_enemigo(d), " | ")[Idioma.ZH], "悬赏:受到的伤害+10%,赏金10G | 眩晕(还剩0.1秒)", "su estado")
+	_igual(Idioma.unir(c.textos_estado_enemigo(d), " | ")[Idioma.ZH], "悬赏:受到的伤害+10% | 眩晕(还剩0.1秒)", "su estado")
+	# 砸钱 al del 悬赏: el 被动2 (0,1 s) y el suyo (1 s) en el mismo golpe: se queda el más largo.
+	b.esperar(5.6)
+	b.jugador.energia = 30.0
+	b.azar.guion([1], [99.0])
+	c.ordenar(b.guerrero, Duelo.Accion.HABILIDAD_2, d)
+	_igual(d.segundos_aturdida, 1.0, "砸钱 al del 悬赏: se queda el más largo (1 s)")
 	# Al caer paga a la bolsa: sin líder, con el oro extra del primero (el 商人, 25 %): 10 × 1,25 = 12,5 → 12.
 	b.esperar(5.6)
 	d.enemigo.vida = 1.0
@@ -9260,6 +9309,12 @@ func _probar_mercader_revivir() -> void:
 	_igual(b.leer(Idioma.ZH).slice(-2), ["你倒下了……", ">> 队长效果：3秒内花50G可以复活战士。"] as Array[String], "sus líneas")
 	b.esperar(1.0)
 	_cierto(c.revivir(guerrero), "se paga")
+	var al_volver: Array = []
+	for aviso: Array in b.vidas:
+		if aviso[0] == guerrero and aviso[1] > 0.0:
+			al_volver = aviso
+	_cierto(not al_volver.is_empty() and al_volver[2] and al_volver[3] == 5.0,
+			"cuando avisa de su vida, ya está en el campo y con el enfriamiento entero")
 	_igual(c.monedas, 250, "300 − 50")
 	_cierto(b.eventos.has("monedas 250"), "avisa de la bolsa")
 	_cierto(guerrero.viva() and guerrero.esquina == Vector2i(0, 3), "vuelve a su casilla")
@@ -9286,10 +9341,11 @@ func _probar_mercader_revivir() -> void:
 	b.esperar(0.05)
 	_igual(c.revivibles()[0].precio if not c.revivibles().is_empty() else -1, 125, "3 caídas de antes: 50 + 75")
 	c.monedas = 124
-	_cierto(not c.revivir(artista) and c.monedas == 124 and c.revivibles().size() == 1, "sin oro bastante, no (y sigue esperando)")
+	_cierto(not c.revivir(artista) and c.monedas == 124 and c.revivibles().is_empty(), "sin oro bastante, no se ofrece ni se paga")
 	c.monedas = 300
 	b.esperar(1.0)
-	_cierto(c.revivir(artista), "con oro, sí")
+	_igual(c.revivibles().size(), 1, "si llega oro antes de los 3 s, sí se ofrece")
+	_cierto(c.revivir(artista), "y se paga")
 	_cierto(not marcial.en_combo() and c.ritmo_del_tiempo() == 1.0, "vuelve sin el combo y el tiempo, a su ritmo")
 	artista.jugador.vida = 0.0
 	b.esperar(0.05)
@@ -9346,6 +9402,79 @@ func _probar_mercader_revivir() -> void:
 	otro.personajes[2].jugador.vida = 0.0
 	otro.esperar(0.05)
 	_cierto(otro.combate.revivibles().is_empty(), "con otro líder (un 战士), nada")
+	# Sin oro bastante al caer: ni se ofrece ni se avisa.
+	var pobre := _banco_mercader([Vector2i(0, 3)], [Jugador.CLASE_GUERRERO], 0)
+	pobre.combate.monedas = 10
+	pobre.personajes[1].jugador.vida = 0.0
+	pobre.esperar(0.05)
+	_cierto(pobre.combate.revivibles().is_empty() and not pobre.leer(Idioma.ZH).any(func(linea: String) -> bool: return linea.contains("可以复活")),
+			"sin oro bastante al caer: ni se ofrece ni se avisa")
+	# Cae en el mismo paso en que se gana: no se ofrece (no se avisa).
+	var gana := _banco_mercader([Vector2i(0, 3)], [Jugador.CLASE_GUERRERO], 0)
+	gana.combate.monedas = 100
+	gana.personajes[1].jugador.vida = 0.0
+	gana.enemigos[0].enemigo.vida = 0.0
+	gana.esperar(0.05)
+	_cierto(gana.combate.victoria and not gana.leer(Idioma.ZH).any(func(linea: String) -> bool: return linea.contains("可以复活")),
+			"cae en el paso en que se gana: no se ofrece")
+	# El líder (el 商人, segundo del equipo) y un compañero caen en el mismo paso: no se apunta nada.
+	var juntos := BancoATB.new([HABILIDADES_BASICAS], [Vector2i(2, 2)] as Array[Vector2i], Vector2i(0, 2), false,
+			[Vector2i(0, 3), Vector2i(0, 4)] as Array[Vector2i], Jugador.CLASE_GUERRERO, [Jugador.CLASE_MERCADER, Jugador.CLASE_GUERRERO])
+	juntos.enemigos[0].velocidad = 5.0
+	juntos.combate.elegir_lider(juntos.personajes[1])
+	juntos.personajes[1].jugador.efecto_de_lider_desbloqueado = true
+	juntos.arrancar()
+	juntos.combate.monedas = 300
+	juntos.guerrero.jugador.vida = 0.0
+	juntos.personajes[1].jugador.vida = 0.0
+	juntos.esperar(0.05)
+	_cierto(juntos.combate.revivibles().is_empty(), "el líder y uno de antes en el equipo, en el mismo paso: nada")
+	# Revivido: el odio vuelve a empezar; no gasta la acción del líder; el precio, fijado al caer; el 重装骑士 vuelve en 防御形态 y el
+	# gagagugu a mitad de definitiva, con el tiempo a su ritmo.
+	var m := _banco_mercader([Vector2i(0, 3), Vector2i(2, 3), Vector2i(1, 2)],
+			[Jugador.CLASE_CABALLERO, Jugador.CLASE_GAGAGUGU, Jugador.CLASE_GUERRERO], 0)
+	m.combate.monedas = 500
+	var caballero := m.personajes[1]
+	var gaga := m.personajes[2]
+	m.azar.guion([1], [99.0])
+	m.combate.ordenar(m.personajes[3], Duelo.Accion.BASICO, m.enemigos[0])
+	var odio_con_golpe := m.combate.odio_de(m.personajes[3], m.enemigos[0])
+	m.azar.guion([1], [99.0])
+	m.combate.ordenar(m.guerrero, Duelo.Accion.BASICO, m.enemigos[0])
+	var enfriamiento_lider := m.guerrero.enfriamiento
+	(caballero.clase as CaballeroAcorazado).forma_actual = CaballeroAcorazado.FORMA_ATAQUE
+	caballero.jugador.vida = 0.0
+	m.esperar(0.05)
+	m.personajes[3].jugador.vida = 0.0
+	m.esperar(0.05)
+	var precios_m: Array[int] = []
+	for caida in m.combate.revivibles():
+		precios_m.append(caida.precio)
+	_igual(precios_m, [50, 75] as Array[int], "cada uno con su precio fijado al caer (el primero, 50, aunque cayera otro después)")
+	_cierto(m.combate.revivir(caballero) and m.combate.monedas == 450, "el primero, por 50")
+	_igual((caballero.clase as CaballeroAcorazado).forma_actual, CaballeroAcorazado.FORMA_DEFENSA, "el 重装骑士 vuelve en 防御形态")
+	_cierto(m.combate.revivir(m.personajes[3]), "el otro, por 75")
+	_cierto(m.combate.odio_de(m.personajes[3], m.enemigos[0]) < odio_con_golpe, "su odio vuelve a empezar (sin los golpes de antes)")
+	_igual(m.guerrero.enfriamiento, enfriamiento_lider - 0.1, "pagar no gasta la acción del líder (su enfriamiento sigue igual)")
+	var definitiva := gaga.clase as Gagagugu
+	gaga.jugador.energia = 100.0
+	m.esperar(1.0)
+	m.azar.guion([1], [99.0])
+	_cierto(m.combate.ordenar(gaga, Duelo.Accion.DEFINITIVA, m.enemigos[0]) and definitiva.definitiva_en_curso()
+			and m.combate.ritmo_del_tiempo() < 1.0, "el gagagugu empieza su definitiva (el tiempo, lento)")
+	gaga.jugador.vida = 0.0
+	m.esperar(0.05)
+	_cierto(m.combate.revivir(gaga) and gaga.viva() and not definitiva.definitiva_en_curso() and m.combate.ritmo_del_tiempo() == 1.0,
+			"el gagagugu, revivido a mitad de definitiva: sin ella y el tiempo a su ritmo")
+	# Si el combate se acaba (aquí, ganado) con alguno por revivir, ya no se puede.
+	var fin := _banco_mercader([Vector2i(0, 3)], [Jugador.CLASE_GUERRERO], 0)
+	fin.combate.monedas = 100
+	fin.personajes[1].jugador.vida = 0.0
+	fin.esperar(0.05)
+	fin.enemigos[0].enemigo.vida = 0.0
+	fin.esperar(0.05)
+	_cierto(fin.combate.fase == CombateATB.Fase.TERMINADO and fin.combate.victoria and fin.combate.revivibles().is_empty()
+			and not fin.combate.revivir(fin.personajes[1]), "al acabar el combate, ya no se puede revivir a nadie")
 
 
 ## Fase 10: combates enteros con el 商人 en equipos de 2–4 (clases al azar entre las diez): sin estados imposibles, y sale

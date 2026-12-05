@@ -138,10 +138,6 @@ var monedas: int = 0
 var _pasos: int = 0
 var _acumulado: float = 0.0
 var _derrota_forzada_lanzada: bool = false
-## El personaje cuya orden se está cumpliendo (ordenar()), y el % que le quitará a su enfriamiento cuando empiece al acabar la
-## acción (Duelo.acortar_enfriamiento sobre sí mismo: el 被动1 del 商人 cuando se cura a sí mismo).
-var _actuando: Unidad = null
-var _recorte_pendiente: float = 0.0
 ## Revivir (el efecto de líder del 商人): las caídas del equipo en este combate (全队阵亡次数), los compañeros caídos a los que
 ## aún se puede revivir y cuántas veces se ha revivido ya a cada personaje (Unidad → int).
 var _caidas_del_equipo: int = 0
@@ -520,27 +516,21 @@ func ordenar(personaje: Unidad, accion: int, objetivo: Unidad = null) -> bool:
 	if not puede_actuar(personaje) or not Duelo.Accion.values().has(accion):
 		return false
 	var hecha := false
-	_actuando = personaje
-	_recorte_pendiente = 0.0
 	if necesita_companero(personaje, accion):
 		# A un compañero en pie a su alcance, él incluido (el 技能1 del 商人).
 		if objetivo == null or not companeros_al_alcance(personaje).has(objetivo):
-			_actuando = null
 			return false
 		hecha = duelo_propio(personaje).usar_con_companero(accion, duelo_propio(objetivo))
 	else:
 		var duelo: Duelo
 		if necesita_objetivo(personaje, accion):
 			if objetivo == null or not enemigos.has(objetivo) or not objetivo.viva() or not campo.alcanza(personaje, objetivo):
-				_actuando = null
 				return false
 			var obligado := personaje.clase.enemigo_obligado(duelo_propio(personaje))
 			if obligado != null and objetivo.enemigo != obligado:
-				_actuando = null
 				return false
 			duelo = duelo_entre(personaje, objetivo)
 		elif objetivo != null:
-			_actuando = null
 			return false
 		else:
 			duelo = duelo_propio(personaje)
@@ -553,8 +543,8 @@ func ordenar(personaje: Unidad, accion: int, objetivo: Unidad = null) -> bool:
 			_tras_accion(personaje)
 		else:
 			_gastar_accion(personaje)
-	_actuando = null
-	_recorte_pendiente = 0.0
+	# Lo que se iba a quitar del enfriamiento que empieza (el 被动1 del 商人 sobre sí mismo) no pasa a otra acción.
+	personaje.recorte_del_proximo_enfriamiento = 0.0
 	estado_cambiado.emit()
 	return hecha
 
@@ -587,10 +577,10 @@ func mover_unidad(unidad: Unidad, destino: Vector2i) -> void:
 
 func _gastar_accion(unidad: Unidad) -> void:
 	unidad.empezar_enfriamiento()
-	if unidad == _actuando and _recorte_pendiente > 0.0:
+	if unidad.recorte_del_proximo_enfriamiento > 0.0:
 		# Lo que se quitó a sí mismo durante la acción (el 被动1 del 商人 al curarse): del enfriamiento que empieza ahora.
-		unidad.enfriamiento *= 1.0 - _recorte_pendiente / 100.0
-		_recorte_pendiente = 0.0
+		unidad.enfriamiento *= 1.0 - unidad.recorte_del_proximo_enfriamiento / 100.0
+		unidad.recorte_del_proximo_enfriamiento = 0.0
 	unidad_actuo.emit(unidad)
 	_responder_a_los_criticos()
 	_tras_accion(unidad)
@@ -653,7 +643,7 @@ func _tras_accion(actor: Unidad) -> void:
 		if unidad.es_personaje():
 			mensaje.emit(Idioma.formatear("你倒下了……"), unidad)
 			if not derrota:
-				_apuntar_caida(unidad, donde)
+				_apuntar_caida(unidad, donde, quedan)
 		elif not derrota:
 			if not quedan and unidad == ultimo_enemigo:
 				_decir_del_enemigo(unidad, "{敌人名字}倒下了！你赢下了这场战斗！")
@@ -776,6 +766,13 @@ func _terminar(ha_ganado: bool) -> void:
 		return
 	victoria = ha_ganado
 	fase = Fase.TERMINADO
+	# Con el combate acabado ya no se revive a nadie (efecto de líder del 商人), y lo que dura «hasta que muere o acaba el combate»
+	# se acaba: el 悬赏 y los aturdimientos.
+	_por_revivir.clear()
+	for unidad in personajes + enemigos:
+		unidad.segundos_aturdida = 0.0
+		if not unidad.es_personaje():
+			unidad.enemigo.quitar_recompensa()
 	for personaje in personajes:
 		Duelo.limpiar_estado(personaje.jugador, personaje.clase)
 		# Lo que el líder le daba a la velocidad (el del propio 狂战士 líder) se acaba con el combate, como su
@@ -915,7 +912,14 @@ func _cobrar_recompensa(unidad: Unidad) -> void:
 ## Para la pantalla: los compañeros caídos a los que aún se puede revivir pagando (el efecto de líder del 商人), en el orden en
 ## que cayeron, con lo que cuesta cada uno y los segundos que quedan.
 func revivibles() -> Array[Caida]:
-	return _por_revivir.duplicate()
+	var ofrecidas: Array[Caida] = []
+	if fase != Fase.EN_CURSO or not _lider_activo():
+		return ofrecidas
+	for caida in _por_revivir:
+		# Sin oro bastante no se ofrece (N16); si la bolsa sube antes de que se acaben sus segundos, sí.
+		if monedas >= caida.precio:
+			ofrecidas.append(caida)
+	return ofrecidas
 
 
 ## Revive a `personaje` pagando de la bolsa (efecto de líder: ClaseJugador.segundos_para_revivir()…). false, sin cambiar nada, si
@@ -937,13 +941,15 @@ func revivir(personaje: Unidad) -> bool:
 		return false
 	_por_revivir.erase(caida)
 	_revividas[personaje] = int(_revividas.get(personaje, 0)) + 1
-	monedas -= caida.precio
-	monedas_cambiadas.emit(monedas)
+	# Primero, todo en su sitio (en el campo, con el enfriamiento entero y el estado limpio); luego la vida, el oro y los avisos:
+	# quien se entere de algo (y dé una orden) ya lo ve como debe.
 	var jugador := personaje.jugador
-	Duelo.limpiar_estado(jugador, personaje.clase)
-	jugador.vida = jugador.vida_maxima() * lider.clase.vida_al_revivir(lider.jugador) / 100.0
 	campo.poner(personaje, esquina)
 	personaje.empezar_enfriamiento()
+	Duelo.limpiar_estado(jugador, personaje.clase)
+	jugador.vida = jugador.vida_maxima() * lider.clase.vida_al_revivir(lider.jugador) / 100.0
+	monedas -= caida.precio
+	monedas_cambiadas.emit(monedas)
 	mensaje.emit(Idioma.formatear(">> 队长效果：花了{上色(花费, '金币')}G，{队友}复活了！（当前持有金币: {上色(当前持有金币, '金币')}G）", {
 		"花费": caida.precio,
 		"队友": Idioma.nombre_tres(jugador.clase),
@@ -958,19 +964,22 @@ func revivir(personaje: Unidad) -> bool:
 ## Ha caído `personaje` (estaba en `casilla`): una caída más del equipo y, si el líder revive (ClaseJugador.segundos_para_revivir():
 ## el 商人) y puede con él (no es el propio líder ni lo ha revivido ya las veces que puede), se apunta para revivirlo, con el
 ## precio fijado ya, con las caídas del equipo de antes. Si es el líder, se acaban todas (su efecto se acaba al caer).
-func _apuntar_caida(personaje: Unidad, casilla: Vector2i) -> void:
+func _apuntar_caida(personaje: Unidad, casilla: Vector2i, quedan_enemigos: bool) -> void:
 	var caidas_de_antes := _caidas_del_equipo
 	_caidas_del_equipo += 1
 	if personaje == lider:
 		_por_revivir.clear()
 		return
-	if not _lider_activo():
+	# Con la misma acción se acaba el combate (ya no queda ningún enemigo en pie): ya no hay a quién revivir.
+	if not quedan_enemigos or not _lider_activo():
 		return
 	var segundos := lider.clase.segundos_para_revivir(lider.jugador)
 	if segundos <= 0.0 or int(_revividas.get(personaje, 0)) >= lider.clase.veces_que_revive_a_cada_uno(lider.jugador):
 		return
 	var precio := lider.clase.precio_de_revivir(lider.jugador, caidas_de_antes)
 	_por_revivir.append(Caida.new(personaje, casilla, segundos, precio))
+	if monedas < precio:
+		return
 	mensaje.emit(Idioma.formatear(">> 队长效果：{数值文字(秒数)}秒内花{上色(花费, '金币')}G可以复活{队友}。", {
 		"秒数": segundos,
 		"花费": precio,
@@ -1046,13 +1055,17 @@ func _aturdir_enemigo(segundos: float, posicion_enemigo: int) -> bool:
 
 
 ## Duelo.acortar_enfriamiento: le quita al personaje de `posicion` el `porcentaje` % de lo que le queda de enfriamiento (listo,
-## nada); si es el que está actuando, del enfriamiento que empieza al acabar su acción (el 被动1 del 商人 sobre sí mismo).
-func _acortar_enfriamiento_de(porcentaje: float, posicion: int) -> void:
+## nada); con `del_que_empieza` (el que está actuando: el 被动1 del 商人 sobre sí mismo), del enfriamiento que empieza al acabar su
+## acción (Unidad.recorte_del_proximo_enfriamiento). true si le quita algo.
+func _acortar_enfriamiento_de(porcentaje: float, del_que_empieza: bool, posicion: int) -> bool:
 	var personaje := personajes[posicion]
-	if personaje == _actuando:
-		_recorte_pendiente = porcentaje
-	elif personaje.enfriamiento > 0.0:
-		personaje.enfriamiento *= 1.0 - porcentaje / 100.0
+	if del_que_empieza:
+		personaje.recorte_del_proximo_enfriamiento = porcentaje
+		return true
+	if personaje.enfriamiento <= 0.0:
+		return false
+	personaje.enfriamiento *= 1.0 - porcentaje / 100.0
+	return true
 
 
 ## Duelo.poner_recompensa: el 悬赏 del personaje de `posicion` pasa al enemigo de `posicion_enemigo` (con `dano_de_mas` %,

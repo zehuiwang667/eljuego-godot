@@ -96,8 +96,8 @@ func _curar(duelo: Duelo, companero: Duelo) -> bool:
 	curado.vida += cura
 	duelo.depurar(">> {技能名(1)}：{队友}恢复了{上色(round(恢复量), '生命')}点生命值！", {"队友": nombre_curado, "恢复量": cura})
 	var recorte := jugador.valores_habilidad[V_PASIVA_1]
-	if jugador.pasiva_1_desbloqueada and recorte > 0.0 and companero.acortar_enfriamiento.is_valid():
-		companero.acortar_enfriamiento.call(recorte)
+	if jugador.pasiva_1_desbloqueada and recorte > 0.0 and companero.acortar_enfriamiento.is_valid() \
+			and companero.acortar_enfriamiento.call(recorte, curado == jugador):
 		duelo.depurar(">> {技能名(4)}：{队友}的冷却减少了{数值文字(比例)}%。", {"队友": nombre_curado, "比例": recorte})
 	return true
 

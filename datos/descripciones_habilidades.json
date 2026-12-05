@@ -570,7 +570,7 @@
    [
 	"Hace (40% del ataque) de daño a distancia y te da 15 de energía",
 	"Cura (15 + 10% de tu vida máxima) de vida a un compañero a tu alcance (también a ti). Gasta 25 de energía",
-	"Hace (50% del ataque) de daño a un enemigo a tu alcance y lo aturde 1 segundos (mientras está aturdido, su enfriamiento se para y no puede actuar). Gasta 30 de energía",
+	"Hace (50% del ataque) de daño a un enemigo a tu alcance y lo aturde 1 segundo (mientras está aturdido, su enfriamiento se para y no puede actuar). Gasta 30 de energía",
 	"Pone【Recompensa】a un enemigo a tu alcance hasta que muere. Con【Recompensa】recibe +10% de daño y, al morir, ganas 10 monedas. Si la vuelves a usar, se la quitas al de antes y se la pones al nuevo. Gasta 100 de energía",
 	"Al usar【Seguro de Vida】con un compañero (o contigo), le quita el 0% del enfriamiento que le queda",
 	"Cada vez que el enemigo con【Recompensa】recibe daño, queda aturdido 0 segundos",
@@ -626,7 +626,7 @@
    [
 	"Deals (40% of attack) ranged damage and gives you 15 energy",
 	"Heals (15 + 10% of your max HP) HP to an ally in range (or yourself). Costs 25 energy",
-	"Deals (50% of attack) damage to an enemy in range and stuns it for 1 seconds (while stunned, its cooldown stops and it can't act). Costs 30 energy",
+	"Deals (50% of attack) damage to an enemy in range and stuns it for 1 second (while stunned, its cooldown stops and it can't act). Costs 30 energy",
 	"Puts【Bounty】on an enemy in range until it dies. With【Bounty】it takes +10% damage and, when it dies, you get 10 coins. Using it again removes it from the previous target and puts it on the new one. Costs 100 energy",
 	"When you use【Life Insurance】on an ally (or yourself), it cuts 0% of their remaining cooldown",
 	"Each time the enemy with【Bounty】takes damage, it's stunned for 0 seconds",

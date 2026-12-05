@@ -61,9 +61,10 @@ var al_alcance: Callable
 ## Tiempo real: con qué pedirle a CombateATB que aturda al enemigo de este duelo (segundos → true si le cambia el aturdimiento;
 ## ver Unidad.aturdir()). Lo usa el 技能2 del 商人. Por turnos, vacío.
 var aturdir: Callable
-## Tiempo real: con qué pedirle a CombateATB que acorte el enfriamiento del personaje de este duelo un % de lo que le queda (si es
-## el que está actuando, el del enfriamiento que empieza al acabar su acción). Lo usa el 被动1 del 商人, en el duelo propio del
-## compañero al que cura. Por turnos, vacío.
+## Tiempo real: con qué pedirle a CombateATB que acorte el enfriamiento del personaje de este duelo un % de lo que le queda
+## (porcentaje, del_que_empieza → true si le quita algo; con del_que_empieza, el del enfriamiento que empieza al acabar su acción:
+## el que está actuando). Lo usa el 被动1 del 商人, en el duelo propio del compañero al que cura (a él mismo, del que empieza). Por
+## turnos, vacío.
 var acortar_enfriamiento: Callable
 ## Tiempo real: con qué pedirle a CombateATB que ponga el 悬赏 del personaje de este duelo en su enemigo (% de daño de más,
 ## segundos de aturdimiento por daño, oro), quitándoselo antes al enemigo que lo tuviera de este personaje (→ ese Enemigo, o
