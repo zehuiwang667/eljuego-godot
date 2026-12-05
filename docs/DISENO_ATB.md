@@ -470,6 +470,89 @@ O sea: la suerte (幸运) y el oro extra (获得额外金币加成) solo cuentan
 un 战士 de líder y un 商人 de compañero, aunque el 商人 tenga más, se usan los del 战士. La poción de suerte, la beba quien la
 beba, solo le vale al líder. (En eljuego.py había un solo personaje, así que es un cambio del usuario.)
 
+### 商人 en tiempo real (fase 10): dudas N1–N16, con las propuestas de Claude (2026-12-05; sin contestar)
+
+Las preguntas 1–4 (abajo) van aparte, con AskUserQuestion. Lo demás son propuestas: el usuario contesta solo las que cambie.
+
+- **N1. Stats**: los de eljuego.py (`商人()`: vida 80, ataque 45, defensa 45, acierto 85, crítico 5, daño crítico 150, suerte 3,
+  oro extra 25 %, 20 monedas), con **15 de energía por básico** (no 25); velocidad 90, movimiento 10, alcance 20, odio 110 (la
+  tabla). Lo nuevo (los 15, la tabla de niveles, los nombres) va a `datos_atb.json`; `datos_juego.json` no se toca.
+- **N2. Niveles 0–5**, con la regla del gagagugu (activas, en línea recta de X a Y; pasivas, 0 en el nivel 0 y de X a Y del 1
+  al 5): básico 40 / 48 / 56 / 64 / 72 / 80 %; 技能1 15 / 20 / 25 / 30 / 35 / 40 + 10 / 12 / 14 / 16 / 18 / 20 % de la vida
+  máxima del 商人; 技能2 50 / 60 / 70 / 80 / 90 / 100 % y 1 / 1,2 / 1,4 / 1,6 / 1,8 / 2 s; 大招 +10 / 12 / 14 / 16 / 18 / 20 % y
+  10 / 13 / 16 / 19 / 22 / 25 de oro; 被动1 0 / 25 / 31,25 / 37,5 / 43,75 / 50 %; 被动2 0 / 0,1 / 0,2 / 0,3 / 0,4 / 0,5 s. Fijos:
+  技能1 25 de energía, 技能2 30, 大招 100 (la energía llena, como las otras definitivas), 进阶被动 5 cada 3 s.
+- **N3. Básico «远程»**: a lo que tenga a su alcance 20 (dos casillas en línea o la diagonal de al lado); puede ser crítico; sus
+  15 de energía, solo si acierta (como todos los básicos); no pierde con la distancia (H12: no lo dice); y nada lo tapa: se
+  puede pegar por encima de otra unidad (C11; el campo ya lo hace así).
+- **N4. 技能1 = curar** («恢复» en el chino del JSON; «cura» / «heals»): 15~40 + 10~20 % de la vida máxima **del 商人**, sin
+  pasar de la del compañero; la sube el bono de curación del que la recibe (la pasiva 2 del 狂战士). A un compañero en pie a su
+  alcance (20) (a sí mismo: pregunta 4). No falla, no es crítico y no es un golpe (no sube el odio ni pone capas del 拳脚武师).
+  Gasta 25 de energía (sin ellos no se ofrece) y la acción. Se puede usar aunque el compañero tenga la vida llena (por el 被动1).
+  En el registro, la línea de usarla; lo curado, solo en depuración (como las curaciones del gagagugu, G8).
+- **N5. 被动1**: le quita al compañero que cura el 25~50 % de lo que le queda de enfriamiento en ese momento (4 s por delante,
+  con el 50 %, → 2 s); si ya está listo, nada. Solo con el 技能1. Sin línea propia en el registro (en depuración, sí).
+- **N6. 技能2**: golpe de 50~100 % a un enemigo a su alcance, que puede fallar y ser crítico; como los demás golpes con coste de
+  eljuego.py (刺客技能1()), necesita 30 de energía y **solo los gasta si acierta**. Si acierta (aunque su escudo pare el golpe
+  entero), lo aturde 1~2 s, con una línea en el registro; si falla, nada.
+- **N7. Aturdir (眩晕)**, un solo mecanismo en la `Unidad`, para los dos bandos (el 石拳 lo usará en la fase 11):
+  «冷却暂停，无法行动» = mientras dura, **su enfriamiento no baja y no puede hacer nada** (un enemigo no actúa; un personaje no
+  recibe órdenes: ni habilidades, ni pociones, ni moverse). Lo demás que cuenta segundos sigue (嗜血, el enfriamiento de 变硬,
+  las capas…). Es tiempo de juego fijo: no cambia con la velocidad (sí con el multiplicador y el tiempo lento, como todo). En
+  su estado, «眩晕(还剩X秒)». Cómo se juntan varios: pregunta 2. Esto cambia una propuesta mía del 石拳 (`ENEMIGOS.md`: «el
+  1,5 s que se suma al enfriamiento se ajusta con la velocidad»): parado, ya no se ajusta. Qué hace con las acciones de varios
+  toques de los personajes (gagagugu, 拳脚武师, 前线装甲), con la fase 11.
+- **N8. 大招 (悬赏)**: a un enemigo vivo a su alcance; no falla y no es un golpe (no hace daño, no sube el odio, no pone
+  capas); gasta los 100. Un 悬赏 por 商人: usarla en otro se lo quita al de antes; en el mismo, lo deja igual y gasta. Dura
+  hasta que muere el enemigo o acaba el combate. Mientras: **+10~20 % a todo el daño que le hacen los personajes** —golpes y
+  daño extra (devolver, estallidos), también el verdadero—, sumado al bono de daño de cada golpe (tope de siempre, 100 %); lo
+  ve también la IA de ahora (como la defensa rota). Estado del enemigo: «悬赏:受到的伤害+X%». Al morir, lo mate quien lo mate
+  (también con daño extra): el oro a la bolsa del equipo (N14), con el oro extra del líder (N15), redondeado como 获得金币(),
+  con una línea en el registro (es una recompensa, no un número de comprobación).
+- **N9. Si cae el 商人**, su 悬赏 **sigue** hasta que muere el enemigo, con todo (daño de más, 被动2 y oro): lo ganado no se
+  pierde (como las capas del 拳脚武师 líder). Sus números son los de sus niveles (no cambian en combate).
+- **N10. Enemigos que no mueren «normal»** (fase 11): caer cuenta como morir aunque luego reviva (惧): se cobra el oro y se va el
+  悬赏; el 恨 se parte en trozos sin 悬赏; a los 虚体 (影子怪, 怒, 哀) no se les puede elegir, así que no les llega. El jefe de
+  una derrota de guion no baja de 1: no paga.
+- **N11. 被动2**: cada vez que el enemigo con 悬赏 recibe daño de un personaje —cada golpe que acierta, aunque lo pare su
+  escudo; cada golpe de una definitiva de varios; el daño extra (devolver, estallidos)— se aturde 0,1~0,5 s (N7). Un golpe
+  fallado no. Sin línea en el registro (se ve en su estado; en depuración, sí).
+- **N12. 进阶被动** (+5 de energía cada 3 s): es la línea 7 de su fila del JSON (la que hoy es su 准进阶, «获得的金币+25%»). Cuenta
+  cada 3 s de juego desde que empieza la batalla (como la pasiva 2 del gagagugu), también enfriándose o aturdido; caído, no;
+  sin aviso (se ve en la barra). Cómo se consigue: pregunta 1.
+- **N13. Nombres** (zh / es / en): 技能1 **人身保险** (el viejo de su habilidad 2: «Seguro de Vida» / «Life Insurance»); 技能2
+  **砸钱** (el viejo de su habilidad 1: «Lluvia de Dinero» / «Make It Rain»); 大招 **悬赏令** («Se Busca» / «Wanted»; el efecto,
+  悬赏: «Recompensa» / «Bounty»); 被动1 **快速理赔** («Pago Exprés» / «Fast Payout»); 被动2 **赏金猎人** («Cazarrecompensas» /
+  «Bounty Hunter»). El básico y el 进阶被动, sin nombre, como en las demás. 贷款, 不限量供应 y 返点 desaparecen.
+- **N14. El oro en combate: una bolsa para todo el equipo** (eljuego.py tenía una, con un solo personaje; el PDF no da una a cada
+  uno): el del 悬赏 entra en ella y de ella se paga revivir. Hasta la partida (fase 13), el combate recibe la bolsa con la que
+  empieza y avisa cuando cambia; las `monedas` de cada personaje se juntarán en la fase 13 (y entonces, con cuánto empieza la
+  partida de un equipo).
+- **N15. Regla del líder**: ya, lo que pide el combate: el oro extra que se aplica es el del líder (el del 悬赏). **Si cae el
+  líder** en el combate, **siguen contando los suyos** (sigue siendo el líder; no es un efecto de líder que se apague). Sin líder
+  (solo en las pruebas), los del primero del equipo. La suerte aún no la usa nada. A las fases 12–13, anotado en el «Plan» de
+  `MIGRACION.md`: la poción de suerte (la beba quien la beba, al líder), joyas y talentos con suerte u oro extra (solo cuentan en
+  el líder), los sorteos (幸运调整权重() con la suerte del líder), todo 获得金币() (recompensas, eventos: el oro extra del líder)
+  y la pantalla (enseñar solo los del líder).
+- **N16. Efecto de líder (revivir pagando)**:
+  - durante **3 s de juego** tras caer un compañero (no el propio líder), si el líder 商人 sigue en pie y lo tiene desbloqueado,
+    se puede pagar de la bolsa del equipo (50 + caídas del equipo × 25) G (pregunta 3) para revivirlo con el 50 % de su vida
+    máxima; no gasta la acción del líder (aunque se esté enfriando o esté aturdido); cada compañero, como mucho 2 veces por
+    combate; sin oro bastante, no se ofrece; si caen dos, cada uno con sus 3 s; si cae el líder en esos 3 s, ya no;
+  - en la pantalla, un botón por cada uno («复活{队友}({X}G)», con los segundos que quedan); el tiempo no se para; si con una
+    caída ya no queda nadie en pie, se pierde en el acto;
+  - al caer, como hoy: sale del campo, se olvida su odio y se acaba lo que llevaba a medias (el combo del 拳脚武师, la definitiva
+    del gagagugu). Al revivir vuelve a la casilla donde cayó o, si está ocupada, a la libre más cercana; con la energía que
+    tenía; con su estado de clase limpio, como al empezar un combate (sin capas ni escudo; el 重装骑士, en 防御形态), pero sin lo
+    que cambia de un combate a otro (el crítico del gagagugu no baja); y con el enfriamiento entero, como al empezar la batalla.
+    Cuenta otra vez como en pie para todo (efectos de líder, odio). Una línea en el registro.
+- **IA de nivel 5** contra él: para la fase 11, como con las otras clases (la de ahora solo le ve el básico).
+
+Preguntas aparte (AskUserQuestion): **1.** cómo se consigue el 进阶被动 y qué pasa con el 准进阶 (oro +25 %, 30 G) y el 进阶
+(50 G: oro +25 %, suerte +7, calidades bajas ÷2) viejos; **2.** si los aturdimientos de un enemigo que se está enfriando se
+suman (la regla del 石拳) o se queda el más largo; **3.** si la caída que se revive cuenta en el precio (la primera, 75 G o
+50 G); **4.** si el 技能1 puede curarle a él.
+
 ### Reglas de combate que salen de las habilidades enemigas (respuestas del 2026-11-29 y del 2026-12-01)
 
 El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que vale para todo el combate:
