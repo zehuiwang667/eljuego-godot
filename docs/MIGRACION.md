@@ -230,13 +230,15 @@ res://
   - **Acciones sobre un compañero**: `ClaseJugador.accion_con_companero()` y `usar_habilidad_con_companero(duelo, accion, companero)`
     (el duelo propio del compañero), `Duelo.usar_con_companero()`, `CombateATB.companeros_al_alcance()` (en pie y a su alcance, él
     incluido), `necesita_companero()` y `ordenar()` con un personaje de objetivo. Callables nuevos del `Duelo`: `acortar_enfriamiento`
-    (un % de lo que le queda; si es el que está actuando, del enfriamiento que empieza al acabar la acción: `_actuando`,
-    `_recorte_pendiente`), `aturdir` (al enemigo del duelo) y `poner_recompensa` (quita el 悬赏 de ese personaje del enemigo que lo
-    tuviera y lo pone en el del duelo).
+    (porcentaje, del_que_empieza → si quitó algo: un % de lo que le queda o, al que está actuando, del enfriamiento que empieza al
+    acabar la acción, `Unidad.recorte_del_proximo_enfriamiento`), `aturdir` (al enemigo del duelo) y `poner_recompensa` (quita el 悬赏
+    de ese personaje del enemigo que lo tuviera y lo pone en el del duelo).
   - **Revivir** (efecto de líder): ganchos `segundos_para_revivir()`, `precio_de_revivir(caídas de antes)`, `vida_al_revivir()` y
-    `veces_que_revive_a_cada_uno()`; `CombateATB` apunta cada caída de un compañero del líder (`Caida`, con el precio fijado al caer y
-    los segundos que quedan; `revivibles()`), y `revivir()` paga de la bolsa y lo vuelve a poner (`Campo.esquina_libre_cercana()`),
-    con `Duelo.limpiar_estado()` (no `al_empezar_el_combate()`), el enfriamiento entero y la señal `unidad_revivida`.
+    `veces_que_revive_a_cada_uno()`; `CombateATB` apunta cada caída de un compañero del líder mientras quedan enemigos (`Caida`, con el
+    precio fijado al caer y los segundos que quedan); `revivibles()` da las que se pueden pagar ahora (sin oro bastante no se ofrecen);
+    `revivir()` paga de la bolsa y lo vuelve a poner (`Campo.esquina_libre_cercana()`), primero en el campo y con el enfriamiento
+    entero, luego con `Duelo.limpiar_estado()` (no `al_empezar_el_combate()`), la vida, el oro y la señal `unidad_revivida`. Al acabar
+    el combate no queda nada por revivir y se quitan el 悬赏 y los aturdimientos.
   - **Datos de una clase que cambia lo de eljuego.py** (datos_atb.json): `初始数值改动` (encima de 职业初始数值: el básico del 商人 da 15),
     `技能等级` (su tabla de niveles, en vez de 等级表_X / 技能位置_X) y `技能名字` (sus nombres, en vez de 技能名字表; las traducciones
     nuevas, en `名字`). `Jugador.pasiva_avanzada_comprada`: el 进阶 del 商人, que se compra (商人进阶被动解锁 de eljuego.py).
@@ -1958,6 +1960,64 @@ Decisiones mías, para que el usuario las corrija:
 
 Partes (un commit cada una): (1) datos, código compartido sin revivir, `Jugador` y diferencial; (2) la clase y sus pruebas;
 (3) revivir y sus pruebas; (4) escena, piloto, combates simulados y captura; (5) arreglos de la revisión; (6) docs.
+
+## Fase 10, 商人 — hecho (2026-12-05)
+
+Los 5 puntos de la estructura, tal cual (el usuario la aprobó sin cambios: «Sí, adelante»), en cuatro commits (c8e662a, bb43c95,
+bc794d5, 1919e8d) más el de la revisión (52bb553) y los docs. Sus respuestas están en `DISENO_ATB.md`, «商人 en tiempo real (fase 10)»: aceptó la
+lista N1–N16 y contestó las cuatro preguntas, las cuatro distintas de la recomendada (sin 准进阶: su 进阶 se compra una vez; aturdir,
+el más largo; revivir, solo las caídas de antes; el 技能1 también a sí mismo, con el 被动1). **Con él se acaba la fase 10.** Lo que se
+ve en el código no se repite aquí; las decisiones que no venían escritas:
+
+- **Es el 商人 nuevo del usuario**, otra clase que la de eljuego.py (de este solo quedan los stats de `商人()`): solo en tiempo real; no
+  está en `escena_prueba` ni en la diferencial (que sigue comparando lo compartido). La energía del básico va en `初始数值改动`, la tabla
+  de niveles en `技能等级` y los nombres en `技能名字` / `名字` de datos_atb.json: datos_juego.json no se toca.
+- **Aturdir** vive en la `Unidad`, para los dos bandos: «冷却暂停» = el enfriamiento no baja mientras dura (tiempo fijo de juego: no
+  cambia con la velocidad) y no está lista; varios no se suman (el más largo). El 石拳 de la fase 11 lo usará igual (H38 cambiada).
+- **El 悬赏** vive en el `Enemigo` y lo pone `CombateATB` (`Duelo.poner_recompensa`), que antes quita el del mismo 商人; el % va al bono
+  de cada golpe y del daño extra (tope de siempre) y lo ve la IA de ahora; cada daño que le llega (un golpe que acierta, aunque lo pare
+  su escudo, o daño extra) lo aturde si lleva la pasiva 2; al caer, salvo en una derrota, paga a la bolsa con el oro extra del líder y
+  la línea de 获得金币() del original, como del 商人 que lo puso; si cae el 商人, sigue.
+- **La bolsa del equipo** (`CombateATB.monedas`) la pone quien crea el combate: la escena, la suma de las monedas de los personajes o
+  `--monedas`; los combates simulados, 200.
+- **Acciones sobre un compañero**: el 技能1 se ordena con un personaje (él incluido) a su alcance; el 被动1 le corta al compañero lo que
+  le queda en el acto o, a él mismo, el enfriamiento que empieza al acabar la acción.
+- **Revivir**: cada caída de un compañero del líder (efecto activo, menos de 2 revividas) se apunta con su precio fijado al caer y 3 s
+  de juego; dos a la vez, el primero del equipo cuenta antes; se paga con `CombateATB.revivir()` (la escena, un botón; el piloto,
+  siempre que puede); vuelve a su casilla o a la libre más cercana (menos pasos; a igualdad, más a la izquierda y luego más arriba),
+  con el 50 % de la vida, la energía que tenía, su estado de clase limpio (`Duelo.limpiar_estado()`, sin `al_empezar_el_combate()`) y
+  el enfriamiento entero. Si cae el líder, se acaban; si con una caída no queda nadie en pie, se pierde en el acto.
+- **Avisos**: lo curado, el enfriamiento quitado por el 被动1 y el aturdimiento del 被动2, solo en depuración; usar el 技能1, el
+  aturdimiento del 技能2, el 悬赏 (ponerlo, pasarlo, cobrarlo) y revivir (se puede, se paga), en el registro.
+- **Las pruebas de combates simulados toman listas fijas de clases**: con `--solo` no corre la sección del Registro, que da de alta la
+  clase de prueba de los mods, y los combates del 商人 tomaban `Registro.clases()`: en la pasada entera cogían esa clase y un SCRIPT
+  ERROR cortaba la sección dando «TODO BIEN». Arreglado antes del commit; mirar siempre que no haya SCRIPT ERROR.
+- **Revisión** (un revisor de encargo acotado sobre f5d4be8..1919e8d: fallos, seguridad del código compartido, fidelidad y las pruebas,
+  con los números a mano recalculados, todos bien): nada de gravedad alta ni media; nueve de gravedad baja, todos arreglados o
+  cubiertos en el commit de la revisión. Una caída en el paso que gana el combate ya no ofrece revivir y al acabar el combate no queda
+  nada por revivir; `revivir()` pone al personaje en el campo y con su enfriamiento antes de cualquier aviso; al acabar el combate se
+  quitan el 悬赏 y los aturdimientos («hasta que muere o acaba el combate»); el estado del enemigo dice solo «悬赏:受到的伤害+X%», como
+  se aprobó (el oro que enseñaba no era el que se cobra); sin oro bastante no se ofrece revivir (N16; si llega oro en esos 3 s, sí); la
+  línea del 快速理赔 sale solo si quita algo (`Duelo.acortar_enfriamiento` devuelve si quitó); el recorte sobre sí mismo va en la
+  `Unidad` (`recorte_del_proximo_enfriamiento`: un campo del combate lo podía borrar una orden dada desde una señal en mitad de la
+  acción); «1 segundo» / «1 second» en las descripciones; y pruebas para lo que faltaba (la muerte por daño extra, el odio, el
+  enfriamiento del líder que paga, el 重装骑士 y el gagagugu revividos, el precio fijado al caer, el líder y un compañero en el mismo
+  paso, 砸钱 con un aturdimiento más largo ya puesto y con el 被动2 en el mismo golpe).
+- **Verificación**: `prueba_logica` 27.927 comprobaciones tras la revisión, sin `SCRIPT ERROR` (secciones «商人: …», «Tiempo real:
+  aturdir, el 悬赏 en el enemigo y la bolsa del equipo», «… acciones sobre un compañero …» y «… combates enteros con el 商人 en el
+  equipo»), con los números a mano: el básico 45 × 40 % × 0,75 = 13,5; 砸钱 16,875 y, a nivel 5 y crítico, 50,625; 人身保险 15 + 10 %
+  de 80 = 23, a nivel 5, 56, y con el bono del 狂战士, 28,75; el 快速理赔 4 → 2 s y, sobre sí mismo, 5 / 0,9 × 0,6875; el 悬赏 13,5 ×
+  1,1 y 30 × 0,75 × 1,2 = 27 (45 con el tope); el oro 25 × 1,25 = 31,25 → 31 y 10 × 1,25 = 12,5 → 12 (redondeo de Python); revivir
+  50 / 75 / 125. Vistas en rojo: lo compartido (60 fallos), revivir (21), al acabar el combate (1) y el orden de `revivir()` (1). 120
+  combates simulados con el 商人 en equipos de 2–4, sin estados imposibles (砸钱 105, aturdidos 77, 人身保险 150 —95 a sí mismo—,
+  快速理赔 69, 悬赏令 19 y cobrados 12, revividos 11; de líder con su efecto en 31 combates), y «misma semilla, mismo combate» con
+  aturdimientos y una revivida (×1 en pasos de 1/60 s y ×3 en pasos de 1 s). Diferencial sin ninguna diferencia: semilla 20 × 3.000
+  tras la parte 1 (5.361.874 valores), semilla 21 × 3.000 sobre 1919e8d (5.625.613) y semilla 22 × 3.000 tras la revisión
+  (5.396.778). `--auto` con el 商人 de líder (semillas 1–5 del capítulo 2, sin errores: cura, pone el 悬赏 y cobra su oro) y captura
+  con `--captura`, sin errores.
+- **Pendiente, para la fase que toque**: la IA nueva (fase 11) tendrá que saber del 商人 (su cura, su 悬赏, aturdir), aturdir con el
+  石拳 y qué le pasa a un personaje aturdido en mitad de una acción de varios toques (gagagugu, 拳脚武师, 前线装甲); la regla del líder,
+  la bolsa de la partida, los caídos al acabar el combate y el precio del 进阶 del 商人, en las fases 12–13 (ver «Plan»).
 
 ## Forma de trabajar (desde el 2026-11-20)
 
