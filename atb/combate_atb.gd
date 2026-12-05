@@ -142,6 +142,11 @@ var _derrota_forzada_lanzada: bool = false
 ## acción (Duelo.acortar_enfriamiento sobre sí mismo: el 被动1 del 商人 cuando se cura a sí mismo).
 var _actuando: Unidad = null
 var _recorte_pendiente: float = 0.0
+## Revivir (el efecto de líder del 商人): las caídas del equipo en este combate (全队阵亡次数), los compañeros caídos a los que
+## aún se puede revivir y cuántas veces se ha revivido ya a cada personaje (Unidad → int).
+var _caidas_del_equipo: int = 0
+var _por_revivir: Array[Caida] = []
+var _revividas: Dictionary = {}
 ## Los críticos de los compañeros del líder en la acción de ahora, [posición del personaje, posición del
 ## enemigo], para que el líder responda cuando acabe (ClaseJugador.tras_critico_de_companero()).
 var _criticos_de_companeros: Array[Array] = []
@@ -370,6 +375,11 @@ func _paso() -> void:
 			enemigo.segundos_defensa_rota = _menos_un_paso(enemigo.segundos_defensa_rota)
 			if enemigo.segundos_defensa_rota == 0.0:
 				enemigo.quitar_defensa_rota()
+	# Los segundos que quedan para revivir a cada compañero caído (efecto de líder del 商人); se acaban sin aviso.
+	for caida in _por_revivir.duplicate():
+		caida.segundos = _menos_un_paso(caida.segundos)
+		if caida.segundos == 0.0:
+			_por_revivir.erase(caida)
 	# Lo que dura segundos en las clases de los personajes (escudos, habilidades, enfriamientos de pasivas). Una acción de
 	# varios toques que se acaba sola (la definitiva del gagagugu) puede acabar aquí el combate (Duelo.gastar_la_accion):
 	# entonces ya no se le cuenta tiempo a nadie más.
@@ -633,6 +643,7 @@ func _tras_accion(actor: Unidad) -> void:
 	for unidad in personajes + enemigos:
 		if not unidad.esta_en_el_campo() or unidad.viva():
 			continue
+		var donde := unidad.esquina
 		campo.quitar(unidad)
 		odio.quitar(unidad)
 		unidad.enfriamiento = 0.0
@@ -641,6 +652,8 @@ func _tras_accion(actor: Unidad) -> void:
 		unidad.objetivo = null
 		if unidad.es_personaje():
 			mensaje.emit(Idioma.formatear("你倒下了……"), unidad)
+			if not derrota:
+				_apuntar_caida(unidad, donde)
 		elif not derrota:
 			if not quedan and unidad == ultimo_enemigo:
 				_decir_del_enemigo(unidad, "{敌人名字}倒下了！你赢下了这场战斗！")
@@ -902,13 +915,67 @@ func _cobrar_recompensa(unidad: Unidad) -> void:
 ## Para la pantalla: los compañeros caídos a los que aún se puede revivir pagando (el efecto de líder del 商人), en el orden en
 ## que cayeron, con lo que cuesta cada uno y los segundos que quedan.
 func revivibles() -> Array[Caida]:
-	return []
+	return _por_revivir.duplicate()
 
 
 ## Revive a `personaje` pagando de la bolsa (efecto de líder: ClaseJugador.segundos_para_revivir()…). false, sin cambiar nada, si
-## no se puede (no está entre los revivibles, no hay oro bastante, el líder ya no está en pie…).
-func revivir(_personaje: Unidad) -> bool:
-	return false
+## no se puede (no está entre los revivibles, no hay oro bastante, el líder ya no está en pie…). Vuelve a la casilla donde cayó
+## o a la libre más cercana, con el % de su vida máxima que dé el líder, la energía que tenía, su estado de clase limpio (como
+## al empezar un combate, pero sin lo que cambia de un combate a otro: ClaseJugador.al_empezar_el_combate()) y el enfriamiento
+## entero. No gasta la acción del líder.
+func revivir(personaje: Unidad) -> bool:
+	if fase != Fase.EN_CURSO or not _lider_activo():
+		return false
+	var caida: Caida = null
+	for una in _por_revivir:
+		if una.personaje == personaje:
+			caida = una
+	if caida == null or monedas < caida.precio:
+		return false
+	var esquina := campo.esquina_libre_cercana(personaje, caida.casilla)
+	if esquina == Unidad.FUERA:
+		return false
+	_por_revivir.erase(caida)
+	_revividas[personaje] = int(_revividas.get(personaje, 0)) + 1
+	monedas -= caida.precio
+	monedas_cambiadas.emit(monedas)
+	var jugador := personaje.jugador
+	Duelo.limpiar_estado(jugador, personaje.clase)
+	jugador.vida = jugador.vida_maxima() * lider.clase.vida_al_revivir(lider.jugador) / 100.0
+	campo.poner(personaje, esquina)
+	personaje.empezar_enfriamiento()
+	mensaje.emit(Idioma.formatear(">> 队长效果：花了{上色(花费, '金币')}G，{队友}复活了！（当前持有金币: {上色(当前持有金币, '金币')}G）", {
+		"花费": caida.precio,
+		"队友": Idioma.nombre_tres(jugador.clase),
+		"当前持有金币": monedas,
+	}), lider)
+	unidad_revivida.emit(personaje)
+	_repartir_efecto_de_lider()
+	estado_cambiado.emit()
+	return true
+
+
+## Ha caído `personaje` (estaba en `casilla`): una caída más del equipo y, si el líder revive (ClaseJugador.segundos_para_revivir():
+## el 商人) y puede con él (no es el propio líder ni lo ha revivido ya las veces que puede), se apunta para revivirlo, con el
+## precio fijado ya, con las caídas del equipo de antes. Si es el líder, se acaban todas (su efecto se acaba al caer).
+func _apuntar_caida(personaje: Unidad, casilla: Vector2i) -> void:
+	var caidas_de_antes := _caidas_del_equipo
+	_caidas_del_equipo += 1
+	if personaje == lider:
+		_por_revivir.clear()
+		return
+	if not _lider_activo():
+		return
+	var segundos := lider.clase.segundos_para_revivir(lider.jugador)
+	if segundos <= 0.0 or int(_revividas.get(personaje, 0)) >= lider.clase.veces_que_revive_a_cada_uno(lider.jugador):
+		return
+	var precio := lider.clase.precio_de_revivir(lider.jugador, caidas_de_antes)
+	_por_revivir.append(Caida.new(personaje, casilla, segundos, precio))
+	mensaje.emit(Idioma.formatear(">> 队长效果：{数值文字(秒数)}秒内花{上色(花费, '金币')}G可以复活{队友}。", {
+		"秒数": segundos,
+		"花费": precio,
+		"队友": Idioma.nombre_tres(personaje.jugador.clase),
+	}), lider)
 
 
 ## La unidad del equipo de `jugador` (null si no es de este combate).

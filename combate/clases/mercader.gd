@@ -21,6 +21,7 @@ extends ClaseJugador
 ##     CombateATB). Sigue aunque caiga él, como el resto del 悬赏.
 ##   · Pasiva avanzada (进阶被动): si está comprada (Jugador.pasiva_avanzada_comprada; no hay 准进阶), cada 进阶被动间隔秒数 de
 ##     juego desde que empieza la batalla, 进阶被动获得能量 de energía, también enfriándose o aturdido.
+##   · Efecto de líder: revivir pagando a un compañero que acaba de caer (los ganchos de abajo; lo hace CombateATB.revivir()).
 ##   · IA enemiga de nivel 5: nada propio (fase 11); la de ahora solo le ve el básico.
 
 ## Posiciones de valores_habilidad (技能位置 de su fila de 技能等级 en datos_atb.json).
@@ -151,6 +152,29 @@ func avanzar_tiempo(duelo: Duelo, segundos: float) -> void:
 		return
 	segundos_avanzada = 0.0
 	jugador.energia += _dato(&"进阶被动获得能量")
+
+
+# ---------------------------------------------------------------------------------------------
+# Efecto de líder (DISENO_ATB.md y respuestas del 2026-12-05, N16 y pregunta 3): hasta 3 s después de caer un compañero se puede
+# pagar de la bolsa del equipo (50 + caídas del equipo de antes × 25) G para revivirlo con el 50 % de su vida; sin enfriamiento;
+# cada compañero, como mucho 2 veces por combate. Lo hace CombateATB (revivir()) con estos números de 队长效果.
+# ---------------------------------------------------------------------------------------------
+
+func segundos_para_revivir(_jugador: Jugador) -> float:
+	return dato_de_lider(Jugador.CLASE_MERCADER, "复活秒数")
+
+
+func precio_de_revivir(_jugador: Jugador, caidas_de_antes: int) -> int:
+	return roundi(dato_de_lider(Jugador.CLASE_MERCADER, "复活基础花费")
+			+ caidas_de_antes * dato_de_lider(Jugador.CLASE_MERCADER, "每次阵亡加价"))
+
+
+func vida_al_revivir(_jugador: Jugador) -> float:
+	return dato_de_lider(Jugador.CLASE_MERCADER, "复活生命值比例")
+
+
+func veces_que_revive_a_cada_uno(_jugador: Jugador) -> int:
+	return roundi(dato_de_lider(Jugador.CLASE_MERCADER, "每人最多复活次数"))
 
 
 ## Un número de su fila de 技能 en datos_atb.json.

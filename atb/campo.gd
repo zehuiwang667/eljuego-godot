@@ -199,6 +199,26 @@ func _alcanzaria(unidad: Unidad, esquina: Vector2i, objetivo: Unidad) -> bool:
 # Colocación
 # ---------------------------------------------------------------------------------------------
 
+## Donde poner a `unidad`, que no está en el campo, lo más cerca posible de `desde`: allí si cabe; si no, la esquina libre con
+## menos pasos de 4 direcciones hasta `desde`; a igualdad, la de más a la izquierda y luego la de más arriba. Unidad.FUERA si no
+## cabe en ninguna. (Lo usa revivir a un personaje caído: vuelve a la casilla donde cayó.)
+func esquina_libre_cercana(unidad: Unidad, desde: Vector2i) -> Vector2i:
+	if cabe(unidad, desde):
+		return desde
+	var mejor := Unidad.FUERA
+	var menor := -1
+	for x in columnas:
+		for y in filas:
+			var esquina := Vector2i(x, y)
+			if not cabe(unidad, esquina):
+				continue
+			var pasos := distancia_entre(esquina, unidad.tamano, desde, unidad.tamano)
+			if menor == -1 or pasos < menor:
+				menor = pasos
+				mejor = esquina
+	return mejor
+
+
 ## Las esquinas donde `unidad` cabe con todas sus casillas en `columnas_permitidas`, fila a fila.
 func esquinas_libres(unidad: Unidad, columnas_permitidas: Array) -> Array[Vector2i]:
 	var libres: Array[Vector2i] = []

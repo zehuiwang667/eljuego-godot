@@ -243,6 +243,7 @@ func _ready() -> void:
 		_probar_mercader_curar,
 		_probar_mercader_recompensa,
 		_probar_mercader_avanzada,
+		_probar_mercader_revivir,
 	]
 	for seccion in secciones:
 		if solo.is_empty() or solo.any(func(texto: String) -> bool: return seccion.get_method().contains(texto)):
@@ -9205,4 +9206,115 @@ func _probar_mercader_avanzada() -> void:
 	caido.jugador.vida = 0.0
 	caido.esperar(3.0)
 	_igual(caido.jugador.energia, 0.0, "caído, no le da energía")
+
+## Fase 10: el efecto de líder del 商人 (revivir pagando de la bolsa del equipo durante 3 s tras caer un compañero).
+func _probar_mercader_revivir() -> void:
+	_empezar("商人: efecto de líder (revivir pagando)")
+	# El 商人 de líder en (0, 2); el 战士 en (0, 3) y el 拳脚武师 en (0, 1).
+	var b := _banco_mercader([Vector2i(0, 3), Vector2i(0, 1)], [Jugador.CLASE_GUERRERO, Jugador.CLASE_ARTISTA_MARCIAL], 0)
+	var c := b.combate
+	var guerrero := b.personajes[1]
+	var artista := b.personajes[2]
+	c.monedas = 300
+	# Cae el 战士: 3 s para pagar 50 (ninguna caída de antes).
+	guerrero.jugador.energia = 40.0
+	guerrero.clase.limpiar_estado()
+	(guerrero.clase as Guerrero).capas = 2
+	guerrero.jugador.vida = 0.0
+	b.esperar(0.05)
+	var caidas := c.revivibles()
+	_igual(caidas.size(), 1, "al caer el 战士, se le puede revivir")
+	if caidas.size() == 1:
+		_cierto(caidas[0].personaje == guerrero and caidas[0].precio == 50, "por 50 G (ninguna caída de antes)")
+		_igual(caidas[0].segundos, 3.0, "durante 3 s")
+	_cierto(not b.quienes().is_empty() and b.quienes().back() == 0, "la del líder")
+	_igual(b.leer(Idioma.ZH).slice(-2), ["你倒下了……", ">> 队长效果：3秒内花50G可以复活战士。"] as Array[String], "sus líneas")
+	b.esperar(1.0)
+	_cierto(c.revivir(guerrero), "se paga")
+	_igual(c.monedas, 250, "300 − 50")
+	_cierto(b.eventos.has("monedas 250"), "avisa de la bolsa")
+	_cierto(guerrero.viva() and guerrero.esquina == Vector2i(0, 3), "vuelve a su casilla")
+	_igual(guerrero.jugador.vida, guerrero.jugador.vida_maxima() * 0.5, "con la mitad de su vida")
+	_igual(guerrero.jugador.energia, 40.0, "con la energía que tenía")
+	_igual(guerrero.enfriamiento, 5.0, "con el enfriamiento entero")
+	_igual((guerrero.clase as Guerrero).capas, 0, "con su estado limpio")
+	_cierto(c.revivibles().is_empty(), "ya no se le puede revivir")
+	_igual(b.leer(Idioma.ES), [">> Efecto de líder: ¡pagas 50 G y Guerrero revive! (Monedas: 250G)"] as Array[String], "su línea")
+	_cierto(b.eventos.has("revive 战士"), "avisa de que vuelve")
+	# Vuelve a caer: 75 (una caída de antes); a la tercera, ya no (como mucho dos veces cada uno).
+	guerrero.jugador.vida = 0.0
+	b.esperar(0.05)
+	_igual(c.revivibles()[0].precio if not c.revivibles().is_empty() else -1, 75, "la segunda vez, 50 + 25")
+	_cierto(c.revivir(guerrero) and c.monedas == 175, "250 − 75")
+	guerrero.jugador.vida = 0.0
+	b.esperar(0.05)
+	_cierto(c.revivibles().is_empty(), "a la tercera, no: dos veces como mucho")
+	# El 拳脚武师 a mitad de combo: cae con 2 capas; 3 caídas de antes: 125. Sin oro bastante, no; a los 3 s se acaba.
+	var marcial := artista.clase as ArtistaMarcial
+	marcial.capas_combo = 2
+	marcial.segundos_combo = 1.5
+	artista.jugador.vida = 0.0
+	b.esperar(0.05)
+	_igual(c.revivibles()[0].precio if not c.revivibles().is_empty() else -1, 125, "3 caídas de antes: 50 + 75")
+	c.monedas = 124
+	_cierto(not c.revivir(artista) and c.monedas == 124 and c.revivibles().size() == 1, "sin oro bastante, no (y sigue esperando)")
+	c.monedas = 300
+	b.esperar(1.0)
+	_cierto(c.revivir(artista), "con oro, sí")
+	_cierto(not marcial.en_combo() and c.ritmo_del_tiempo() == 1.0, "vuelve sin el combo y el tiempo, a su ritmo")
+	artista.jugador.vida = 0.0
+	b.esperar(0.05)
+	b.esperar(2.95)
+	_igual(c.revivibles().size(), 1, "a los 2,95 s, aún se puede")
+	b.esperar(0.05)
+	_cierto(c.revivibles().is_empty() and not c.revivir(artista), "a los 3 s, ya no")
+
+	# Su casilla, ocupada: a la libre más cercana (a igualdad, la de más a la izquierda y luego la de más arriba).
+	var o := _banco_mercader([Vector2i(0, 3)], [Jugador.CLASE_GUERRERO], 0)
+	o.combate.monedas = 100
+	var tapado := o.personajes[1]
+	tapado.jugador.vida = 0.0
+	o.esperar(0.05)
+	o.combate.mover_unidad(o.guerrero, Vector2i(0, 3))
+	_cierto(o.combate.revivir(tapado) and tapado.esquina == Vector2i(0, 2), "su casilla, ocupada: a la libre de al lado")
+	# Si cae el líder, se acaban; sin el efecto desbloqueado, no hay; el líder no se revive a sí mismo; dos a la vez, el primero
+	# del equipo cuenta antes.
+	var l := _banco_mercader([Vector2i(0, 3), Vector2i(0, 4)], [Jugador.CLASE_GUERRERO, Jugador.CLASE_GUERRERO], 0)
+	l.combate.monedas = 300
+	l.personajes[1].jugador.vida = 0.0
+	l.personajes[2].jugador.vida = 0.0
+	l.esperar(0.05)
+	var precios: Array[int] = []
+	for caida in l.combate.revivibles():
+		precios.append(caida.precio)
+	_igual(precios, [50, 75] as Array[int], "dos a la vez: 50 el primero del equipo y 75 el segundo")
+	l.jugador.vida = 0.0
+	l.esperar(0.05)
+	_cierto(l.combate.fase == CombateATB.Fase.TERMINADO and not l.combate.victoria, "caen todos: se pierde en el acto")
+	var s := _banco_mercader([Vector2i(0, 3), Vector2i(0, 4)], [Jugador.CLASE_GUERRERO, Jugador.CLASE_GUERRERO], 0)
+	s.combate.monedas = 300
+	s.jugador.vida = 0.0
+	s.esperar(0.05)
+	_cierto(s.combate.revivibles().is_empty(), "el líder no se revive a sí mismo")
+	s.personajes[1].jugador.vida = 0.0
+	s.esperar(0.05)
+	_cierto(s.combate.revivibles().is_empty(), "con el líder caído, a nadie")
+	var v := _banco_mercader([Vector2i(0, 3), Vector2i(0, 4)], [Jugador.CLASE_GUERRERO, Jugador.CLASE_GUERRERO], 0)
+	v.combate.monedas = 300
+	v.personajes[1].jugador.vida = 0.0
+	v.esperar(0.05)
+	v.jugador.vida = 0.0
+	v.esperar(0.05)
+	_cierto(v.combate.revivibles().is_empty() and not v.combate.revivir(v.personajes[1]), "si cae el líder, se acaba")
+	var sin := _banco_mercader([Vector2i(0, 3), Vector2i(0, 4)], [Jugador.CLASE_GUERRERO, Jugador.CLASE_GUERRERO], 0)
+	sin.jugador.efecto_de_lider_desbloqueado = false
+	sin.combate.monedas = 300
+	sin.personajes[1].jugador.vida = 0.0
+	sin.esperar(0.05)
+	_cierto(sin.combate.revivibles().is_empty(), "sin el efecto desbloqueado, nada")
+	var otro := _banco_mercader([Vector2i(0, 3), Vector2i(0, 4)], [Jugador.CLASE_GUERRERO, Jugador.CLASE_GUERRERO], 1)
+	otro.combate.monedas = 300
+	otro.personajes[2].jugador.vida = 0.0
+	otro.esperar(0.05)
+	_cierto(otro.combate.revivibles().is_empty(), "con otro líder (un 战士), nada")
 
