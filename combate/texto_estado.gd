@@ -103,6 +103,12 @@ static func estados_enemigo(e: Enemigo) -> Array[Dictionary]:
 			"最多层数": e.tope_defensa_rota,
 			"剩余秒数": segundos_que_quedan(e.segundos_defensa_rota),
 		}))
+	# Tiempo real: el 悬赏 de un 商人 (lo que recibe de más y el oro que paga al caer, sin el oro extra del líder).
+	if e.tiene_recompensa():
+		estados.append(Idioma.formatear("悬赏:受到的伤害+{上色(数值文字(悬赏加成), '伤害')}%,赏金{上色(数值文字(悬赏金币), '金币')}G", {
+			"悬赏加成": e.recompensa_dano_de_mas,
+			"悬赏金币": e.recompensa_oro,
+		}))
 	return estados
 
 
@@ -110,6 +116,11 @@ static func estados_enemigo(e: Enemigo) -> Array[Dictionary]:
 ## (con 0,05 s se enseña 1).
 static func segundos_que_quedan(segundos: float) -> int:
 	return ceili(segundos - 0.000001)
+
+
+## Lo mismo en décimas, para las cuentas cortas (un aturdimiento de 0,3 s): redondeado hacia arriba (con 0,45 s, 0,5).
+static func decimas_que_quedan(segundos: float) -> float:
+	return ceilf(segundos * 10.0 - 0.000001) / 10.0
 
 
 ## 敌人技能说明(): qué hace una habilidad enemiga, con sus números actuales (sin contar todavía

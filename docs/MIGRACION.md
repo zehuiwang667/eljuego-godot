@@ -1819,7 +1819,7 @@ código no se repite aquí; las decisiones que no venían escritas:
 
 ## Fase 10, 商人: estructura propuesta (2026-12-05)
 
-Con las respuestas del usuario (`DISENO_ATB.md`, «商人 en tiempo real (fase 10)»: aceptó N1–N16 y contestó las cuatro preguntas,
+Aprobada por el usuario sin cambios («Sí, adelante»). Con las respuestas del usuario (`DISENO_ATB.md`, «商人 en tiempo real (fase 10)»: aceptó N1–N16 y contestó las cuatro preguntas,
 las cuatro distintas de la recomendada: el 进阶被动 se compra una vez y ya es el 进阶, sin 准进阶; los aturdimientos no se suman,
 se queda el más largo; revivir cuesta 50 + caídas de antes × 25; el 技能1 también le cura a él, con su 被动1). Es el 商人 nuevo
 del 2026-12-05, no el de eljuego.py (de este solo quedan los stats de `商人()`). Solo en tiempo real, como las otras cinco de la

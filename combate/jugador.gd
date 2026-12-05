@@ -26,6 +26,8 @@ const CLASE_BLINDADO := "前线装甲"
 ## Las dos avanzadas del Guerrero.
 const CLASE_BERSERKER := "狂战士"
 const CLASE_CABALLERO := "重装骑士"
+## La cuarta clase base. No hace 转职: es el 商人 nuevo del usuario (2026-12-05), solo en tiempo real.
+const CLASE_MERCADER := "商人"
 
 ## Nombre original de la clase ("战士"…). Es 行动详情_角色.
 var clase: String = ""
@@ -106,6 +108,10 @@ var pre_avanzada_desbloqueada: bool = false  ## 准进阶被动解锁
 ## manera de desbloquearlo en el juego («más adelante te diré cómo», 2026-11-21): solo lo encienden las
 ## pruebas y la escena de prueba.
 var efecto_de_lider_desbloqueado: bool = false
+## 商人进阶被动解锁 de eljuego.py: el 商人 no hace 转职 y su 进阶 (el 进阶被动 nuevo: energía cada pocos segundos) se compra
+## una vez; no tiene 准进阶 (respuesta del usuario del 2026-12-05: «no tiene 准进阶，al comprarlo ya es 进阶»). Cómo y por
+## cuánto, con el entrenamiento (锻炼, fase 13); hasta entonces solo lo encienden las pruebas y la escena de prueba.
+var pasiva_avanzada_comprada: bool = false
 
 # --- Lo que el Asesino va contando en toda la partida para su 突破 (no se pierde entre combates) ---
 ## 刺客连续暴击: críticos seguidos. Un golpe que podía ser crítico y no lo fue (o falló) lo pone a 0.
@@ -131,7 +137,10 @@ static func crear(clase_zh: String) -> Jugador:
 		return avanzado
 	var jugador := Jugador.new()
 	jugador.clase = clase_zh
-	var inicial: Dictionary = Datos.tabla(Datos.S_STATS_INICIALES, clase_zh)
+	var inicial: Dictionary = Datos.tabla(Datos.S_STATS_INICIALES, clase_zh).duplicate()
+	# Lo que cambió el usuario de esa fila (初始数值改动 de datos_atb.json: el básico del 商人 nuevo da 15 de energía).
+	if Datos.hay_atb(Datos.A_INICIALES, clase_zh):
+		inicial.merge(Datos.tabla_atb(Datos.A_INICIALES, clase_zh), true)
 	jugador.vida_max_base = inicial["最大生命值"]
 	jugador.ataque_base = inicial["基础攻击力"]
 	jugador.defensa_base = inicial["基础防御力"]
@@ -260,8 +269,8 @@ func comprobar_evolucion_asesino(prob_critico_en_combate: float) -> void:
 ## 更新技能(): rehace valores_habilidad con los niveles actuales. Cada posición de la tabla de
 ## la clase pertenece a una ranura (技能位置_X) y toma su número de la fila del nivel de esa ranura.
 func actualizar_habilidades() -> void:
-	var ranura_de: Array = Datos.lista(Datos.S_GENERAL, "技能位置_" + clase)
-	var tabla_niveles: Array = Datos.lista(Datos.S_GENERAL, "等级表_" + clase)
+	var ranura_de: Array = _tabla_de_niveles("技能位置")
+	var tabla_niveles: Array = _tabla_de_niveles("等级表")
 	valores_habilidad.clear()
 	for posicion in ranura_de.size():
 		var nivel := niveles[roundi(ranura_de[posicion])]
@@ -270,7 +279,15 @@ func actualizar_habilidades() -> void:
 
 
 func nivel_maximo() -> int:
-	return Datos.lista(Datos.S_GENERAL, "等级表_" + clase).size() - 1
+	return _tabla_de_niveles("等级表").size() - 1
+
+
+## 技能位置_X o 等级表_X (`clave`, sin la clase) de la clase: los de 技能等级 de datos_atb.json si la clase tiene fila (el 商人
+## nuevo, otra clase que la de eljuego.py); si no, los de datos_juego.json.
+func _tabla_de_niveles(clave: String) -> Array:
+	if Datos.hay_atb(Datos.A_NIVELES, clase):
+		return Datos.tabla_atb(Datos.A_NIVELES, clase)[clave]
+	return Datos.lista(Datos.S_GENERAL, clave + "_" + clase)
 
 
 ## `ranura` es una Ranura.
@@ -282,9 +299,11 @@ func poner_nivel(ranura: int, nivel: int) -> void:
 ## 技能中文名(编号, 形态): nombre original de la habilidad de una ranura (para traducirlo con Idioma.nombre).
 ## Si la clase no le pone nombre propio (el ataque básico), es el nombre de la ranura. Las clases con formas (el
 ## 重装骑士) tienen en 技能名字表 los nombres de algunas ranuras por forma: con `forma` (ClaseJugador.forma()), el de esa
-## forma; sin ella, esas ranuras dan el nombre de la ranura.
+## forma; sin ella, esas ranuras dan el nombre de la ranura. Una clase con fila en 技能名字 de datos_atb.json (el 商人 nuevo) usa
+## esa en vez de la de 技能名字表.
 func nombre_habilidad(ranura: int, forma: String = "") -> String:
-	var de_la_clase: Dictionary = Datos.tabla(Datos.S_GENERAL, "技能名字表").get(clase, {})
+	var de_la_clase: Dictionary = Datos.tabla_atb(Datos.A_NOMBRES_HABILIDADES, clase) \
+			if Datos.hay_atb(Datos.A_NOMBRES_HABILIDADES, clase) else Datos.tabla(Datos.S_GENERAL, "技能名字表").get(clase, {})
 	var de_la_ranura: String = Datos.lista(Datos.S_GENERAL, "技能槽名字")[ranura]
 	var de_la_forma: Variant = de_la_clase.get(forma) if not forma.is_empty() else null
 	if de_la_forma is Dictionary and (de_la_forma as Dictionary).has(str(ranura)):

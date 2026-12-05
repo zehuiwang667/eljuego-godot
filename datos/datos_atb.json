@@ -98,6 +98,7 @@
 		"重装骑士": {"护盾持续秒数": 15, "技能2持续秒数": 5, "大招持续秒数": 15, "被动1持续秒数": 20, "防御形态防御力": 75, "攻击形态攻击力": 75, "防御形态速度": -20, "攻击形态速度": 20, "防御形态嘲讽值": 20, "攻击形态嘲讽值": -20},
 		"虎杖悠仁": {"普攻敌人当前生命值比例": 20, "技能1敌人已损失生命值比例": 20, "技能1获得能量": 10, "大招每次消耗能量": 20, "大招最多次数": 5, "大招点击秒数": 2, "大招时间流速": 0.25, "被动2间隔秒数": 5},
 		"拳脚武师": {"连招时间流速": 0.25, "连招点击秒数": 2},
+		"商人": {"技能1消耗能量": 25, "技能2消耗能量": 30, "进阶被动间隔秒数": 3, "进阶被动获得能量": 5},
 		"出处": {
 			"坦克": "descripciones_habilidades.json (坦克): habilidad 1 «持续15秒,重新使用将叠加护盾并刷新持续时间» (护盾持续秒数; en eljuego.py el escudo no se acaba); habilidad 2 «10秒内敌人下一次对你造成的伤害减少…» (技能2持续秒数); definitiva «以自身为中心的3x3范围伤害» (大招范围: el lado del cuadrado, en casillas). Respuestas del 2026-11-21 (DISENO_ATB.md, fase 9): cualquier escudo que gane vuelve a empezar los 15 s; la definitiva en área no falla, siempre gasta el escudo y la energía y se puede usar sin nadie en el área.",
 			"刺客": "descripciones_habilidades.json (刺客): pasiva 2 «触发暴击时,敌人5秒内造成的伤害-X%» (被动2持续秒数). Respuesta del 2026-11-21: es el enemigo del crítico el que hace ese % menos de daño, a cualquier personaje.",
@@ -106,7 +107,8 @@
 			"狂战士": "descripciones_habilidades.json (狂战士): habilidad 1 «消耗当前30%的生命值,攻击力+(X%最大生命值),持续15秒。» (技能1持续秒数; en eljuego.py, 狂战士_技能1持续回合 = 3: el turno en que se usa y sus 2 ataques siguientes). Respuestas del 2026-11-23 (DISENO_ATB.md, «狂战士 en tiempo real»): 15 s desde que la usa, con todos los ataques que quepan; usarla otra vez recalcula el bono y vuelve a empezar los 15 s (no se acumula). Pasiva avanzada, la del PDF (DISENO_ATB.md «Pasivas avanzadas que cambian»: «每缺少10点生命值增加1点攻击力和1点速度»): por cada 狂战士_进阶每缺少生命值 (10) completos de vida que le falten, además de los 狂战士_进阶增加攻击力 de ataque, 进阶增加速度 de velocidad (en eljuego.py y descripciones_habilidades.json, solo ataque).",
 			"重装骑士": "descripciones_habilidades.json (重装骑士): habilidad 1 de 防御形态 «持续15秒,重新使用将叠加护盾并刷新持续时间» (护盾持续秒数; en eljuego.py el escudo no se acaba); habilidad 2 de 防御形态 «5秒内,敌人下一次对你造成的伤害减少…» (技能2持续秒数; en eljuego.py, el turno siguiente del enemigo); definitiva de 防御形态 «持续15秒,切换形态提前结束» (大招持续秒数; en eljuego.py, 重装骑士_大招持续回合 = 3 turnos del enemigo); pasiva 1 «切换形态后的下一个回合…持续20秒» (被动1持续秒数; en eljuego.py, 2 turnos: el del cambio y el siguiente). Respuestas del 2026-12-01 (DISENO_ATB.md, «重装骑士 en tiempo real»): cualquier escudo que gane vuelve a empezar los 15 s y cambiar de forma no lo quita; los 20 s de la pasiva 1 empiezan al cambiar de forma. Las formas (DISENO_ATB.md «Pasivas avanzadas que cambian» y respuestas del 2026-12-01; en %): la defensa de 防御形态, +75 (el PDF, S3; en eljuego.py, 重装骑士_防御形态_防御力 = 50); el ataque de 攻击形态, +75 (cambio del usuario; en eljuego.py y en el PDF, 重装骑士_攻击形态_攻击力 = 50); la velocidad, −20 / +20, y el odio base, +20 / −20, de 防御形态 / 攻击形态 (el PDF; en eljuego.py no hay). El ataque de 防御形态 (−50) y la defensa de 攻击形态 (−50) no cambian: siguen siendo 重装骑士_防御形态_攻击力 y 重装骑士_攻击形态_防御力 de datos_juego.json.",
 			"虎杖悠仁": "descripciones_habilidades.json (虎杖悠仁, la descripción nueva; las cifras fijas que no tenían clave en datos_juego.json): básico «造成(X%攻击力 + 20%敌人当前生命值)点伤害并获得10点能量» (普攻敌人当前生命值比例; los 10 de energía son 进阶职业_普攻获得能量); habilidad 1 «造成(X%攻击力 + 20%敌人已损失生命值)点伤害并获得10点能量» (技能1敌人已损失生命值比例, 技能1获得能量); definitiva «对敌人造成最多5次伤害…每消耗20能量(最多100)多打一次(最多5次)。开启大招的时候时间流速变慢，2秒内可以连续点击，不点击的话自动结束大招» (大招最多次数, 大招每次消耗能量, 大招点击秒数); pasiva 2 «每5秒恢复X%最大生命值» (被动2间隔秒数). Respuestas del 2026-12-02 (DISENO_ATB.md, «Para el 虎杖悠仁…»): el 20 % se suma al daño del golpe antes del crítico y de la defensa, con la vida del enemigo de justo antes (G2); la energía de la habilidad 1, solo si acierta (G3); la definitiva se puede usar con 20 o más, cada golpe necesita 20 y los gasta solo si acierta, como mucho 5 (G10); los 2 s son de tiempo de juego y cuentan en total desde que la activa; mientras tanto, el tiempo del combate va a ¼ de lo que iba (大招时间流速, S5); la pasiva 2, cada 5 s de juego desde que empieza la batalla, sin condiciones (G6).",
-			"拳脚武师": "descripciones_habilidades.json (拳脚武师): pasiva avanzada «【拳】/【脚】暴击了 → 不结束回合…(连招的时候时间变慢,可以继续点击)» y respuestas del 2026-12-04 (DISENO_ATB.md, «拳脚武师 en tiempo real»): «不结束回合» = sigue listo, sin enfriamiento (regla del usuario del 前线装甲); mientras dura el combo, el tiempo del combate va a ¼ de lo que iba (连招时间流速, S5, como la definitiva del gagagugu); para seguir tiene 2 s de tiempo de juego en total desde el primer crítico (连招点击秒数, Q3), y si se acaban sale solo el 拳脚并用 (al último enemigo al que pegó o, si ya no está, al más cercano a su alcance; sin nadie, el combo se pierde). El tope de 4 capas es 拳脚武师_最多连招 de datos_juego.json."
+			"拳脚武师": "descripciones_habilidades.json (拳脚武师): pasiva avanzada «【拳】/【脚】暴击了 → 不结束回合…(连招的时候时间变慢,可以继续点击)» y respuestas del 2026-12-04 (DISENO_ATB.md, «拳脚武师 en tiempo real»): «不结束回合» = sigue listo, sin enfriamiento (regla del usuario del 前线装甲); mientras dura el combo, el tiempo del combate va a ¼ de lo que iba (连招时间流速, S5, como la definitiva del gagagugu); para seguir tiene 2 s de tiempo de juego en total desde el primer crítico (连招点击秒数, Q3), y si se acaban sale solo el 拳脚并用 (al último enemigo al que pegó o, si ya no está, al más cercano a su alcance; sin nadie, el combo se pierde). El tope de 4 capas es 拳脚武师_最多连招 de datos_juego.json.",
+			"商人": "El 商人 nuevo que mandó el usuario por el chat el 2026-12-05 (DISENO_ATB.md, «商人 nuevo…» y «商人 en tiempo real (fase 10)»): 技能1 «…消耗25能量» (技能1消耗能量), 技能2 «…消耗30能量» (技能2消耗能量; como los demás golpes con coste de eljuego.py, solo se gasta si acierta: N6), 进阶被动 «每3秒获得5能量» (进阶被动间隔秒数, 进阶被动获得能量; cuenta en segundos de juego desde que empieza la batalla: N12). El 大招 cuesta 100, la energía llena, como las otras definitivas (大招要多少能量()). Los números que suben con el nivel, en 技能等级."
 		}
 	},
 	"转职固定数值": {
@@ -119,6 +121,34 @@
 			"狂战士": "DISENO_ATB.md «Personajes» (la tabla del PDF: vida 200, ataque 50, defensa 30) y respuesta S1 del 2026-11-23: valores fijos, como los del 前线装甲, en vez de los % de 转职数值改动 (狂战士_生命值改动 +100, 狂战士_攻击力改动 +25, 狂战士_防御力改动 −50: 200 / 75 / 22,5 desde el 战士).",
 			"重装骑士": "DISENO_ATB.md «Personajes» (la tabla del PDF: vida 80, ataque 100, defensa 100) y respuesta S1 del 2026-12-01: valores fijos, como los del 前线装甲 y el 狂战士, en vez de los % de 转职数值改动 (重装骑士_生命值改动 −25, 重装骑士_攻击力改动 +30, 重装骑士_防御力改动 +30: 75 / 78 / 58,5 desde el 战士).",
 			"虎杖悠仁": "DISENO_ATB.md «Personajes» (la tabla del PDF: vida 125; ataque y defensa «—», los de ahora: 虎杖悠仁_基础攻击力 y 虎杖悠仁_基础防御力 de datos_juego.json, 50) y respuesta S2 del 2026-12-02: manda el PDF (en datos_juego.json, 虎杖悠仁_最大生命值 = 100, cambio del usuario del 2026-11-16). Fijos, como las otras avanzadas; el crítico y el daño crítico siguen siendo los de datos_juego.json (虎杖悠仁_基础暴击率 10, 虎杖悠仁_基础暴击伤害 150)."
+		}
+	},
+	"初始数值改动": {
+		"商人": {"普攻获得能量": 15},
+		"出处": {
+			"商人": "El 商人 nuevo del usuario (2026-12-05): «普通攻击：…获得15能量» (en eljuego.py, 商人(), 普攻获得能量 = 25). Jugador.crear() lo pone encima de su fila de 职业初始数值 de datos_juego.json, que no se toca; lo demás de esa fila se queda (N1)."
+		}
+	},
+	"技能等级": {
+		"商人": {
+			"技能位置": [0, 1, 1, 2, 2, 3, 3, 4, 5],
+			"等级表": [
+				[40, 15, 10, 50, 1, 10, 10, 0, 0],
+				[48, 20, 12, 60, 1.2, 12, 13, 25, 0.1],
+				[56, 25, 14, 70, 1.4, 14, 16, 31.25, 0.2],
+				[64, 30, 16, 80, 1.6, 16, 19, 37.5, 0.3],
+				[72, 35, 18, 90, 1.8, 18, 22, 43.75, 0.4],
+				[80, 40, 20, 100, 2, 20, 25, 50, 0.5]
+			]
+		},
+		"出处": {
+			"商人": "El 商人 nuevo del usuario (2026-12-05) y la respuesta N2 (DISENO_ATB.md, «商人 en tiempo real (fase 10)»): los rangos «X~Y» se reparten del nivel 0 al 5 como los del gagagugu (las activas, en línea recta de X a Y; las pasivas, 0 en el nivel 0 y de X a Y del 1 al 5). Posiciones (技能位置: la ranura de cada una): básico «40~80%攻击力»; 技能1 «15~40点生命值» y «自身10~20%最大生命值»; 技能2 «50~100%攻击力» y «眩晕1~2秒»; 大招 «受到的伤害+10~20%» y «死亡时获得10~25金币»; 被动1 «减少其25~50%当前冷却»; 被动2 «眩晕0.1~0.5秒». Jugador usa esta tabla en vez de 等级表_商人 y 技能位置_商人 de datos_juego.json (los del 商人 de eljuego.py, que ya no existe)."
+		}
+	},
+	"技能名字": {
+		"商人": {"1": "人身保险", "2": "砸钱", "3": "悬赏令", "4": "快速理赔", "5": "赏金猎人"},
+		"出处": {
+			"商人": "Respuesta N13 del 2026-12-05 (el usuario: «技能名字你可以重新取，或者合适的话使用之前的名字也可以»): 人身保险 y 砸钱 son los de eljuego.py (antes, habilidad 2 y 1), ahora en el 技能1 (curar) y el 技能2 (golpe que aturde); 悬赏令, 快速理赔 y 赏金猎人 son nuevos (sus traducciones, en 名字). Jugador.nombre_habilidad() lo pone encima de 技能名字表 de datos_juego.json."
 		}
 	},
 	"敌人": {
@@ -173,8 +203,14 @@
 	},
 	"名字": {
 		"虎杖悠仁": ["gagagugu", "gagagugu", "gagagugu"],
+		"悬赏令": ["悬赏令", "Se Busca", "Wanted"],
+		"快速理赔": ["快速理赔", "Pago Exprés", "Fast Payout"],
+		"赏金猎人": ["赏金猎人", "Cazarrecompensas", "Bounty Hunter"],
 		"出处": {
-			"虎杖悠仁": "PDF del 2026-11-27 (DISENO_PROGRESION.md): «刺客：虎杖悠仁 游戏内名称全改为：gagagugu», y respuesta P8 del 2026-12-02: igual en chino, español e inglés, en todo lo que ve el jugador (también en los textos que ya lo nombran: van por 名()). Idioma lo pone encima de 名字翻译表 y 中文显示名字表 de datos_juego.json; las claves internas (虎杖悠仁_…) no cambian."
+			"虎杖悠仁": "PDF del 2026-11-27 (DISENO_PROGRESION.md): «刺客：虎杖悠仁 游戏内名称全改为：gagagugu», y respuesta P8 del 2026-12-02: igual en chino, español e inglés, en todo lo que ve el jugador (también en los textos que ya lo nombran: van por 名()). Idioma lo pone encima de 名字翻译表 y 中文显示名字表 de datos_juego.json; las claves internas (虎杖悠仁_…) no cambian.",
+			"悬赏令": "Nombre nuevo del 大招 del 商人 (respuesta N13 del 2026-12-05), en los tres idiomas. El efecto se llama 悬赏 (Recompensa / Bounty, en los textos).",
+			"快速理赔": "Nombre nuevo del 被动1 del 商人 (respuesta N13 del 2026-12-05): el seguro (人身保险) que paga rápido.",
+			"赏金猎人": "Nombre nuevo del 被动2 del 商人 (respuesta N13 del 2026-12-05)."
 		}
 	},
 	"文本": [
@@ -240,6 +276,10 @@
 		{"函数": "ArtistaMarcial._rematar_solo", "zh": ">> 时间到了，自动用【{技能名(3)}】收尾！", "es": ">> ¡Se acaba el tiempo: rematas solo con【{技能名(3)}】!", "en": ">> Time's up: you finish on your own with【{技能名(3)}】!"},
 		{"函数": "ArtistaMarcial._rematar_solo", "zh": ">> 时间到了，身边没有敌人，连招结束，【连招】归0。", "es": ">> Se acaba el tiempo y no hay nadie a tu alcance: se acaba el combo y el【Combo】vuelve a 0.", "en": ">> Time's up and no one is in reach: the combo ends and【Combo】goes back to 0."},
 		{"函数": "ArtistaMarcial.textos_estado", "zh": "【连招】{拳脚武师_连招}/{拳脚武师_最多连招}(还剩{剩余秒数}秒)", "es": "【Combo】{拳脚武师_连招}/{拳脚武师_最多连招} (quedan {剩余秒数} s)", "en": "【Combo】{拳脚武师_连招}/{拳脚武师_最多连招} ({剩余秒数} s left)"},
-		{"函数": "TextoEstado.estados_enemigo", "zh": "队长效果:防御力-{上色(数值文字(降低), '防御')}%({层数}/{最多层数}层,还剩{剩余秒数}秒)", "es": "Efecto de líder: defensa -{上色(数值文字(降低), '防御')}% ({层数}/{最多层数} capas, quedan {剩余秒数} s)", "en": "Leader effect: defense -{上色(数值文字(降低), '防御')}% ({层数}/{最多层数} stacks, {剩余秒数} s left)"}
+		{"函数": "TextoEstado.estados_enemigo", "zh": "队长效果:防御力-{上色(数值文字(降低), '防御')}%({层数}/{最多层数}层,还剩{剩余秒数}秒)", "es": "Efecto de líder: defensa -{上色(数值文字(降低), '防御')}% ({层数}/{最多层数} capas, quedan {剩余秒数} s)", "en": "Leader effect: defense -{上色(数值文字(降低), '防御')}% ({层数}/{最多层数} stacks, {剩余秒数} s left)"},
+		{"函数": "TextoEstado.estados_enemigo", "zh": "悬赏:受到的伤害+{上色(数值文字(悬赏加成), '伤害')}%,赏金{上色(数值文字(悬赏金币), '金币')}G", "es": "Recompensa: daño recibido +{上色(数值文字(悬赏加成), '伤害')}%, {上色(数值文字(悬赏金币), '金币')} G", "en": "Bounty: damage taken +{上色(数值文字(悬赏加成), '伤害')}%, {上色(数值文字(悬赏金币), '金币')} G"},
+		{"函数": "CombateATB._texto_aturdida", "zh": "眩晕(还剩{数值文字(剩余秒数)}秒)", "es": "Aturdido (quedan {数值文字(剩余秒数)} s)", "en": "Stunned ({数值文字(剩余秒数)} s left)"},
+		{"函数": "CombateATB._cobrar_recompensa", "zh": ">> 悬赏完成！", "es": ">> ¡Recompensa cobrada!", "en": ">> Bounty collected!"},
+		{"函数": "CombateATB._aturdir_por_recompensa (depuración)", "zh": ">> {技能}：{敌人名字}眩晕了{数值文字(秒数)}秒。", "es": ">> {技能}: {敌人名字文字()} queda aturdido {数值文字(秒数)} s.", "en": ">> {技能}: {敌人名字文字()} is stunned for {数值文字(秒数)} s."}
 	]
 }

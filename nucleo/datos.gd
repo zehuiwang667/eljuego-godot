@@ -36,6 +36,12 @@ const A_EQUIPO := "队伍"  ## El equipo del jugador: cuántos personajes como m
 const A_LIDER := "队长效果"  ## Los números del efecto de líder de cada clase (una fila por clase).
 const A_HABILIDADES := "技能"  ## Lo que duran en segundos y el área de las habilidades de cada clase (una fila por clase).
 const A_EVOLUCION := "转职固定数值"  ## Vida, ataque y defensa base fijos que da el 转职 a una avanzada (una fila por clase).
+## Lo que cambia de la fila de 职业初始数值 de una clase base (una fila por clase: el 商人 nuevo, la energía del básico).
+const A_INICIALES := "初始数值改动"
+## La tabla de niveles nueva de una clase (技能位置 y 等级表), en vez de la de datos_juego.json (el 商人 nuevo).
+const A_NIVELES := "技能等级"
+## Los nombres de las habilidades de una clase por ranura ("1"–"5"), en vez de los de 技能名字表 (el 商人 nuevo).
+const A_NOMBRES_HABILIDADES := "技能名字"
 ## Nombres que el usuario cambió en lo que ve el jugador (虎杖悠仁 → gagagugu): por nombre del original, [zh, es, en]. Idioma
 ## los pone encima de 名字翻译表 y 中文显示名字表.
 const A_NOMBRES := "名字"

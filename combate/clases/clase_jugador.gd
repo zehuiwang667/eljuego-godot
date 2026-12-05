@@ -341,6 +341,18 @@ func usar_habilidad(_duelo: Duelo, _accion: int) -> bool:
 	return false
 
 
+## Tiempo real: si la acción (Duelo.Accion) va a un compañero del equipo en pie a su alcance, él incluido (hay que elegirlo; el
+## 技能1 del 商人, que cura). Por defecto, ninguna.
+func accion_con_companero(_accion: int) -> bool:
+	return false
+
+
+## Tiempo real: usa sobre un compañero (`companero`: el duelo propio de ese compañero, que puede ser él mismo) una acción de
+## las de accion_con_companero(). Devuelve true si se usó; false si no se pudo (como usar_habilidad()).
+func usar_habilidad_con_companero(_duelo: Duelo, _accion: int, _companero: Duelo) -> bool:
+	return false
+
+
 ## Parte de clase de 战斗状态文字(): los efectos activos, cada uno como texto {zh, es, en}.
 func textos_estado(_duelo: Duelo) -> Array[Dictionary]:
 	return []

@@ -105,6 +105,14 @@ var capas_defensa_rota: int = 0
 var tope_defensa_rota: int = 0
 var defensa_rota_por_capa: float = 0.0
 var segundos_defensa_rota: float = 0.0  ## Los segundos que les quedan (0 = nada).
+## Solo en tiempo real: el 悬赏 que le ha puesto un 商人 con su definitiva (DISENO_ATB.md, «商人 en tiempo real»). Mientras lo
+## tiene recibe `recompensa_dano_de_mas` % más de todo el daño de los personajes (dano_recibido_de_mas(): golpes y daño extra),
+## cada daño lo aturde `recompensa_aturdimiento` s (la pasiva 2 de ese 商人; 0 = sin ella) y al caer paga `recompensa_oro` (lo
+## cobra CombateATB). Dura hasta que cae, aunque caiga el 商人. `recompensa_de`: el Jugador del 商人 (null = no tiene).
+var recompensa_de: Jugador = null
+var recompensa_dano_de_mas: float = 0.0
+var recompensa_aturdimiento: float = 0.0
+var recompensa_oro: float = 0.0
 var definitiva_aguantada: int = 0  ## 敌人_忍住大招: turnos seguidos pudiendo usar la definitiva sin usarla
 
 # Lo que piensa la IA en cada decisión.
@@ -241,6 +249,30 @@ func romper_defensa(por_capa: float, tope: int, segundos: float) -> void:
 func quitar_defensa_rota() -> void:
 	capas_defensa_rota = 0
 	segundos_defensa_rota = 0.0
+
+
+## El 悬赏 de `de` (el Jugador de un 商人): `dano_de_mas` % más de daño recibido, `aturdimiento` s por cada daño y `oro` al caer.
+func poner_recompensa(de: Jugador, dano_de_mas: float, aturdimiento: float, oro: float) -> void:
+	recompensa_de = de
+	recompensa_dano_de_mas = dano_de_mas
+	recompensa_aturdimiento = aturdimiento
+	recompensa_oro = oro
+
+
+func quitar_recompensa() -> void:
+	recompensa_de = null
+	recompensa_dano_de_mas = 0.0
+	recompensa_aturdimiento = 0.0
+	recompensa_oro = 0.0
+
+
+func tiene_recompensa() -> bool:
+	return recompensa_de != null
+
+
+## Lo que recibe de más de todo el daño de los personajes, en % (el 悬赏; sin él, 0: por turnos, siempre).
+func dano_recibido_de_mas() -> float:
+	return recompensa_dano_de_mas if tiene_recompensa() else 0.0
 
 
 ## 敌人能用(): tiene energía y usarla sirve de algo (no pasta con la vida llena, no se endurece

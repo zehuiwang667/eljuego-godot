@@ -36,6 +36,9 @@ var enfriamiento: float = 0.0
 ## La velocidad con la que se está contando lo que le queda de enfriamiento: la apunta empezar_enfriamiento() y la
 ## cambia ajustar_enfriamiento_a_la_velocidad() (0 = aún no ha empezado ninguno).
 var velocidad_del_enfriamiento: float = 0.0
+## Segundos de juego que le quedan aturdida (眩晕): «冷却暂停，无法行动» (el 商人 nuevo del usuario, 2026-12-05): mientras
+## dura, su enfriamiento no baja (CombateATB._paso()) y no está lista para actuar. 0 = no lo está.
+var segundos_aturdida: float = 0.0
 ## Lo que un enemigo decidió hacer y aún no ha podido (ver IAATB): una Enemigo.Casilla o SIN_JUGADA.
 var jugada_pendiente: int = SIN_JUGADA
 ## Solo los enemigos: el personaje al que va (lo sortea por odio cada vez que va a actuar; ver IAATB).
@@ -156,8 +159,22 @@ func _enfriamiento_con(una_velocidad: float) -> float:
 	return Datos.num_atb(Datos.A_TIEMPO, "基础冷却") / (una_velocidad / Datos.num_atb(Datos.A_TIEMPO, "速度基准"))
 
 
+## Si puede actuar ya: sin enfriamiento y sin estar aturdida.
 func lista() -> bool:
-	return enfriamiento <= 0.0
+	return enfriamiento <= 0.0 and segundos_aturdida <= 0.0
+
+
+## La aturde `segundos`: varios no se suman, se queda el que dure más, esté enfriándose o lista (respuesta del usuario del
+## 2026-12-05). true si le cambia el aturdimiento (el nuevo dura más que lo que le quedaba).
+func aturdir(segundos: float) -> bool:
+	if segundos <= segundos_aturdida:
+		return false
+	segundos_aturdida = segundos
+	return true
+
+
+func aturdida() -> bool:
+	return segundos_aturdida > 0.0
 
 
 ## Las casillas que ocupa, fila a fila.

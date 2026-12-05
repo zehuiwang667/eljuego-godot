@@ -76,6 +76,8 @@ signal estado_cambiado
 ## Al final de cada paso del reloj, con el tiempo de juego.
 signal reloj_avanzado(tiempo_de_juego: float)
 signal combate_terminado(victoria: bool)
+## Cambió la bolsa de oro del equipo (`monedas`).
+signal monedas_cambiadas(monedas: int)
 
 enum Fase { COLOCACION, CUENTA_ATRAS, EN_CURSO, TERMINADO }
 
@@ -108,10 +110,18 @@ var segundos_por_turno: float
 var lider: Unidad = null
 ## Los golpes seguidos de cada personaje a cada enemigo y el odio que dan.
 var odio := Odio.new()
+## La bolsa de oro del equipo, una para todos (respuesta N14 del 2026-12-05). La pone quien crea el combate antes de empezar
+## (hasta la partida, fase 13: las pruebas y la escena) y la lee al acabar. La sube el oro que se gana en el combate
+## (ganar_monedas(): el 悬赏 del 商人).
+var monedas: int = 0
 
 var _pasos: int = 0
 var _acumulado: float = 0.0
 var _derrota_forzada_lanzada: bool = false
+## El personaje cuya orden se está cumpliendo (ordenar()), y el % que le quitará a su enfriamiento cuando empiece al acabar la
+## acción (Duelo.acortar_enfriamiento sobre sí mismo: el 被动1 del 商人 cuando se cura a sí mismo).
+var _actuando: Unidad = null
+var _recorte_pendiente: float = 0.0
 ## Los críticos de los compañeros del líder en la acción de ahora, [posición del personaje, posición del
 ## enemigo], para que el líder responda cuando acabe (ClaseJugador.tras_critico_de_companero()).
 var _criticos_de_companeros: Array[Array] = []
@@ -366,7 +376,12 @@ func _paso() -> void:
 	for unidad in _vivas(personajes) + _vivas(enemigos):
 		if fase != Fase.EN_CURSO:
 			return
-		if unidad.enfriamiento > 0.0:
+		if unidad.segundos_aturdida > 0.0:
+			# Aturdida: su enfriamiento se para («冷却暂停»); si al acabarse ya no tenía enfriamiento, está lista.
+			unidad.segundos_aturdida = _menos_un_paso(unidad.segundos_aturdida)
+			if unidad.segundos_aturdida == 0.0 and unidad.enfriamiento == 0.0:
+				unidad_lista.emit(unidad)
+		elif unidad.enfriamiento > 0.0:
 			unidad.enfriamiento = _menos_un_paso(unidad.enfriamiento)
 			if unidad.enfriamiento == 0.0:
 				unidad_lista.emit(unidad)
@@ -429,6 +444,21 @@ func accion_disponible(personaje: Unidad, accion: int) -> bool:
 	return accion != Duelo.Accion.DEFINITIVA or propio.definitiva_disponible()
 
 
+## Si la acción (Duelo.Accion) de `personaje` va a un compañero (ClaseJugador.accion_con_companero(): el 技能1 del 商人).
+func necesita_companero(personaje: Unidad, accion: int) -> bool:
+	return personaje.clase.accion_con_companero(accion)
+
+
+## Los personajes en pie a los que llega una acción de `personaje` que va a un compañero (a su alcance), él incluido, en el
+## orden del equipo.
+func companeros_al_alcance(personaje: Unidad) -> Array[Unidad]:
+	var al_alcance: Array[Unidad] = []
+	for otro in personajes_en_pie():
+		if otro == personaje or campo.alcanza(personaje, otro):
+			al_alcance.append(otro)
+	return al_alcance
+
+
 ## Los enemigos vivos a los que llega un golpe de `personaje`. Si su clase tiene ahora un enemigo obligado
 ## (ClaseJugador.enemigo_obligado(): la definitiva del gagagugu, golpe a golpe), solo ese.
 func objetivos_al_alcance(personaje: Unidad) -> Array[Unidad]:
@@ -459,19 +489,32 @@ func destinos(personaje: Unidad) -> Array[Vector2i]:
 func ordenar(personaje: Unidad, accion: int, objetivo: Unidad = null) -> bool:
 	if not puede_actuar(personaje) or not Duelo.Accion.values().has(accion):
 		return false
-	var duelo: Duelo
-	if necesita_objetivo(personaje, accion):
-		if objetivo == null or not enemigos.has(objetivo) or not objetivo.viva() or not campo.alcanza(personaje, objetivo):
+	var hecha := false
+	_actuando = personaje
+	_recorte_pendiente = 0.0
+	if necesita_companero(personaje, accion):
+		# A un compañero en pie a su alcance, él incluido (el 技能1 del 商人).
+		if objetivo == null or not companeros_al_alcance(personaje).has(objetivo):
+			_actuando = null
 			return false
-		var obligado := personaje.clase.enemigo_obligado(duelo_propio(personaje))
-		if obligado != null and objetivo.enemigo != obligado:
-			return false
-		duelo = duelo_entre(personaje, objetivo)
-	elif objetivo != null:
-		return false
+		hecha = duelo_propio(personaje).usar_con_companero(accion, duelo_propio(objetivo))
 	else:
-		duelo = duelo_propio(personaje)
-	var hecha := duelo.usar(accion)
+		var duelo: Duelo
+		if necesita_objetivo(personaje, accion):
+			if objetivo == null or not enemigos.has(objetivo) or not objetivo.viva() or not campo.alcanza(personaje, objetivo):
+				_actuando = null
+				return false
+			var obligado := personaje.clase.enemigo_obligado(duelo_propio(personaje))
+			if obligado != null and objetivo.enemigo != obligado:
+				_actuando = null
+				return false
+			duelo = duelo_entre(personaje, objetivo)
+		elif objetivo != null:
+			_actuando = null
+			return false
+		else:
+			duelo = duelo_propio(personaje)
+		hecha = duelo.usar(accion)
 	if hecha:
 		personaje.clase.al_gastar_la_accion(duelo_propio(personaje), accion)
 		if personaje.clase.sigue_lista_tras(duelo_propio(personaje), accion):
@@ -480,6 +523,8 @@ func ordenar(personaje: Unidad, accion: int, objetivo: Unidad = null) -> bool:
 			_tras_accion(personaje)
 		else:
 			_gastar_accion(personaje)
+	_actuando = null
+	_recorte_pendiente = 0.0
 	estado_cambiado.emit()
 	return hecha
 
@@ -512,6 +557,10 @@ func mover_unidad(unidad: Unidad, destino: Vector2i) -> void:
 
 func _gastar_accion(unidad: Unidad) -> void:
 	unidad.empezar_enfriamiento()
+	if unidad == _actuando and _recorte_pendiente > 0.0:
+		# Lo que se quitó a sí mismo durante la acción (el 被动1 del 商人 al curarse): del enfriamiento que empieza ahora.
+		unidad.enfriamiento *= 1.0 - _recorte_pendiente / 100.0
+		_recorte_pendiente = 0.0
 	unidad_actuo.emit(unidad)
 	_responder_a_los_criticos()
 	_tras_accion(unidad)
@@ -567,6 +616,7 @@ func _tras_accion(actor: Unidad) -> void:
 		campo.quitar(unidad)
 		odio.quitar(unidad)
 		unidad.enfriamiento = 0.0
+		unidad.segundos_aturdida = 0.0
 		unidad.jugada_pendiente = Unidad.SIN_JUGADA
 		unidad.objetivo = null
 		if unidad.es_personaje():
@@ -576,6 +626,12 @@ func _tras_accion(actor: Unidad) -> void:
 				_decir_del_enemigo(unidad, "{敌人名字}倒下了！你赢下了这场战斗！")
 			else:
 				_decir_del_enemigo(unidad, "{敌人名字}倒下了！")
+			# El 悬赏 de un 商人: al caer paga su oro, lo mate quien lo mate y aunque ya no esté en pie el 商人.
+			if unidad.enemigo.tiene_recompensa():
+				_cobrar_recompensa(unidad)
+		if not unidad.es_personaje():
+			# En una derrota no paga nada (de los enemigos caídos entonces no se dice nada).
+			unidad.enemigo.quitar_recompensa()
 		unidad_caida.emit(unidad)
 		# Esa orden ha acabado el combate: ya está todo dicho (los demás caídos los ha contado ella).
 		if fase != Fase.EN_CURSO:
@@ -775,7 +831,60 @@ func textos_estado(personaje: Unidad) -> Array[Dictionary]:
 			"队长": Idioma.nombre_tres(lider.jugador.clase),
 			"承受比例": parte_del_lider,
 		}))
+	if personaje.aturdida():
+		textos.append(_texto_aturdida(personaje))
 	return textos
+
+
+## Para la pantalla: la línea de estado de un enemigo, {zh, es, en} por efecto: los suyos (TextoEstado.estados_enemigo(): 嗜血,
+## la defensa rota, el 悬赏…) y lo que le queda aturdido.
+func textos_estado_enemigo(unidad: Unidad) -> Array[Dictionary]:
+	var textos := TextoEstado.estados_enemigo(unidad.enemigo)
+	if unidad.aturdida():
+		textos.append(_texto_aturdida(unidad))
+	return textos
+
+
+## «眩晕(还剩X秒)»: lo que le queda aturdida, en décimas hacia arriba (los aturdimientos son cortos).
+static func _texto_aturdida(unidad: Unidad) -> Dictionary:
+	return Idioma.formatear("眩晕(还剩{数值文字(剩余秒数)}秒)", {"剩余秒数": TextoEstado.decimas_que_quedan(unidad.segundos_aturdida)})
+
+
+## El oro extra que se aplica al oro que gana el equipo, en % (获得金币()): el del líder, los de los demás no cuentan (regla del
+## usuario del 2026-12-05), aunque haya caído; sin líder (solo en las pruebas), el del primero del equipo.
+func oro_extra_del_equipo() -> float:
+	var quien := lider if lider != null else (personajes[0] if not personajes.is_empty() else null)
+	return quien.jugador.extra_monedas if quien != null else 0.0
+
+
+## 获得金币(数量): el equipo gana oro (lo de `personaje`, para el registro): con el oro extra del equipo, redondeado como el
+## round() de Python, entra en la bolsa y se avisa con la línea del original. Devuelve lo ganado. (Los talentos que suben el
+## oro, 天赋加成("额外获得金币"), irán con ellos: fase 13.)
+func ganar_monedas(cantidad: float, personaje: Unidad) -> int:
+	var ganadas := Idioma.redondear(cantidad * (1.0 + oro_extra_del_equipo() / 100.0))
+	monedas += ganadas
+	monedas_cambiadas.emit(monedas)
+	mensaje.emit(Idioma.formatear(">> 获得了{上色(数量, '金币')}枚金币！（当前持有金币: {上色(当前持有金币, '金币')}G）",
+			{"数量": ganadas, "当前持有金币": monedas}), personaje)
+	return ganadas
+
+
+## El enemigo de `unidad` cae con un 悬赏: el equipo cobra su oro (en el registro, del 商人 que lo puso) y se le quita.
+func _cobrar_recompensa(unidad: Unidad) -> void:
+	var enemigo := unidad.enemigo
+	var de := _personaje_de(enemigo.recompensa_de)
+	var oro := enemigo.recompensa_oro
+	enemigo.quitar_recompensa()
+	mensaje.emit(Idioma.formatear(">> 悬赏完成！"), de)
+	ganar_monedas(oro, de)
+
+
+## La unidad del equipo de `jugador` (null si no es de este combate).
+func _personaje_de(jugador: Jugador) -> Unidad:
+	for personaje in personajes:
+		if personaje.jugador == jugador:
+			return personaje
+	return null
 
 
 ## El duelo de `personaje` contra `enemigo` (el mismo durante todo el combate).
@@ -820,11 +929,66 @@ func _nuevo_duelo(personaje: Unidad, enemigo: Unidad) -> Duelo:
 	duelo.alrededor = _duelos_alrededor.bind(posicion)
 	duelo.gastar_la_accion = _gastar_la_accion_de.bind(posicion)
 	duelo.al_alcance = _duelos_al_alcance.bind(posicion)
+	duelo.acortar_enfriamiento = _acortar_enfriamiento_de.bind(posicion)
 	if enemigo != null:
 		var posicion_enemigo := enemigos.find(enemigo)
 		duelo.golpe_acertado.connect(_al_acertar.bind(posicion, posicion_enemigo))
+		duelo.dano_extra_hecho.connect(_al_danar_sin_golpe.bind(posicion_enemigo))
 		duelo.lider_que_reparte = _lider_que_reparte.bind(posicion, posicion_enemigo)
+		duelo.aturdir = _aturdir_enemigo.bind(posicion_enemigo)
+		duelo.poner_recompensa = _poner_recompensa.bind(posicion, posicion_enemigo)
 	return duelo
+
+
+## Duelo.aturdir: aturde al enemigo de `posicion_enemigo` (Unidad.aturdir()), si sigue en pie. true si le cambia el aturdimiento.
+func _aturdir_enemigo(segundos: float, posicion_enemigo: int) -> bool:
+	var unidad := enemigos[posicion_enemigo]
+	return unidad.viva() and unidad.aturdir(segundos)
+
+
+## Duelo.acortar_enfriamiento: le quita al personaje de `posicion` el `porcentaje` % de lo que le queda de enfriamiento (listo,
+## nada); si es el que está actuando, del enfriamiento que empieza al acabar su acción (el 被动1 del 商人 sobre sí mismo).
+func _acortar_enfriamiento_de(porcentaje: float, posicion: int) -> void:
+	var personaje := personajes[posicion]
+	if personaje == _actuando:
+		_recorte_pendiente = porcentaje
+	elif personaje.enfriamiento > 0.0:
+		personaje.enfriamiento *= 1.0 - porcentaje / 100.0
+
+
+## Duelo.poner_recompensa: el 悬赏 del personaje de `posicion` pasa al enemigo de `posicion_enemigo` (con `dano_de_mas` %,
+## `aturdimiento` s y `oro`); se lo quita antes al que lo tuviera de él. Devuelve ese enemigo (null si no había otro).
+func _poner_recompensa(dano_de_mas: float, aturdimiento: float, oro: float, posicion: int, posicion_enemigo: int) -> Enemigo:
+	var quien := personajes[posicion].jugador
+	var nuevo := enemigos[posicion_enemigo].enemigo
+	var anterior: Enemigo = null
+	for unidad in enemigos:
+		if unidad.enemigo != nuevo and unidad.enemigo.recompensa_de == quien:
+			unidad.enemigo.quitar_recompensa()
+			anterior = unidad.enemigo
+	nuevo.poner_recompensa(quien, dano_de_mas, aturdimiento, oro)
+	return anterior
+
+
+## El enemigo de `posicion_enemigo` ha recibido daño de un personaje (un golpe que acierta o daño extra): si tiene un 悬赏 que
+## aturde (la pasiva 2 de su 商人), se aturde (se queda el más largo), con un aviso de depuración si le cambia.
+func _aturdir_por_recompensa(posicion_enemigo: int) -> void:
+	var unidad := enemigos[posicion_enemigo]
+	var enemigo := unidad.enemigo
+	if not enemigo.tiene_recompensa() or enemigo.recompensa_aturdimiento <= 0.0 or not unidad.viva():
+		return
+	if unidad.aturdir(enemigo.recompensa_aturdimiento):
+		var entorno := {
+			"敌人名字": enemigo.nombre,
+			"敌人名字文字": func(_argumentos: Array, codigo: String) -> String: return enemigo.nombre_mostrado(codigo),
+			"技能": Idioma.nombre_tres(enemigo.recompensa_de.nombre_habilidad(Jugador.Ranura.PASIVA_2)),
+			"秒数": enemigo.recompensa_aturdimiento,
+		}
+		depuracion.emit(Idioma.formatear(">> {技能}：{敌人名字}眩晕了{数值文字(秒数)}秒。", entorno), _personaje_de(enemigo.recompensa_de))
+
+
+func _al_danar_sin_golpe(_dano: float, posicion_enemigo: int) -> void:
+	_aturdir_por_recompensa(posicion_enemigo)
 
 
 func _al_decir_en_un_duelo(texto: Dictionary, posicion: int) -> void:
@@ -840,7 +1004,7 @@ func _al_depurar_en_un_duelo(texto: Dictionary, posicion: int) -> void:
 ## caído o si ya se está enfriando, nada.
 func _gastar_la_accion_de(posicion: int) -> void:
 	var personaje := personajes[posicion]
-	if fase != Fase.EN_CURSO or not personaje.viva() or not personaje.lista():
+	if fase != Fase.EN_CURSO or not personaje.viva() or personaje.enfriamiento > 0.0:
 		return
 	_gastar_accion(personaje)
 	estado_cambiado.emit()
@@ -863,6 +1027,7 @@ func _duelos_alrededor(lado: int, posicion: int) -> Array[Duelo]:
 ## apunta para que el líder responda al acabar la acción.
 func _al_acertar(_dano: float, critico: bool, posicion_personaje: int, posicion_enemigo: int) -> void:
 	odio.registrar_golpe(personajes[posicion_personaje], enemigos[posicion_enemigo])
+	_aturdir_por_recompensa(posicion_enemigo)
 	if _lider_activo():
 		lider.clase.tras_golpe_del_equipo(duelo_entre(lider, enemigos[posicion_enemigo]), personajes[posicion_personaje].jugador)
 	if critico and personajes[posicion_personaje] != lider:

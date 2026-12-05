@@ -26,6 +26,9 @@ signal golpe_acertado(dano: float, critico: bool)
 ## enseña (decisión del usuario del 2026-11-23: el aviso del robo de vida «nunca saltará en la interfaz de usuario»;
 ## solo en modo de prueba, para ver que ha robado bien). Hoy, lo que cura el robo de vida de la definitiva del 狂战士.
 signal depuracion(texto: Dictionary)
+## Un daño al enemigo que no es un golpe (dano_extra_al_enemigo(): devolverle el daño, el escudo que estalla…) le hizo `dano`,
+## aunque se lo parase su escudo. Con golpe_acertado, lo usa el combate en tiempo real para el 悬赏 del 商人 (cada daño aturde).
+signal dano_extra_hecho(dano: float)
 
 ## Lo que puede hacer el personaje con sus habilidades. Los valores son las teclas [1]–[4] del original.
 enum Accion { BASICO = 1, HABILIDAD_1 = 2, HABILIDAD_2 = 3, DEFINITIVA = 4 }
@@ -55,6 +58,17 @@ var gastar_la_accion: Callable
 ## Tiempo real: con qué pedirle a CombateATB los duelos de este personaje con los enemigos vivos a su alcance, el más cercano
 ## primero (→ Array[Duelo]; ver duelos_al_alcance()). Lo usa el remate automático del 拳脚武师. Por turnos, vacío.
 var al_alcance: Callable
+## Tiempo real: con qué pedirle a CombateATB que aturda al enemigo de este duelo (segundos → true si le cambia el aturdimiento;
+## ver Unidad.aturdir()). Lo usa el 技能2 del 商人. Por turnos, vacío.
+var aturdir: Callable
+## Tiempo real: con qué pedirle a CombateATB que acorte el enfriamiento del personaje de este duelo un % de lo que le queda (si es
+## el que está actuando, el del enfriamiento que empieza al acabar su acción). Lo usa el 被动1 del 商人, en el duelo propio del
+## compañero al que cura. Por turnos, vacío.
+var acortar_enfriamiento: Callable
+## Tiempo real: con qué pedirle a CombateATB que ponga el 悬赏 del personaje de este duelo en su enemigo (% de daño de más,
+## segundos de aturdimiento por daño, oro), quitándoselo antes al enemigo que lo tuviera de este personaje (→ ese Enemigo, o
+## null). Lo usa la definitiva del 商人. Por turnos, vacío.
+var poner_recompensa: Callable
 
 
 func _init(jugador_del_duelo: Jugador, clase_del_duelo: ClaseJugador, enemigo_del_duelo: Enemigo, azar_del_duelo: Azar) -> void:
@@ -100,6 +114,15 @@ func usar(accion: int) -> bool:
 			return _usar_habilidad(accion)
 	push_error("Duelo.usar(): acción desconocida %d" % accion)
 	return false
+
+
+## Tiempo real: el personaje usa sobre un compañero de su equipo (`companero`: el duelo propio de ese compañero; puede ser él
+## mismo) una acción de las que van a un compañero (ClaseJugador.accion_con_companero(): el 技能1 del 商人). Devuelve true si
+## la hizo; false si no se pudo (como usar()).
+func usar_con_companero(accion: int, companero: Duelo) -> bool:
+	if not clase.accion_con_companero(accion) or not clase.accion_disponible(self, accion):
+		return false
+	return clase.usar_habilidad_con_companero(self, accion, companero)
 
 
 ## 大招能用()
@@ -188,7 +211,7 @@ func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_critica
 	else:
 		if verdadero_por_la_clase:
 			decir("{技能名(4)}：这一下变成了真实伤害！（无视敌人的防御力）")
-		dano *= Formulas.factor_bono_reduccion(bono_dano_hecho(), reduccion_dano_hecho())
+		dano *= Formulas.factor_bono_reduccion(bono_dano_al_enemigo(), reduccion_dano_hecho())
 		var a_la_vida := dano
 		if enemigo.escudo > 0.0:
 			var parado := minf(enemigo.escudo, dano)
@@ -205,16 +228,17 @@ func atacar_enemigo(multiplicador: float, dano_extra: float = 0.0, puede_critica
 
 ## 玩家额外伤害(): daño al enemigo que no es un golpe del personaje (devolverle el daño, el escudo que
 ## estalla…). Siempre acierta y nunca es crítico; no le suman los bonos de daño hecho (las
-## reducciones sí le restan). La defensa del enemigo lo reduce salvo si es daño verdadero, y antes
-## que la vida gasta su escudo. `origen` ({zh, es, en}) es lo que se enseña delante («反击之盾·回敬»).
-## Devuelve el daño hecho, contando lo que paró el escudo; 0 si no había nada que hacer.
+## reducciones sí le restan), pero sí lo que el enemigo recibe de más (el 悬赏 del 商人). La defensa del enemigo lo reduce
+## salvo si es daño verdadero, y antes que la vida gasta su escudo. `origen` ({zh, es, en}) es lo que se enseña delante
+## («反击之盾·回敬»). Avisa con dano_extra_hecho. Devuelve el daño hecho, contando lo que paró el escudo; 0 si no había nada
+## que hacer.
 func dano_extra_al_enemigo(dano_base: float, dano_verdadero: bool, origen: Dictionary) -> float:
 	if dano_base <= 0.0 or enemigo.vida <= 0.0:
 		return 0.0
 	var dano := dano_base
 	if not dano_verdadero:
 		dano *= Formulas.resto_tras_defensa(enemigo.defensa_en_combate())
-	dano *= Formulas.factor_bono_reduccion(0.0, reduccion_dano_hecho())
+	dano *= Formulas.factor_bono_reduccion(bono_del_enemigo(), reduccion_dano_hecho())
 	var a_la_vida := dano
 	if enemigo.escudo > 0.0:
 		var parado := minf(enemigo.escudo, dano)
@@ -232,6 +256,7 @@ func dano_extra_al_enemigo(dano_base: float, dano_verdadero: bool, origen: Dicti
 		"显示": mostrado,
 		"真实说明": nota_verdadero,
 	})
+	dano_extra_hecho.emit(dano)
 	return dano
 
 
@@ -239,6 +264,18 @@ func dano_extra_al_enemigo(dano_base: float, dano_verdadero: bool, origen: Dicti
 ## eso es siempre 0.
 func bono_dano_hecho() -> float:
 	return jugador.bono_dano_hecho + clase.bono_dano_hecho(self) + clase.bono_dano_de_equipo
+
+
+## El bono de daño de un golpe del personaje a este enemigo, en %: el suyo (bono_dano_hecho()) más lo que el enemigo recibe de
+## más (bono_del_enemigo(): el 悬赏 del 商人). Es el que usan el golpe y lo que calcula la IA. Por turnos, el suyo.
+func bono_dano_al_enemigo() -> float:
+	return bono_dano_hecho() + bono_del_enemigo()
+
+
+## Lo que el enemigo de este duelo recibe de más de todo el daño de los personajes, en % (Enemigo.dano_recibido_de_mas(): el
+## 悬赏 del 商人): también en el daño extra, que no lleva los bonos del personaje. 0 sin enemigo y por turnos.
+func bono_del_enemigo() -> float:
+	return enemigo.dano_recibido_de_mas() if enemigo != null else 0.0
 
 
 ## 玩家造成伤害减免(), en %.

@@ -259,7 +259,7 @@ func dano_basico_del_jugador() -> float:
 	if clase.basico_puede_criticar():
 		dano = dano * Formulas.critico_medio(clase.prob_critico_en_combate(jugador), clase.dano_critico_en_combate(jugador))
 	dano = dano * Formulas.resto_tras_defensa(enemigo.defensa_en_combate())
-	dano = dano * Formulas.factor_bono_reduccion(duelo.bono_dano_hecho(), duelo.reduccion_dano_hecho())
+	dano = dano * Formulas.factor_bono_reduccion(duelo.bono_dano_al_enemigo(), duelo.reduccion_dano_hecho())
 	return dano
 
 
@@ -367,7 +367,7 @@ func dano_de_golpe_del_jugador(dano_base: float, puede_criticar: bool = false, c
 		dano = dano * Formulas.critico_medio(clase.prob_critico_en_combate(jugador), clase.dano_critico_en_combate(jugador))
 	if not dano_verdadero:
 		dano = dano * Formulas.resto_tras_defensa(enemigo.defensa_en_combate())
-	return dano * Formulas.factor_bono_reduccion(duelo.bono_dano_hecho(), duelo.reduccion_dano_hecho())
+	return dano * Formulas.factor_bono_reduccion(duelo.bono_dano_al_enemigo(), duelo.reduccion_dano_hecho())
 
 
 ## 玩家最强一击(): el golpe más fuerte que el jugador puede dar en su próximo turno. Qué golpes
