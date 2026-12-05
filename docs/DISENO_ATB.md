@@ -440,6 +440,36 @@ donde se dice.
   original. descripciones_habilidades.json gana los 2 s y el remate automático en la frase de la pasiva avanzada.
 - **IA de nivel 5** contra él: para la fase 11; la de ahora solo le ve el 寸拳.
 
+### 商人 nuevo y regla de la suerte y el oro extra del líder (mensaje del usuario del 2026-12-05)
+
+El usuario los mandó por el chat el 2026-12-05, en chino, en el mismo mensaje; van tal cual. El 商人 nuevo sustituye al de
+eljuego.py, como pasó con el gagagugu: sus habilidades viejas (pagar con oro, oro temporal, escudo de 10 s, pociones y
+amuletos de más en la tienda, devolver oro) desaparecen; de eljuego.py quedan sus stats (职业初始数值), menos la energía del
+básico (15 en vez de 25). Su fila de la tabla de personajes y su efecto de líder (arriba) no cambian. Las dudas y sus
+respuestas irán en «商人 en tiempo real (fase 10)».
+
+```text
+新版的商人：
+* 普通攻击：造成40~80%攻击力的远程伤害，获得15能量
+* 技能1：对攻击距离内的一名队友造成15~40点生命值+自身10~20%最大生命值。消耗25能量
+* 技能2：对攻击距离内的一名敌方单位造成50~100%攻击力的伤害并使其眩晕1~2秒（眩晕期间冷却暂停，无法行动）。消耗30能量
+* 大招：对对攻击距离内的一名敌方单位施加“悬赏”效果，持续至目标死亡。拥有“悬赏”的目标受到的伤害+10~20%，死亡时获得10~25金币。再次释放会移除上一个拥有“悬赏”的“悬赏”效果并对最新目标施加“悬赏”。消耗100能量
+* 被动1：对队友释放技能1时会减少其25~50%当前冷却。
+* 被动2：拥有“悬赏”的目标每次受到伤害会眩晕0.1~0.5秒。
+* 进阶被动：每3秒获得5能量
+技能名字你可以重新取，或者合适的话使用之前的名字也可以。
+```
+
+Regla nueva para todo el juego (mismo mensaje):
+
+```text
+幸运 和 获得额外金币加成 这两个数值仅队长能拥有，其余角色无法触发。比如队伍里面战士时队长，商人是队员。尽管商人的幸运 和 获得额外金币加成数值更高，但还是会取战士的幸运 和 获得额外金币加成 数值。同样，幸运药水谁喝了都只会对队长生效。
+```
+
+O sea: la suerte (幸运) y el oro extra (获得额外金币加成) solo cuentan los del líder; los de los demás no valen para nada. Con
+un 战士 de líder y un 商人 de compañero, aunque el 商人 tenga más, se usan los del 战士. La poción de suerte, la beba quien la
+beba, solo le vale al líder. (En eljuego.py había un solo personaje, así que es un cambio del usuario.)
+
 ### Reglas de combate que salen de las habilidades enemigas (respuestas del 2026-11-29 y del 2026-12-01)
 
 El detalle está en `ENEMIGOS.md` («Habilidades propias»); aquí, solo lo que vale para todo el combate:
