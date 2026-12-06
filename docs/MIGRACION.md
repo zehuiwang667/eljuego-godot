@@ -10,8 +10,8 @@
   la 7 (núcleo ATB), la 8 (equipo y odio) y la 9 (坦克, 刺客 y 荆棘盾兵 en tiempo real, con sus efectos de líder)
   están hechas. De la 10 (las 6 clases que faltan, directamente en tiempo real, una por conversación) están hechos el
   前线装甲 (2026-11-22), el 狂战士 (2026-11-27), el 重装骑士 (2026-12-02), el 虎杖悠仁 (que el jugador ve como «gagagugu»,
-  2026-12-02), el 拳脚武师 (2026-12-04) y el 商人 (el nuevo del usuario, 2026-12-05): **la fase 10 está acabada**; lo
-  siguiente, a decidir con el usuario (ver «Plan»). Habilidades propias de los enemigos (solo
+  2026-12-02), el 拳脚武师 (2026-12-04) y el 商人 (el nuevo del usuario, 2026-12-05): **la fase 10 está acabada**;
+  **siguiente: la fase 11** (IA nueva con las habilidades enemigas; la eligió el usuario el 2026-12-05). Habilidades propias de los enemigos (solo
   diseño, en `ENEMIGOS.md`): hechas las de los capítulos 1 y 2 (2026-11-29), los 3 normales del 3 (2026-12-01) y los 4
   眷属 (2026-12-02); los 41 que faltan llegarán en el PDF del usuario, a la vez que se siguen haciendo las clases (ver
   «Habilidades enemigas (2026-11-27)», en «Plan»).
