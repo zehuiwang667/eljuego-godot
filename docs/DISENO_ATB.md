@@ -169,6 +169,86 @@ Lo que da hoy el 转职 con los datos actuales (para comparar): 狂战士 200 / 
 | 凶猛 | Probabilidad de atacar «绝对» mayor que la de retirarse |
 | 灵活 | Probabilidad de atacar «绝对» menor que la de retirarse |
 
+### Rediseño de los niveles 0–5 (encargo del usuario del 2026-12-06; diseño de Claude, con libertad total)
+
+El encargo, tal cual: «la parte de ia de enemigo lv 0 - lv 5, haz la distribucion de inteligencia que en el lv5 el enemigo sepa todo
+lo anterior + 和其他魔物打配合（根据每个单位的技能），可以命令其他智商比自己低的魔物。redistribuyelo con lo nuevo, tienes total libertad
+para rediseñar la inteligencia del enemigo, con el fin de que el lv5 sea similar a una IA casi independiente.»
+
+Lo de abajo sustituye a la tabla de arriba (que se queda como origen) y contesta, como propuesta, A2 y A4. Todo es **(mío)**: el
+usuario corrige lo que quiera; los números se ajustarán al probarlo (fase 11).
+
+**Principios**
+- **Cada nivel sabe todo lo del anterior** y añade algo. Decide cada vez que se le acaba el enfriamiento, como ahora, con cuatro
+  preguntas: **a quién** (objetivo), **qué** (habilidad), **adónde** (casilla) y **si se salva** (retirarse o defenderse). El nivel 5
+  añade dos: **con quién** (配合) y **a quién manda** (命令).
+- **Solo usa lo que el jugador también ve**: vida, escudo, energía, enfriamientos (las barras), estados, posiciones y alcances.
+  Nunca las tiradas que van a salir.
+- **El odio pesa menos cuanto más listo**: en la elección del objetivo, el sorteo por odio vale el 100 % en los niveles 0 y 1, el
+  80 % en el 2, el 60 % en el 3, el 30 % en el 4 y el 10 % en el 5; el resto es su propio criterio. Así el 嘲讽 de los tanques sigue
+  sirviendo, menos contra los listos.
+- **Errores**: el nivel 4 decide a veces como el 3 (el 10 % de 敌人智能_失误率, como en eljuego.py) y el 5 como el 4 (el 5 %).
+- **Etiquetas** (勇敢, 怕死, 凶猛, 灵活): desde el nivel 1 cambian cuándo se retira y cuándo vuelve (sus números siguen en A3).
+
+| Nivel | Nombre | Lo nuevo que sabe (además de lo de los niveles de abajo) |
+|---|---|---|
+| 0 | Instinto | Va a por el que le toca por odio, por el camino más corto, y le pega. De sus habilidades usa al azar una de las que puede; el 大招, en cuanto lo tiene. No se retira nunca. «Carne de cañón». |
+| 1 | Supervivencia | **No desperdicia**: no renueva lo que ya está puesto, no cura a quien está lleno, no usa un área sin nadie dentro, no pega a quien no le hace nada (un 虚体). **Con poca vida** (30 % o menos) **se salva**: se cura o se protege si tiene con qué (变硬, 反击…); si no, se aparta fuera del alcance de los personajes, detrás de un compañero si lo hay, y vuelve a pelear a la acción siguiente (sin curarse no se esconde para siempre: A3). |
+| 2 | Oportunista | **Prefiere a los heridos** (el % de vida, mezclado con el odio). **Remata**: si puede tumbar a alguien a su alcance en esta acción, lo hace. Usa la habilidad que más daño hace a su objetivo; **guarda el 大招** si el básico ya basta para tumbarlo. |
+| 3 | Táctico | **Áreas**: espera a tener 2 o más personajes dentro (o la usa si no va a haber mejor momento). **Aprovecha los estados**: pega al que tiene la defensa rota, al aturdido, al marcado por un compañero (咬痕), y pone sus 咒 y marcas a quien aún no las tiene. **Primer 走位**: busca una casilla desde la que pega sin quedarse al alcance de varios personajes; los de a distancia no se acercan más de lo necesario. |
+| 4 | Calculador | **Objetivo con su propio criterio**: el daño que le hace, si lo tumba y lo que ese personaje le hace a él. **拉扯**: los de a distancia pegan y, cuando les toca moverse, se apartan fuera del alcance de su objetivo; los cuerpo a cuerpo no se dejan rodear. **Lee las barras**: pega al que no tiene escudo; se aparta del que está a punto de estar listo o de soltar su definitiva (energía llena); aprovecha al que acaba de gastar su acción. **Guarda energía** para el 大招 si viene un buen momento (como 该攒能量了 de eljuego.py). |
+| 5 | Independiente | **Objetivo por puntos de vida** (no %), por amenaza y por el plan del equipo; casi sin odio. **Conoce las mecánicas de las 10 clases** (abajo). **配合** con los demás monstruos según las habilidades de cada uno y **命令** a los que tienen menos inteligencia que él (abajo). Con esto, un grupo con un nivel 5 juega como un equipo con un plan. |
+
+**Nivel 5: 配合 (jugar en equipo según las habilidades de cada uno)**
+- **Foco**: el plan elige un objetivo principal (el que antes pueden tumbar entre todos o el más peligroso: el que cura o revive —el
+  商人—, el que tiene la definitiva llena, el que más daño les hace) y los que le llegan van a por él; los demás, al segundo.
+- **Proteger**: los frágiles o importantes (el que cura, el que lanza 咒, el del 大招 lleno) se quedan detrás; los duros, delante,
+  tapando el paso (las unidades no se atraviesan, C7).
+- **Tiempos**: lo que sube o acelera a los demás (号令, 军令, 嚎叫, 暴君, 怂恿, los 强咒) se usa justo antes de que actúen los
+  compañeros que más pegan; las áreas grandes (跳一下, 横扫, 跳远, 陨石) esperan a que los personajes estén juntos, y los que frenan
+  o aturden (扔泥巴, 虚速咒, 黏液, 眩晕) ayudan a juntarlos.
+- **Combos que reconoce** con las habilidades que hay en el campo: 可燃 + 助燃 + 引火 en el mismo personaje (火种); los 虚咒 en varios
+  y luego 邪恶祈祷; los 强咒 en varios y luego 邪恶祝福; capas de 病状 y luego 死亡呼唤; 咬痕 en el objetivo del foco; 黑死缠身 en un
+  compañero rodeado de personajes y luego 黑死爆发; 投掷 de un 史莱姆 que tenga al lado; 附身 en el compañero más fuerte; 进食 de uno
+  que va a caer igual; 号召 cuando quedan pocos y 返生 cuando han caído muchos; 分裂 para rodear y 合并 para aguantar.
+
+**Nivel 5: 命令 (mandar a los de menos inteligencia)**
+- **Quién manda**: un monstruo de nivel 5 manda a todos los del campo con menos inteligencia que él, de cualquier tipo. Con varios
+  de nivel 5, manda el de más rango (jefe > élite > normal; a igualdad, el que salió antes); los otros de nivel 5 no reciben
+  órdenes: siguen el mismo plan como iguales.
+- **Qué manda**: a quién atacar (el foco), qué papel tiene cada uno (delante, detrás, rodear, quedarse protegiendo a alguien) y qué
+  habilidad usar ya o guardar (un trozo de combo, el 号令 antes de un ataque en grupo, guardar un área hasta que se junten).
+- **Cómo obedecen**: al actuar, el mandado hace lo que dice su orden con sus propias habilidades; si no puede (no le llega, no le da
+  la energía), decide con su nivel. Lo que no le mandan (y sus errores) lo sigue decidiendo con su nivel: un nivel 0 mandado ataca
+  al foco y se pone donde le dicen, pero sigue sin retirarse nunca.
+- **Cuándo**: el que manda rehace el plan cada vez que actúa él y cada vez que cae alguien (personaje o monstruo); las órdenes valen
+  hasta el plan siguiente.
+- **Si cae el que manda**, manda el siguiente de nivel 5 por la misma regla; si no queda ninguno, cada uno vuelve a su nivel (para el
+  jugador, tumbar primero al que manda es una estrategia).
+- **Se ve**: el que manda lleva una marca en la pantalla; las órdenes van por la señal de depuración, como las contramedidas de ahora.
+
+**Nivel 5: lo que sabe de cada clase** (las contramedidas de eljuego.py, 主动对策 y 对策检查, pasadas a tiempo real y a las 10 clases;
+se detallan en la fase 11 con lo apuntado en cada «Fase 10, … — hecho»):
+- 战士: con muchas capas de【增益】, lo frena o lo aturde antes de que las gaste en 自信一击 (eljuego.py: se guardaba la definitiva).
+- 坦克: no pega a un escudo si puede pegar a otro; con la definitiva lista y mucho escudo, se aparta de su 3×3; con su habilidad 2
+  preparada, va a por otro.
+- 荆棘盾兵: no le pega con golpes fuertes que le devuelvan más de lo que hacen; se aparta del 3×3 cuando su escudo va a estallar.
+- 前线装甲: con el golpe cargado, se aparta o lo aturde para que no lo suelte; con cargas de la habilidad 2, va a por otro.
+- 刺客: va a por él pronto (frágil y con mucho daño).
+- 狂战士: o lo tumba o lo deja: no le baja la vida a medias (con poca vida pega más y va más deprisa).
+- 重装骑士: en 防御形态 va a por otro; en 攻击形态 lo frena; con 转守为攻 preparada, no le pega.
+- gagagugu: se aparta o lo aturde durante su definitiva; teme su 赝拳 preparado.
+- 拳脚武师: tras su primer crítico se aparta o lo aturde para cortar el combo.
+- 商人: va a por él el primero (cura y revive); si le han puesto el 悬赏, se protege más.
+
+**¿Quién tiene cada nivel?** **(mío)** Se queda el sorteo por piso de eljuego.py (del 1 al 5, con su centro que sube con el piso, y el
+最终头目智能等级 del jefe final); los invocados y revividos (号召, 返生) salen con nivel 0. Si el usuario quiere más niveles 5 (por ejemplo,
+todos los jefes), se cambia aquí.
+
+**Para la fase 11**: la IA de ahora (`IAEnemigo`, los niveles 1–5 de eljuego.py) se queda solo para el combate por turnos y la
+diferencial; la del tiempo real se hace nueva sobre esto (un plan del equipo, órdenes y una puntuación por cada pregunta), junto con
+las habilidades enemigas nuevas.
+
 ## Respuestas del usuario (2026-11-20)
 
 - **ATB confirmado** («ahora haremos ATB»): se para el port por turnos.
@@ -671,6 +751,8 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
 - A2. Números de la IA nueva: ¿cuánta vida es «poca» para retirarse?, ¿cuánto menos le influye el odio en
   los niveles 3, 4 y 5?, ¿qué es exactamente «拉扯» y «走位»?, ¿«理解角色的技能机制» es lo que hace hoy el
   nivel 5 (contramedidas)?
+  **2026-12-06**: propuesta en «Rediseño de los niveles 0–5» (30 % de vida; el odio, 100 / 100 / 80 / 60 / 30 / 10 %; 拉扯 y 走位
+  definidos; el nivel 5 conoce las 10 clases), pendiente de que el usuario la corrija o la dé por buena.
 - A3. Etiquetas: ¿qué probabilidades son «mayor», «menor», «绝对 mayor», «绝对 menor»? ¿Cómo se reparten
   entre los enemigos? ~~¿Cómo se cura un enemigo que se retira (el 吃草 de ahora)?~~ **Contestada el 2026-11-27**
   (duda H2 de `ENEMIGOS.md`): el 吃草 desaparece con las otras 12; en los capítulos 1–5 los enemigos no tienen
@@ -679,3 +761,4 @@ Agrupadas por la fase que bloquean (ver el plan en MIGRACION.md).
   qué hace la IA de los niveles 1–5 («se retira y se cura») cuando no tiene cómo curarse.
 - A4. (2026-11-27) Con las habilidades nuevas, la IA tiene que decidir cuándo usar cada una de las 4 activas (6 por
   enemigo, sin casillas): el 大招 con la energía llena, como hoy; ¿y el 技能1 y el 技能2? Se verá con la fase 11.
+  **2026-12-06**: propuesta en «Rediseño de los niveles 0–5» (qué usa cada nivel y cuándo).
